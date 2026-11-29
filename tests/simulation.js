@@ -6,7 +6,7 @@ const lire = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter(f => f.endsWith(".js")).sort();
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"),
-  lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/statistiques.js"), lire("js/app.js")].join("\n");
+  lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
@@ -25,6 +25,8 @@ global.speechSynthesis = { getVoices: () => [] };
 global.navigator = {};
 global.indexedDB = { open() { throw new Error("absent"); } };
 global.URL = { createObjectURL: () => "blob:x", revokeObjectURL() {} };
+// Images des makhārij présentes dans le dépôt : le test vérifie que chaque lettre a la sienne
+global.IMAGES_MAKHARIJ = fs.readdirSync(path.join(__dirname, "..", "sources", "makharij"));
 
 const r = new Function(code + `
 // Joue la séance en cours jusqu'au bout ; si failOnce est vrai, rate volontairement la première question
@@ -51,6 +53,15 @@ out.options = ITEMS.map(it => distractors(it).length);        // nombre de mauva
 viewHome(); viewWords(); viewVoices(); viewSettings(); viewAdvanced(); viewSheet(1); viewSheet(101);
 // Alphabet : un groupe entier par séance, avec une question sur les formes ; une lettre non liante n'a que deux dessins
 startLearn(101); out.formes = sess.tasks.filter(t => t.ex === "f2l").length; run(false);
+// Makhārij : dix-sept endroits, chaque lettre de l'alphabet dans un seul, et un repère qui tient dans le dessin ;
+// la fiche d'une lettre montre le dessin, le nom arabe de l'endroit, et le second endroit de و et ي
+out.makharij = MAKHARIJ.length; out.makharijIds = new Set(MAKHARIJ.map(m => m.id)).size;
+out.makharijLettres = LETTERS.map(l => MAKHARIJ.filter(m => m.lettres.includes(l.ar)).length);
+// chaque lettre a son image, et chaque image nommée existe dans sources/makharij/
+out.makharijHors = [...LETTERS.map(l => MAKHRAJ_IMAGE[l.ar] || "(" + l.ar + ")"), ...Object.values(MAKHRAJ_MADD)].filter(n => !IMAGES_MAKHARIJ.includes(n + ".webp"));
+out.makharijInconnues = MAKHARIJ.flatMap(m => m.lettres).filter(c => c !== "ء" && !LETTERS.some(l => l.ar === c));
+out.makharijFiche = [viewIntro(BY_ID.l7).includes("sources/makharij/"), viewIntro(BY_ID.l7).includes("الشَّفَتان"), viewIntro(BY_ID.l1).includes("alif-madd.webp"),
+  viewIntro(BY_ID.l6).includes("الجَوْف"), viewIntro(BY_ID.l7).includes("الجَوْف"), makhrajHtml({ ar: "x" })];
 out.lettres = Object.keys(S.cards).length; out.alif = Object.values(formsOf(BY_ID.l1)).join("|"); out.ba = Object.values(formsOf(BY_ID.l7)).join("|");
 S.cards = {}; S.days = {}; S.log = [];
 // Rognage : un son entouré de silence est proposé sans ses bords, et le fichier produit a la bonne taille
@@ -173,7 +184,14 @@ out.premierVers = NAZM[0].a;
 const pageSignes = gLessons().find(l => l.id === "g1b").pages[0].blocs.map(gBlock).join("");
 out.marques = { n: (pageSignes.match(/class="gmark"/g) || []).length, sansEtoile: !/<span class="ar"[^>]*>[^<]*\\*/.test(pageSignes),
   liant: gMark("البَيْ*تِ*") === 'البَيْ\\u200D<span class="gmark">\\u200Dتِ</span>', sansLiant: gMark("كِتا*بٌ*") === 'كِتا<span class="gmark">بٌ</span>',
-  regle: pageSignes.includes('class="regle"><span class="tag">★ À retenir</span>') };
+  // Voyelle seule : texte entier dessous, le même sans la voyelle dessus
+  voyelle: gMark("كِتاب*ٌ*") === '<span class="gvoy">كِتابٌ<span class="gvoy-dessus" aria-hidden="true">كِتاب</span></span>',
+  regle: pageSignes.includes('class="regle"><span class="regle-tag">★ Nouveau · Règle</span>') };
+// Citation du texte de référence en fin de page : sur chaque page, plus rien d'autre ne la suit ; sur « Les signes du ism »,
+// elle vient après les exemples et la règle
+const pagesG = gLessons().flatMap(l => l.pages || []), signesOrd = gOrdre(gLessons().find(l => l.id === "g1b").pages[0].blocs).map(gBlock).join("");
+out.citationFin = { partout: pagesG.every(pg => { const o = gOrdre(pg.blocs), k = o.findIndex(b => b.matn); return k < 0 || o.slice(k).every(b => b.matn); }),
+  apresRegle: signesOrd.indexOf('class="matn"') > signesOrd.indexOf('class="regle"'), memesBlocs: pagesG.every(pg => gOrdre(pg.blocs).length === pg.blocs.length) };
 out.gramDoubles = gids.filter((id, i) => gids.indexOf(id) !== i);
 out.gramFautes = [
   ...gq.filter(x => x.nature ? !["ism", "fil", "harf"].includes(x.nature) || !BY_ID[x.mot] : !(x.q && x.choix && x.choix.length >= 2 && x.bon >= 0 && x.bon < x.choix.length)).map(x => x.id),
@@ -239,6 +257,21 @@ out.trainSansEffet = JSON.stringify(S.cards) === avantTrain;
 // Les révisions sont séparées : la grammaire d'un côté, le poème de l'autre
 S.offset += 60; gStartReview("v"); out.revueV = gs ? gs.steps.every(s => s.q.verse) : false; gs = null; gStartReview("q"); out.revueQ = gs ? gs.steps.every(s => !s.q.verse) : false; gs = null; S.offset -= 60;
 S.nazm = false; gStartLesson("g1b"); out.gramSansPoeme = gs.steps.every(s => s.t !== "verses" && !(s.q && s.q.verse)); gs = null; S.nazm = true;
+// Défilement : en ouvrant une leçon depuis le bas de la liste, on arrive en haut de la page ; une réponse vérifiée ne fait pas bouger ;
+// en quittant la leçon, la liste revient là où on l'avait laissée
+location.hash = "#grammaire"; render(); $view.scrollTop = 900; render();
+gStartLesson("g1b"); render(); const hautLecon = $view.scrollTop;
+$view.scrollTop = 300; render(); const resteLa = $view.scrollTop;
+gs.i++; render(); const pageSuivante = $view.scrollTop;
+gs = null; render();
+out.defilement = { hautLecon, resteLa, pageSuivante, retourListe: $view.scrollTop };
+// Phase : « Je découvre » sur une page de cours, « Je m'exerce » sur une question ; le bandeau ne s'anime qu'au changement
+gStartLesson("g1b"); render(); const phCours = $view.dataset.phase, bandeauCours = $view.innerHTML.startsWith('<div class="phase neuf" data-phase="decouverte"');
+render(); const sansRejouer = $view.innerHTML.startsWith('<div class="phase" data-phase="decouverte"');
+gs.i = gs.steps.findIndex(x => x.t !== "page" && x.t !== "verses"); render(); const phQuestion = $view.dataset.phase, bandeauQ = $view.innerHTML.includes('class="phase neuf" data-phase="exercice"');
+const ambDefaut = $view.dataset.ambiance;
+gs = null; render();
+out.phase = { ambDefaut, reglages: viewSettings().includes('data-act="ambiance" data-a="sable" aria-pressed="true"'), phCours, bandeauCours, sansRejouer, phQuestion, bandeauQ, horsSeance: $view.dataset.phase === "" && !$view.innerHTML.includes('class="phase') };
 S.cards = {}; S.days = {}; location.hash = "";
 // « Réviser au choix » (panneau du parcours) : les unités sont repliées sauf celle en cours ;
 // le bouton de départ, collé en bas, s'active dès qu'une leçon est cochée. Le glossaire ne contient plus ce choix.
@@ -314,7 +347,12 @@ out.voixEtat = { aucun: avantV === "aucun", moi: pageV.includes('class="vrow v-m
 const sessHeadPulse = vu => { S.crayonVu = vu; startLearn(101); const h = sessHead().includes("pulse"); sess = null; return h; };
 // Tableau d'écriture : ce qu'on écrit est déduit de l'écran ; le modèle ne s'affiche pas quand il donnerait la réponse
 S.cards = {}; location.hash = ""; startLearn(101); render();
-const tc1 = tbContext(); sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "fr2ar" }; const tc2 = tbContext(); sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "ar2fr" }; const tc3 = tbContext(); sess = null;
+const tc1 = tbContext(); const ficheNeuve = viewIntro(BY_ID[sess.tasks[sess.i].id]);
+sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "fr2ar" }; const tc2 = tbContext();
+// Bouton « Écrire » : invitation sous la fiche d'une nouveauté ; dans chaque question, à côté de « Écouter » ou seul
+const ecrireQ = ["ar2fr", "fr2ar", "listen", "f2l", "l2n", "n2l"].every(ex => viewQuestion({ kind: "q", id: ["f2l", "l2n", "n2l"].includes(ex) ? "l2" : "w37", ex },
+  { opts: [], form: "ب", picked: null, checked: false }, false).includes('data-act="t-open"'));
+out.ecrire = { invite: ficheNeuve.includes('class="invite-ecrire"'), questions: ecrireQ }; sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "ar2fr" }; const tc3 = tbContext(); sess = null;
 out.tableau = [tc1.contexte, tc1.montre, Boolean(tc1.lettre), tc2.contexte, tc2.montre, tc2.text === BY_ID.w37.ar, tc3.montre];
 const trec = tbRecord(tc2, "isolee", [[[10, 20, 0], [30, 40, 16]]], 400, "touch", false, false, false);
 // Un chemin du fichier est ramené au cadre de la lettre à l'écran ; une lettre sans largeur (ا) est centrée
@@ -398,6 +436,8 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
   const feuille = viewSheet(l);
   startLearn(l, true);
   const fiches = sess.tasks.filter(t => t.kind === "intro").length, ficheTitre = viewIntro(its[0]).includes("Rappel");
+  // Fiche de rappel : pas d'invitation (ce n'est pas une nouveauté), mais le bouton « Écrire » à côté de « Écouter »
+  out.ecrireRappel = !viewIntro(its[0]).includes("invite-ecrire") && viewIntro(its[0]).includes('data-act="t-open"');
   run(false);                                        // tout juste
   out.refaire = { bouton: feuille.includes('data-act="redo"'), fiches: fiches === its.length && ficheTitre, titre: sess.redo === true,
     calendrier: JSON.stringify(its.map(it => S.cards[it.id])) === avant };
@@ -412,6 +452,19 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
     colle: h.includes('au&nbsp;<span class="ar gi" lang="ar" dir="rtl">خَفْض</span>&nbsp;:'),
     deux: h.includes('عَنْ</span>,&nbsp;<span class="ar gi" lang="ar" dir="rtl">في</span>'),
     balise: h.includes(">قامَ زَيْدٌ، وَجَلَسَ</span>"), francais: gText("Un texte sans arabe.") === "Un texte sans arabe." };
+}
+// Sons du tanwīn : trois grands boutons dans la définition, grisés sans enregistrement (jamais de synthèse) ;
+// un contributeur peut les enregistrer en mode guidé ; ils ont leur propre identifiant, connu de BY_ID
+{
+  const sauf = { sb, me, myLevel };
+  gTerm = "tanwin"; const pour = gTermSheet();
+  sb = {}; me = { id: "c" }; myLevel = "contributeur"; const contrib = gTermSheet();
+  ({ sb, me, myLevel } = sauf); gTerm = null;
+  out.sons = { trois: (pour.match(/class="gson"/g) || []).length === 3, grises: (pour.match(/data-act="g-son"[^>]*disabled/g) || []).length === 3,
+    pasEnregistrer: !pour.includes("g-sons-rec"), contributeur: contrib.includes('data-act="g-sons-rec" data-ids="son-tanwin-un,son-tanwin-an,son-tanwin-in"') || !canRecord(),
+    connus: ["son-tanwin-un", "son-tanwin-an", "son-tanwin-in"].every(id => BY_ID[id] && BY_ID[id].type === "son"),
+    // le texte de la définition, lui, ne contient plus le signe brut (il est dans les boutons)
+    sansSigneDansLeTexte: !gText(GLOSSAIRE.find(t => t.id === "tanwin").def).includes("ـٌ") };
 }
 // Sans bibliothèque ni réseau, l'encadré de partage s'affiche quand même et le compte est simplement absent
 out.partage = viewShare().includes("Partage indisponible"); out.compte = viewAccount() === "";
@@ -429,6 +482,11 @@ assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots
 assert.strictEqual(r.formes, 4, "le premier groupe de l'alphabet pose une question de forme par lettre");
 assert.strictEqual(r.lettres, 4, "une séance d'alphabet introduit tout le groupe");
 assert.strictEqual(r.alif, "ا|ا|ـا|ـا", "alif ne s'attache pas à la lettre suivante");
+assert.ok(r.makharij === 17 && r.makharijIds === 17, "dix-sept makhārij, aux identifiants tous différents");
+assert.ok(r.makharijLettres.length === 28 && r.makharijLettres.every(n => n === 1), "chaque lettre de l'alphabet a un makhraj et un seul : " + r.makharijLettres);
+assert.deepStrictEqual(r.makharijHors, [], "makhārij : lettre sans image, ou image absente de sources/makharij/");
+assert.deepStrictEqual(r.makharijInconnues, [], "makhārij : lettre absente de l'alphabet");
+assert.deepStrictEqual(r.makharijFiche, [true, true, true, true, false, ""], "la fiche d'une lettre montre son makhraj ; و rappelle le جَوْف, ب non ; une lettre inconnue ne montre rien");
 assert.strictEqual(r.ba, "ب|بـ|ـبـ|ـب", "bāʾ a quatre formes");
 assert.ok(Math.abs(r.rognage[0] - 0.19) < 0.02 && Math.abs(r.rognage[1] - 0.58) < 0.02, "le rognage proposé encadre le son : " + r.rognage);
 assert.strictEqual(r.wav, 44 + 2 * (Math.ceil(r.rognage[1] * 16000) - Math.floor(r.rognage[0] * 16000)), "taille du fichier rogné");
@@ -464,7 +522,12 @@ assert.deepStrictEqual(r.srcPages.filter(f => !fs.existsSync(path.join(__dirname
 assert.deepStrictEqual(r.srcBabs, [], "édition de référence : un bab du poème n'a pas de page");
 assert.ok(r.srcVue, "la visionneuse affiche la page demandée");
 assert.strictEqual(r.premierVers, "قَالَ عُبَيْدُ رَبِّهِ مُحَمَّدُ", "le premier vers doit être celui de l'édition de référence");
-assert.deepStrictEqual(r.marques, { n: 4, sansEtoile: true, liant: true, sansLiant: true, regle: true }, "exemples : partie en couleur et liaison gardée ; règle « À retenir »");
+assert.deepStrictEqual(r.marques, { n: 2, sansEtoile: true, liant: true, sansLiant: true, voyelle: true, regle: true }, "exemples : lettres ou voyelle seule en couleur, liaison gardée ; règle « Nouveau · Règle »");
+assert.deepStrictEqual(r.citationFin, { partout: true, apresRegle: true, memesBlocs: true }, "Grammaire : la citation du texte de référence vient en fin de page, sans perdre de bloc");
+assert.deepStrictEqual(r.defilement, { hautLecon: 0, resteLa: 300, pageSuivante: 0, retourListe: 900 },
+  "Défilement : chaque nouvel écran s'ouvre en haut, la liste de grammaire se retrouve à sa place en revenant");
+assert.deepStrictEqual(r.phase, { ambDefaut: "sable", reglages: true, phCours: "decouverte", bandeauCours: true, sansRejouer: true, phQuestion: "exercice", bandeauQ: true, horsSeance: true },
+  "Phase : bandeau « Je découvre » sur le cours, « Je m'exerce » sur les questions, animé seulement quand la phase change");
 assert.deepStrictEqual(r.gramDoubles, [],"grammaire : identifiant en double");
 assert.deepStrictEqual(r.gramFautes, [], "grammaire : question, vers ou renvoi incomplet");
 assert.deepStrictEqual(r.gramTermes, [], "grammaire : terme absent du glossaire");
@@ -498,6 +561,8 @@ assert.deepStrictEqual(r.voixEtat, { aucun: true, moi: true, badge: true, point:
 assert.deepStrictEqual(r.choixVoix, { sansAncien: true, avecAncien: true, rognage: true }, "Voix : choisir entre l'ancien et le nouvel enregistrement");
 // Les réponses de la base factice arrivent après coup (promesses) : on vérifie au tour suivant
 setTimeout(() => assert.deepStrictEqual(r.essai(), { refus: true, lecture: true, jamaisAppele: true, auth: true, stats: true }, "Version d'essai : lecture seule de la vraie base, sauf les statistiques"), 0);
+assert.deepStrictEqual(r.ecrire, { invite: true, questions: true }, "bouton « Écrire » : invitation sous une nouveauté, présent dans chaque question");
+assert.strictEqual(r.ecrireRappel, true, "fiche de rappel : bouton « Écrire » sans invitation");
 assert.deepStrictEqual(r.tableau, ["cours", true, true, "exo:fr2ar", false, true, true], "tableau : la cible suit l'écran, et le modèle ne donne pas la réponse");
 assert.deepStrictEqual(r.formesFautes, [], "sens d'écriture des formes de position : tracé absent, hors du tableau, ou nombre de points incorrect");
 assert.deepStrictEqual(r.lettresFautes, [], "sens d'écriture : tracé absent, hors du tableau, ou nombre de points de la lettre incorrect");
@@ -518,6 +583,7 @@ assert.deepStrictEqual(r.reprise4, { carte: true, taches: true, compteurs: true,
   "Reprise : une leçon quittée en cours de route repart de la carte suivante, avec ses réponses, puis disparaît une fois finie ; le parcours propose « Reprendre » en haut");
 assert.deepStrictEqual(r.refaire, { bouton: true, fiches: true, titre: true, calendrier: true }, "Refaire une leçon : fiches, et calendrier inchangé si tout est juste");
 assert.deepStrictEqual(r.bidi, { liste: true, colle: true, deux: true, balise: true, francais: true }, "Grammaire : arabe brut dans les phrases françaises (liste à la ligne, mots isolés)");
+assert.deepStrictEqual(r.sons, { trois: true, grises: true, pasEnregistrer: true, contributeur: true, connus: true, sansSigneDansLeTexte: true }, "Sons du tanwīn dans la définition");
 assert.ok(r.partage && r.compte, "sans réseau, l'application fonctionne sans le partage");
 assert.strictEqual(r.doublons, 0, "deux éléments portent le même identifiant");
 assert.deepStrictEqual(r.incomplets, [], "mots incomplets (id, ar, tr, fr, l obligatoires)");

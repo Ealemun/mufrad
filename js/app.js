@@ -50,7 +50,8 @@ function blankState() {
     mic: "",         // micro choisi pour enregistrer (vide = celui par défaut)
     fold: {},        // unités pliées ou dépliées à la main dans le parcours : numéro -> true si pliée
     mesure: true,    // statistiques anonymes d'utilisation (refusables dans les réglages)
-    reprise: {},     // leçons quittées en cours de route : numéro -> où l'on s'était arrêté (voir gardeSeance)
+    reprise: {},
+    ambiance: "sable", // ambiance des séances : couleurs de la découverte et de l'exercice (voir AMBIANCES)     // leçons quittées en cours de route : numéro -> où l'on s'était arrêté (voir gardeSeance)
     offset: 0        // décalage de test, en jours
   };
 }
@@ -496,11 +497,15 @@ const AR = (txt, cls) => `<span class="ar ${cls || ""}" lang="ar" dir="rtl">${es
 const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
 const ICON_FLAME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5.5c0-1.8.8-3.2 1.8-4.3.3 1.6 1 2.5 2 3C10.300 8.500 10.800 5 12 2z"/><path d="M6 20.500h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const speakBtn = (id, label) => {
-  if (!canSpeak(id)) return "";
+// Bouton « Écrire » : ouvre le tableau d'écriture, comme le ✎ de l'en-tête, mais au milieu de la carte où on le voit
+const writeBtn = () => `<button class="speak" data-act="t-open">✎ Écrire</button>`;
+// Bouton « Écouter » (et changement de voix). Avec ecrire = vrai, le bouton « Écrire » se place à côté, même sans audio.
+const speakBtn = (id, label, ecrire) => {
+  const w = ecrire ? writeBtn() : "";
+  if (!id || !canSpeak(id)) return w ? `<span class="listen">${w}</span>` : "";   // sans id : bouton « Écrire » seul
   const n = voicesFor(id).length;
   return `<span class="listen"><button class="speak" data-act="speak" data-id="${id}">${ICON_SPEAK}${label || "Écouter"}</button>` +
-    (n > 1 ? `<button class="mini txt" data-act="voice-next" data-id="${id}" aria-label="Écouter une autre voix">↻ ${voiceIndex(id) + 1}/${n}</button>` : "") + `</span>`;
+    (n > 1 ? `<button class="mini txt" data-act="voice-next" data-id="${id}" aria-label="Écouter une autre voix">↻ ${voiceIndex(id) + 1}/${n}</button>` : "") + w + `</span>`;
 };
 const translit = it => S.translit && it.tr ? `<span class="tr">${esc(it.tr)}</span>` : "";
 // Libellé d'une leçon pour l'affichage, titre isolé du reste de la ligne (sens d'écriture)
@@ -511,12 +516,66 @@ function route() { return (location.hash || "#accueil").slice(1); }
 let sheet = null; // panneau ouvert sur le parcours : numéro de leçon, ou "choix" pour « Réviser au choix »
 
 const TABS = [["accueil", "Parcours"], ["mots", "Glossaire"], ["grammaire", "Grammaire"], ["voix", "Voix"], ["reglages", "Réglages"]];
+// Position de défilement quand on change d'écran. La zone centrale ($view) défile ; on remplace son contenu sans la recréer,
+// donc sans ce réglage on restait plus bas en ouvrant une leçon ou en passant à la carte suivante.
+// Un écran est repéré par une clé : onglet, carte d'une séance, ou étape d'une leçon de grammaire. Même clé : on ne bouge pas
+// (réponse vérifiée, panneau ouvert…). Nouvelle clé : retour en haut, sauf pour les listes du glossaire et de la grammaire,
+// où l'on retrouve l'endroit où l'on était en revenant d'une leçon.
+let ecranCle = null;
+const ecranPos = {};   // clé d'une liste -> position de défilement quand on l'a quittée
+function cleEcran(r, inSess) {
+  if (typeof gs !== "undefined" && gs && r === "grammaire") return "g:" + gs.title + ":" + (gs.over ? "fin" : gs.i);
+  if (inSess) return "s:" + sess.title + ":" + (sess.over ? "fin" : sess.i);
+  return r;
+}
+function placeEcran(cle, avant) {
+  if (cle === ecranCle) return;
+  if (ecranCle) ecranPos[ecranCle] = avant;   // position de l'écran qu'on quitte, lue avant de le redessiner
+  ecranCle = cle;
+  const pos = cle === "grammaire" || cle === "mots" ? ecranPos[cle] || 0 : 0;
+  $view.scrollTop = pos;
+  // Sur téléphone, une liste lancée du doigt continue de glisser après l'appui (inertie) et emportait le nouvel écran
+  // vers le bas. On bloque le défilement un court instant (ce qui arrête l'élan), puis on le rend et on replace l'écran.
+  // Un délai fixe plutôt que « l'image suivante » : celle-ci peut ne jamais venir, et l'écran resterait bloqué.
+  if ($view.style) {
+    $view.style.overflowY = "hidden";
+    setTimeout(() => { $view.style.overflowY = ""; if (ecranCle === cle) $view.scrollTop = pos; }, 60);   // pas si on a déjà changé d'écran
+  }
+}
+
+// Phase de l'écran pendant une séance : « decouverte » (on lit et on écoute pour retenir, rien à répondre)
+// ou « exercice » (on répond). L'attribut data-phase de la zone centrale permet au style de changer tout l'écran,
+// et un bandeau dit en clair où l'on en est. Le bandeau ne s'anime que quand la phase change, pas à chaque appui.
+const PHASE = {
+  decouverte: `<span class="phase-signe" aria-hidden="true">★</span><b>Je découvre</b><span>Lis et écoute, rien à répondre</span>`,
+  exercice: `<span class="phase-signe" aria-hidden="true">✎</span><b>Je m'exerce</b><span>À toi de répondre</span>`,
+};
+// Ambiances au choix dans les réglages : [clé, nom, puis les fonds découverte et exercice en thème clair et sombre,
+// pour les pastilles d'aperçu]. Les couleurs complètes de chaque ambiance sont dans css/app.css (« Ambiances »).
+const AMBIANCES = [
+  ["sable", "Sable et nuit", "#efe1c4", "#2b2219", "#e1e9f5", "#081a33"],
+  ["dore", "Cahier doré", "#e5d0a3", "#52493f", "#f3eee2", "#0b1230"],
+  ["jour", "Jour et nuit", "#f3eee2", "#f3eee2", "#0b1230", "#0b1230"],
+  ["olivier", "Olivier et ardoise", "#e6ead6", "#1f2618", "#e4e7ee", "#151a22"],
+  ["brique", "Brique et lagon", "#f3dfd4", "#2e1a14", "#dcefee", "#0a2428"],
+  ["aucune", "Sans ambiance", "#f3eee2", "#0b1230", "#f3eee2", "#0b1230"],
+];
+let phaseAvant = "";
+function posePhase(p) {
+  if ($view.dataset) { $view.dataset.phase = p; $view.dataset.ambiance = S.ambiance || "sable"; }
+  if (p) $view.innerHTML = `<div class="phase${p !== phaseAvant ? " neuf" : ""}" data-phase="${p}" role="note">${PHASE[p]}</div>` + $view.innerHTML;
+  phaseAvant = p;
+}
+
 function render() {
   const r = route(), inSess = sess && r === "accueil";
-  if (gramRender(r)) return;   // une leçon de grammaire en cours dessine elle-même tout l'écran (js/grammaire.js)
+  const cle = cleEcran(r, inSess), avant = $view.scrollTop || 0;   // défilement de l'écran affiché, avant qu'on le remplace
+  if (gramRender(r)) return placeEcran(cle, avant);   // une leçon de grammaire en cours dessine elle-même tout l'écran (js/grammaire.js)
   if (inSess) {
     $top.innerHTML = sess.over ? "" : sessHead();
     $view.innerHTML = sess.over ? viewSummary() : viewTask();
+    posePhase(sess.over ? "" : snapshot().task.kind === "intro" ? "decouverte" : "exercice");
+    placeEcran(cle, avant);
     $foot.innerHTML = sessFoot();
   } else {
     const known = ITEMS.filter(isKnown).length;
@@ -526,6 +585,8 @@ function render() {
     $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : viewHome();
     const sh2 = document.querySelector ? document.querySelector(".sheet") : null;
     if (sh2 && shTop) sh2.scrollTop = shTop;   // même panneau ouvert : on reste là où on était
+    posePhase("");   // hors séance : ni découverte ni exercice
+    placeEcran(cle, avant);   // avant le recentrage du parcours sur la leçon en cours, qui passe après
     if (r === "voix" || r === "enregistrer") pending.forEach(drawWave); // les pistes se dessinent une fois les éléments en place
     if (wantScroll && !sheet && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance") {
       wantScroll = false;
@@ -675,27 +736,34 @@ function sessFoot() {
 function viewIntro(it) {
   const body = it.type === "letter"
     ? `${AR(it.ar, "glyph")}<p class="fr">${esc(it.name)}</p><p>${esc(it.desc)}</p>
+       ${makhrajHtml(it)}
        <div class="formes">${Object.entries({ "Seule": "isolee", "Début": "debut", "Milieu": "milieu", "Fin": "fin" }).map(([nom, k]) => `<div>${AR(formsOf(it)[k])}<span>${nom}</span></div>`).join("")}</div>
        ${it.join ? "" : `<p class="muted">Cette lettre ne s'attache jamais à la suivante.</p>`}
        <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`
     : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}`;
   // Quand on refait une leçon, la fiche n'annonce pas une nouveauté : c'est un rappel
   const titre = sess && sess.redo ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");
-  return `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}</p>
-    <section class="card fiche">${body}${speakBtn(it.id)}</section>`;
+  // Une vraie nouveauté : invitation à l'écrire dans la ligne du titre (une fiche de lettre remplit presque l'écran :
+  // ailleurs, l'invitation ou le bouton « Écouter » passerait sous « Continuer »). Une fiche de rappel : bouton « Écrire »
+  // à côté de « Écouter ».
+  const nouveau = !(sess && sess.redo);
+  const tete = `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}${nouveau ? `<span class="invite-txt">L'écrire au doigt aide à retenir.</span>` : ""}</p>`;
+  return `${nouveau ? `<div class="invite-ecrire">${tete}${writeBtn()}</div>` : tete}
+    <section class="card fiche">${body}${speakBtn(it.id, null, !nouveau)}</section>`;
 }
 
 // Question à quatre choix : on sélectionne, puis on vérifie
 function viewQuestion(task, c, ro) {
   const it = BY_ID[task.id], ex = task.ex;
   let prompt, optLabel, optCls = "", two = false, ask;
-  if (ex === "ar2fr")  { ask = "Que signifie ce mot ?";             prompt = AR(it.ar) + translit(it) + speakBtn(it.id);  optLabel = o => esc(o.fr); }
-  if (ex === "fr2ar")  { ask = "Comment le dit-on en arabe ?";      prompt = `<span class="fr">${esc(it.fr)}</span>`;   optLabel = o => esc(o.ar); optCls = "ar"; }
-  if (ex === "listen") { ask = "Qu'entendez-vous ?";                prompt = speakBtn(it.id, "Écouter");                optLabel = o => esc(o.ar); optCls = "ar"; }
+  // Chaque question propose « Écrire » dans la consigne (speakBtn(…, true)) ; le tableau ne montre le modèle que s'il ne donne pas la réponse
+  if (ex === "ar2fr")  { ask = "Que signifie ce mot ?";             prompt = AR(it.ar) + translit(it) + speakBtn(it.id, null, true);  optLabel = o => esc(o.fr); }
+  if (ex === "fr2ar")  { ask = "Comment le dit-on en arabe ?";      prompt = `<span class="fr">${esc(it.fr)}</span>` + speakBtn(null, null, true); optLabel = o => esc(o.ar); optCls = "ar"; }
+  if (ex === "listen") { ask = "Qu'entendez-vous ?";                prompt = speakBtn(it.id, "Écouter", true); optLabel = o => esc(o.ar); optCls = "ar"; }
   if (ex === "listen" && it.type === "letter") { optCls = "ar glyph"; two = true; }
-  if (ex === "f2l")    { ask = "Quelle lettre reconnaissez-vous ?"; prompt = AR(c.form, "glyph");                       optLabel = o => esc(o.ar); optCls = "ar glyph"; two = true; }
-  if (ex === "l2n")    { ask = "Quelle est cette lettre ?";         prompt = AR(it.ar, "glyph") + speakBtn(it.id);       optLabel = o => `<b>${esc(o.name)}</b> · ${esc(o.s)}`; two = true; }
-  if (ex === "n2l")    { ask = "Quelle lettre s'appelle ainsi ?";   prompt = `<span class="fr">${esc(it.name)} · ${esc(it.s)}</span>`; optLabel = o => esc(o.ar); optCls = "ar glyph"; two = true; }
+  if (ex === "f2l")    { ask = "Quelle lettre reconnaissez-vous ?"; prompt = AR(c.form, "glyph") + speakBtn(null, null, true); optLabel = o => esc(o.ar); optCls = "ar glyph"; two = true; }
+  if (ex === "l2n")    { ask = "Quelle est cette lettre ?";         prompt = AR(it.ar, "glyph") + speakBtn(it.id, null, true); optLabel = o => `<b>${esc(o.name)}</b> · ${esc(o.s)}`; two = true; }
+  if (ex === "n2l")    { ask = "Quelle lettre s'appelle ainsi ?";   prompt = `<span class="fr">${esc(it.name)} · ${esc(it.s)}</span>` + speakBtn(null, null, true); optLabel = o => esc(o.ar); optCls = "ar glyph"; two = true; }
   const opts = c.opts.map((o, k) => {
     let cls = "opt " + optCls;
     if (c.checked && o.id === it.id) cls += " right";
@@ -975,9 +1043,9 @@ function waitingVoices() {
   return UNITS.flatMap(u => u.lessons.map(x => x[0])).filter(l => lessonStats(l).seen > 0)
     .flatMap(l => itemsOf(l)).filter(it => voiceState(it.id) === "aucun").map(it => it.id);
 }
-function startGuide(ids) {
+function startGuide(ids, retour) {
   if (!ids.length) return;
-  guide = { ids, i: 0, faits: 0 };
+  guide = { ids, i: 0, faits: 0, retour: retour || "#voix" };   // retour : où l'on revient en quittant ou à la fin
   if (route() === "enregistrer") render(); else location.hash = "#enregistrer";
 }
 // Garde l'enregistrement en attente de ce mot seulement (les autres attentes de l'onglet Voix ne bougent pas)
@@ -989,13 +1057,14 @@ function keepOne(id) {
   return n;
 }
 function viewGuide() {
-  const quitter = `<a class="icon" href="#voix" aria-label="Quitter">✕</a>`;
+  const retour = (guide && guide.retour) || "#voix";
+  const quitter = `<a class="icon" href="${retour}" aria-label="Quitter">✕</a>`;
   if (!guide || guide.i >= guide.ids.length) {
     const n = guide ? guide.faits : 0;
     return `<section class="card guide"><div class="row between">${quitter}</div>
         <div class="gfin">${n ? "✓" : ""}</div><h2>${n ? plural(n, "mot enregistré") : "Rien à enregistrer"}</h2>
         ${n && !(sb && me && hasConsent) ? `<p class="muted">Ils restent sur cet appareil. Pour les partager, connectez-vous et signez l'accord (roue dentée de l'onglet Voix).</p>` : ""}
-        <a class="btn" href="#voix">Terminer</a></section>`;
+        <a class="btn" href="${retour}">Terminer</a></section>`;
   }
   const id = guide.ids[guide.i], it = BY_ID[id], p = pending.find(x => x.id === id), on = rec && rec.id === id;
   const pct = 100 * guide.i / guide.ids.length, modele = voicesFor(id).length;
@@ -1129,6 +1198,10 @@ function viewSettings() {
       <p class="muted">Fixe le nombre maximal d'éléments dans la révision du jour (${GOALS[S.goal]}).</p></section>
     <section class="panel"><h3>Affichage</h3>
       <div class="seg"><button data-act="translit" data-on="1" aria-pressed="${S.translit}">Avec translittération</button><button data-act="translit" data-on="0" aria-pressed="${!S.translit}">Arabe seul</button></div></section>
+    <section class="panel"><h3>Ambiance des séances</h3>
+      <p class="muted">Couleurs de l'écran quand on découvre (on lit et on écoute) et quand on s'exerce (on répond).</p>
+      <div class="ambiances">${AMBIANCES.map(([k, nom, dc, ds, ec, es]) => `<button data-act="ambiance" data-a="${k}" aria-pressed="${(S.ambiance || "sable") === k}">
+        <span class="amb-apercu" aria-hidden="true"><span style="background:light-dark(${dc},${ds})"></span><span style="background:light-dark(${ec},${es})"></span></span>${nom}</button>`).join("")}</div></section>
     <section class="panel"><h3>Bruitages</h3>
       <div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div></section>
     <section class="panel"><h3>Sauvegarde</h3>
@@ -1255,7 +1328,7 @@ async function loadVoices() {
     Object.values(SHARED).forEach(l => l.sort((a, b) => READERS.indexOf(a.auteur) - READERS.indexOf(b.auteur)));
     recos = isContributor() ? voixRows.filter(v => v.etat === "recommande") : [];
     await loadNames();
-    ITEMS.forEach(it => refreshAudio(it.id));
+    Object.keys(BY_ID).forEach(refreshAudio);
     refresh();
   } catch (e) {}
 }
@@ -1607,7 +1680,7 @@ async function loadContent() {
     applyContent(corrRows, motRows);
     const pub = r => r.etat === "publie";
     try { localStorage.setItem(CONTENT_KEY, JSON.stringify({ corrs: corrRows.filter(pub), mots: motRows.filter(pub) })); } catch (e) {}
-    ITEMS.forEach(it => refreshAudio(it.id));
+    Object.keys(BY_ID).forEach(refreshAudio);
     refresh();
   } catch (e) {}
 }
@@ -1968,7 +2041,7 @@ document.addEventListener("click", e => {
     case "reader-toggle": {                                                // choisir les lecteurs qu'on veut entendre
       const a = el.dataset.a; S.readers = S.readers || [];
       S.readers = S.readers.includes(a) ? S.readers.filter(x => x !== a) : [...S.readers, a];
-      saveState(); ITEMS.forEach(it => refreshAudio(it.id)); break;
+      saveState(); Object.keys(BY_ID).forEach(refreshAudio); break;
     }
     case "setname": { const f = document.getElementById("sb-nom"); setName(f ? f.value.trim() : ""); return; }
     case "rec": toggleRecord(el.dataset.id); return;                       // démarre ou arrête le micro
@@ -2017,6 +2090,7 @@ document.addEventListener("click", e => {
     // Réglages
     case "mesure": choisirMesure(el.dataset.on === "1"); break;
     case "traces": S.traces = el.dataset.on === "1"; saveState(); break;   // tableau d'écriture : garder ou non ce qu'on y écrit
+    case "ambiance": S.ambiance = el.dataset.a; saveState(); break;   // ambiance des séances (réglages)
     case "sfx": S.sfx = el.dataset.on === "1"; saveState(); if (S.sfx) sfx("ok"); break;
     case "goal": S.goal = Number(el.dataset.g); saveState(); break;
     case "translit": S.translit = el.dataset.on === "1"; saveState(); break;
