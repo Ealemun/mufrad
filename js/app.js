@@ -497,8 +497,6 @@ const AR = (txt, cls) => `<span class="ar ${cls || ""}" lang="ar" dir="rtl">${es
 const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
 const ICON_FLAME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5.5c0-1.8.8-3.2 1.8-4.3.3 1.6 1 2.5 2 3C10.300 8.500 10.800 5 12 2z"/><path d="M6 20.500h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-// Bouton « Écrire » : ouvre le tableau d'écriture, comme le « ✎ Écrire » de l'en-tête (fiche d'une nouveauté seulement)
-const writeBtn = () => `<button class="speak" data-act="t-open">✎ Écrire</button>`;
 const speakBtn = (id, label) => {
   if (!canSpeak(id)) return "";
   const n = voicesFor(id).length;
@@ -695,9 +693,11 @@ function viewSheet(l) {
 function sessHead() {
   const ro = sess.peek !== null, canBack = ro ? sess.peek > 0 : sess.hist.length > 0;
   const pct = sess.kind === "drill" ? 100 * Object.values(sess.st).filter(x => x.need <= 0).length / sess.n : 100 * sess.i / sess.tasks.length;
+  // Le bouton du tableau est en haut pendant les exercices ; sur une fiche (découverte ou rappel), il est en bas, au-dessus de « Continuer »
+  const fiche = snapshot().task.kind === "intro";
   return `<div class="sess-head"><button class="icon" data-act="quit" aria-label="Quitter la séance">✕</button>
     <button class="icon" data-act="back" aria-label="Carte précédente" ${canBack ? "" : "disabled"}>‹</button>
-    <button class="ecrire-haut ${S.crayonVu ? "" : "pulse"}" data-act="t-open" aria-label="Ouvrir le tableau pour écrire">✎ Écrire</button>
+    ${fiche ? "" : `<button class="ecrire-haut ${S.crayonVu ? "" : "pulse"}" data-act="t-open" aria-label="Ouvrir le tableau pour écrire">✎ Écrire</button>`}
     <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div></div>`;
 }
 // Carte affichée : la carte en cours, ou une carte déjà faite quand on est revenu en arrière
@@ -727,7 +727,9 @@ function sessFoot() {
   else if (task.kind === "match") button = `<button class="btn" data-act="next" ${cur.left.every(id => cur.done[id]) ? "" : "disabled"}>Continuer</button>`;
   else if (cur.checked) button = `<button class="btn ${tone === "ok" ? "good" : "bad"}" data-act="next">Continuer</button>`;
   else button = `<button class="btn" data-act="check" ${cur.picked === null ? "disabled" : ""}>Vérifier</button>`;
-  return `<div class="act ${tone}">${verdict}${button}</div>`;
+  // Fiche (découverte ou rappel) : rien à répondre, le bouton du tableau se place au-dessus de « Continuer »
+  const ecrire = task.kind === "intro" ? `<button class="btn ghost ecrire-bas ${S.crayonVu ? "" : "pulse"}" data-act="t-open">✎ Écrire au tableau</button>` : "";
+  return `<div class="act ${tone}">${verdict}${ecrire}${button}</div>`;
 }
 
 // Fiche de présentation d'un élément nouveau
@@ -741,11 +743,7 @@ function viewIntro(it) {
     : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}`;
   // Quand on refait une leçon, la fiche n'annonce pas une nouveauté : c'est un rappel
   const titre = sess && sess.redo ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");
-  // Une vraie nouveauté : invitation à l'écrire dans la ligne du titre (une fiche de lettre remplit presque l'écran :
-  // ailleurs, l'invitation ou le bouton « Écouter » passerait sous « Continuer »). Ailleurs, seul le « ✎ Écrire » de l'en-tête.
-  const nouveau = !(sess && sess.redo);
-  const tete = `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}${nouveau ? `<span class="invite-txt">L'écrire au doigt aide à retenir.</span>` : ""}</p>`;
-  return `${nouveau ? `<div class="invite-ecrire">${tete}${writeBtn()}</div>` : tete}
+  return `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}</p>
     <section class="card fiche">${body}${speakBtn(it.id)}</section>`;
 }
 
