@@ -15,11 +15,14 @@
 .tb-foot { display: flex; gap: 10px; width: 100%; max-width: 520px; }
 .tb-foot .btn { flex: 1; }
 
-/* Le crayon clignote tant qu'on ne l'a jamais touché, pour qu'on remarque qu'il existe */
-.icon.pulse { color: var(--gold-ink); border-radius: 50%; animation: tb-pulse 1.4s ease-in-out infinite; }
-@keyframes tb-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 181, 92, .7); transform: scale(1); } 50% { box-shadow: 0 0 0 10px rgba(220, 181, 92, 0); transform: scale(1.18); } }
+/* « ✎ Écrire » dans l'en-tête des séances : un petit bouton avec son mot, plus visible qu'une icône seule */
+.ecrire-haut { flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 16%, transparent);
+  color: var(--gold-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+/* Le bouton clignote tant qu'on ne l'a jamais touché, pour qu'on remarque qu'il existe */
+.ecrire-haut.pulse { animation: tb-pulse 1.4s ease-in-out infinite; }
+@keyframes tb-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 181, 92, .7); transform: scale(1); } 50% { box-shadow: 0 0 0 10px rgba(220, 181, 92, 0); transform: scale(1.08); } }
 /* Pour qui a demandé moins d'animations : un anneau fixe à la place du clignotement */
-@media (prefers-reduced-motion: reduce) { .icon.pulse { animation: none; box-shadow: 0 0 0 3px var(--gold); } }
+@media (prefers-reduced-motion: reduce) { .ecrire-haut.pulse { animation: none; box-shadow: 0 0 0 3px var(--gold); } }
 
 /* Grand écran : deux colonnes. À gauche le rappel de la séance, à la largeur d'un téléphone ; à droite le tableau, plus grand. */
 @media (min-width: 900px) {
@@ -29,3 +32,6 @@
   .tb-rappel-in { zoom: .7; }
   .tb-stage, .tb-tools, .tb-msg, .tb-foot { grid-column: 2; }
 }
+
+/* Toucher le rappel (au-dessus du tableau) ferme le tableau */
+.tb-rappel { cursor: pointer; }

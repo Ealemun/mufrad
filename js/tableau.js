@@ -83,7 +83,7 @@ async function tbLoadRefs() {
 function tableauOpen() {
   if (tbl) return;
   // Premier appui sur le crayon : il cesse de clignoter, ici et sur les prochains écrans
-  if (!S.crayonVu) { S.crayonVu = true; saveState(); document.querySelectorAll(".icon.pulse").forEach(b => b.classList.remove("pulse")); }
+  if (!S.crayonVu) { S.crayonVu = true; saveState(); document.querySelectorAll('[data-act="t-open"].pulse').forEach(b => b.classList.remove("pulse")); }
   const ctx = tbContext(), root = document.createElement("div");
   root.className = "tb"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Tableau d'écriture");
   root.innerHTML = `<div class="tb-bar"><button class="icon" data-tb="close" aria-label="Fermer le tableau">✕</button><b>Tableau</b></div>
@@ -106,6 +106,9 @@ function tableauOpen() {
   tbl.ink.addEventListener("pointerdown", tbDown); tbl.ink.addEventListener("pointermove", tbMove);
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => tbl.ink.addEventListener(ev, tbUp));
   window.addEventListener("resize", tbResize);
+  // Bouton « retour » du téléphone (ou du navigateur) : il ferme le tableau au lieu de quitter l'écran. On ajoute pour cela
+  // une étape à l'historique, sans changer l'adresse ; le retour la consomme et déclenche « popstate ».
+  history.pushState({ tableau: true }, ""); window.addEventListener("popstate", tbRetour);
   tbResize(); tbChrome(); tbLoadRefs(); tbFlush();
   // La lettre est mesurée dans sa police : on redessine une fois la police réellement chargée
   // Sur une lettre, le sens d'écriture se joue de lui-même à l'ouverture.
@@ -116,8 +119,18 @@ function tableauOpen() {
 function tableauClose() {
   if (!tbl) return;
   cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); window.removeEventListener("resize", tbResize);
+  window.removeEventListener("popstate", tbRetour);
+  const parRetour = tbl.parRetour;
   tbl.root.remove(); tbl = null;
+  // Fermé autrement que par le retour : on retire l'étape ajoutée à l'ouverture, pour qu'un retour plus tard quitte bien l'écran
+  if (!parRetour && history.state && history.state.tableau) history.back();
 }
+// Quitter sans « Terminé » (croix, appui au-dessus du tableau, retour du téléphone) : le tracé est gardé comme avec « Terminé ».
+// Les statistiques comptent ces sorties avec la croix ; « par » précise laquelle.
+function tbQuitter(par) {
+  tbNoterFin("croix", par); tbKeep(false); tbRemember(); tableauClose();
+}
+function tbRetour() { if (tbl) { tbl.parRetour = true; tbQuitter("retour"); } }
 // Taille : toute la largeur disponible, proportions fixes ; les deux calques (guide et encre) ont la netteté de l'écran
 function tbResize() {
   const stage = tbl.root.querySelector(".tb-stage"), large = window.innerWidth >= 900, d = window.devicePixelRatio || 1;
@@ -534,15 +547,20 @@ function tbRemember() {
 }
 // Statistiques : comment le tableau a été quitté (Terminé, croix, recommencer), combien de traits, en combien de temps,
 // au doigt, au stylet ou à la souris, avec ou sans le modèle affiché. Les traits eux-mêmes ne partent pas ici.
-function tbNoterFin(issue) {
+function tbNoterFin(issue, par) {
   if (typeof noter !== "function") return;
-  noter("tableau_fin", tbl.ctx.contexte, { issue, traits: tbl.traits.length, ms: Math.min(Date.now() - tbl.ouvert, 3600000),
+  noter("tableau_fin", tbl.ctx.contexte, { issue, par: par || null, traits: tbl.traits.length, ms: Math.min(Date.now() - tbl.ouvert, 3600000),
     pointage: tbl.appareil || null, modele: Boolean(tbl.modele), lettre: Boolean(tbl.ctx.lettre) });
 }
 function tbClick(e) {
-  const el = e.target.closest("[data-tb]"); if (!el || !tbl) return;
+  if (!tbl) return;
+  const el = e.target.closest("[data-tb]");
+  // Appui au-dessus du tableau (sur le rappel de l'écran ou sur la barre du haut, hors boutons) : on ferme
+  if (!el && (e.target.closest(".tb-rappel") || e.target.classList.contains("tb-bar") || e.target === tbl.root && e.clientY < tbl.ink.getBoundingClientRect().top)) { tbQuitter("dehors"); return; }
+  if (!el) return;
   switch (el.dataset.tb) {
-    case "close": case "done": tbNoterFin(el.dataset.tb === "done" ? "termine" : "croix"); tbKeep(false); tbRemember(); tableauClose(); return;   // la croix garde le tracé comme « Terminé »
+    case "close": tbQuitter("croix"); return;   // la croix garde le tracé comme « Terminé »
+    case "done": tbNoterFin("termine"); tbKeep(false); tbRemember(); tableauClose(); return;
     case "again": tbNoterFin("recommencer"); tbKeep(false); tbl.traits = []; tbl.envoye = 0; tbl.t0 = 0; tbRemember(); tbDrawInk(); tbMsg(""); break;
     case "undo": tbl.traits.pop(); tbDrawInk(); break;
     case "modele": tbl.modele = !tbl.modele; cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); tbDrawGuide(); break;
