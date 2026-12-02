@@ -240,6 +240,16 @@ function resumeLearn(l) {
   showTask();
 }
 
+// Revoir des fiches : seulement les fiches, sans question. Rien n'est noté : la progression et le calendrier ne bougent pas.
+// Le panneau d'où l'on vient (leçon ou alphabet) reste ouvert dessous : on y revient en quittant ou à la dernière fiche.
+function startFiches(items, title) {
+  if (!items.length) return;
+  sess = blankSession("fiches", title);
+  items.forEach(it => sess.tasks.push({ kind: "intro", id: it.id }));
+  sess.n = items.length;
+  showTask();
+}
+
 // Réviser : on enchaîne les questions sur les éléments choisis jusqu'à tout maîtriser.
 // Un élément est maîtrisé après deux bonnes réponses de suite, une dans chaque sens ; une erreur remet son compteur à zéro.
 function startDrill(items, title) {
@@ -343,6 +353,8 @@ function finalize(task, st, ms) {
 
 // Une séance terminée avec au moins une réponse fait compter le jour dans la série.
 function finishSession() {
+  // Revue de fiches : pas de bilan (aucune réponse), retour direct au panneau d'où l'on vient
+  if (sess.kind === "fiches") { noter("seance_fin", sess.kind, sessStats()); sess = null; render(); return; }
   if (sess.kind === "learn" && S.reprise) delete S.reprise[sess.l];   // leçon menée au bout : plus rien à reprendre
   if (sess.answers > 0) dayRec(today()).done = true;
   saveState();
@@ -509,7 +521,7 @@ const lessonHtml = l => esc(isAlpha(l) ? "Alphabet " + (l - 100) : "Leçon " + l
 const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
 
 function route() { return (location.hash || "#accueil").slice(1); }
-let sheet = null; // panneau ouvert sur le parcours : numéro de leçon, ou "choix" pour « Réviser au choix »
+let sheet = null; // panneau ouvert sur le parcours : numéro de leçon, "choix" pour « Réviser au choix », "alphabet" pour les 28 lettres
 
 const TABS = [["accueil", "Parcours"], ["mots", "Glossaire"], ["grammaire", "Grammaire"], ["voix", "Voix"], ["reglages", "Réglages"]];
 // Position de défilement quand on change d'écran. La zone centrale ($view) défile ; on remplace son contenu sans la recréer,
@@ -659,7 +671,9 @@ function viewHome() {
     const skip = us === its.length ? "" : askKnown === u.n
       ? `<div class="row center"><button class="btn small" data-act="known-unit-yes" data-u="${u.n}">Oui, tout passer en révision</button><button class="btn small ghost" data-act="known-no">Annuler</button></div>`
       : `<button class="linkbtn" data-act="known-unit" data-u="${u.n}">Je connais déjà ${u.n === 0 ? "l'alphabet" : "cette unité"}</button>`;
-    return banner + `<div class="path">${stops}${skip}</div>`;
+    // Unité de l'alphabet : accès au tableau des 28 lettres, pour revoir une fiche sans faire d'exercice
+    const alpha = u.n === 0 && us ? `<button class="linkbtn" data-act="alphabet-open">📖 Voir l'alphabet et revoir une lettre</button>` : "";
+    return banner + `<div class="path">${stops}${alpha}${skip}</div>`;
   }).join("");
   const anyOpen = UNITS.some(u => isOpen(u, next));
   return `<section class="card"><h3>Ce que je connais</h3>
@@ -669,7 +683,26 @@ function viewHome() {
       ${gramDue().length ? `<a class="btn ghost" href="#grammaire">Grammaire : ${plural(gramDue().length, "carte")} à revoir</a>` : ""}</section>
     ${voixCarte()}
     <div class="row between"><h3>Parcours</h3><button class="linkbtn" data-act="${anyOpen ? "fold-all" : "unfold-all"}">${anyOpen ? "Tout replier" : "Tout déplier"}</button></div>
-    ${path}${sheet === "choix" ? viewPick() : sheet ? viewSheet(sheet) : ""}`;
+    ${path}${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}`;
+}
+
+// Panneau « L'alphabet » : les 28 lettres dans l'ordre de l'alphabet. Une lettre déjà vue ouvre sa fiche, puis les suivantes ;
+// une lettre pas encore vue est estompée et ne s'ouvre pas (sa fiche viendra avec la leçon de découverte).
+const ORDRE_ALPHABET = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
+function lettresAlphabet() {
+  const rang = it => { const k = ORDRE_ALPHABET.indexOf(it.ar); return k < 0 ? 99 : k; };
+  return ITEMS.filter(it => it.type === "letter" && it.u === 0).sort((a, b) => rang(a) - rang(b));
+}
+function viewAlphabet() {
+  const cases = lettresAlphabet().map(it => {
+    const vu = isSeen(it);
+    return `<button class="alpha-case ${vu ? "" : "pas-vue"}" ${vu ? `data-act="fiches-a" data-id="${it.id}"` : "disabled"} aria-label="${esc(it.name)}${vu ? "" : " : pas encore vue"}">${AR(it.ar)}<span>${esc(it.name)}</span></button>`;
+  }).join("");
+  return `<button class="scrim" data-act="sheet-close" aria-label="Fermer"></button>
+    <div class="sheet tall" role="dialog" aria-label="L'alphabet">
+      <div class="row between"><h2>L'alphabet</h2><button class="icon" data-act="sheet-close" aria-label="Fermer">✕</button></div>
+      <p class="muted">Touchez une lettre pour revoir sa fiche. Les lettres pas encore vues sont estompées.</p>
+      <div class="alpha-grille">${cases}</div></div>`;
 }
 
 // Panneau d'une leçon : où j'en suis, et les actions possibles
@@ -680,6 +713,7 @@ function viewSheet(l) {
   return `<button class="scrim" data-act="sheet-close" aria-label="Fermer"></button>
     <div class="sheet" role="dialog" aria-label="${esc(lessonLabel(l))}">
       <h3>${isAlpha(l) ? "Alphabet " + (l - 100) : "Leçon " + l}</h3><h2><bdi>${esc(LESSON_TITLE[l])}</bdi></h2>
+      ${s.seen ? `<button class="linkbtn fiches-lien" data-act="fiches-l" data-l="${l}">📖 Revoir les fiches ${s.its[0].type === "letter" ? "de ces lettres" : "de ces mots"} (${s.seen})</button>` : ""}
       <div class="tiles"><div><b>${s.known}</b>acquis</div><div><b>${s.seen - s.known}</b>en cours</div><div><b>${unseen}</b>à découvrir</div></div>
       ${r ? `<button class="btn" data-act="resume" data-l="${l}">Reprendre où je m'étais arrêté (${Math.min(r.i + 1, r.tasks.length)} / ${r.tasks.length})</button>` : ""}
       ${unseen ? `<button class="btn ${r ? "ghost" : ""}" data-act="learn" data-l="${l}">Apprendre ${plural(chunk, "nouveauté")}</button>` : ""}
@@ -741,8 +775,8 @@ function viewIntro(it) {
        ${it.join ? "" : `<p class="muted">Cette lettre ne s'attache jamais à la suivante.</p>`}
        <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`
     : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}`;
-  // Quand on refait une leçon, la fiche n'annonce pas une nouveauté : c'est un rappel
-  const titre = sess && sess.redo ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");
+  // Quand on refait une leçon ou qu'on revoit ses fiches, la fiche n'annonce pas une nouveauté : c'est un rappel
+  const titre = sess && (sess.redo || sess.kind === "fiches") ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");
   return `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}</p>
     <section class="card fiche">${body}${speakBtn(it.id)}</section>`;
 }
@@ -1939,6 +1973,10 @@ document.addEventListener("click", e => {
     // Parcours
     case "node": sheet = Number(el.dataset.l); break;
     case "pick-open": sheet = "choix"; break;                // panneau « Réviser au choix »
+    case "alphabet-open": sheet = "alphabet"; break;         // panneau des 28 lettres
+    // Revoir des fiches sans exercice : le panneau reste ouvert dessous (sheet n'est pas remis à zéro)
+    case "fiches-l": { const l = Number(el.dataset.l); startFiches(itemsOf(l).filter(isSeen), lessonLabel(l)); return; }
+    case "fiches-a": { const lv = lettresAlphabet().filter(isSeen), k = lv.findIndex(it => it.id === el.dataset.id); startFiches(lv.slice(Math.max(k, 0)), "L'alphabet"); return; }
     case "sheet-close": sheet = null; break;
     case "fold": {                                         // plier ou déplier une unité
       const u = UNITS.find(x => x.n === Number(el.dataset.u));

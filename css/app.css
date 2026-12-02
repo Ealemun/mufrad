@@ -390,3 +390,13 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 .ambiances button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); font-weight: 600; }
 .amb-apercu { display: flex; flex: none; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
 .amb-apercu span { width: 16px; height: 28px; }
+
+/* Panneau d'une leçon : lien « Revoir les fiches », assez haut pour le doigt */
+.fiches-lien { min-height: 44px; margin: -4px 0 6px; }
+/* Panneau « L'alphabet » : grille de 4 colonnes, de droite à gauche comme l'alphabet ; lettres pas vues estompées */
+.alpha-grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; direction: rtl; }
+.alpha-case { min-height: 76px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; }
+.alpha-case .ar { font-size: 30px; line-height: 1.2; }
+.alpha-case span:last-child { font-size: 12px; }
+.alpha-case.pas-vue { opacity: .45; cursor: default; }

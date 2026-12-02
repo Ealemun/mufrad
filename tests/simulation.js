@@ -447,6 +447,22 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
     calendrier: JSON.stringify(its.map(it => S.cards[it.id])) === avant };
   S.cards = JSON.parse(sauf); sess = null;
 }
+// Revoir les fiches sans exercice : seulement des fiches, rien de noté (calendrier et réponses inchangés),
+// puis retour au panneau ; le tableau de l'alphabet range les 28 lettres dans l'ordre et n'ouvre que les lettres vues
+{
+  const l = UNITS[0].lessons[0][0], its = itemsOf(l), sauf = JSON.stringify(S.cards), journal = S.log.length;
+  markKnown(its.slice(0, 2));
+  const lien = viewSheet(l).includes('data-act="fiches-l"');
+  const avant = JSON.stringify(S.cards);
+  startFiches(its.filter(isSeen), lessonLabel(l));
+  const queFiches = sess.tasks.length === 2 && sess.tasks.every(t => t.kind === "intro") && viewIntro(its[0]).includes("Rappel");
+  while (sess) { sess.hist.push({ task: sess.tasks[sess.i], cur: sess.cur }); sess.i++; showTask(); }   // « Continuer » jusqu'au bout
+  const grille = viewAlphabet(), lettres = lettresAlphabet();
+  out.fiches = { lien, queFiches, rienNote: JSON.stringify(S.cards) === avant && S.log.length === journal,
+    alphabet: lettres.length === 28 && lettres[0].ar === "ا" && lettres[1].ar === "ب" && lettres[27].ar === "ي",
+    ouvrables: (grille.match(/data-act="fiches-a"/g) || []).length === its.slice(0, 2).length };
+  S.cards = JSON.parse(sauf);
+}
 // Arabe brut dans une phrase française de la grammaire : une liste de trois mots ou plus passe seule sur sa ligne
 // (arabe normal, virgules arabes), un mot arabe isolé reste collé au mot qui le précède et à « : »,
 // une liste de deux mots prend une virgule française, et ce qui est balisé ([[ ]]) reste tel quel
@@ -566,6 +582,7 @@ assert.deepStrictEqual(r.voixEtat, { aucun: true, moi: true, badge: true, point:
 assert.deepStrictEqual(r.choixVoix, { sansAncien: true, avecAncien: true, rognage: true }, "Voix : choisir entre l'ancien et le nouvel enregistrement");
 // Les réponses de la base factice arrivent après coup (promesses) : on vérifie au tour suivant
 setTimeout(() => assert.deepStrictEqual(r.essai(), { refus: true, lecture: true, jamaisAppele: true, auth: true, stats: true }, "Version d'essai : lecture seule de la vraie base, sauf les statistiques"), 0);
+assert.deepStrictEqual(r.fiches, { lien: true, queFiches: true, rienNote: true, alphabet: true, ouvrables: true }, "revoir les fiches : sans exercice ni note ; alphabet dans l'ordre, seules les lettres vues s'ouvrent");
 assert.deepStrictEqual(r.ecrire, { fiche: true, questions: true, entete: true }, "bouton « Écrire » : en bas sur une fiche, en haut dans les exercices, jamais au milieu");
 assert.strictEqual(r.ecrireRappel, true, "fiche de rappel : pas de bouton « Écrire » au milieu");
 assert.deepStrictEqual(r.tableau, ["cours", true, true, "exo:fr2ar", false, true, true], "tableau : la cible suit l'écran, et le modèle ne donne pas la réponse");
