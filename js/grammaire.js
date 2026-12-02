@@ -361,44 +361,7 @@ function gramRender(r) {
   $view.innerHTML += gTermSheet() + gSourceView();
   return true;
 }
-// Clavier arabe de l'application, pour qui n'a pas de clavier arabe sur son appareil.
-// Deux dispositions au choix (S.clavier) :
-//  - « classique » : celle des claviers arabes de téléphone et d'ordinateur (ض en haut à gauche), pour s'y habituer ;
-//  - « alpha » : les lettres dans l'ordre de l'alphabet, de droite à gauche.
-// Avec l'option « voyelles » (S.harakat), une rangée de harakat s'ajoute.
-const G_KEYS = ["ا", "ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ك", "ل", "م", "ن", "ه", "و", "ي"];   // les 28 lettres
-const G_ROWS = { classique: [["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"], ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"], ["ذ", "ء", "ؤ", "ر", "ى", "ة", "و", "ز", "ظ", "د"], ["أ", "إ", "آ", "ئ"]],
-  alpha: [["ا", "ب", "ت", "ث", "ج", "ح", "خ"], ["د", "ذ", "ر", "ز", "س", "ش", "ص"], ["ض", "ط", "ظ", "ع", "غ", "ف", "ق"], ["ك", "ل", "م", "ن", "ه", "و", "ي"], ["ء", "أ", "إ", "آ", "ؤ", "ئ", "ة", "ى"]] };
-const G_HARAKAT = [["\u064E", "fatha"], ["\u064F", "damma"], ["\u0650", "kasra"], ["\u0652", "sukun"], ["\u0651", "shadda"], ["\u064B", "deux fatha"], ["\u064C", "deux damma"], ["\u064D", "deux kasra"]];
-function gKeyboard() {
-  const lay = gLayout(), key = k => `<button class="gkey ar" lang="ar" data-act="g-key" data-k="${k}">${k}</button>`;
-  const del = `<button class="gkey wide" data-act="g-key-del" aria-label="Effacer le dernier signe">⌫</button>`;
-  const rows = G_ROWS[lay].map((r, n) => `<div class="gkrow" dir="${lay === "alpha" ? "rtl" : "ltr"}">${r.map(key).join("")}${n === G_ROWS[lay].length - 1 ? del : ""}</div>`).join("");
-  // Une voyelle se pose sur la lettre qu'on vient d'écrire ; le petit rond montre où elle se place
-  const marks = gHarakat() ? `<div class="gkrow" dir="rtl">${G_HARAKAT.map(([m, nom]) => `<button class="gkey ar" lang="ar" data-act="g-key" data-k="${m}" aria-label="${nom}">◌${m}</button>`).join("")}</div>` : "";
-  // En tête du clavier : la consigne, et un engrenage qui ouvre ses réglages sur place (pas besoin de quitter l'exercice)
-  const head = `<div class="gkb-head"><p class="muted gkb-note">${gHarakat() ? "Écrivez chaque lettre, puis sa voyelle." : "Inutile d'écrire les voyelles."}</p>
-    <button class="gear" data-act="g-kb-opts" aria-expanded="${gKbOpts}" aria-label="Réglages du clavier">${typeof ICON_GEAR === "string" ? ICON_GEAR : "⚙"}</button></div>`;
-  return `${head}${gKbOpts ? gKbSettings() : ""}<div class="gkb ${lay}" role="group" aria-label="Clavier arabe">${rows}${marks}</div>`;
-}
-// Réglages du clavier, ouverts par l'engrenage : les mêmes que dans le panneau du poème.
-// Ici pas de « Choix seulement » : on est déjà en train d'écrire. Le changement vaut tout de suite, mot en cours compris.
-let gKbOpts = false;
-function gKbSettings() {
-  return `<div class="gkb-opts">
-    <p class="muted">Voyelles</p>
-    <div class="seg"><button data-act="g-write" data-m="lettres" aria-pressed="${!gHarakat()}">Sans voyelles</button><button data-act="g-write" data-m="voyelles" aria-pressed="${gHarakat()}">Avec voyelles</button></div>
-    <p class="muted">Disposition</p>
-    <div class="seg"><button data-act="g-layout" data-m="classique" aria-pressed="${gLayout() === "classique"}">Clavier arabe classique</button><button data-act="g-layout" data-m="alpha" aria-pressed="${gLayout() === "alpha"}">Ordre de l'alphabet</button></div></div>`;
-}
-// Un clavier arabe branché à l'ordinateur fonctionne aussi
-if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("keydown", e => {
-  const q = gs && !gs.over && !gs.checked && gs.steps[gs.i] && gs.steps[gs.i].q;
-  if (!q || q.type !== "ecrit" || route() !== "grammaire") return;
-  if (e.key === "Backspace") { gs.typed = [...gs.typed].slice(0, -1).join(""); render(); e.preventDefault(); }
-  else if (e.key === "Enter" && gs.typed) { gCheck(); render(); }
-  else if (/^[\u0621-\u0652]$/.test(e.key)) { gs.typed += e.key; render(); }
-});
+// Le clavier arabe de l'application (gKeyboard) est dans js/clavier.js : il sert aussi au vocabulaire.
 // Arabe d'un exemple : la partie dont parle l'explication est entre * * et ressort en couleur.
 //   - lettres entre * * (ex. « *ال*كِتابُ ») : ces lettres sont en couleur ;
 //   - voyelles seules entre * * (ex. « كِتاب*ٌ* ») : seule la voyelle est en couleur, pas sa lettre.
@@ -493,12 +456,9 @@ function gramClick(act, el) {
     case "g-train": gStartTraining(el.dataset.w); break;
     case "g-write": S.ecrire = el.dataset.m !== "non"; S.harakat = el.dataset.m === "voyelles"; saveState(); break;
     case "g-layout": S.clavier = el.dataset.m; saveState(); break;
-    case "g-kb-opts": gKbOpts = !gKbOpts; break;                       // engrenage du clavier : ouvre ou ferme ses réglages
     case "g-known": gKnown = el.dataset.n; break;
     case "g-known-no": gKnown = null; break;
     case "g-known-yes": gMarkKnown(Number(el.dataset.n)); noter("lecon_validee", "grammaire:" + el.dataset.n); gKnown = null; sfx("ok"); break;
-    case "g-key": if (gs && !gs.checked && [...gs.typed].length < 40) { gs.typed += el.dataset.k; sfx("tap"); } break;
-    case "g-key-del": if (gs && !gs.checked) gs.typed = [...gs.typed].slice(0, -1).join(""); break;
     case "g-quit":
       if (gs && !gs.over) noter("g_quittee", gs.kind, { ...gStats(), pos: gs.i, total: gs.steps.length });   // statistiques
       gs = null; gTerm = null; gSrc = null; break;
