@@ -239,7 +239,8 @@ function gMarkKnown(n) {
 
 // --- Séances
 function gStartLesson(id) {
-  const l = gLessons().find(x => x.id === id); if (!l) return;
+  const lire = typeof estLecture === "function" && estLecture(id);   // leçon de « Lire l'arabe » (js/lecture.js)
+  const l = (lire ? LECTURE : gLessons()).find(x => x.id === id); if (!l) return;
   const verses = gNazmOn() ? (l.vers || []).map(gVerse).filter(Boolean) : [];
   const steps = [
     ...l.pages.map(p => ({ t: "page", page: p, lesson: l })),
@@ -247,7 +248,8 @@ function gStartLesson(id) {
     ...gQuestions(l).map(q => ({ t: "q", q: gBuildQuestion(q) })),
     ...verses.map(v => ({ t: "q", q: gVerseQuestion(v, "trou") }))
   ];
-  gs = gSession("lesson", l.titre, steps, { lesson: l });
+  // Une leçon de lecture se déroule dans l'onglet Parcours (ecran) et ne planifie pas de révision (kind « lecture »)
+  gs = lire ? gSession("lecture", l.titre, steps, { lesson: l, ecran: "accueil" }) : gSession("lesson", l.titre, steps, { lesson: l });
 }
 // Une séance de grammaire. t0 : début de la séance ; tq : affichage de l'étape en cours (temps de réponse).
 function gSession(kind, title, steps, extra) {
@@ -284,7 +286,7 @@ const gIsRight = q => (q.type !== "ecrit" ? gs.picked === q.bon : gHarakat() ? g
 function gCheck() {
   const st = gs.steps[gs.i], ok = gIsRight(st.q), t = today(), card = gCard(st.q.id);
   gs.checked = true; gs.ok = ok; gs.asked++; if (ok) gs.right++;
-  if (gs.kind !== "train") {
+  if (gs.kind !== "train" && gs.kind !== "lecture") {   // entraînement libre et leçons de lecture : rien n'est planifié
     if (!card) S.cards[st.q.id] = schedule(undefined, ok ? 3 : 1, t);
     else if (card.due <= t || !ok) S.cards[st.q.id] = schedule(card, ok ? 3 : 1, t);
   }
@@ -303,7 +305,8 @@ function gNext() {
   gs.i++; gs.picked = null; gs.typed = ""; gs.checked = false; gs.tq = Date.now();
   if (gs.i >= gs.steps.length) {
     gs.over = true;
-    if (gs.kind === "lesson") { S.connus = S.connus || {}; gTermsOf(gs.lesson).forEach(id => { S.connus[id] = true; }); saveState(); }
+    if (gs.kind === "lesson" || gs.kind === "lecture") { S.connus = S.connus || {}; gTermsOf(gs.lesson).forEach(id => { S.connus[id] = true; }); saveState(); }
+    if (gs.kind === "lecture") { S.lu = S.lu || {}; S.lu[gs.lesson.id] = true; saveState(); }   // leçon de lecture faite
     if (gs.asked > 0) { dayRec(today()).done = true; saveState(); }   // la séance compte pour la série de jours
     if (typeof noter === "function") noter("g_fin", gs.kind, gStats());   // statistiques
     sfx("done");
@@ -312,7 +315,7 @@ function gNext() {
 
 // --- Affichage d'une séance (prend tout l'écran de l'onglet Grammaire). Renvoie vrai si elle a tout dessiné.
 function gramRender(r) {
-  if (!gs || r !== "grammaire") return false;
+  if (!gs || r !== (gs.ecran || "grammaire")) return false;   // une leçon de lecture s'affiche dans le parcours
   gSeen = {};
   const pct = gs.over ? 100 : 100 * gs.i / gs.steps.length;
   $top.innerHTML = gs.over ? "" : `<div class="sess-head"><button class="icon" data-act="g-quit" aria-label="Quitter la leçon">✕</button>
@@ -320,9 +323,9 @@ function gramRender(r) {
     <button class="ecrire-haut ${S.crayonVu ? "" : "pulse"}" data-act="t-open" aria-label="Ouvrir le tableau pour écrire">✎ Écrire</button>
     <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div></div>`;
   if (gs.over) {
-    $view.innerHTML = `<p class="ask"><small>${gText(gs.title, true)}</small>${gs.kind === "lesson" ? "Leçon terminée" : gs.kind === "train" ? "Entraînement terminé" : "Révision terminée"}</p>
+    $view.innerHTML = `<p class="ask"><small>${gText(gs.title, true)}</small>${gs.kind === "lesson" || gs.kind === "lecture" ? "Leçon terminée" : gs.kind === "train" ? "Entraînement terminé" : "Révision terminée"}</p>
       <div class="tiles"><div><b>${gs.right} / ${gs.asked}</b>bonnes réponses</div><div><b>${streak()}</b>${streak() > 1 ? "jours de suite" : "jour de suite"}</div></div>
-      <p class="muted">${gs.kind === "lesson" ? "Les questions de cette leçon reviendront dans la révision de grammaire, espacées comme les mots." : gs.kind === "train" ? "L'entraînement libre ne change pas le calendrier des révisions." : "Les prochaines révisions sont planifiées."}</p>`;
+      <p class="muted">${gs.kind === "lecture" ? "Cette leçon se refait quand vous voulez, depuis le parcours." : gs.kind === "lesson" ? "Les questions de cette leçon reviendront dans la révision de grammaire, espacées comme les mots." : gs.kind === "train" ? "L'entraînement libre ne change pas le calendrier des révisions." : "Les prochaines révisions sont planifiées."}</p>`;
     $foot.innerHTML = `<div class="act">${gs.kind === "train" ? `<button class="btn" data-act="g-train" data-w="${gs.what}">Encore dix questions</button>` : ""}<button class="btn ${gs.kind === "train" ? "ghost" : ""}" data-act="g-quit">${gs.kind === "train" ? "Terminer" : "Continuer"}</button></div>`;
     posePhase("");   // bilan : ni découverte ni exercice
     return true;
@@ -517,6 +520,11 @@ function gramClick(act, el) {
     case "g-son": if (AUDIO[el.dataset.id]) speak(el.dataset.id, "definition"); break;          // seulement un enregistrement
     case "g-sons-rec": gTerm = null; startGuide(el.dataset.ids.split(","), "#grammaire"); return;   // mode guidé sur ces sons, retour à la grammaire
     case "g-mode": S.termes = el.dataset.m; saveState(); break;
+    // « Lire l'arabe », dans le parcours (js/lecture.js)
+    case "g-lire": gStartLesson(el.dataset.id); break;
+    case "g-lu": luDemande = true; break;
+    case "g-lu-non": luDemande = false; break;
+    case "g-lu-oui": lectureToutLu(); noter("lecon_validee", "lecture"); luDemande = false; sfx("ok"); break;
   }
   render();
 }

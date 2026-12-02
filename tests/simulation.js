@@ -5,8 +5,9 @@ const fs = require("fs"), path = require("path"), assert = require("assert");
 const lire = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter(f => f.endsWith(".js")).sort();
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
+const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
 const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"),
-  lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/app.js")].join("\n");
+  lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
@@ -275,6 +276,18 @@ gs.i = gs.steps.findIndex(x => x.t !== "page" && x.t !== "verses"); render(); co
 const ambDefaut = $view.dataset.ambiance;
 gs = null; render();
 out.phase = { ambDefaut, reglages: viewSettings().includes('data-act="ambiance" data-a="sable" aria-pressed="true"'), phCours, bandeauCours, sansRejouer, phQuestion, bandeauQ, horsSeance: $view.dataset.phase === "" && !$view.innerHTML.includes('class="phase') };
+// Lire l'arabe : la partie apparaît sous l'alphabet ; une leçon se déroule dans le parcours, sans rien planifier,
+// et se note faite à la fin ; « Je sais déjà lire » note tout d'un coup
+location.hash = ""; render();
+const lireVu = $view.innerHTML.includes('data-act="g-lire" data-id="r1"') && $view.innerHTML.includes("Je sais déjà lire");
+const cartesAvant = Object.keys(S.cards).length;
+gStartLesson("r1"); render();
+const lireEcran = gs.kind === "lecture" && $view.dataset.phase === "decouverte" && $view.innerHTML.includes("Des lettres et de petits signes");
+while (!gs.over) { const st = gs.steps[gs.i]; if (st.t === "q") { gs.picked = st.q.bon; gCheck(); } gNext(); }
+render(); const lireFin = $view.innerHTML.includes("Leçon terminée");
+const lireNote = S.lu.r1 === true && Object.keys(S.cards).length === cartesAvant && gs.right === gs.asked && gs.asked === 10;
+gs = null; S.lu = {}; lectureToutLu();
+out.lecture = { lireVu, lireEcran, lireFin, lireNote, toutLu: LECTURE.every(luFaite), apresPasser: !lectureParcours().includes("Je sais déjà lire") };
 S.cards = {}; S.days = {}; location.hash = "";
 // « Réviser au choix » (panneau du parcours) : les unités sont repliées sauf celle en cours ;
 // le bouton de départ, collé en bas, s'active dès qu'une leçon est cochée. Le glossaire ne contient plus ce choix.
@@ -546,6 +559,8 @@ assert.deepStrictEqual(r.marques, { n: 2, sansEtoile: true, liant: true, sansLia
 assert.deepStrictEqual(r.citationFin, { partout: true, apresRegle: true, memesBlocs: true }, "Grammaire : la citation du texte de référence vient en fin de page, sans perdre de bloc");
 assert.deepStrictEqual(r.defilement, { hautLecon: 0, resteLa: 300, pageSuivante: 0, retourListe: 900 },
   "Défilement : chaque nouvel écran s'ouvre en haut, la liste de grammaire se retrouve à sa place en revenant");
+assert.deepStrictEqual(r.lecture, { lireVu: true, lireEcran: true, lireFin: true, lireNote: true, toutLu: true, apresPasser: true },
+  "Lire l'arabe : la partie s'affiche sous l'alphabet, une leçon se fait dans le parcours sans planifier de révision, « Je sais déjà lire » passe tout");
 assert.deepStrictEqual(r.phase, { ambDefaut: "sable", reglages: true, phCours: "decouverte", bandeauCours: true, sansRejouer: true, phQuestion: "exercice", bandeauQ: true, horsSeance: true },
   "Phase : bandeau « Je découvre » sur le cours, « Je m'exerce » sur les questions, animé seulement quand la phase change");
 assert.deepStrictEqual(r.gramDoubles, [],"grammaire : identifiant en double");

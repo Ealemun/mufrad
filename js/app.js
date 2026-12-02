@@ -51,6 +51,7 @@ function blankState() {
     fold: {},        // unités pliées ou dépliées à la main dans le parcours : numéro -> true si pliée
     mesure: true,    // statistiques anonymes d'utilisation (refusables dans les réglages)
     reprise: {},
+    lu: {},          // leçons de « Lire l'arabe » faites : identifiant -> true (voir js/lecture.js)
     ambiance: "sable", // ambiance des séances : couleurs de la découverte et de l'exercice (voir AMBIANCES)     // leçons quittées en cours de route : numéro -> où l'on s'était arrêté (voir gardeSeance)
     offset: 0        // décalage de test, en jours
   };
@@ -532,7 +533,7 @@ const TABS = [["accueil", "Parcours"], ["mots", "Glossaire"], ["grammaire", "Gra
 let ecranCle = null;
 const ecranPos = {};   // clé d'une liste -> position de défilement quand on l'a quittée
 function cleEcran(r, inSess) {
-  if (typeof gs !== "undefined" && gs && r === "grammaire") return "g:" + gs.title + ":" + (gs.over ? "fin" : gs.i);
+  if (typeof gs !== "undefined" && gs && r === (gs.ecran || "grammaire")) return "g:" + gs.title + ":" + (gs.over ? "fin" : gs.i);
   if (inSess) return "s:" + sess.title + ":" + (sess.over ? "fin" : sess.i);
   return r;
 }
@@ -674,7 +675,8 @@ function viewHome() {
     // Unité de l'alphabet : accès au tableau des 28 lettres, pour revoir une fiche sans faire d'exercice
     const alpha = u.n === 0 && us ? `<button class="linkbtn" data-act="alphabet-open">📖 Voir l'alphabet et revoir une lettre</button>` : "";
     return banner + `<div class="path">${stops}${alpha}${skip}</div>`;
-  }).join("");
+  // « Lire l'arabe » vient juste après l'alphabet (unité 0), que celui-ci soit replié ou non (js/lecture.js)
+  }).map((h, i) => (UNITS[i].n === 0 && typeof lectureParcours === "function" ? h + lectureParcours() : h)).join("");
   const anyOpen = UNITS.some(u => isOpen(u, next));
   return `<section class="card"><h3>Ce que je connais</h3>
       <div class="tri" role="img" aria-label="${known} acquis, ${seen - known} en cours, ${all - seen} à découvrir"><span class="a" style="width:${100 * known / all}%"></span><span class="b" style="width:${100 * (seen - known) / all}%"></span></div>
