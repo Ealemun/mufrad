@@ -347,15 +347,16 @@ out.voixEtat = { aucun: avantV === "aucun", moi: pageV.includes('class="vrow v-m
     jamaisAppele: !appels.some(a => /update|delete|remove|noter_evenements$/.test(a)), auth: ls.auth.essai === true,
     stats: res.stats === true && appels.includes("rpc.noter_evenements_v2") });
 }
-const sessHeadPulse = vu => { S.crayonVu = vu; startLearn(101); const h = sessHead().includes("pulse"); sess = null; return h; };
+// Le bouton du tableau est dans l'en-tête ou, sur une fiche, dans le pied : on regarde les deux
+const sessHeadPulse = vu => { S.crayonVu = vu; startLearn(101); const h = (sessHead() + sessFoot()).includes("pulse"); sess = null; return h; };
 // Tableau d'écriture : ce qu'on écrit est déduit de l'écran ; le modèle ne s'affiche pas quand il donnerait la réponse
 S.cards = {}; location.hash = ""; startLearn(101); render();
-const tc1 = tbContext(); const ficheNeuve = viewIntro(BY_ID[sess.tasks[sess.i].id]);
+const tc1 = tbContext(); const ficheBas = sessFoot().includes('data-act="t-open"') && !sessHead().includes('data-act="t-open"');
 sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "fr2ar" }; const tc2 = tbContext();
-// Bouton « Écrire » : invitation sur la fiche d'une nouveauté ; jamais au milieu d'une question (seulement dans l'en-tête)
+// Bouton « Écrire » : sur une fiche, dans le pied (pas dans l'en-tête) ; dans une question, dans l'en-tête et jamais au milieu
 const ecrireQ = !["ar2fr", "fr2ar", "listen", "f2l", "l2n", "n2l"].some(ex => viewQuestion({ kind: "q", id: ["f2l", "l2n", "n2l"].includes(ex) ? "l2" : "w37", ex },
   { opts: [], form: "ب", picked: null, checked: false }, false).includes('data-act="t-open"'));
-out.ecrire = { invite: ficheNeuve.includes('class="invite-ecrire"'), questions: ecrireQ, entete: sessHead().includes("✎ Écrire") }; sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "ar2fr" }; const tc3 = tbContext(); sess = null;
+out.ecrire = { fiche: ficheBas, questions: ecrireQ, entete: sessHead().includes("✎ Écrire") && !sessFoot().includes('data-act="t-open"') }; sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "ar2fr" }; const tc3 = tbContext(); sess = null;
 out.tableau = [tc1.contexte, tc1.montre, Boolean(tc1.lettre), tc2.contexte, tc2.montre, tc2.text === BY_ID.w37.ar, tc3.montre];
 const trec = tbRecord(tc2, "isolee", [[[10, 20, 0], [30, 40, 16]]], 400, "touch", false, false, false);
 // Un chemin du fichier est ramené au cadre de la lettre à l'écran ; une lettre sans largeur (ا) est centrée
@@ -565,7 +566,7 @@ assert.deepStrictEqual(r.voixEtat, { aucun: true, moi: true, badge: true, point:
 assert.deepStrictEqual(r.choixVoix, { sansAncien: true, avecAncien: true, rognage: true }, "Voix : choisir entre l'ancien et le nouvel enregistrement");
 // Les réponses de la base factice arrivent après coup (promesses) : on vérifie au tour suivant
 setTimeout(() => assert.deepStrictEqual(r.essai(), { refus: true, lecture: true, jamaisAppele: true, auth: true, stats: true }, "Version d'essai : lecture seule de la vraie base, sauf les statistiques"), 0);
-assert.deepStrictEqual(r.ecrire, { invite: true, questions: true, entete: true }, "bouton « Écrire » : invitation sur une nouveauté, absent du milieu des questions, présent dans l'en-tête");
+assert.deepStrictEqual(r.ecrire, { fiche: true, questions: true, entete: true }, "bouton « Écrire » : en bas sur une fiche, en haut dans les exercices, jamais au milieu");
 assert.strictEqual(r.ecrireRappel, true, "fiche de rappel : pas de bouton « Écrire » au milieu");
 assert.deepStrictEqual(r.tableau, ["cours", true, true, "exo:fr2ar", false, true, true], "tableau : la cible suit l'écran, et le modèle ne donne pas la réponse");
 assert.deepStrictEqual(r.formesFautes, [], "sens d'écriture des formes de position : tracé absent, hors du tableau, ou nombre de points incorrect");
