@@ -6,7 +6,7 @@ const lire = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter(f => f.endsWith(".js")).sort();
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"),
-  lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/app.js")].join("\n");
+  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
@@ -35,7 +35,11 @@ const run = failOnce => {
   while (!sess.over && n < 3000) {
     const t = sess.tasks[sess.i], c = sess.cur; n++;
     sessHead(); viewTask(); sessFoot();                       // chaque écran doit pouvoir s'afficher
-    if (t.kind === "q") {
+    if (t.kind === "q" && t.ex === "ecrire") {                 // mot à écrire : on tape le mot juste (ou une lettre fausse)
+      c.typed = failOnce && !failed ? "ب" : BY_ID[t.id].ar;
+      if (failOnce && !failed) { failed = true; firstFail = t.id; }
+      verifier(); sessFoot();                                   // comme le bouton « Vérifier »
+    } else if (t.kind === "q") {
       const good = c.opts.findIndex(o => o.id === t.id);
       c.picked = failOnce && !failed ? (good + 1) % c.opts.length : good;
       if (failOnce && !failed) { failed = true; firstFail = t.id; }
@@ -222,8 +226,26 @@ S.harakat = true; gs = { typed: "الكَلامَ", picked: null }; out.vocalOk 
 gs.typed = "الكَلامُ"; out.vocalFaux = !gIsRight({ type: "ecrit", answer: "الْكَلَامَ" }); gs.typed = "مُرَكَّبٌ"; out.vocalShadda = gIsRight({ type: "ecrit", answer: "مُرَكَّبٌ" });
 out.clavierVoyelles = gKeyboard().includes("fatha"); S.harakat = false; out.clavierSans = !gKeyboard().includes("fatha"); gs = null;
 // Engrenage du clavier : fermé, il n'affiche que lui ; ouvert, les réglages voyelles et disposition, sans « Choix seulement »
-out.clavierEngrenage = gKeyboard().includes('data-act="g-kb-opts"') && !gKeyboard().includes('class="gkb-opts"');
+out.clavierEngrenage = gKeyboard().includes('data-act="kb-opts"') && !gKeyboard().includes('class="gkb-opts"');
 gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-act="g-layout" data-m="alpha"') && k.includes('data-m="voyelles"') && !k.includes('data-m="non"'); } gKbOpts = false;
+// Écrire un mot du vocabulaire : seulement un mot seul ; un mot installé est parfois demandé à l'écrit, jamais si l'apprenant
+// a choisi « Choix seulement » ; un mot sans jumeau s'écrit sans voyelles, un mot à jumeau les exige et montre leur rangée
+{
+  const seul = WORDS.find(w => peutEcrire(w)), phrase = WORDS.find(w => /\s/.test(w.ar.trim()));
+  const jum = WORDS.find(w => peutEcrire(w) && gTwins(w.ar).length), sans = WORDS.find(w => peutEcrire(w) && !gTwins(w.ar).length);
+  const garde = S.cards[seul.id]; S.cards[seul.id] = { ...schedule(undefined, 3, today()), s: 30 };
+  const exs = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = false;
+  const exsSans = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = true;
+  if (garde) S.cards[seul.id] = garde; else delete S.cards[seul.id];
+  out.vocabEcrit = { seul: Boolean(seul), phrase: !phrase || !peutEcrire(phrase), demande: exs.includes("ecrire"), jamaisSiChoix: !exsSans.includes("ecrire"),
+    lettresSeules: ecritJuste(sans, gBare(sans.ar)), jumeauStrict: !ecritJuste(jum, gBare(jum.ar)) && ecritJuste(jum, jum.ar),
+    rangeeJumeau: viewEcrire(jum, { typed: "" }, false).includes("fatha") && !viewEcrire(sans, { typed: "" }, false).includes("fatha") };
+  // Les touches remplissent le champ de la carte en cours, et « Vérifier » corrige le mot
+  sess = blankSession("daily", "Révision du jour"); sess.st[sans.id] = { need: 1, err: false }; sess.tasks.push({ kind: "q", id: sans.id, ex: "ecrire" }); sess.n = 1; showTask();
+  [...gBare(sans.ar)].forEach(k => document.dispatchClic("kb-key", { k })); document.dispatchClic("kb-key", { k: "ب" }); document.dispatchClic("kb-del");
+  out.vocabEcrit.touches = sess.cur.typed === gBare(sans.ar); document.dispatchClic("check"); out.vocabEcrit.corrige = sess.cur.checked && sess.cur.ok && sessFoot().includes("Bien joué");
+  sess = null;
+}
 // Les deux dispositions du clavier portent les 28 lettres
 out.clavier = ["classique", "alpha"].map(l => G_KEYS.every(k => G_ROWS[l].flat().includes(k)));
 // « Je connais déjà ce bab » : tout entre en révision aujourd'hui, les termes sont connus
@@ -568,6 +590,7 @@ assert.ok(r.ecritOk && r.ecritFaux, "un mot écrit sans voyelles est accepté, u
 assert.ok(r.vocalOk && r.vocalFaux && r.vocalShadda, "avec les voyelles : l'écriture courante est acceptée, une voyelle fausse est refusée");
 assert.ok(r.clavierVoyelles && r.clavierSans, "la rangée des voyelles suit le réglage");
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
+assert.deepStrictEqual(r.vocabEcrit, { seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");
 assert.deepStrictEqual([...new Set(r.ambigues)], [], "question fabriquée ambiguë");

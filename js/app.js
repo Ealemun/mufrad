@@ -175,9 +175,17 @@ function letterEx(it, round) {
 function reviewExercise(it) {
   if (it.type === "letter") return letterEx(it, Math.random() < 0.5 ? 1 : 2);
   if (canSpeak(it.id) && Math.random() < 0.3) return "listen";
-  return isSeen(it) && S.cards[it.id].s >= 7 ? "fr2ar" : "ar2fr";
+  if (!(isSeen(it) && S.cards[it.id].s >= 7)) return "ar2fr";
+  // Mot bien installé : le produire, une fois sur deux en l'écrivant au clavier arabe (si l'apprenant écrit, voir gWrite)
+  return peutEcrire(it) && Math.random() < 0.5 ? "ecrire" : "fr2ar";
 }
-const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar" };
+// Un mot peut être demandé à l'écrit : un seul mot (le clavier n'a pas d'espace), pas trop long, et l'apprenant écrit.
+const peutEcrire = it => it.type === "word" && gWrite() && !/\s/.test(it.ar.trim()) && gBare(it.ar).length <= 12;
+// Les voyelles sont exigées si l'apprenant l'a choisi, ou si le mot a un jumeau qui ne diffère que par elles (مِنْ / مَنْ)
+const voyellesExigees = it => gHarakat() || gTwins(it.ar).length > 0;
+// Le mot écrit est-il juste ? Sans les voyelles, on compare les lettres seules (formes de l'alif et ى / ي confondus).
+const ecritJuste = (it, typed) => (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar));
+const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr" };
 function otherWay(task) {
   const it = BY_ID[task.id];
   return it.type === "letter" ? letterEx(it, task.ex === "f2l" ? 1 : 2) : FLIP[task.ex];
@@ -289,6 +297,7 @@ function showTask() {
   const task = sess.tasks[sess.i];
   if (task.kind === "q") {
     sess.cur = { opts: shuffle([BY_ID[task.id], ...distractors(BY_ID[task.id])]), picked: null, checked: false, t0: Date.now() };
+    if (task.ex === "ecrire") sess.cur.typed = "";   // mot à écrire au clavier arabe : le champ part vide
     // Pour la question sur les formes, on tire une fois pour toutes la forme montrée (jamais la forme isolée)
     if (task.ex === "f2l") { const f = formsOf(BY_ID[task.id]); sess.cur.form = shuffle([f.debut, f.milieu, f.fin].filter(x => x !== f.isolee))[0]; }
   }
@@ -340,7 +349,7 @@ function noterReponse(task, ok, ms, choix, st) {
 //    (s'entraîner en avance ne doit pas gonfler artificiellement la maîtrise).
 function finalize(task, st, ms) {
   const card = S.cards[task.id], t = today();
-  const production = task.ex === "fr2ar" || task.ex === "n2l";
+  const production = task.ex === "fr2ar" || task.ex === "n2l" || task.ex === "ecrire";
   if (!card) {
     S.cards[task.id] = schedule(undefined, st.err ? 1 : 3, t);
     dayRec(t).newIds.push(task.id); sess.learned++;
@@ -362,6 +371,25 @@ function finishSession() {
   sess.over = true;
   sfx("done");
   render();
+}
+
+// Vérifie la réponse de la carte en cours : la proposition choisie, ou le mot écrit au clavier.
+// Renvoie faux s'il n'y a rien à vérifier. Le texte tapé n'est jamais envoyé dans les statistiques.
+function verifier() {
+  const task = sess.tasks[sess.i], c = sess.cur;
+  if (sess.peek !== null || c.checked) return false;
+  if (task.ex === "ecrire") {
+    if (!c.typed) return false;
+    c.checked = true; c.ok = ecritJuste(BY_ID[task.id], c.typed);
+    sfx(c.ok ? "ok" : "ko");
+    answer(task, c.ok, Date.now() - c.t0, null);
+    return true;
+  }
+  if (c.picked === null) return false;
+  c.checked = true;
+  sfx(c.opts[c.picked].id === task.id ? "ok" : "ko");
+  answer(task, c.opts[c.picked].id === task.id, Date.now() - c.t0, c.opts[c.picked].id);
+  return true;
 }
 
 /* ---------- 6. AUDIO ---------- */
@@ -750,18 +778,20 @@ function sessFoot() {
   const { task, cur } = snapshot(), ro = sess.peek !== null;
   let verdict = "", tone = "";
   if (task.kind === "q" && cur.checked) {
-    const it = BY_ID[task.id], ok = cur.opts[cur.picked].id === it.id;
+    const it = BY_ID[task.id], ok = task.ex === "ecrire" ? cur.ok : cur.opts[cur.picked].id === it.id;
     const detail = it.type === "letter" ? `${AR(it.ar)} ${esc(it.name)}` : `${AR(it.ar)} ${S.translit ? `<span class="tr">${esc(it.tr)}</span>` : ""} · ${esc(it.fr)}`;
     tone = ok ? "ok" : "ko";
     // Le verdict est porté par un signe et un texte, pas seulement par la couleur
-    verdict = `<div class="verdict" role="status"><b>${ok ? "✓ Bien joué" : "✗ Bonne réponse :"}</b><span>${detail}</span></div>`;
+    // Mot écrit faux par ses seules voyelles : on le dit, pour qu'on ne cherche pas l'erreur dans les lettres
+    const presque = task.ex === "ecrire" && !ok && gNorm(cur.typed) === gNorm(it.ar);
+    verdict = `<div class="verdict" role="status"><b>${ok ? "✓ Bien joué" : presque ? "✗ Les lettres sont justes, revoyez les voyelles :" : "✗ Bonne réponse :"}</b><span>${detail}</span></div>`;
   }
   let button;
   if (ro) button = `<button class="btn ${tone === "ko" ? "bad" : tone === "ok" ? "good" : ""}" data-act="fwd">${sess.peek === sess.hist.length - 1 ? "Revenir à la carte en cours" : "Carte suivante"}</button>`;
   else if (task.kind === "intro") button = `<button class="btn" data-act="next">Continuer</button>`;
   else if (task.kind === "match") button = `<button class="btn" data-act="next" ${cur.left.every(id => cur.done[id]) ? "" : "disabled"}>Continuer</button>`;
   else if (cur.checked) button = `<button class="btn ${tone === "ok" ? "good" : "bad"}" data-act="next">Continuer</button>`;
-  else button = `<button class="btn" data-act="check" ${cur.picked === null ? "disabled" : ""}>Vérifier</button>`;
+  else button = `<button class="btn" data-act="check" ${(task.ex === "ecrire" ? !cur.typed : cur.picked === null) ? "disabled" : ""}>Vérifier</button>`;
   // Fiche (découverte ou rappel) : rien à répondre, le bouton du tableau se place au-dessus de « Continuer »
   const ecrire = task.kind === "intro" ? `<button class="btn ghost ecrire-bas ${S.crayonVu ? "" : "pulse"}" data-act="t-open">✎ Écrire au tableau</button>` : "";
   return `<div class="act ${tone}">${verdict}${ecrire}${button}</div>`;
@@ -785,6 +815,7 @@ function viewIntro(it) {
 // Question à quatre choix : on sélectionne, puis on vérifie
 function viewQuestion(task, c, ro) {
   const it = BY_ID[task.id], ex = task.ex;
+  if (ex === "ecrire") return viewEcrire(it, c, ro);
   let prompt, optLabel, optCls = "", two = false, ask;
   if (ex === "ar2fr")  { ask = "Que signifie ce mot ?";             prompt = AR(it.ar) + translit(it) + speakBtn(it.id);  optLabel = o => esc(o.fr); }
   if (ex === "fr2ar")  { ask = "Comment le dit-on en arabe ?";      prompt = `<span class="fr">${esc(it.fr)}</span>`; optLabel = o => esc(o.ar); optCls = "ar"; }
@@ -802,6 +833,15 @@ function viewQuestion(task, c, ro) {
     return `<button class="${cls}"${attrs} data-act="pick" data-k="${k}" ${c.checked || ro ? "disabled" : ""}>${optLabel(o)}</button>`;
   }).join("");
   return `<p class="ask"><small>${lessonHtml(it.l)}</small>${ask}</p><div class="prompt">${prompt}</div><div class="opts ${two ? "two" : ""}">${opts}</div>`;
+}
+
+// Écrire le mot au clavier arabe, à partir du français. Le champ montre ce qui est tapé ; le clavier disparaît une fois
+// la réponse vérifiée (ou quand on relit une carte déjà faite). Les voyelles s'affichent si la réponse les exige.
+function viewEcrire(it, c, ro) {
+  const etat = c.checked ? (c.ok ? "right" : "wrong") : "";
+  return `<p class="ask"><small>${lessonHtml(it.l)}</small>Écrivez ce mot en arabe</p><div class="prompt"><span class="fr">${esc(it.fr)}</span></div>
+    <div class="gfield ar ${etat}" lang="ar" dir="rtl" aria-live="polite" aria-label="Votre réponse">${esc(c.typed) || `<span class="muted">…</span>`}</div>
+    ${c.checked || ro ? "" : gKeyboard(gTwins(it.ar).length > 0)}`;
 }
 
 // Association de paires : on touche un mot d'un côté, puis son correspondant de l'autre, dans l'ordre qu'on veut
@@ -1824,7 +1864,7 @@ let minuterieMesure = null;
 let versionApp = "";      // numéro de la copie hors ligne en service (sw.js), lu au démarrage
 let actifDepuis = Date.now(), cacheDepuis = 0;   // pour le temps actif d'une visite
 let erreursNotees = 0;    // au plus 10 erreurs par visite, pour ne pas inonder la base
-const CLICS_MUETS = ["pick", "check", "next", "match", "g-pick", "g-check", "g-next", "g-key", "g-key-del"];
+const CLICS_MUETS = ["pick", "check", "next", "match", "g-pick", "g-check", "g-next", "kb-key", "kb-del"];
 
 // Identifiant de l'appareil pour aujourd'hui ; un nouveau est tiré au premier besoin de chaque jour
 function appareilId() {
@@ -1968,6 +2008,7 @@ document.addEventListener("click", e => {
   // les réponses les décrivent déjà, et ils feraient l'essentiel du volume.
   if (!CLICS_MUETS.includes(act)) noter("clic", [act, el.dataset.l, el.dataset.u, el.dataset.m, el.dataset.on, el.dataset.g, el.dataset.w].filter(x => x != null && x !== "").join(":"));
   if (act === "t-open") { tableauOpen(); return; }             // tableau d'écriture : traité dans js/tableau.js
+  if (act.startsWith("kb-")) { kbClick(act, el); return; }   // clavier arabe : js/clavier.js
   if (act.startsWith("g-")) { gramClick(act, el); return; }   // grammaire : traitée dans js/grammaire.js
   if (act !== "copy" && act !== "import") uiMsg = "";
   switch (act) {
@@ -2029,14 +2070,7 @@ document.addEventListener("click", e => {
         if ((ex === "fr2ar" || ex === "n2l") && canSpeak(c.opts[k].id)) speak(c.opts[k].id, "choix"); else sfx("tap");
       }
       break;
-    case "check": {                                         // vérification de la proposition sélectionnée
-      const task = sess.tasks[sess.i], c = sess.cur;
-      if (sess.peek !== null || c.checked || c.picked === null) return;
-      c.checked = true;
-      sfx(c.opts[c.picked].id === task.id ? "ok" : "ko");
-      answer(task, c.opts[c.picked].id === task.id, Date.now() - c.t0, c.opts[c.picked].id);
-      break;
-    }
+    case "check": if (!verifier()) return; break;          // vérification de la réponse (choix ou mot écrit)
     case "match": {                                         // association de paires, dans n'importe quel ordre
       if (sess.peek !== null) return;
       const c = sess.cur, pick = { side: el.dataset.side, id: el.dataset.id };
