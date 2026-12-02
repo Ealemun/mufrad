@@ -517,7 +517,7 @@ const speakBtn = (id, label) => {
 };
 const translit = it => S.translit && it.tr ? `<span class="tr">${esc(it.tr)}</span>` : "";
 // Libellé d'une leçon pour l'affichage, titre isolé du reste de la ligne (sens d'écriture)
-const lessonHtml = l => esc(isAlpha(l) ? "Alphabet " + (l - 100) : "Leçon " + l) + " · <bdi>" + esc(LESSON_TITLE[l]) + "</bdi>";
+const lessonHtml = l => esc(lessonNum(l)) + " · <bdi>" + esc(LESSON_TITLE[l]) + "</bdi>";   // numéro affiché : voir lessonNum
 const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
 
 function route() { return (location.hash || "#accueil").slice(1); }
@@ -661,10 +661,11 @@ function viewHome() {
     let k = 0;
     const stops = u.lessons.map(([l, title]) => {
       const s = lessonStats(l), state = s.known === s.total ? "gold" : s.seen > 0 ? "on" : "off";
+      // Sur le rond : la première lettre pour l'alphabet, sinon le rang de la leçon dans l'unité (1, 2, 3…)
       return `<div class="stop" style="--x:${OFF[k++ % OFF.length]}px">
         ${l === next ? `<span class="go">${(S.reprise || {})[l] ? "Reprendre" : s.seen ? "Continuer" : "Commencer"}</span>` : ""}
         <span class="ring" style="--a:${100 * s.known / s.total};--b:${100 * s.seen / s.total}">
-          <button class="node ${state}" data-act="node" data-l="${l}" aria-label="${esc(lessonLabel(l))} : ${s.known} acquis sur ${s.total}${s.due ? ", " + s.due + " à revoir" : ""}">${isAlpha(l) ? AR(itemsOf(l)[0].ar) : l}${s.due ? `<i class="badge">${s.due}</i>` : ""}</button></span>
+          <button class="node ${state}" data-act="node" data-l="${l}" aria-label="${esc(lessonLabel(l))} : ${s.known} acquis sur ${s.total}${s.due ? ", " + s.due + " à revoir" : ""}">${isAlpha(l) ? AR(itemsOf(l)[0].ar) : LESSON_POS[l].k}${s.due ? `<i class="badge">${s.due}</i>` : ""}</button></span>
         <div class="stop-txt"><b><bdi>${esc(title)}</bdi></b><span>${s.known} / ${s.total} acquis</span></div></div>`;
     }).join("");
     // Valider toute l'unité d'un coup, avec une confirmation pour éviter le geste involontaire
@@ -712,7 +713,7 @@ function viewSheet(l) {
   const r = (S.reprise || {})[l];   // séance quittée en cours de route : on propose d'abord de la reprendre
   return `<button class="scrim" data-act="sheet-close" aria-label="Fermer"></button>
     <div class="sheet" role="dialog" aria-label="${esc(lessonLabel(l))}">
-      <h3>${isAlpha(l) ? "Alphabet " + (l - 100) : "Leçon " + l}</h3><h2><bdi>${esc(LESSON_TITLE[l])}</bdi></h2>
+      <h3>${lessonNum(l)}</h3><h2><bdi>${esc(LESSON_TITLE[l])}</bdi></h2>
       ${s.seen ? `<button class="linkbtn fiches-lien" data-act="fiches-l" data-l="${l}">📖 Revoir les fiches ${s.its[0].type === "letter" ? "de ces lettres" : "de ces mots"} (${s.seen})</button>` : ""}
       <div class="tiles"><div><b>${s.known}</b>acquis</div><div><b>${s.seen - s.known}</b>en cours</div><div><b>${unseen}</b>à découvrir</div></div>
       ${r ? `<button class="btn" data-act="resume" data-l="${l}">Reprendre où je m'étais arrêté (${Math.min(r.i + 1, r.tasks.length)} / ${r.tasks.length})</button>` : ""}

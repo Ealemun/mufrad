@@ -463,6 +463,13 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
     ouvrables: (grille.match(/data-act="fiches-a"/g) || []).length === its.slice(0, 2).length };
   S.cards = JSON.parse(sauf);
 }
+// Numéros de leçons affichés : rang dans l'unité ; une leçon insérée ou ajoutée renumérote l'affichage, pas les numéros internes
+{
+  const u2 = UNITS.find(u => u.n === 2), [l1, t1] = u2.lessons[0], [l2] = u2.lessons[1];
+  const insere = rangsLecons([{ n: 2, lessons: [u2.lessons[0], [999, "Nouvelle"], ...u2.lessons.slice(1), [998, "À la fin"]] }]);
+  out.numeros = { label: lessonLabel(l1) === "Unité 2 · Leçon 1 · " + t1, court: lessonShort(l2) === "2.2", alphabet: lessonLabel(101).startsWith("Alphabet 1 · "),
+    insertion: insere[999].k === 2 && insere[l2].k === 3 && insere[998].k === u2.lessons.length + 2, interne: itemsOf(l1).length > 0 };
+}
 // Arabe brut dans une phrase française de la grammaire : une liste de trois mots ou plus passe seule sur sa ligne
 // (arabe normal, virgules arabes), un mot arabe isolé reste collé au mot qui le précède et à « : »,
 // une liste de deux mots prend une virgule française, et ce qui est balisé ([[ ]]) reste tel quel
@@ -583,6 +590,7 @@ assert.deepStrictEqual(r.choixVoix, { sansAncien: true, avecAncien: true, rognag
 // Les réponses de la base factice arrivent après coup (promesses) : on vérifie au tour suivant
 setTimeout(() => assert.deepStrictEqual(r.essai(), { refus: true, lecture: true, jamaisAppele: true, auth: true, stats: true }, "Version d'essai : lecture seule de la vraie base, sauf les statistiques"), 0);
 assert.deepStrictEqual(r.fiches, { lien: true, queFiches: true, rienNote: true, alphabet: true, ouvrables: true }, "revoir les fiches : sans exercice ni note ; alphabet dans l'ordre, seules les lettres vues s'ouvrent");
+assert.deepStrictEqual(r.numeros, { label: true, court: true, alphabet: true, insertion: true, interne: true }, "numéros de leçons : rang dans l'unité, recalculé quand on insère ou ajoute une leçon");
 assert.deepStrictEqual(r.ecrire, { fiche: true, questions: true, entete: true }, "bouton « Écrire » : en bas sur une fiche, en haut dans les exercices, jamais au milieu");
 assert.strictEqual(r.ecrireRappel, true, "fiche de rappel : pas de bouton « Écrire » au milieu");
 assert.deepStrictEqual(r.tableau, ["cours", true, true, "exo:fr2ar", false, true, true], "tableau : la cible suit l'écran, et le modèle ne donne pas la réponse");
