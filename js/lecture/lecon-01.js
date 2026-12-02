@@ -6,7 +6,7 @@
    Questions : choisir la bonne lecture d'une syllabe ou d'un mot, ou la syllabe qui se lit d'une certaine façon.
    Un identifiant de question ne change jamais et n'est jamais réutilisé. À relire par un enseignant. */
 LECTURE.push({
-  id: "r1", titre: "Les trois voyelles brèves", resume: "{{fatha}}, {{kasra}} et {{damma}} : lire ses premières syllabes",
+  id: "r1", titre: "Les trois voyelles brèves", resume: "Lire ses premières syllabes : « a », « i », « ou »",
   termes: ["haraka", "fatha", "kasra", "damma"],
   pages: [
     { titre: "Des lettres et de petits signes", blocs: [
@@ -15,7 +15,7 @@ LECTURE.push({
       { p: "Il y en a trois. Une lettre suivie de sa {{haraka}} se lit comme une syllabe, *de droite à gauche* comme toute l'écriture arabe." },
       { regle: "Une lettre et sa {{haraka}} forment une syllabe : [[بَ]] se lit « ba »." }
     ] },
-    { titre: "La {{fatha}} : « a »", blocs: [
+    { titre: "La {{fatha}}", blocs: [
       { p: "Un petit trait penché *au-dessus* de la lettre. Elle se prononce « a »." },
       { ex: [
         ["ب*َ*", "« ba »", ""],
@@ -24,7 +24,7 @@ LECTURE.push({
         ["ك*َ*", "« ka »", ""]
       ] }
     ] },
-    { titre: "La {{kasra}} : « i »", blocs: [
+    { titre: "La {{kasra}}", blocs: [
       { p: "Le même petit trait, mais *au-dessous* de la lettre. Elle se prononce « i »." },
       { ex: [
         ["ب*ِ*", "« bi »", ""],
@@ -33,7 +33,7 @@ LECTURE.push({
         ["س*ِ*", "« si »", ""]
       ] }
     ] },
-    { titre: "La {{damma}} : « ou »", blocs: [
+    { titre: "La {{damma}}", blocs: [
       { p: "Un tout petit wāw posé *au-dessus* de la lettre. Elle se prononce « ou », comme dans « genou ». Les livres la transcrivent souvent « u »." },
       { ex: [
         ["ب*ُ*", "« bou »", ""],
