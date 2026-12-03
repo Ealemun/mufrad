@@ -287,6 +287,18 @@ while (!gs.over) { const st = gs.steps[gs.i]; if (st.t === "q") { gs.picked = st
 render(); const lireFin = $view.innerHTML.includes("Leçon terminée");
 const lireNote = S.lu.r1 === true && Object.keys(S.cards).length === cartesAvant && gs.right === gs.asked && gs.asked === 10;
 gs = null; S.lu = {}; lectureToutLu();
+// Planche de lecture : 84 syllabes dans l'ordre du livre, connues des voix mais hors révision ; une case muette reste muette
+// (jamais la voix de l'appareil), une case avec voix se joue et se compte ; l'écran montre toutes les cases
+{
+  const p = PLANCHES[0], ids = plSyllabes(p); let dit = 0; const garde = speakFn; speakFn = () => { dit++; };
+  plClick("g-pl-open", { dataset: { id: p.id } });
+  const ecran0 = viewPlanche(); plClick("g-pl-case", { dataset: { id: ids[3] } }); const muette = dit === 0 && !(S.plVu && S.plVu[ids[3]]);
+  AUDIO[ids[4]] = "blob:voix"; plClick("g-pl-case", { dataset: { id: ids[4] } });
+  out.planche = { n: ids.length, uniques: new Set(ids).size, premieres: ids.slice(0, 6).map(id => BY_ID[id].ar).join(" "), dernieres: ids.slice(-3).map(id => BY_ID[id].ar).join(" "),
+    horsRevision: ids.every(id => BY_ID[id].type === "syllabe" && !ITEMS.includes(BY_ID[id])), cases: (ecran0.match(/class="pl-case/g) || []).length,
+    muette, comptee: S.plVu[ids[4]] === 1 && dit === 0, choisie: viewPlanche().includes('pl-case on'), carte: planchesParcours().includes("1 / 84") };
+  delete AUDIO[ids[4]]; speakFn = garde; pl = null; location.hash = "#accueil";
+}
 out.lecture = { lireVu, lireEcran, lireFin, lireNote, toutLu: LECTURE.every(luFaite), apresPasser: !lectureParcours().includes("Je sais déjà lire") };
 S.cards = {}; S.days = {}; location.hash = "";
 // « Réviser au choix » (panneau du parcours) : les unités sont repliées sauf celle en cours ;
@@ -559,6 +571,8 @@ assert.deepStrictEqual(r.marques, { n: 2, sansEtoile: true, liant: true, sansLia
 assert.deepStrictEqual(r.citationFin, { partout: true, apresRegle: true, memesBlocs: true }, "Grammaire : la citation du texte de référence vient en fin de page, sans perdre de bloc");
 assert.deepStrictEqual(r.defilement, { hautLecon: 0, resteLa: 300, pageSuivante: 0, retourListe: 900 },
   "Défilement : chaque nouvel écran s'ouvre en haut, la liste de grammaire se retrouve à sa place en revenant");
+assert.deepStrictEqual(r.planche, { n: 84, uniques: 84, premieres: "أَ إِ أُ هَ هِ هُ", dernieres: "مَ مِ مُ", horsRevision: true, cases: 84, muette: true, comptee: true, choisie: true, carte: true },
+  "Planche de lecture : 84 syllabes dans l'ordre d'al-Qāʿida an-Nūrāniyya, muettes sans enregistrement");
 assert.deepStrictEqual(r.lecture, { lireVu: true, lireEcran: true, lireFin: true, lireNote: true, toutLu: true, apresPasser: true },
   "Lire l'arabe : la partie s'affiche sous l'alphabet, une leçon se fait dans le parcours sans planifier de révision, « Je sais déjà lire » passe tout");
 assert.deepStrictEqual(r.phase, { ambDefaut: "sable", reglages: true, phCours: "decouverte", bandeauCours: true, sansRejouer: true, phQuestion: "exercice", bandeauQ: true, horsSeance: true },
