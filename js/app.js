@@ -958,7 +958,13 @@ function wavBytes(data, rate, a, b) {
   str(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);   // PCM, un canal
   v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
   str(36, "data"); v.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, data[i0 + i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
+  // Un enregistrement fort, une fois décodé, peut dépasser la pleine échelle (valeurs au-delà de ±1). Un fichier 16 bits
+  // ne sait pas les écrire : les couper net à ±1 rabote les crêtes et fait saturer le son. On baisse donc tout le passage
+  // d'un même facteur, juste assez pour que la plus forte crête tienne ; un enregistrement normal n'est pas touché.
+  let pic = 0;
+  for (let i = 0; i < n; i++) { const a = Math.abs(data[i0 + i]); if (a > pic) pic = a; }
+  const gain = pic > 0.98 ? 0.98 / pic : 1;
+  for (let i = 0; i < n; i++) { const x = Math.max(-1, Math.min(1, data[i0 + i] * gain)); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7fff, true); }
   return ab;
 }
 
