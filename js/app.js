@@ -188,7 +188,10 @@ const ecritJuste = (it, typed) => (voyellesExigees(it) ? gVocal(typed) === gVoca
 const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr" };
 function otherWay(task) {
   const it = BY_ID[task.id];
-  return it.type === "letter" ? letterEx(it, task.ex === "f2l" ? 1 : 2) : FLIP[task.ex];
+  if (it.type === "letter") return letterEx(it, task.ex === "f2l" ? 1 : 2);
+  // Mot reconnu une première fois : la seconde question le fait produire, une fois sur deux en l'écrivant au clavier
+  if (FLIP[task.ex] === "fr2ar" && peutEcrire(it) && Math.random() < 0.5) return "ecrire";
+  return FLIP[task.ex];
 }
 
 // l : leçon travaillée (seulement pour « apprendre ») ; t0 : début, pour la durée notée dans les statistiques
