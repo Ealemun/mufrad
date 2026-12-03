@@ -1111,7 +1111,7 @@ function viewGuide() {
       ${uiMsg ? `<p role="status"><b>${esc(uiMsg)}</b></p>` : ""}
       ${p && !on && p.data ? (guide.edit ? `<div class="gtrim">${trimUi(p)}</div>` : `<button class="linkbtn" data-act="rg-edit">Éditer l'audio</button>`) : ""}
       ${p && !on ? `<div class="row duo"><button class="btn ghost" data-act="rg-redo" data-id="${id}" aria-label="Recommencer">↺</button><button class="btn good" data-act="rg-keep" data-id="${id}" aria-label="Garder">✓</button></div>`
-        : `<button class="linkbtn" data-act="rg-skip" ${on ? "disabled" : ""}>Passer ›</button>`}
+        : `<div class="row between">${guide.i > 0 ? `<button class="linkbtn" data-act="rg-prev" ${on ? "disabled" : ""}>‹ Précédent</button>` : "<span></span>"}<button class="linkbtn" data-act="rg-skip" ${on ? "disabled" : ""}>Passer ›</button></div>`}
     </section>`;
 }
 
@@ -2082,9 +2082,11 @@ document.addEventListener("click", e => {
     case "rec": toggleRecord(el.dataset.id); return;                       // démarre ou arrête le micro
     // Enregistrement guidé (préfixe « rg- » : les actions en « g- » sont celles de la grammaire)
     case "rg-start": startGuide(el.dataset.l ? guideQueue(Number(el.dataset.l)) : waitingVoices().slice(0, 10)); return;
-    case "rg-keep": keepOne(el.dataset.id); guide.faits++; guide.i++; guide.edit = false; uiMsg = ""; break;   // ✓ : déposé, puis mot suivant
+    case "rg-keep": keepOne(el.dataset.id); guide.vus = guide.vus || {}; if (!guide.vus[el.dataset.id]) { guide.vus[el.dataset.id] = 1; guide.faits++; } guide.i++; guide.edit = false; uiMsg = ""; break;   // ✓ : déposé, puis mot suivant
     case "rg-edit": guide.edit = true; break;                                                // piste et rognage, comme dans l'onglet Voix
     case "rg-redo": dropPending(el.dataset.id); toggleRecord(el.dataset.id); return;         // ↺ : on efface et on réenregistre
+    // ‹ : retour à l'élément d'avant, pour réécouter ce qu'on vient de garder et le refaire s'il est raté
+    case "rg-prev": if (guide && guide.i > 0 && !rec) { dropPending(guide.ids[guide.i]); guide.i--; guide.edit = false; } uiMsg = ""; break;
     case "rg-skip": if (guide) { dropPending(guide.ids[guide.i]); guide.i++; guide.edit = false; } uiMsg = ""; break;
     case "pend-play": {                                                    // écoute d'un enregistrement en attente
       const p = pending.find(x => x.id === el.dataset.id);
