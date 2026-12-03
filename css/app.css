@@ -400,3 +400,5 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 .alpha-case .ar { font-size: 30px; line-height: 1.2; }
 .alpha-case span:last-child { font-size: 12px; }
 .alpha-case.pas-vue { opacity: .45; cursor: default; }
+/* Avertissement sous un enregistrement à refaire (son saturé) */
+.alerte { background: var(--bad-bg); color: var(--bad-deep); border: 2px solid var(--bad); border-radius: 12px; padding: 8px 12px; text-align: start; }

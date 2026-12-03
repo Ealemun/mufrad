@@ -975,6 +975,10 @@ async function decodePending(p) {
     const buf = await actx.decodeAudioData(await p.file.arrayBuffer());
     p.data = monoData(buf); p.rate = buf.sampleRate; p.dur = buf.duration;
     [p.a, p.b] = autoTrim(p.data, p.rate);
+    // Son trop fort : s'il touche le plafond du micro, ses crêtes ont été rabotées à la prise et rien ne les rendra.
+    // On le signale tout de suite, pour qu'il soit refait plus loin du micro plutôt que gardé abîmé.
+    let pic = 0; for (let i = 0; i < p.data.length; i++) { const v = Math.abs(p.data[i]); if (v > pic) pic = v; }
+    p.sature = pic >= 0.99;
     if (p.preset && p.preset.b != null) { p.a = Math.min(p.preset.a, p.dur); p.b = Math.min(p.preset.b, p.dur); }
     if (route() === "voix" || route() === "enregistrer") render();   // la piste et la coupe automatique sont prêtes
   } catch (e) { p.data = null; }
@@ -1001,6 +1005,8 @@ function drawWave(p) {
   g.fillRect(p.a / p.dur * W - 1, 0, 3, H); g.fillRect(p.b / p.dur * W - 2, 0, 3, H);
 }
 const sec = x => x.toFixed(2).replace(".", ",") + " s";
+// Avertissement affiché sous la piste d'un enregistrement qui sature
+const satureUi = p => (p && p.sature && !p.preset ? `<p class="alerte" role="status"><b>Son trop fort, il sature.</b> Éloignez-vous du micro ou baissez son niveau, puis recommencez.</p>` : "");
 // Écoute du passage gardé seulement
 let playing = null;
 function playPending(p) {
@@ -1115,6 +1121,7 @@ function viewGuide() {
         ${modele && !p && !on ? `<button class="mini" data-act="speak" data-id="${id}" aria-label="Écouter la voix actuelle">${ICON_SPEAK}</button>` : ""}</div>
       ${canRecord() ? gros : `<p>Le micro n'est pas disponible sur cet appareil.</p>`}
       ${uiMsg ? `<p role="status"><b>${esc(uiMsg)}</b></p>` : ""}
+      ${p && !on ? satureUi(p) : ""}
       ${p && !on && p.data ? (guide.edit ? `<div class="gtrim">${trimUi(p)}</div>` : `<button class="linkbtn" data-act="rg-edit">Éditer l'audio</button>`) : ""}
       ${p && !on ? `<div class="row duo"><button class="btn ghost" data-act="rg-redo" data-id="${id}" aria-label="Recommencer">↺</button><button class="btn good" data-act="rg-keep" data-id="${id}" aria-label="Garder">✓</button></div>`
         : `<div class="row between">${guide.i > 0 ? `<button class="linkbtn" data-act="rg-prev" ${on ? "disabled" : ""}>‹ Précédent</button>` : "<span></span>"}<button class="linkbtn" data-act="rg-skip" ${on ? "disabled" : ""}>Passer ›</button></div>`}
@@ -1198,7 +1205,7 @@ function viewVoices() {
           <button class="mini${ancien ? " txt" : ""}" data-act="pend-play" data-id="${p.id}" aria-label="Écouter le passage gardé">${ICON_SPEAK}${ancien ? " Nouveau" : ""}</button>
           ${ancien ? "" : `<button class="mini txt" data-act="pend-drop" data-id="${p.id}">Écarter</button>`}</div></div>
         ${ancien ? `<div class="seg choix"><button data-act="pend-drop" data-id="${p.id}">Garder l'ancien</button><button aria-pressed="true" disabled>Garder le nouveau</button></div>` : ""}
-        ${trimUi(p)}</div>`;
+        ${satureUi(p)}${trimUi(p)}</div>`;
       }).join("")}</div>
       <button class="btn good" data-act="pend-ok">Déposer ${plural(pending.length, "enregistrement")}</button>
       <button class="btn ghost" data-act="pend-none">Tout écarter</button></section>` : "";
