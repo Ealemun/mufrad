@@ -138,11 +138,16 @@ function plZip(fichiers) {
 }
 // Rassemble mes enregistrements de la planche (ceux déposés sur cet appareil) et une liste qui dit ce que chacun contient
 async function plExporter(p) {
-  const ids = plSyllabes(p).filter(id => CLIPS[id]), fichiers = [], lignes = ["fichier;identifiant;syllabe;description"];
+  const ids = plSyllabes(p).filter(id => CLIPS[id]), fichiers = [], lignes = ["fichier;identifiant;syllabe;description;origine;debut;fin"];
+  const ext = b => EXT[(b.type || "audio/webm").split(";")[0]] || "webm";
   for (const id of ids) {
-    const b = CLIPS[id].cut, nom = id + "." + (EXT[(b.type || "audio/webm").split(";")[0]] || "webm");
+    const c = CLIPS[id], b = c.cut, nom = id + "." + ext(b);
     fichiers.push({ nom, octets: new Uint8Array(await b.arrayBuffer()) });
-    lignes.push([nom, id, BY_ID[id].ar, BY_ID[id].fr].join(";"));
+    // L'enregistrement d'origine (avant rognage et conversion) part aussi, dans origine/ : c'est lui qui permet de vérifier
+    // qu'aucune étape de l'application n'abîme le son, et de refaire le passage gardé (debut et fin, en secondes).
+    let origine = "";
+    if (c.orig && c.orig !== b) { origine = "origine/" + id + "." + ext(c.orig); fichiers.push({ nom: origine, octets: new Uint8Array(await c.orig.arrayBuffer()) }); }
+    lignes.push([nom, id, BY_ID[id].ar, BY_ID[id].fr, origine, c.a != null ? c.a : "", c.b != null ? c.b : ""].join(";"));
   }
   fichiers.push({ nom: "liste.csv", octets: new TextEncoder().encode("\ufeff" + lignes.join("\n") + "\n") });
   const a = document.createElement("a");
