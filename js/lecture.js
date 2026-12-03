@@ -78,7 +78,10 @@ function viewPlanche() {
         <button class="btn small ghost" data-act="g-pl-modele" ${AUDIO[id] ? "" : "disabled"} aria-label="Écouter le modèle">${ICON_SPEAK} Modèle</button>
         ${canRecord() ? `<button class="btn small ${enCours ? "bad" : ""}" data-act="g-pl-rec" aria-label="${enCours ? "Arrêter" : "M'enregistrer"}">${enCours ? "■ Arrêter" : ICON_MIC + " À moi"}</button>` : ""}
         ${pl.moi[id] && !enCours ? `<button class="btn small ghost" data-act="g-pl-moi" aria-label="Réécouter mon essai">${ICON_SPEAK} Ma voix</button>` : ""}</div>
-       ${AUDIO[id] ? "" : `<p class="muted">Cette syllabe n'a pas encore de voix.</p>`}`;
+       ${AUDIO[id] ? "" : `<p class="muted">Cette syllabe n'a pas encore de voix.</p>`}
+       ${CLIPS[id] && !enCours ? `<div class="pl-mienne"><span class="muted">Le modèle est ma voix</span>
+          <button class="btn small ghost" data-act="g-pl-refaire" aria-label="Refaire mon enregistrement">↺ Refaire</button>
+          <button class="btn small ghost" data-act="g-pl-suppr" aria-label="Supprimer mon enregistrement">Supprimer</button></div>` : ""}`;
   return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
     <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>
     <div class="pl-grille" dir="rtl">${cases}</div>
@@ -160,6 +163,9 @@ function plClick(act, el) {
     case "g-pl-modele": if (AUDIO[pl.choisi]) speak(pl.choisi, "planche"); break;
     case "g-pl-rec": plEnregistrer(); return false;   // l'écran est redessiné quand le micro a répondu
     case "g-pl-moi": plJouer(pl.moi[pl.choisi]); break;
+    // Mon enregistrement de la syllabe choisie : le refaire (écran guidé, sur cette seule syllabe) ou l'enlever de l'appareil
+    case "g-pl-refaire": startGuide([pl.choisi], "#planche"); return false;
+    case "g-pl-suppr": deleteClip(pl.choisi); break;
     case "g-pl-export": plExporter(PLANCHES.find(x => x.id === pl.id)); return false;
     case "g-pl-guide": { const p = PLANCHES.find(x => x.id === pl.id); startGuide(plSyllabes(p).filter(id => !voicesFor(id).length), "#planche"); return false; }
   }

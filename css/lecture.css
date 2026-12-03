@@ -20,3 +20,7 @@
 @media (max-width: 359px) { .pl-pied .pl-grand { display: none; } .pl-pied .btn.small { letter-spacing: 0; padding-inline: 2px; } }
 /* Sous le tableau : enregistrer les syllabes, télécharger mes enregistrements */
 .pl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+/* Quand le modèle de la syllabe choisie est mon propre enregistrement : le refaire ou le supprimer */
+.pl-mienne { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.pl-mienne .muted { flex: 1; font-size: 14px; }
+.pl-mienne .btn.small { white-space: nowrap; }
