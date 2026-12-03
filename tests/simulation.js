@@ -273,7 +273,8 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   const exs = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = false;
   const exsSans = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = true;
   if (garde) S.cards[seul.id] = garde; else delete S.cards[seul.id];
-  out.vocabEcrit = { seul: Boolean(seul), phrase: !phrase || !peutEcrire(phrase), demande: exs.includes("ecrire"), jamaisSiChoix: !exsSans.includes("ecrire"),
+  const autres = Array.from({ length: 60 }, () => otherWay({ id: seul.id, ex: "ar2fr" }));   // révision d'une leçon : seconde question
+  out.vocabEcrit = { revisionLecon: autres.includes("ecrire") && autres.includes("fr2ar"), seul: Boolean(seul), phrase: !phrase || !peutEcrire(phrase), demande: exs.includes("ecrire"), jamaisSiChoix: !exsSans.includes("ecrire"),
     lettresSeules: ecritJuste(sans, gBare(sans.ar)), jumeauStrict: !ecritJuste(jum, gBare(jum.ar)) && ecritJuste(jum, jum.ar),
     rangeeJumeau: viewEcrire(jum, { typed: "" }, false).includes("fatha") && !viewEcrire(sans, { typed: "" }, false).includes("fatha") };
   // Les touches remplissent le champ de la carte en cours, et « Vérifier » corrige le mot
@@ -643,7 +644,7 @@ assert.ok(r.clavierVoyelles && r.clavierSans, "la rangée des voyelles suit le r
 assert.deepStrictEqual(r.ecoute, { synthese: true, enregistree: true }, "pas de question d'écoute sans voix enregistrée");
 assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, glisse: true, relache: true, borne: true, coupe: true, silence: true, referme: true }, "réglage du volume");
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
-assert.deepStrictEqual(r.vocabEcrit, { seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
+assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");
 assert.deepStrictEqual([...new Set(r.ambigues)], [], "question fabriquée ambiguë");
