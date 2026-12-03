@@ -300,9 +300,16 @@ gs = null; S.lu = {}; lectureToutLu();
   // Onglet Voix : la planche y a sa pastille, ses 84 lignes, et l'enregistrement guidé prend ses syllabes dans l'ordre
   const leconAvant = voiceLesson; voiceLesson = p.id; const voix = viewVoices();
   out.plancheVoix = { pastille: voix.includes('data-act="voice-lesson" data-l="pl1" aria-pressed="true"'), lignes: (voix.match(/class="vrow /g) || []).length,
-    titre: voix.includes("· 1 / 84</h3>"), file: guideQueue(p.id).length === 84 && guideQueue(p.id)[0] === ids[0], total: voix.includes("/ " + (ITEMS.length + 84) + "</b>"),
+    titre: voix.includes("· 1 / 84</h3>"), file: guideQueue(p.id).length === 84 && guideQueue(p.id)[0] === ids[0], total: voix.includes("/ " + (ITEMS.length + PLANCHES.reduce((n, x) => n + plSyllabes(x).length, 0)) + "</b>"),
     lecon: voiceItems(101).length === itemsOf(101).length };
   voiceLesson = leconAvant;
+  // Planche 2 : les lettres avec un sukūn après une hamza vocalisée (أَبْ إِبْ أُبْ), de ب à ه, sans alif, wāw ni yāʾ
+  const p2 = PLANCHES.find(x => x.id === "pl2"), ids2 = plSyllabes(p2);
+  pl = { id: "pl2", choisi: null, moi: {}, rec: null, msg: "" };
+  out.planche2 = { n: ids2.length, uniques: new Set(ids2).size, distinctes: ids2.every(i => !ids.includes(i)),
+    premieres: ids2.slice(0, 6).map(id => BY_ID[id].ar).join(" "), seizieme: ids2.slice(45, 48).map(id => BY_ID[id].ar).join(" "), dernieres: ids2.slice(-3).map(id => BY_ID[id].ar).join(" "),
+    nom: BY_ID[ids2[0]].fr, cases: (viewPlanche().match(/class="pl-case/g) || []).length, source: viewPlanche().includes("leçon 10"),
+    source1: (pl = { id: "pl1", choisi: null, moi: {}, rec: null, msg: "" }, viewPlanche().includes("leçon 4")), carte: planchesParcours().includes("0 / 75") };
   delete AUDIO[ids[4]]; speakFn = garde; pl = null; location.hash = "#accueil";
 }
 out.lecture = { lireVu, lireEcran, lireFin, lireNote, toutLu: LECTURE.every(luFaite), apresPasser: !lectureParcours().includes("Je sais déjà lire") };
@@ -579,6 +586,9 @@ assert.deepStrictEqual(r.defilement, { hautLecon: 0, resteLa: 300, pageSuivante:
   "Défilement : chaque nouvel écran s'ouvre en haut, la liste de grammaire se retrouve à sa place en revenant");
 assert.deepStrictEqual(r.planche, { n: 84, uniques: 84, premieres: "أَ إِ أُ هَ هِ هُ", dernieres: "مَ مِ مُ", horsRevision: true, cases: 84, muette: true, comptee: true, choisie: true, carte: true },
   "Planche de lecture : 84 syllabes dans l'ordre d'al-Qāʿida an-Nūrāniyya, muettes sans enregistrement");
+assert.deepStrictEqual(r.planche2, { n: 75, uniques: 75, distinctes: true, premieres: "أَبْ إِبْ أُبْ أَتْ إِتْ أُتْ", seizieme: "أَظْ إِظْ أُظْ", dernieres: "أَهْ إِهْ أُهْ",
+  nom: "bāʾ · sukūn après fatḥa", cases: 75, source: true, source1: true, carte: true },
+  "Planche 2 : 75 syllabes à sukūn dans l'ordre de la leçon 10, distinctes de celles de la planche 1, chaque planche cite sa leçon");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
 assert.deepStrictEqual(r.lecture, { lireVu: true, lireEcran: true, lireFin: true, lireNote: true, toutLu: true, apresPasser: true },
