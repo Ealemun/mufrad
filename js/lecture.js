@@ -25,11 +25,97 @@ function lectureParcours() {
     : `<button class="linkbtn" data-act="g-lu">Je sais déjà lire : passer cette partie</button>`;
   return `<section class="panel lecture"><h3>Lire l'arabe · ${faites} / ${LECTURE.length}</h3>
       <p class="muted">Après les lettres, les petits signes qui permettent de lire un mot sans hésiter. Chaque leçon se refait quand on veut.</p>
-      ${cartes}${passer}<p class="muted">Contenu à relire par un enseignant.</p></section>`;
+      ${planchesParcours()}${cartes}${passer}<p class="muted">Contenu à relire par un enseignant.</p></section>`;
 }
 // « Je sais déjà lire » : toutes les leçons sont notées faites, leurs termes tenus pour connus
 function lectureToutLu() {
   S.lu = S.lu || {}; S.connus = S.connus || {};
   LECTURE.forEach(l => { S.lu[l.id] = true; (l.termes || []).forEach(id => { S.connus[id] = true; }); });
   saveState();
+}
+
+/* --- Planches de lecture (#planche) : la manière des méthodes classiques, comme al-Qāʿida an-Nūrāniyya.
+   Pas de cours à lire : un tableau de syllabes. On touche une case, on entend la voix enregistrée, on répète.
+   Sous le tableau, on peut s'enregistrer et se réécouter à côté du modèle (rien n'est gardé ni envoyé : l'essai reste en mémoire).
+   Chaque syllabe est un élément à part entière pour les voix (identifiant « sy-<lettre>-<signe> », par exemple sy-l2-a) :
+   elle s'enregistre et se partage comme un mot, par l'enregistrement guidé. Elle n'entre ni dans la révision ni dans le glossaire.
+   Une syllabe sans enregistrement reste muette : la voix de l'appareil lit mal une syllabe isolée, et une planche de lecture
+   ne doit jamais faire entendre un son faux. */
+const PLANCHES = [];
+const SIGNES = { a: ["َ", "fatḥa"], i: ["ِ", "kasra"], u: ["ُ", "ḍamma"] };
+const HAMZA = { a: "أَ", i: "إِ", u: "أُ" };   // l'alif porte la hamza, comme sur la première ligne du livre
+let pl = null;   // planche ouverte : { id, choisi : syllabe touchée, moi : { syllabe -> mon essai }, rec : enregistrement en cours }
+// Les syllabes d'une planche, dans l'ordre de lecture
+function plSyllabes(p) {
+  return p.lettres.flatMap(c => { const l = LETTERS.find(x => x.ar === c); return p.signes.map(s => "sy-" + l.id + "-" + s); });
+}
+// Inscrit les syllabes parmi les éléments connus des voix (BY_ID), sans les ajouter aux éléments à apprendre (ITEMS)
+function planchesInscrire() {
+  PLANCHES.forEach(p => p.lettres.forEach(c => {
+    const l = LETTERS.find(x => x.ar === c);
+    p.signes.forEach(s => {
+      const id = "sy-" + l.id + "-" + s;
+      if (!BY_ID[id]) BY_ID[id] = { id, type: "syllabe", ar: c === "ا" ? HAMZA[s] : c + SIGNES[s][0], fr: l.name + " · " + SIGNES[s][1], planche: p.id };
+    });
+  }));
+}
+const plVues = p => plSyllabes(p).filter(id => S.plVu && S.plVu[id]).length;
+// Cartes des planches dans le bloc « Lire l'arabe » du parcours
+function planchesParcours() {
+  return PLANCHES.map(p => { const n = plSyllabes(p).length, v = plVues(p);
+    return `<button class="glesson ${v >= n ? "done" : ""}" data-act="g-pl-open" data-id="${p.id}"><span><b>${AR(p.ar)}</b><small>${esc(p.fr)}</small></span>
+      <span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></button>`; }).join("");
+}
+function viewPlanche() {
+  const p = pl && PLANCHES.find(x => x.id === pl.id);
+  if (!p) return `<p><a class="btn" href="#accueil">Retour au parcours</a></p>`;
+  const ids = plSyllabes(p), sansVoix = ids.filter(id => !voicesFor(id).length);
+  const cases = ids.map(id => `<button class="pl-case ${pl.choisi === id ? "on" : ""} ${AUDIO[id] ? "" : "muette"}" data-act="g-pl-case" data-id="${id}" aria-label="${esc(BY_ID[id].fr)}">${AR(BY_ID[id].ar)}</button>`).join("");
+  const id = pl.choisi, enCours = pl.rec && pl.rec.id === id;
+  // Le pied : la syllabe touchée en grand, le modèle, puis mon essai
+  const pied = !id ? `<p class="muted">Touchez une syllabe pour l'entendre, puis répétez-la.</p>`
+    : `<div class="pl-pied"><span class="pl-grand">${AR(BY_ID[id].ar)}</span>
+        <button class="btn small ghost" data-act="g-pl-modele" ${AUDIO[id] ? "" : "disabled"} aria-label="Écouter le modèle">${ICON_SPEAK} Modèle</button>
+        ${canRecord() ? `<button class="btn small ${enCours ? "bad" : ""}" data-act="g-pl-rec" aria-label="${enCours ? "Arrêter" : "M'enregistrer"}">${enCours ? "■ Arrêter" : ICON_MIC + " À moi"}</button>` : ""}
+        ${pl.moi[id] && !enCours ? `<button class="btn small ghost" data-act="g-pl-moi" aria-label="Réécouter mon essai">${ICON_SPEAK} Ma voix</button>` : ""}</div>
+       ${AUDIO[id] ? "" : `<p class="muted">Cette syllabe n'a pas encore de voix.</p>`}`;
+  return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
+    <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>
+    <div class="pl-grille" dir="rtl">${cases}</div>
+    <div class="pl-bas">${pied}${pl.msg ? `<p role="status"><b>${esc(pl.msg)}</b></p>` : ""}</div>
+    ${sansVoix.length && canRecord() ? `<button class="linkbtn" data-act="g-pl-guide">Prêter ma voix : ${sansVoix.length} ${sansVoix.length > 1 ? "syllabes attendent" : "syllabe attend"} un enregistrement</button>` : ""}
+    <p class="muted">D'après al-Qāʿida an-Nūrāniyya, leçon 4.</p>`;
+}
+// S'enregistrer sur la syllabe choisie : un appui démarre, le suivant arrête. L'essai reste en mémoire, il n'est ni gardé ni envoyé.
+async function plEnregistrer() {
+  if (pl.rec) { pl.rec.recorder.stop(); return; }
+  const id = pl.choisi;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const recorder = new MediaRecorder(stream), morceaux = [];
+    recorder.ondataavailable = e => morceaux.push(e.data);
+    recorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());   // on libère le micro
+      if (pl) { pl.moi[id] = URL.createObjectURL(new Blob(morceaux, { type: recorder.mimeType || "audio/webm" })); pl.rec = null; }
+      render();
+    };
+    pl.rec = { id, recorder }; pl.msg = ""; recorder.start(); render();
+  } catch (e) { pl.rec = null; pl.msg = "Micro refusé ou indisponible."; render(); }
+}
+const plJouer = url => { try { new Audio(url).play().catch(() => {}); } catch (e) {} };
+// Gestes de la planche (appelés par gramClick, js/grammaire.js)
+function plClick(act, el) {
+  switch (act) {
+    case "g-pl-open": pl = { id: el.dataset.id, choisi: null, moi: {}, rec: null, msg: "" }; location.hash = "#planche"; break;
+    case "g-pl-case":
+      if (pl.rec) break;                              // pas de changement de case pendant qu'on s'enregistre
+      pl.choisi = el.dataset.id; pl.msg = "";
+      if (AUDIO[pl.choisi]) { speak(pl.choisi, "planche"); S.plVu = S.plVu || {}; S.plVu[pl.choisi] = 1; saveState(); }
+      break;
+    case "g-pl-modele": if (AUDIO[pl.choisi]) speak(pl.choisi, "planche"); break;
+    case "g-pl-rec": plEnregistrer(); return false;   // l'écran est redessiné quand le micro a répondu
+    case "g-pl-moi": plJouer(pl.moi[pl.choisi]); break;
+    case "g-pl-guide": { const p = PLANCHES.find(x => x.id === pl.id); startGuide(plSyllabes(p).filter(id => !voicesFor(id).length), "#planche"); return false; }
+  }
+  return true;
 }

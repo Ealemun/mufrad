@@ -1,0 +1,20 @@
+/* Planches de lecture (js/lecture.js) : un tableau de syllabes à toucher, à la manière d'al-Qāʿida an-Nūrāniyya.
+   Couleurs par les variables de l'application ; chaque case fait au moins 44 px. */
+.pl-grille { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 14px; }
+.pl-case { min-height: 58px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0; }
+.pl-case .ar { font-size: 32px; line-height: 1.7; }
+/* Une lettre occupe trois cases : un filet plus marqué sépare les deux lettres d'une même ligne */
+.pl-case:nth-child(6n + 4) { margin-inline-start: 6px; }
+.pl-case.muette { border-style: dashed; color: var(--muted); }
+.pl-case.on { border-color: var(--gold); background: var(--gold-bg, var(--surface)); box-shadow: 0 0 0 2px var(--gold); color: var(--ink); }
+/* Le pied reste collé en bas de l'écran pendant qu'on fait défiler le tableau */
+.pl-bas { position: sticky; background: var(--paper); border-top: 2px solid var(--line); padding: 10px 0 24px; margin: 4px 0 -24px; bottom: -24px; z-index: 2; }
+/* La syllabe choisie puis les trois boutons, sur une seule ligne même sur un petit téléphone */
+.pl-pied { display: flex; align-items: center; gap: 6px; }
+.pl-pied .btn.small { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 4px; white-space: nowrap; font-size: 13px; }
+.pl-grand { min-width: 52px; text-align: center; }
+.pl-grand .ar { font-size: 46px; line-height: 1.5; }
+.pl-pied .btn.small svg { width: 18px; height: 18px; vertical-align: -3px; }
+@media (min-width: 700px) { .pl-grille { max-width: 560px; margin-inline: auto; } }
+/* Très petit téléphone : la syllabe choisie est déjà entourée dans le tableau, on laisse toute la place aux boutons */
+@media (max-width: 359px) { .pl-pied .pl-grand { display: none; } .pl-pied .btn.small { letter-spacing: 0; padding-inline: 2px; } }

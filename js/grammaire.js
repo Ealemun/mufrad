@@ -490,6 +490,7 @@ function viewGrammar() {
 
 // --- Clics de l'onglet et des séances de grammaire (appelé par l'application pour les actions « g-… »)
 function gramClick(act, el) {
+  if (act.startsWith("g-pl-")) { if (plClick(act, el)) render(); return; }   // planches de lecture (js/lecture.js)
   switch (act) {
     case "g-lesson": gStartLesson(el.dataset.id); break;
     case "g-review": gStartReview(el.dataset.w); break;
