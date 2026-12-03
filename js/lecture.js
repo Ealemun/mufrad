@@ -46,16 +46,21 @@ const SIGNES = { a: ["َ", "fatḥa"], i: ["ِ", "kasra"], u: ["ُ", "ḍamma"] 
 const HAMZA = { a: "أَ", i: "إِ", u: "أُ" };   // l'alif porte la hamza, comme sur la première ligne du livre
 let pl = null;   // planche ouverte : { id, choisi : syllabe touchée, moi : { syllabe -> mon essai }, rec : enregistrement en cours }
 // Les syllabes d'une planche, dans l'ordre de lecture
+// Deux formes de planche : la lettre porte la voyelle (بَ, identifiants « sy-… »), ou bien, avec forme : "sakin",
+// la lettre porte un sukūn après une hamza vocalisée (أَبْ, identifiants « sk-… »).
+const plId = (p, l, s) => (p.forme === "sakin" ? "sk-" : "sy-") + l.id + "-" + s;
 function plSyllabes(p) {
-  return p.lettres.flatMap(c => { const l = LETTERS.find(x => x.ar === c); return p.signes.map(s => "sy-" + l.id + "-" + s); });
+  return p.lettres.flatMap(c => { const l = LETTERS.find(x => x.ar === c); return p.signes.map(s => plId(p, l, s)); });
 }
 // Inscrit les syllabes parmi les éléments connus des voix (BY_ID), sans les ajouter aux éléments à apprendre (ITEMS)
 function planchesInscrire() {
   PLANCHES.forEach(p => p.lettres.forEach(c => {
     const l = LETTERS.find(x => x.ar === c);
     p.signes.forEach(s => {
-      const id = "sy-" + l.id + "-" + s;
-      if (!BY_ID[id]) BY_ID[id] = { id, type: "syllabe", ar: c === "ا" ? HAMZA[s] : c + SIGNES[s][0], fr: l.name + " · " + SIGNES[s][1], planche: p.id };
+      const id = plId(p, l, s), sakin = p.forme === "sakin";
+      if (!BY_ID[id]) BY_ID[id] = { id, type: "syllabe", planche: p.id,
+        ar: sakin ? HAMZA[s] + c + "ْ" : c === "ا" ? HAMZA[s] : c + SIGNES[s][0],
+        fr: l.name + (sakin ? " · sukūn après " : " · ") + SIGNES[s][1] };
     });
   }));
 }
@@ -84,13 +89,13 @@ function viewPlanche() {
           <button class="btn small ghost" data-act="g-pl-suppr" aria-label="Supprimer mon enregistrement">Supprimer</button></div>` : ""}`;
   return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
     <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>
-    <div class="pl-grille" dir="rtl">${cases}</div>
+    <div class="pl-grille ${p.forme || ""}" dir="rtl">${cases}</div>
     <div class="pl-bas">${pied}${pl.msg ? `<p role="status"><b>${esc(pl.msg)}</b></p>` : ""}</div>
     <div class="pl-actions">
     ${sansVoix.length && canRecord() ? `<button class="btn small ghost" data-act="g-pl-guide">${ICON_MIC} Enregistrer les syllabes · ${sansVoix.length}</button>` : ""}
     ${miennes.length ? `<button class="btn small ghost" data-act="g-pl-export">Télécharger mes enregistrements · ${miennes.length}</button>` : ""}
     </div>
-    <p class="muted">D'après al-Qāʿida an-Nūrāniyya, leçon 4.</p>`;
+    <p class="muted">${esc(p.source || "")}</p>`;
 }
 // S'enregistrer sur la syllabe choisie : un appui démarre, le suivant arrête. L'essai reste en mémoire, il n'est ni gardé ni envoyé.
 async function plEnregistrer() {

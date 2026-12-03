@@ -8,6 +8,6 @@
 PLANCHES.push({
   id: "pl1", ar: "الحُروفُ المُتَحَرِّكَة", fr: "Chaque lettre avec ses trois voyelles",
   lettres: ["ا", "ه", "ع", "ح", "غ", "خ", "ق", "ك", "ج", "ش", "ي", "ض", "ل", "ن", "ر", "ط", "د", "ت", "ص", "ز", "س", "ظ", "ذ", "ث", "ف", "و", "ب", "م"],
-  signes: ["a", "i", "u"]
+  signes: ["a", "i", "u"], source: "D'après al-Qāʿida an-Nūrāniyya, leçon 4."
 });
 planchesInscrire();

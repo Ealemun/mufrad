@@ -1,6 +1,6 @@
 /* Planches de lecture (js/lecture.js) : un tableau de syllabes à toucher, à la manière d'al-Qāʿida an-Nūrāniyya.
    Couleurs par les variables de l'application ; chaque case fait au moins 44 px. */
-.pl-grille { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 10px 0 14px; }
+.pl-grille { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 14px; }
 .pl-case { min-height: 58px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0; }
 .pl-case .ar { font-size: 32px; line-height: 1.7; }
 /* Une lettre occupe trois cases : un filet plus marqué sépare les deux lettres d'une même ligne */
@@ -24,3 +24,5 @@
 .pl-mienne { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 .pl-mienne .muted { flex: 1; font-size: 14px; }
 .pl-mienne .btn.small { white-space: nowrap; }
+/* Planche des lettres à sukūn : deux signes côte à côte, donc plus larges. Sur un très petit téléphone, une lettre par ligne. */
+@media (max-width: 359px) { .pl-grille.sakin { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
