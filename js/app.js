@@ -1066,7 +1066,7 @@ async function toggleRecord(id) {
 let guide = null;   // { ids: [éléments à enregistrer, dans l'ordre], i: position, faits: nombre gardés, edit: piste ouverte }
 // Mots d'une leçon à proposer : d'abord ceux sans aucune voix, puis ceux qui n'ont que la voix d'autres personnes
 function guideQueue(l) {
-  const its = itemsOf(l).filter(it => voiceState(it.id) !== "moi");
+  const its = voiceItems(l).filter(it => voiceState(it.id) !== "moi");
   return its.filter(it => voiceState(it.id) === "aucun").concat(its.filter(it => voiceState(it.id) === "autre")).map(it => it.id);
 }
 // Mots qui attendent une voix, dans les leçons déjà vues (pour la carte du parcours)
@@ -1157,9 +1157,20 @@ function remettre(id) {
   if (retiree && isContributor()) return `<button class="mini txt ok" data-act="voice-restore" data-vid="${retiree.id}">Remettre dans le partage</button>`;
   return "";
 }
+// L'onglet Voix montre une leçon (son numéro) ou une planche de lecture (son identifiant, « pl1 »…) :
+// les syllabes des planches s'enregistrent, se rognent et se partagent comme les mots.
+const voicePlanche = l => (typeof PLANCHES !== "undefined" && PLANCHES.find(p => p.id === l)) || null;
+const voiceItems = l => (voicePlanche(l) ? plSyllabes(voicePlanche(l)).map(id => BY_ID[id]) : itemsOf(l));
+const voiceCle = v => (/^\d+$/.test(v) ? Number(v) : v);   // valeur d'un attribut data-l : numéro de leçon ou identifiant de planche
 function viewVoices() {
-  const its = itemsOf(voiceLesson), have = its.filter(it => AUDIO[it.id]).length;
-  const total = ITEMS.filter(it => AUDIO[it.id]).length, micro = canRecord();
+  const its = voiceItems(voiceLesson), have = its.filter(it => AUDIO[it.id]).length;
+  const syll = typeof PLANCHES !== "undefined" ? PLANCHES.flatMap(p => voiceItems(p.id)) : [];
+  const total = ITEMS.concat(syll).filter(it => AUDIO[it.id]).length, micro = canRecord();
+  // Une pastille par planche de lecture, à la suite de celles des leçons
+  const chipsPl = typeof PLANCHES !== "undefined" && PLANCHES.length ? `<div class="chips">` + PLANCHES.map(p => {
+    const t = voiceItems(p.id), n = t.filter(it => AUDIO[it.id]).length, moi = t.some(it => voiceState(it.id) === "moi");
+    return `<button class="chip" data-act="voice-lesson" data-l="${p.id}" aria-pressed="${p.id === voiceLesson}">${moi ? `<i class="dot-moi" aria-label="j'y ai enregistré"></i>` : ""}${AR(p.ar)} · ${n}/${t.length}</button>`;
+  }).join("") + `</div>` : "";
   const chips = UNITS.map(u => `<div class="chips">` + u.lessons.map(([l]) => {
     const n = itemsOf(l).filter(it => AUDIO[it.id]).length, t = itemsOf(l).length;
     const moi = itemsOf(l).some(it => voiceState(it.id) === "moi");
@@ -1203,11 +1214,11 @@ function viewVoices() {
       </div></div>`;
   }).join("");
   return `<section class="panel"><div class="row between"><h3>Ma voix</h3>${gearLink()}</div>
-      <p><b>${total} / ${ITEMS.length}</b> éléments ont un enregistrement. Dès qu'un élément en a un, c'est lui qu'on entend, à la place de la voix de l'appareil.</p>
+      <p><b>${total} / ${ITEMS.length + syll.length}</b> éléments ont un enregistrement. Dès qu'un élément en a un, c'est lui qu'on entend, à la place de la voix de l'appareil.</p>
       <p class="muted">${micro ? "Enregistrez directement ici, ou ajoutez un fichier." : "Enregistrez avec le dictaphone du téléphone, puis ajoutez le fichier ici."}</p>
-      ${micUi}${chips}</section>
+      ${micUi}${chips}${chipsPl}</section>
     ${wait}
-    <section class="panel"><h3>${lessonHtml(voiceLesson)} · ${have} / ${its.length}</h3>
+    <section class="panel"><h3>${voicePlanche(voiceLesson) ? AR(voicePlanche(voiceLesson).ar) : lessonHtml(voiceLesson)} · ${have} / ${its.length}</h3>
       ${micro && guideQueue(voiceLesson).length ? `<button class="btn gold" data-act="rg-start" data-l="${voiceLesson}">${ICON_MIC} Enregistrer · ${guideQueue(voiceLesson).length}</button>` : ""}
       <p class="muted">Pour aller vite : lisez toute la leçon d'une traite, dans l'ordre ci-dessous, découpez l'enregistrement avec le script, puis ajoutez tous les fichiers d'un coup. Vous les écouterez avant de les déposer.</p>
       <label class="btn ghost" for="f-bulk">Ajouter les ${its.length} fichiers de la leçon, dans l'ordre</label>
@@ -2059,7 +2070,7 @@ document.addEventListener("click", e => {
       break;
     }
     // Voix
-    case "voice-lesson": voiceLesson = Number(el.dataset.l); break;
+    case "voice-lesson": voiceLesson = voiceCle(el.dataset.l); break;
     case "clip-del": deleteClip(el.dataset.id); break;
     case "voice-next": {                                                   // passer à la voix suivante pour cet élément, et l'écouter
       const id = el.dataset.id, n = voicesFor(id).length;
@@ -2081,7 +2092,7 @@ document.addEventListener("click", e => {
     case "setname": { const f = document.getElementById("sb-nom"); setName(f ? f.value.trim() : ""); return; }
     case "rec": toggleRecord(el.dataset.id); return;                       // démarre ou arrête le micro
     // Enregistrement guidé (préfixe « rg- » : les actions en « g- » sont celles de la grammaire)
-    case "rg-start": startGuide(el.dataset.l ? guideQueue(Number(el.dataset.l)) : waitingVoices().slice(0, 10)); return;
+    case "rg-start": startGuide(el.dataset.l ? guideQueue(voiceCle(el.dataset.l)) : waitingVoices().slice(0, 10)); return;
     case "rg-keep": keepOne(el.dataset.id); guide.vus = guide.vus || {}; if (!guide.vus[el.dataset.id]) { guide.vus[el.dataset.id] = 1; guide.faits++; } guide.i++; guide.edit = false; uiMsg = ""; break;   // ✓ : déposé, puis mot suivant
     case "rg-edit": guide.edit = true; break;                                                // piste et rognage, comme dans l'onglet Voix
     case "rg-redo": dropPending(el.dataset.id); toggleRecord(el.dataset.id); return;         // ↺ : on efface et on réenregistre
@@ -2168,7 +2179,7 @@ document.addEventListener("change", e => {
   if (el.dataset.clip) {                       // un fichier pour un élément
     addPending(el.dataset.clip, el.files[0]); uiMsg = "";
   } else if (el.dataset.bulk) {                // tous les fichiers d'une leçon : rangés par nom, attribués dans l'ordre de la leçon
-    const its = itemsOf(Number(el.dataset.bulk));
+    const its = voiceItems(voiceCle(el.dataset.bulk));
     const files = Array.from(el.files).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     if (files.length !== its.length) uiMsg = `Cette leçon compte ${its.length} éléments et vous avez choisi ${files.length} fichiers : rien n'a été ajouté.`;
     else { files.forEach((f, i) => addPending(its[i].id, f)); uiMsg = "Écoutez chaque enregistrement ci-dessus pour vérifier l'ordre, puis déposez."; }

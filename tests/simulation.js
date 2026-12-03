@@ -297,6 +297,12 @@ gs = null; S.lu = {}; lectureToutLu();
   out.planche = { n: ids.length, uniques: new Set(ids).size, premieres: ids.slice(0, 6).map(id => BY_ID[id].ar).join(" "), dernieres: ids.slice(-3).map(id => BY_ID[id].ar).join(" "),
     horsRevision: ids.every(id => BY_ID[id].type === "syllabe" && !ITEMS.includes(BY_ID[id])), cases: (ecran0.match(/class="pl-case/g) || []).length,
     muette, comptee: S.plVu[ids[4]] === 1 && dit === 0, choisie: viewPlanche().includes('pl-case on'), carte: planchesParcours().includes("1 / 84") };
+  // Onglet Voix : la planche y a sa pastille, ses 84 lignes, et l'enregistrement guidé prend ses syllabes dans l'ordre
+  const leconAvant = voiceLesson; voiceLesson = p.id; const voix = viewVoices();
+  out.plancheVoix = { pastille: voix.includes('data-act="voice-lesson" data-l="pl1" aria-pressed="true"'), lignes: (voix.match(/class="vrow /g) || []).length,
+    titre: voix.includes("· 1 / 84</h3>"), file: guideQueue(p.id).length === 84 && guideQueue(p.id)[0] === ids[0], total: voix.includes("/ " + (ITEMS.length + 84) + "</b>"),
+    lecon: voiceItems(101).length === itemsOf(101).length };
+  voiceLesson = leconAvant;
   delete AUDIO[ids[4]]; speakFn = garde; pl = null; location.hash = "#accueil";
 }
 out.lecture = { lireVu, lireEcran, lireFin, lireNote, toutLu: LECTURE.every(luFaite), apresPasser: !lectureParcours().includes("Je sais déjà lire") };
@@ -573,6 +579,8 @@ assert.deepStrictEqual(r.defilement, { hautLecon: 0, resteLa: 300, pageSuivante:
   "Défilement : chaque nouvel écran s'ouvre en haut, la liste de grammaire se retrouve à sa place en revenant");
 assert.deepStrictEqual(r.planche, { n: 84, uniques: 84, premieres: "أَ إِ أُ هَ هِ هُ", dernieres: "مَ مِ مُ", horsRevision: true, cases: 84, muette: true, comptee: true, choisie: true, carte: true },
   "Planche de lecture : 84 syllabes dans l'ordre d'al-Qāʿida an-Nūrāniyya, muettes sans enregistrement");
+assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
+  "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
 assert.deepStrictEqual(r.lecture, { lireVu: true, lireEcran: true, lireFin: true, lireNote: true, toutLu: true, apresPasser: true },
   "Lire l'arabe : la partie s'affiche sous l'alphabet, une leçon se fait dans le parcours sans planifier de révision, « Je sais déjà lire » passe tout");
 assert.deepStrictEqual(r.phase, { ambDefaut: "sable", reglages: true, phCours: "decouverte", bandeauCours: true, sansRejouer: true, phQuestion: "exercice", bandeauQ: true, horsSeance: true },
