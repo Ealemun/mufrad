@@ -18,3 +18,5 @@
 @media (min-width: 700px) { .pl-grille { max-width: 560px; margin-inline: auto; } }
 /* Très petit téléphone : la syllabe choisie est déjà entourée dans le tableau, on laisse toute la place aux boutons */
 @media (max-width: 359px) { .pl-pied .pl-grand { display: none; } .pl-pied .btn.small { letter-spacing: 0; padding-inline: 2px; } }
+/* Sous le tableau : enregistrer les syllabes, télécharger mes enregistrements */
+.pl-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }

@@ -69,7 +69,7 @@ function planchesParcours() {
 function viewPlanche() {
   const p = pl && PLANCHES.find(x => x.id === pl.id);
   if (!p) return `<p><a class="btn" href="#accueil">Retour au parcours</a></p>`;
-  const ids = plSyllabes(p), sansVoix = ids.filter(id => !voicesFor(id).length);
+  const ids = plSyllabes(p), sansVoix = ids.filter(id => !voicesFor(id).length), miennes = ids.filter(id => CLIPS[id]);
   const cases = ids.map(id => `<button class="pl-case ${pl.choisi === id ? "on" : ""} ${AUDIO[id] ? "" : "muette"}" data-act="g-pl-case" data-id="${id}" aria-label="${esc(BY_ID[id].fr)}">${AR(BY_ID[id].ar)}</button>`).join("");
   const id = pl.choisi, enCours = pl.rec && pl.rec.id === id;
   // Le pied : la syllabe touchée en grand, le modèle, puis mon essai
@@ -83,7 +83,10 @@ function viewPlanche() {
     <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>
     <div class="pl-grille" dir="rtl">${cases}</div>
     <div class="pl-bas">${pied}${pl.msg ? `<p role="status"><b>${esc(pl.msg)}</b></p>` : ""}</div>
-    ${sansVoix.length && canRecord() ? `<button class="linkbtn" data-act="g-pl-guide">Prêter ma voix : ${sansVoix.length} ${sansVoix.length > 1 ? "syllabes attendent" : "syllabe attend"} un enregistrement</button>` : ""}
+    <div class="pl-actions">
+    ${sansVoix.length && canRecord() ? `<button class="btn small ghost" data-act="g-pl-guide">${ICON_MIC} Enregistrer les syllabes · ${sansVoix.length}</button>` : ""}
+    ${miennes.length ? `<button class="btn small ghost" data-act="g-pl-export">Télécharger mes enregistrements · ${miennes.length}</button>` : ""}
+    </div>
     <p class="muted">D'après al-Qāʿida an-Nūrāniyya, leçon 4.</p>`;
 }
 // S'enregistrer sur la syllabe choisie : un appui démarre, le suivant arrête. L'essai reste en mémoire, il n'est ni gardé ni envoyé.
@@ -102,6 +105,48 @@ async function plEnregistrer() {
     pl.rec = { id, recorder }; pl.msg = ""; recorder.start(); render();
   } catch (e) { pl.rec = null; pl.msg = "Micro refusé ou indisponible."; render(); }
 }
+// --- Téléchargement de mes enregistrements d'une planche : une archive .zip fabriquée ici, sans bibliothèque.
+// Elle sert à essayer des modèles de reconnaissance sur de vraies voix. Les fichiers ne sont pas compressés (ils le sont déjà).
+// Somme de contrôle exigée par le format zip
+function plCrc(o) {
+  let c = ~0;
+  for (let i = 0; i < o.length; i++) { c ^= o[i]; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+  return ~c >>> 0;
+}
+// fichiers : [{ nom, octets (Uint8Array) }] → Blob d'une archive zip
+function plZip(fichiers) {
+  const enc = new TextEncoder(), morceaux = [], centre = [];
+  let pos = 0;
+  const entete = (sig, taille) => { const v = new DataView(new ArrayBuffer(taille)); v.setUint32(0, sig, true); return v; };
+  fichiers.forEach(f => {
+    const nom = enc.encode(f.nom), crc = plCrc(f.octets), n = f.octets.length;
+    // En-tête placé devant le fichier (0x0800 : nom en UTF-8)
+    const l = entete(0x04034b50, 30);
+    l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint32(14, crc, true); l.setUint32(18, n, true); l.setUint32(22, n, true); l.setUint16(26, nom.length, true);
+    // La même description, reprise dans le sommaire en fin d'archive
+    const c = entete(0x02014b50, 46);
+    c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, n, true); c.setUint32(24, n, true); c.setUint16(28, nom.length, true); c.setUint32(42, pos, true);
+    morceaux.push(l, nom, f.octets); centre.push(c, nom);
+    pos += 30 + nom.length + n;
+  });
+  const tailleCentre = centre.reduce((t, x) => t + x.byteLength, 0), fin = entete(0x06054b50, 22);
+  fin.setUint16(8, fichiers.length, true); fin.setUint16(10, fichiers.length, true); fin.setUint32(12, tailleCentre, true); fin.setUint32(16, pos, true);
+  return new Blob([...morceaux, ...centre, fin], { type: "application/zip" });
+}
+// Rassemble mes enregistrements de la planche (ceux déposés sur cet appareil) et une liste qui dit ce que chacun contient
+async function plExporter(p) {
+  const ids = plSyllabes(p).filter(id => CLIPS[id]), fichiers = [], lignes = ["fichier;identifiant;syllabe;description"];
+  for (const id of ids) {
+    const b = CLIPS[id].cut, nom = id + "." + (EXT[(b.type || "audio/webm").split(";")[0]] || "webm");
+    fichiers.push({ nom, octets: new Uint8Array(await b.arrayBuffer()) });
+    lignes.push([nom, id, BY_ID[id].ar, BY_ID[id].fr].join(";"));
+  }
+  fichiers.push({ nom: "liste.csv", octets: new TextEncoder().encode("\ufeff" + lignes.join("\n") + "\n") });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(plZip(fichiers)); a.download = "mufrad-" + p.id + "-voix.zip";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 const plJouer = url => { try { new Audio(url).play().catch(() => {}); } catch (e) {} };
 // Gestes de la planche (appelés par gramClick, js/grammaire.js)
 function plClick(act, el) {
@@ -115,6 +160,7 @@ function plClick(act, el) {
     case "g-pl-modele": if (AUDIO[pl.choisi]) speak(pl.choisi, "planche"); break;
     case "g-pl-rec": plEnregistrer(); return false;   // l'écran est redessiné quand le micro a répondu
     case "g-pl-moi": plJouer(pl.moi[pl.choisi]); break;
+    case "g-pl-export": plExporter(PLANCHES.find(x => x.id === pl.id)); return false;
     case "g-pl-guide": { const p = PLANCHES.find(x => x.id === pl.id); startGuide(plSyllabes(p).filter(id => !voicesFor(id).length), "#planche"); return false; }
   }
   return true;
