@@ -718,7 +718,7 @@ function viewSheet(l) {
       <div class="tiles"><div><b>${s.known}</b>acquis</div><div><b>${s.seen - s.known}</b>en cours</div><div><b>${unseen}</b>à découvrir</div></div>
       ${r ? `<button class="btn" data-act="resume" data-l="${l}">Reprendre où je m'étais arrêté (${Math.min(r.i + 1, r.tasks.length)} / ${r.tasks.length})</button>` : ""}
       ${unseen ? `<button class="btn ${r ? "ghost" : ""}" data-act="learn" data-l="${l}">Apprendre ${plural(chunk, "nouveauté")}</button>` : ""}
-      ${s.seen ? `<button class="btn ${unseen || r ? "ghost" : ""}" data-act="redo" data-l="${l}">Refaire la leçon${unseen ? ` (${plural(s.seen, "élément vu")})` : ""}</button>` : ""}
+      ${s.seen ? `<button class="btn ${unseen || r ? "ghost" : ""}" data-act="redo" data-l="${l}">Refaire la leçon${unseen ? ` (${plural(s.seen, "élément")} ${s.seen > 1 ? "vus" : "vu"})` : ""}</button>` : ""}
       ${s.seen ? `<button class="btn ghost" data-act="review" data-l="${l}">Réviser ce que j'ai vu (${s.seen})</button>` : ""}
       ${unseen ? `<button class="btn ghost" data-act="known-lesson" data-l="${l}">Je connais déjà : passer en révision</button>` : ""}
       <button class="btn ghost" data-act="cram" data-l="${l}">Tout réviser d'un coup (${s.total})</button></div>`;
