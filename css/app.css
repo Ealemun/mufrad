@@ -137,21 +137,24 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .ask small { display: block; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
 .prompt { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 6px 0 2px; }
 .prompt .ar { font-size: 56px; line-height: 1.55; }
-.prompt .glyph { font-size: 108px; line-height: 1.2; }
+/* Grandes lettres isolées : en Scheherazade New, la queue de ج, ع, ي… descend jusqu'à 0,58 em sous la ligne de base, plus bas
+   que la boîte à interligne serré (1,2) : elle recouvrait les boutons de réponse. On réserve donc de la place dessous
+   (chiffres mesurés et vérifiés par tests/simulation.js). */
+.prompt .glyph { font-size: 108px; line-height: 1.2; padding-bottom: .36em; }
 .prompt .fr { font-size: 28px; font-weight: 600; text-wrap: balance; }
 .tr { font-style: italic; color: var(--muted); font-size: 17px; }
 .opts { display: grid; gap: 10px; }
 .opts.two { grid-template-columns: 1fr 1fr; align-items: start; }
 .opt { font: inherit; font-weight: 500; text-align: center; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; padding: 12px 14px; min-height: 60px; cursor: pointer; }
 .opt.ar { font-family: var(--font-ar); font-weight: 400; font-size: 34px; line-height: 1.5; padding: 2px 12px 8px; }
-.opt.glyph { font-size: 54px; line-height: 1.25; }
+.opt.glyph { font-size: 54px; line-height: 1.25; padding-bottom: .32em; }   /* même raison : la queue ne doit pas toucher le bord du bouton */
 .opt.sel { border-color: var(--primary); background: var(--primary-soft); }
 .opt.right, .opt.locked { border-color: var(--good); background: var(--good-bg); }
 .opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
 .opt:disabled { cursor: default; color: var(--ink); }
 .fiche { align-items: center; text-align: center; }
 .fiche .ar { font-size: 56px; line-height: 1.55; }
-.fiche .glyph { font-size: 108px; line-height: 1.2; }
+.fiche .glyph { font-size: 108px; line-height: 1.2; padding-bottom: .36em; }
 .fiche .fr { font-size: 26px; font-weight: 600; }
 .fiche p .ar { font-size: 30px; }
 .tag { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-ink); }
