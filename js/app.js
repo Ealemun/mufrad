@@ -511,7 +511,8 @@ const volumeSeg = () => `<div class="seg quatre">${VOLUMES.map(([v, nom]) => `<b
 function note(freq, at, dur, vol) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = "triangle"; o.frequency.value = freq;
-  g.gain.setValueAtTime(Math.max(vol * volume(), 0.0011), at);   // au volume réglé (au-dessus du plancher de l'extinction) g.gain.exponentialRampToValueAtTime(0.001, at + dur); // extinction douce, sans clic
+  g.gain.setValueAtTime(Math.max(vol * volume(), 0.0011), at);   // au volume réglé (au-dessus du plancher de l'extinction)
+  g.gain.exponentialRampToValueAtTime(0.001, at + dur); // extinction douce, sans clic
   o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + dur);
 }
 function sfx(name) {
