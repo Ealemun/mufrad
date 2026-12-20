@@ -2069,6 +2069,7 @@ document.addEventListener("click", e => {
   if (!CLICS_MUETS.includes(act)) noter("clic", [act, el.dataset.l, el.dataset.u, el.dataset.m, el.dataset.on, el.dataset.g, el.dataset.w].filter(x => x != null && x !== "").join(":"));
   if (act === "t-open") { tableauOpen(); return; }             // tableau d'écriture : traité dans js/tableau.js
   if (act.startsWith("kb-")) { kbClick(act, el); return; }   // clavier arabe : js/clavier.js
+  if (act.startsWith("kt-")) { ktClick(act); return; }       // tuto du clavier : js/clavier.js
   if (act.startsWith("g-")) { gramClick(act, el); return; }   // grammaire : traitée dans js/grammaire.js
   if (act !== "copy" && act !== "import") uiMsg = "";
   switch (act) {
@@ -2225,7 +2226,7 @@ document.addEventListener("click", e => {
     case "skip": S.offset = (S.offset || 0) + 1; saveState(); break;
     case "reset": askReset = true; break;
     case "reset-no": askReset = false; break;
-    case "reset-yes": { const m = S.mesure, t = S.traces; S = blankState(); S.mesure = m; S.traces = t; } saveState();   // le choix sur les statistiques est gardé
+    case "reset-yes": { const m = S.mesure, t = S.traces; S = blankState(); S.mesure = m; S.traces = t; } saveState();   // le choix sur les statistiques est gardé (les tutos vus sont effacés : ils reviendront)
       askReset = false; sess = null; break;
     case "copy": {
       const ta = document.getElementById("io");

@@ -264,6 +264,29 @@ out.clavierVoyelles = gKeyboard().includes("fatha"); S.harakat = false; out.clav
 // Engrenage du clavier : fermé, il n'affiche que lui ; ouvert, les réglages voyelles et disposition, sans « Choix seulement »
 out.clavierEngrenage = gKeyboard().includes('data-act="kb-opts"') && !gKeyboard().includes('class="gkb-opts"');
 gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-act="g-layout" data-m="alpha"') && k.includes('data-m="voyelles"') && !k.includes('data-m="non"'); } gKbOpts = false;
+// Tuto du clavier : trois cartes à la première apparition du clavier, puis plus jamais d'elles-mêmes ;
+// les cartes des voyelles reviennent la première fois qu'un mot à jumeau impose des voyelles masquées ; l'engrenage le rouvre
+{
+  kt = null; delete S.tutoClavier; delete S.tutoVoyelles; S.harakat = false;
+  const t = {};
+  t.premier = gKeyboard().includes('class="kt-carte"') && kt.cartes.length === 3 && !kt.jumeau;
+  document.dispatchClic("kt-suivant"); t.deuxieme = kt.i === 1 && gKeyboard().includes("◌َ");
+  document.dispatchClic("kt-suivant"); t.dernier = gKeyboard().includes("J'ai compris") && !gKeyboard().includes("kt-suivant");
+  document.dispatchClic("kt-fin"); t.vu = S.tutoClavier === true && !S.tutoVoyelles && kt === null && !gKeyboard().includes("kt-carte");
+  t.jumeau = gKeyboard(true).includes("kt-pourquoi") && kt.cartes.join() === "1,2";
+  document.dispatchClic("kt-fin"); t.jumeauVu = S.tutoVoyelles === true && !gKeyboard(true).includes("kt-carte");
+  // Un élève qui écrit déjà les voyelles n'a pas de tuto pour un mot à jumeau
+  delete S.tutoVoyelles; S.harakat = true; t.avecVoyelles = !gKeyboard(true).includes("kt-carte") && !S.tutoVoyelles; S.harakat = false; S.tutoVoyelles = true;
+  // Premier clavier montré pour un mot à jumeau : les trois cartes, avec la raison en tête, et les deux tutos sont notés vus
+  delete S.tutoClavier; delete S.tutoVoyelles; gKeyboard(true); t.ensemble = kt.cartes.length === 3 && kt.jumeau;
+  document.dispatchClic("kt-fin"); t.ensembleVu = S.tutoClavier === true && S.tutoVoyelles === true;
+  // « Passer » dès la première carte compte comme vu
+  delete S.tutoClavier; gKeyboard(); document.dispatchClic("kt-fin"); t.passer = S.tutoClavier === true;
+  gKbOpts = true; t.ligne = gKeyboard().includes('data-act="kt-revoir">Comment utiliser le clavier ?');
+  document.dispatchClic("kt-revoir"); t.revoir = !gKbOpts && kt.cartes.length === 3 && gKeyboard().includes("kt-carte");
+  document.dispatchClic("kt-fin");
+  out.tutoClavier = t;
+}
 // Écrire un mot du vocabulaire : seulement un mot seul ; un mot installé est parfois demandé à l'écrit, jamais si l'apprenant
 // a choisi « Choix seulement » ; un mot sans jumeau s'écrit sans voyelles, un mot à jumeau les exige et montre leur rangée
 {
@@ -644,6 +667,8 @@ assert.ok(r.clavierVoyelles && r.clavierSans, "la rangée des voyelles suit le r
 assert.deepStrictEqual(r.ecoute, { synthese: true, enregistree: true }, "pas de question d'écoute sans voix enregistrée");
 assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, glisse: true, relache: true, borne: true, coupe: true, silence: true, referme: true }, "réglage du volume");
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
+assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: true, vu: true, jumeau: true, jumeauVu: true, avecVoyelles: true,
+  ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");
