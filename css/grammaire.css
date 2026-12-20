@@ -111,9 +111,10 @@ h3 .gi, small .gi, .muted .gi, .gloss .gi, .pill .gi { font-size: 1.9em; }
 .gkey { font-family: var(--font-ar); font-size: 24px; line-height: 1; min-height: 46px; padding: 0 0 6px; border-radius: 12px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); color: var(--ink); cursor: pointer; }
 .gkey:active { transform: translateY(2px); border-bottom-width: 2px; }
 .gkrow .gkey.wide { flex: 1.6 1 0; max-width: 70px; font-family: inherit; font-size: 20px; padding: 0; }
-/* Touches des voyelles (harakat) : le signe est petit par nature, on l'écrit plus grand que les lettres ;
-   la hauteur de la touche reste celle des autres (overflow visible : le signe peut déborder un peu sans rien décaler) */
-.gkey.haraka { font-size: 36px; line-height: .9; padding: 0 0 4px; overflow: visible; }
+/* Touches des voyelles (harakat) : le signe, petit par nature, est écrit nettement plus grand que les lettres, sur une tatwīl (ـ).
+   Scheherazade place ses signes bas : interligne nul et marge du bas pour remonter le trait au milieu de la touche,
+   un peu plus haute que les autres (52 px) pour que les signes du dessous (kasra, tanwin) y tiennent. Réglé sur le site à 375 px. */
+.gkey.haraka { font-size: 40px; line-height: 0; min-height: 52px; padding: 0 0 22px; display: grid; place-items: center; overflow: hidden; }
 .gkb-note { text-align: center; font-size: 14px; margin-top: 6px; }
 /* En tête du clavier : la consigne au milieu, l'engrenage des réglages à droite */
 .gkb-head { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; }

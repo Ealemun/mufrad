@@ -270,7 +270,7 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   kt = null; delete S.tutoClavier; delete S.tutoVoyelles; S.harakat = false;
   const t = {};
   t.premier = gKeyboard().includes('class="kt-carte"') && kt.cartes.length === 3 && !kt.jumeau;
-  document.dispatchClic("kt-suivant"); t.deuxieme = kt.i === 1 && gKeyboard().includes("◌َ");
+  document.dispatchClic("kt-suivant"); t.deuxieme = kt.i === 1 && ktVue().includes("kt-touche haraka") && ktVue().includes("ـَ");
   document.dispatchClic("kt-suivant"); t.dernier = gKeyboard().includes("J'ai compris") && !gKeyboard().includes("kt-suivant");
   document.dispatchClic("kt-fin"); t.vu = S.tutoClavier === true && !S.tutoVoyelles && kt === null && !gKeyboard().includes("kt-carte");
   t.jumeau = gKeyboard(true).includes("kt-pourquoi") && kt.cartes.join() === "1,2";

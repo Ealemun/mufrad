@@ -19,9 +19,10 @@ function gKeyboard(voyelles) {
   const key = k => `<button class="gkey ar" lang="ar" data-act="kb-key" data-k="${k}">${k}</button>`;
   const del = `<button class="gkey wide" data-act="kb-del" aria-label="Effacer le dernier signe">⌫</button>`;
   const rows = G_ROWS[lay].map((r, n) => `<div class="gkrow" dir="${lay === "alpha" ? "rtl" : "ltr"}">${r.map(key).join("")}${n === G_ROWS[lay].length - 1 ? del : ""}</div>`).join("");
-  // Une voyelle se pose sur la lettre qu'on vient d'écrire ; le petit rond montre où elle se place.
-  // Classe « haraka » : ces touches sont écrites plus grand, sinon le signe est trop petit pour se lire
-  const marks = avecVoyelles ? `<div class="gkrow" dir="rtl">${G_HARAKAT.map(([m, nom]) => `<button class="gkey ar haraka" lang="ar" data-act="kb-key" data-k="${m}" aria-label="${nom}">◌${m}</button>`).join("")}</div>` : "";
+  // Une voyelle se pose sur la lettre qu'on vient d'écrire. Sur la touche, le signe est posé sur un petit trait (ـ, la tatwīl)
+  // plutôt que sur le rond pointillé ◌ : le rond prenait toute la place et le signe restait petit.
+  // Classe « haraka » : ces touches sont écrites plus grand (css/grammaire.css)
+  const marks = avecVoyelles ? `<div class="gkrow" dir="rtl">${G_HARAKAT.map(([m, nom]) => `<button class="gkey ar haraka" lang="ar" data-act="kb-key" data-k="${m}" aria-label="${nom}">ـ${m}</button>`).join("")}</div>` : "";
   // Consigne : elle dit si les voyelles comptent, et pourquoi quand c'est le mot qui les impose
   const note = voyelles && !gHarakat() ? "Ce mot a un jumeau aux voyelles près : écrivez aussi ses voyelles."
     : avecVoyelles ? "Écrivez chaque lettre, puis sa voyelle." : "Inutile d'écrire les voyelles.";
@@ -61,7 +62,9 @@ function ktOuvrirSiDu(voyelles) {
   else if (jumeau) kt = { cartes: [1, 2], i: 0, jumeau };
 }
 // Une touche dessinée comme celles du clavier, pour les exemples des cartes (elle ne fait rien)
-const ktTouche = (k, cls) => `<span class="gkey kt-touche ${k.startsWith("◌") ? "haraka" : ""} ${cls || ""}" lang="ar">${k}</span>`;   // ◌… : une voyelle, écrite plus grand
+// ◌… : une voyelle, montrée comme sur le clavier (sur la tatwīl ـ, en plus grand)
+const ktTouche = (k, cls) => k.startsWith("◌") ? `<span class="gkey kt-touche haraka ${cls || ""}" lang="ar">ـ${k.slice(1)}</span>`
+  : `<span class="gkey kt-touche ${cls || ""}" lang="ar">${k}</span>`;
 // L'exemple se lit de droite à gauche comme l'arabe : les touches, puis la flèche vers le résultat, à gauche
 const ktEgal = res => `<span class="kt-egal" aria-hidden="true">←</span><span class="kt-res ar" lang="ar">${res}</span>`;
 // Contenu des cartes : titre, exemple (des touches puis le résultat), explication
@@ -73,10 +76,10 @@ function ktCarte(n) {
     exemple: `<span class="kt-suite">${ktTouche("ب")}${ktTouche("◌َ")}</span>${ktEgal("بَ")}`,
     texte: "Tapez d'abord la lettre, puis sa voyelle : elle se pose dessus." +
       (gHarakat() || (kt && kt.jumeau) ? "" : ` <span class="muted">Les voyelles sont masquées : l'engrenage du clavier les affiche.</span>`) };
-  return { titre: "Shadda et tanwīn",
+  return { titre: "Shadda et tanwin",
     exemple: `<span class="kt-ligne"><span class="kt-suite">${ktTouche("ر")}${ktTouche("◌ّ")}${ktTouche("◌َ")}</span>${ktEgal("رَّ")}</span>
       <span class="kt-ligne"><span class="kt-suite">${ktTouche("ب")}${ktTouche("◌ٌ")}</span>${ktEgal("بٌ")}</span>`,
-    texte: "La shadda (lettre doublée) se tape avant la voyelle. Le tanwīn, c'est la voyelle doublée, en une seule touche." };
+    texte: "La shadda (lettre doublée) se tape avant la voyelle. Le tanwin, c'est la voyelle doublée, en une seule touche." };
 }
 // Les cartes, par-dessus tout l'écran ; rien si le tuto est fermé
 function ktVue() {
