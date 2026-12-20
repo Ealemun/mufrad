@@ -60,7 +60,8 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px sol
 .stat.flame { color: var(--gold-ink); }
 .stat small { font-weight: 400; font-size: 14px; color: var(--muted); }
 /* Pastille « en ligne » : petit point vert devant le nombre, plus discrète que les flammes */
-.stat.enligne { font-size: 16px; gap: 5px; }
+.stat.enligne { font-size: 16px; gap: 5px; white-space: nowrap; } /* le libellé ne passe pas à la ligne */
+.stat.enligne small { white-space: nowrap; }
 .stat.enligne i { width: 9px; height: 9px; border-radius: 50%; background: var(--good); flex: none; }
 
 /* Gros boutons à tranche */
