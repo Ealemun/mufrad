@@ -61,6 +61,7 @@ Le test joue une leçon, une révision avec une erreur et plusieurs révisions d
 | `supabase/0005_mesure_audience.sql` | Première mesure d'audience (remplacée et complétée par 0007) |
 | `supabase/0007_statistiques.sql` | Statistiques d'usage : événements (identifiant d'appareil renouvelé chaque jour) et vues de calcul, réservées aux administrateurs |
 | `supabase/0008_statistiques_delai.sql` | Délai de lecture porté à 30 s pour les comptes connectés et index sur les événements, pour que l'écran Statistiques ne s'interrompe plus |
+| `supabase/0009_stats_en_ligne.sql` | Vue « personnes en ligne en ce moment » de l'écran Statistiques (facultative : sans elle, la case affiche « — ») |
 | `js/statistiques.js` | Écran « Statistiques » des administrateurs (Réglages → Statistiques d'usage, adresse `#statistiques`) |
 
 ## Installer l'application sur un téléphone

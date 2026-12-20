@@ -715,11 +715,14 @@ out.statsLent = async () => {
   sb = faux("stats_lecons"); statsData = null; statsMsg = "";
   await statsCharger();
   const partiel = { donnees: statsData !== null, msg: /Lecture incomplète/.test(statsMsg) && statsMsg.includes("stats_lecons"), page: viewStats().includes("En bref"), legende: viewStats().includes("st-legende") };
+  sb = faux("stats_en_ligne"); statsData = null; statsMsg = "";
+  await statsCharger();
+  const facultative = { donnees: statsData !== null, msg: statsMsg === "", tuile: viewStats().includes("en ligne maintenant") };
   sb = faux(null); statsData = null; statsMsg = "";
   await statsCharger();
   const total = { rien: statsData === null, msg: /Lecture impossible/.test(statsMsg) };
   ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
-  return { partiel, total };
+  return { partiel, total, facultative };
 };
 return out;`)();
 
@@ -898,6 +901,7 @@ assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la m�
 assert.strictEqual(r.dieu, false);
 console.log("Simulation réussie :", JSON.stringify({ elements: r.items, dus: r.dus, dusApres: r.dusApres, acquis: r.acquis }));
 r.statsLent().then(x => {
+  assert.deepStrictEqual(x.facultative, { donnees: true, msg: true, tuile: true }, "Statistiques : la vue facultative « en ligne » peut manquer sans rien casser");
   assert.deepStrictEqual(x.partiel, { donnees: true, msg: true, page: true, legende: true }, "Statistiques : une vue trop lente n'empêche pas d'afficher les autres");
   assert.deepStrictEqual(x.total, { rien: true, msg: true }, "Statistiques : si toutes les vues échouent, message d'erreur");
 }).catch(e => { console.error(e); process.exit(1); });
