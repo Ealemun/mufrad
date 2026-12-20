@@ -489,7 +489,6 @@ let actx = null;
 // --- Volume des sons de l'application (voix enregistrées, voix de l'appareil, bruitages) : S.volume, de 0 (coupé) à 1 (fort).
 // Il s'ajoute au volume du téléphone. Sur iPhone, le volume d'un lecteur audio ne se règle pas : les voix enregistrées
 // passent donc par le moteur audio de la page (décodées une fois, puis jouées à travers un réglage de gain).
-const VOLUMES = [[0, "Coupé"], [0.3, "Faible"], [0.6, "Moyen"], [1, "Fort"]];
 const volume = () => (typeof S.volume === "number" ? S.volume : 1);
 const SONS = new Map();   // adresse d'un enregistrement -> son décodé, pour ne le télécharger qu'une fois
 function jouerUrl(url) {
@@ -506,8 +505,25 @@ function jouerUrl(url) {
       .catch(simple);
   } catch (e) { simple(); }
 }
-// Réglage du volume : quatre boutons, partagés par les réglages et l'engrenage des séances
-const volumeSeg = () => `<div class="seg quatre">${VOLUMES.map(([v, nom]) => `<button data-act="volume" data-v="${v}" aria-pressed="${volume() === v}">${nom}</button>`).join("")}</div>`;
+// Réglage du volume : un curseur de 0 à 100 %, partagé par les réglages et l'engrenage des séances.
+// Il n'a pas de data-act : le gestionnaire de clics ne voit que les clics. Ce sont les événements « input » (pendant
+// qu'on glisse) et « change » (au relâchement) qui le lisent, voir glisserVolume et fixerVolume. La partie remplie de
+// la barre suit la variable --p, posée ici puis mise à jour en glissant.
+const volumeCurseur = () => { const p = Math.round(volume() * 100);
+  return `<div class="vol"><span class="vol-ico" aria-hidden="true">${ICON_SPEAK}</span>
+    <input type="range" class="vol-range" data-vol="1" min="0" max="100" step="1" value="${p}" style="--p:${p}%" aria-label="Volume" aria-valuetext="${p} %">
+    <output class="vol-val" aria-hidden="true">${p} %</output></div>`; };
+// Pendant qu'on glisse : on met à jour l'affichage et S.volume en mémoire (pour qu'un redessin de l'écran ne ramène pas
+// le curseur en arrière). Ni son, ni sauvegarde, ni redessin : redessiner détruirait le curseur sous le doigt.
+function glisserVolume(el) {
+  const p = Math.min(100, Math.max(0, Math.round(Number(el.value)) || 0));
+  S.volume = p / 100;
+  if (el.style && el.style.setProperty) el.style.setProperty("--p", p + "%");
+  if (el.setAttribute) el.setAttribute("aria-valuetext", p + " %");
+  const sortie = el.nextElementSibling; if (sortie) sortie.textContent = p + " %";   // le nombre affiché à droite
+}
+// Au relâchement : on garde la valeur, puis on joue une courte note à ce niveau, même si les bruitages sont coupés
+function fixerVolume(el) { glisserVolume(el); saveState(); noter("clic", "volume"); sfx("ok", true); }
 function note(freq, at, dur, vol) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = "triangle"; o.frequency.value = freq;
@@ -515,10 +531,11 @@ function note(freq, at, dur, vol) {
   g.gain.exponentialRampToValueAtTime(0.001, at + dur); // extinction douce, sans clic
   o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + dur);
 }
-function sfx(name) {
-  if (S.sfx === false || !volume()) return;
+function sfx(name, force) {   // force : le réglage du volume joue sa note de contrôle même si les bruitages sont coupés
+  if ((S.sfx === false && !force) || !volume()) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();          // réveillé pendant le geste : iPhone l'exige
     const t = actx.currentTime;
     if (name === "tap")  note(620, t, 0.06, 0.08);                                              // sélection
     if (name === "ok")   { note(660, t, 0.12, 0.12); note(990, t + 0.1, 0.2, 0.12); }           // bonne réponse : deux notes montantes
@@ -767,7 +784,7 @@ function sessHead() {
 let sessOpts = false;
 function reglagesSeance() {
   return `<div class="sess-opts" role="group" aria-label="Réglages de la séance">
-    <p class="muted">Volume</p>${volumeSeg()}
+    <p class="muted">Volume</p>${volumeCurseur()}
     <p class="muted">Bruitages</p><div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div>
     <p class="muted">Affichage</p><div class="seg"><button data-act="translit" data-on="1" aria-pressed="${S.translit}">Avec translittération</button><button data-act="translit" data-on="0" aria-pressed="${!S.translit}">Arabe seul</button></div>
     <button class="btn small ghost" data-act="s-opts">Fermer</button></div>`;
@@ -1269,8 +1286,8 @@ function viewSettings() {
       <div class="ambiances">${AMBIANCES.map(([k, nom, dc, ds, ec, es]) => `<button data-act="ambiance" data-a="${k}" aria-pressed="${(S.ambiance || "sable") === k}">
         <span class="amb-apercu" aria-hidden="true"><span style="background:light-dark(${dc},${ds})"></span><span style="background:light-dark(${ec},${es})"></span></span>${nom}</button>`).join("")}</div></section>
     <section class="panel"><h3>Son</h3>
-      <p class="muted">Volume des voix et des bruitages, en plus de celui de l'appareil. Aussi réglable pendant une séance, par l'engrenage.</p>
-      ${volumeSeg()}
+      <p class="muted">Volume des voix et des bruitages, en plus de celui de l'appareil. On entend le niveau en relâchant le curseur. Aussi réglable pendant une séance, par l'engrenage.</p>
+      ${volumeCurseur()}
       <p class="muted">Bruitages</p>
       <div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div></section>
     <section class="panel"><h3>Sauvegarde</h3>
@@ -2165,7 +2182,6 @@ document.addEventListener("click", e => {
     case "traces": S.traces = el.dataset.on === "1"; saveState(); break;   // tableau d'écriture : garder ou non ce qu'on y écrit
     case "ambiance": S.ambiance = el.dataset.a; saveState(); break;   // ambiance des séances (réglages)
     case "sfx": S.sfx = el.dataset.on === "1"; saveState(); if (S.sfx) sfx("ok"); break;
-    case "volume": S.volume = Number(el.dataset.v); saveState(); sfx("ok"); break;      // on entend tout de suite le niveau choisi
     case "s-opts": sessOpts = !sessOpts; break;                                          // engrenage de la séance : ouvre ou ferme
     case "goal": S.goal = Number(el.dataset.g); saveState(); break;
     case "translit": S.translit = el.dataset.on === "1"; saveState(); break;
@@ -2195,6 +2211,7 @@ document.addEventListener("click", e => {
 // Fichiers audio choisis dans l'onglet Voix : ils vont en liste d'attente, jamais directement en dépôt
 document.addEventListener("change", e => {
   const el = e.target;
+  if (el.dataset && el.dataset.vol) { fixerVolume(el); return; }   // curseur de volume lâché : on garde et on fait entendre
   if (el.dataset && el.dataset.mic) { S.mic = el.value; saveState(); return; }   // choix du micro
   if (el.dataset && el.dataset.adm) {                                               // filtres de la page Gestion des voix
     if (el.dataset.adm === "lesson") adminLesson = el.value;
@@ -2215,6 +2232,7 @@ document.addEventListener("change", e => {
 });
 
 document.addEventListener("input", e => {
+  if (e.target.dataset && e.target.dataset.vol) { glisserVolume(e.target); return; }   // curseur de volume en mouvement
   // Recherche dans la liste des mots : on ne redessine que la liste, pour garder le curseur dans le champ
   if (e.target.dataset && e.target.dataset.wq) { wordQuery = e.target.value; const box = document.getElementById("wlist"); if (box) box.innerHTML = wordList(); return; }
   const el = e.target;

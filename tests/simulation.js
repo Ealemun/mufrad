@@ -18,6 +18,7 @@ global.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { sto
 // Les écouteurs posés par l'application sont gardés, pour pouvoir simuler un appui sur un bouton (data-act)
 const ecouteurs = {};
 global.document = { getElementById: el, querySelectorAll: () => [], addEventListener(t, f) { (ecouteurs[t] = ecouteurs[t] || []).push(f); },
+  dispatchSaisie: (type, cible) => (ecouteurs[type] || []).forEach(f => f({ target: cible })),   // input / change d'un curseur ou d'un champ
   dispatchClic: (act, data) => (ecouteurs.click || []).forEach(f => f({ target: { closest: () => ({ dataset: { act, ...(data || {}) } }) } })) };
 global.window = { addEventListener() {} };
 global.location = { hash: "" };
@@ -230,15 +231,30 @@ out.clavierVoyelles = gKeyboard().includes("fatha"); S.harakat = false; out.clav
   speakFn = garde; if (carte) S.cards[mot.id] = carte; else delete S.cards[mot.id];
   out.ecoute = { synthese: !sansVoix.includes("listen"), enregistree: avecVoix.includes("listen") };
 }
-// Volume : réglable dans les réglages et par l'engrenage d'une séance ; « Coupé » fait taire voix et bruitages
+// Volume : un curseur de 0 à 100 % dans les réglages et dans l'engrenage d'une séance ; « 0 » fait taire voix et bruitages
 {
-  out.volume = { reglages: viewSettings().includes('data-act="volume" data-v="0.3"'), defaut: volume() === 1 };
+  const curseur = h => h.includes('type="range"') && h.includes('data-vol="1"') && h.includes('min="0"') && h.includes('max="100"');
+  out.volume = { reglages: curseur(viewSettings()) && viewSettings().includes('value="100"') && !viewSettings().includes('data-v='), defaut: volume() === 1 };
   startDrill(WORDS.filter(w => w.l === 1), "Leçon 1");
   out.volume.engrenage = sessHead().includes('data-act="s-opts"') && !sessHead().includes('class="sess-opts"');
-  document.dispatchClic("s-opts"); out.volume.ouvert = sessHead().includes('class="sess-opts"') && sessHead().includes('data-act="volume"');
-  document.dispatchClic("volume", { v: "0" }); out.volume.coupe = S.volume === 0 && volume() === 0;
+  document.dispatchClic("s-opts"); out.volume.ouvert = sessHead().includes('class="sess-opts"') && curseur(sessHead());
+  // Faux moteur audio : compte les notes réellement lancées
+  let notes = 0; const gardeCtx = window.AudioContext, gardeActx = actx;
+  window.AudioContext = function () { this.currentTime = 0; this.state = "running"; this.destination = {};
+    this.createOscillator = () => ({ frequency: {}, connect() {}, start() { notes++; }, stop() {} });
+    this.createGain = () => ({ gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }); };
+  actx = null; S.sfx = false;   // bruitages coupés : la note de contrôle du curseur doit quand même s'entendre
+  const cible = { dataset: { vol: "1" }, value: "40" };
+  document.dispatchSaisie("input", cible);   // en glissant : la valeur change, aucun son, rien n'est encore gardé
+  out.volume.glisse = S.volume === 0.4 && notes === 0 && !(localStorage.getItem(KEY) || "").includes('"volume":0.4');
+  document.dispatchSaisie("change", cible);  // au relâchement : gardé, et on entend le niveau
+  out.volume.relache = notes > 0 && (localStorage.getItem(KEY) || "").includes('"volume":0.4') && viewSettings().includes('value="40"');
+  cible.value = "250"; document.dispatchSaisie("input", cible); out.volume.borne = S.volume === 1;   // valeur hors limites : ramenée à 100 %
+  cible.value = "0"; document.dispatchSaisie("input", cible); notes = 0; document.dispatchSaisie("change", cible);
+  out.volume.coupe = S.volume === 0 && volume() === 0 && notes === 0;
   let joue = false; const garde = window.Audio; window.Audio = function () { joue = true; this.play = () => Promise.resolve(); };
   jouerUrl("blob:essai"); window.Audio = garde; out.volume.silence = !joue;
+  window.AudioContext = gardeCtx; actx = gardeActx; delete S.sfx;
   document.dispatchClic("quit"); out.volume.referme = sessOpts === false; delete S.volume;
 }
 // Engrenage du clavier : fermé, il n'affiche que lui ; ouvert, les réglages voyelles et disposition, sans « Choix seulement »
@@ -603,7 +619,7 @@ assert.ok(r.ecritOk && r.ecritFaux, "un mot écrit sans voyelles est accepté, u
 assert.ok(r.vocalOk && r.vocalFaux && r.vocalShadda, "avec les voyelles : l'écriture courante est acceptée, une voyelle fausse est refusée");
 assert.ok(r.clavierVoyelles && r.clavierSans, "la rangée des voyelles suit le réglage");
 assert.deepStrictEqual(r.ecoute, { synthese: true, enregistree: true }, "pas de question d'écoute sans voix enregistrée");
-assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, coupe: true, silence: true, referme: true }, "réglage du volume");
+assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, glisse: true, relache: true, borne: true, coupe: true, silence: true, referme: true }, "réglage du volume");
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");
