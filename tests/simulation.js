@@ -855,9 +855,9 @@ assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true
   const regle = sel => { const m = css.match(new RegExp("^" + sel.replace(/\./g, "\\.") + " \\{([^}]*)\\}", "m")); return m ? m[1] : ""; };
   // [sélecteur, place minimale dessous, place minimale dessus] en em
   [[".prompt .glyph", 0.574, 0.833], [".fiche .glyph", 0.574, 0.833], [".opt.glyph", 0.574, 0.833], [".alpha-case .ar", 0.574, 0.833],
-   [".prompt .ar", 0.574, 0.833], [".fiche .ar", 0.574, 0.833], [".formes .ar", 0.574, 0.833], [".opt.ar", 0.574, 1.41],
-   // planches de lecture : une lettre avec sa voyelle (hamza + ḍamma de أُ en haut, kasra en bas)
-   [".pl-case .ar", 0.574, 1.41], [".pl-choix .pl-case .ar", 0.574, 1.41], [".pl-grand .ar", 0.574, 1.41]].forEach(([sel, minBas, minHaut]) => {
+   [".prompt .ar", 0.574, 0.833], [".fiche .ar", 0.574, 0.833], [".formes .ar", 0.574, 0.833], [".opt.ar", 0.76, 1.41],
+   // planches de lecture et réponses en arabe : une lettre avec sa voyelle (hamza + ḍamma de أُ en haut ; kasra sous ع ج ح خ : 0,76 em sous la ligne)
+   [".pl-case .ar", 0.76, 1.41], [".pl-choix .pl-case .ar", 0.76, 1.41], [".pl-grand .ar", 0.76, 1.41]].forEach(([sel, minBas, minHaut]) => {
     const r = regle(sel), taille = nombre((r.match(/font-size:\s*([\d.]+)px/) || [])[1]), L = nombre((r.match(/line-height:\s*([\d.]+)/) || [])[1]);
     const em = v => /em$/.test(v) ? nombre(v) : /px$/.test(v) ? nombre(v) / taille : 0;
     let haut = 0, bas = 0;

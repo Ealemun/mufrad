@@ -158,7 +158,7 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .opts.two { grid-template-columns: 1fr 1fr; align-items: start; }
 .opt { font: inherit; font-weight: 500; text-align: center; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; padding: 12px 14px; min-height: 60px; cursor: pointer; }
 /* Réponses en arabe : de la place au-dessus (hamza et voyelle empilées, ex. أَنْتَ, montent jusqu'à 11 px hors de la boîte) et dessous */
-.opt.ar { font-family: var(--font-ar); font-weight: 400; font-size: 34px; line-height: 1.5; padding: .34em 12px .24em; }
+.opt.ar { font-family: var(--font-ar); font-weight: 400; font-size: 34px; line-height: 1.5; padding: .34em 12px .36em; }
 .opt.glyph { font-size: 54px; line-height: 1.25; padding-top: 2px; padding-bottom: .32em; }   /* même raison : la queue ne doit pas toucher le bord du bouton */
 .opt.sel { border-color: var(--primary); background: var(--primary-soft); }
 .opt.right, .opt.locked { border-color: var(--good); background: var(--good-bg); }
