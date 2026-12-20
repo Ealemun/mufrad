@@ -170,12 +170,12 @@ function hardItems() { return ITEMS.filter(it => isSeen(it) && S.cards[it.id].la
 //   tour 2 : reconnaître la lettre sous une autre forme (début, milieu ou fin de mot), sans aucune phonétique.
 function letterEx(it, round) {
   if (round === 2) return "f2l";
-  return !S.translit && canSpeak(it.id) ? "listen" : "l2n";
+  return !S.translit && canListen(it.id) ? "listen" : "l2n";
 }
 // Exercice pour une révision : reconnaissance tant que le mot est jeune, production ensuite.
 function reviewExercise(it) {
   if (it.type === "letter") return letterEx(it, Math.random() < 0.5 ? 1 : 2);
-  if (canSpeak(it.id) && Math.random() < 0.3) return "listen";
+  if (canListen(it.id) && Math.random() < 0.3) return "listen";
   return isSeen(it) && S.cards[it.id].s >= 7 ? "fr2ar" : "ar2fr";
 }
 const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar" };
@@ -385,6 +385,9 @@ const SAY = {
 
 let speakFn = null; // lecture par la voix arabe de l'appareil, si elle existe
 const canSpeak = id => Boolean(AUDIO[id] || speakFn);
+// Exercice d'écoute (« Qu'entendez-vous ? ») : seulement avec une voix enregistrée par une personne.
+// La voix de synthèse de l'appareil reste possible derrière le bouton « Écouter », jamais comme question.
+const canListen = id => Boolean(AUDIO[id]);
 function audioReady() { if (!sess || sess.over) render(); }
 function initAudio() {
   try {
@@ -519,7 +522,7 @@ const speakBtn = (id, label) => {
 };
 const translit = it => S.translit && it.tr ? `<span class="tr">${esc(it.tr)}</span>` : "";
 // Libellé d'une leçon pour l'affichage, titre isolé du reste de la ligne (sens d'écriture)
-const lessonHtml = l => esc(isAlpha(l) ? "Alphabet " + (l - 100) : "Leçon " + l) + " · <bdi>" + esc(LESSON_TITLE[l]) + "</bdi>";
+const lessonHtml = l => esc(lessonNum(l)) + " · <bdi>" + esc(LESSON_TITLE[l]) + "</bdi>";   // numéro affiché : voir lessonNum
 const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
 
 function route() { return (location.hash || "#accueil").slice(1); }
@@ -663,10 +666,11 @@ function viewHome() {
     let k = 0;
     const stops = u.lessons.map(([l, title]) => {
       const s = lessonStats(l), state = s.known === s.total ? "gold" : s.seen > 0 ? "on" : "off";
+      // Sur le rond : la première lettre pour l'alphabet, sinon le rang de la leçon dans l'unité (1, 2, 3…)
       return `<div class="stop" style="--x:${OFF[k++ % OFF.length]}px">
         ${l === next ? `<span class="go">${(S.reprise || {})[l] ? "Reprendre" : s.seen ? "Continuer" : "Commencer"}</span>` : ""}
         <span class="ring" style="--a:${100 * s.known / s.total};--b:${100 * s.seen / s.total}">
-          <button class="node ${state}" data-act="node" data-l="${l}" aria-label="${esc(lessonLabel(l))} : ${s.known} acquis sur ${s.total}${s.due ? ", " + s.due + " à revoir" : ""}">${isAlpha(l) ? AR(itemsOf(l)[0].ar) : l}${s.due ? `<i class="badge">${s.due}</i>` : ""}</button></span>
+          <button class="node ${state}" data-act="node" data-l="${l}" aria-label="${esc(lessonLabel(l))} : ${s.known} acquis sur ${s.total}${s.due ? ", " + s.due + " à revoir" : ""}">${isAlpha(l) ? AR(itemsOf(l)[0].ar) : LESSON_POS[l].k}${s.due ? `<i class="badge">${s.due}</i>` : ""}</button></span>
         <div class="stop-txt"><b><bdi>${esc(title)}</bdi></b><span>${s.known} / ${s.total} acquis</span></div></div>`;
     }).join("");
     // Valider toute l'unité d'un coup, avec une confirmation pour éviter le geste involontaire
@@ -715,12 +719,12 @@ function viewSheet(l) {
   const r = (S.reprise || {})[l];   // séance quittée en cours de route : on propose d'abord de la reprendre
   return `<button class="scrim" data-act="sheet-close" aria-label="Fermer"></button>
     <div class="sheet" role="dialog" aria-label="${esc(lessonLabel(l))}">
-      <h3>${isAlpha(l) ? "Alphabet " + (l - 100) : "Leçon " + l}</h3><h2><bdi>${esc(LESSON_TITLE[l])}</bdi></h2>
+      <h3>${lessonNum(l)}</h3><h2><bdi>${esc(LESSON_TITLE[l])}</bdi></h2>
       ${s.seen ? `<button class="linkbtn fiches-lien" data-act="fiches-l" data-l="${l}">📖 Revoir les fiches ${s.its[0].type === "letter" ? "de ces lettres" : "de ces mots"} (${s.seen})</button>` : ""}
       <div class="tiles"><div><b>${s.known}</b>acquis</div><div><b>${s.seen - s.known}</b>en cours</div><div><b>${unseen}</b>à découvrir</div></div>
       ${r ? `<button class="btn" data-act="resume" data-l="${l}">Reprendre où je m'étais arrêté (${Math.min(r.i + 1, r.tasks.length)} / ${r.tasks.length})</button>` : ""}
       ${unseen ? `<button class="btn ${r ? "ghost" : ""}" data-act="learn" data-l="${l}">Apprendre ${plural(chunk, "nouveauté")}</button>` : ""}
-      ${s.seen ? `<button class="btn ${unseen || r ? "ghost" : ""}" data-act="redo" data-l="${l}">Refaire la leçon${unseen ? ` (${plural(s.seen, "élément vu")})` : ""}</button>` : ""}
+      ${s.seen ? `<button class="btn ${unseen || r ? "ghost" : ""}" data-act="redo" data-l="${l}">Refaire la leçon${unseen ? ` (${plural(s.seen, "élément")} ${s.seen > 1 ? "vus" : "vu"})` : ""}</button>` : ""}
       ${s.seen ? `<button class="btn ghost" data-act="review" data-l="${l}">Réviser ce que j'ai vu (${s.seen})</button>` : ""}
       ${unseen ? `<button class="btn ghost" data-act="known-lesson" data-l="${l}">Je connais déjà : passer en révision</button>` : ""}
       <button class="btn ghost" data-act="cram" data-l="${l}">Tout réviser d'un coup (${s.total})</button></div>`;

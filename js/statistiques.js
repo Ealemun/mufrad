@@ -12,19 +12,31 @@ const STATS_VUES = {
   stats_grammaire: 10, stats_audio: 10, stats_tableau: 10, stats_erreurs: 10, stats_appareils: 10, stats_heures: 200
 };
 
-// Lit toutes les vues en parallèle, puis redessine
+// Lit les vues une à une (et non toutes en même temps : onze calculs lourds à la fois dépassent le délai de la base),
+// puis redessine. Une vue qui échoue (délai dépassé, par exemple) ne bloque plus les autres :
+// son tableau reste vide et un message dit lesquelles n'ont pas pu être lues.
 async function statsCharger() {
   if (!sb || statsCharge) return;
   statsCharge = true; statsMsg = "Lecture des statistiques…"; render();
   try {
-    const noms = Object.keys(STATS_VUES);
-    const res = await Promise.all(noms.map(v => sb.from(v).select("*").limit(STATS_VUES[v])));
-    const err = res.find(r => r.error);
-    if (err) statsMsg = /does not exist|schema cache/i.test(err.error.message || "")
-      ? "Les vues n'existent pas encore : exécutez supabase/0007_statistiques.sql dans l'éditeur SQL de Supabase."
-      : "Lecture impossible : " + err.error.message;
-    else { statsData = {}; noms.forEach((v, i) => { statsData[v] = res[i].data || []; }); statsMsg = ""; }
-  } catch (e) { statsMsg = "Lecture impossible (réseau ?)."; }
+    const noms = Object.keys(STATS_VUES), echecs = [];
+    let absentes = false, premiere = "";
+    const d = {};   // rempli à part : l'écran n'affiche rien de partiel pendant la lecture
+    for (const v of noms) {
+      const r = await sb.from(v).select("*").limit(STATS_VUES[v]);
+      d[v] = r.error ? [] : r.data || [];
+      if (r.error) {
+        echecs.push(v);
+        if (!premiere) premiere = r.error.message || "";
+        if (/does not exist|schema cache/i.test(r.error.message || "")) absentes = true;
+      }
+    }
+    statsData = d;
+    if (absentes) { statsData = null; statsMsg = "Les vues n'existent pas encore : exécutez supabase/0007_statistiques.sql dans l'éditeur SQL de Supabase."; }
+    else if (echecs.length === noms.length) { statsData = null; statsMsg = "Lecture impossible : " + premiere; }
+    else if (echecs.length) statsMsg = "Lecture incomplète (" + premiere + ") : " + echecs.join(", ") + " n'ont pas pu être lues. Si c'est un délai dépassé, exécutez supabase/0008_statistiques_delai.sql.";
+    else statsMsg = "";
+  } catch (e) { statsData = null; statsMsg = "Lecture impossible (réseau ?)."; }
   statsCharge = false; render();
 }
 
@@ -153,5 +165,26 @@ function viewStats() {
         D.stats_appareils.map(a => [esc(a.ecran || "?"), a.installee ? "oui" : "non", esc(a.version || "?"), esc(a.langue || "?"), statsNb(a.appareils_jours)]))}</section>
     <section class="panel"><h3>Erreurs techniques</h3>
       ${statsTable(["Message", "Version", "Fois", "Dernière fois"], D.stats_erreurs.map(e => [esc(e.message || ""), esc(e.version || "?"), statsNb(e.fois), esc(String(e.derniere_fois || "").slice(0, 16).replace("T", " "))]))}</section>
+    <section class="panel"><h3>Légende</h3>
+      <p class="muted">Ce que veulent dire les abréviations des tableaux ci-dessus.</p>
+      <dl class="st-legende">
+        <dt>Rép.</dt><dd>nombre de réponses données</dd>
+        <dt>Réussite</dt><dd>part de bonnes réponses, tous essais confondus</dd>
+        <dt>1er essai</dt><dd>part de bonnes réponses au premier essai seulement</dd>
+        <dt>Sec.</dt><dd>temps de réponse médian, en secondes</dd>
+        <dt>Min.</dt><dd>durée médiane d'une leçon finie, en minutes</dd>
+        <dt>Début · Finies · Quittées</dt><dd>leçons commencées, menées au bout, abandonnées en route</dd>
+        <dt>Sans faire</dt><dd>leçons validées avec « Je connais déjà », sans les faire</dd>
+        <dt>ar → fr · fr → ar</dt><dd>question du mot arabe vers le français, ou l'inverse</dd>
+        <dt>écoute</dt><dd>question où l'on entend le mot</dd>
+        <dt>nom → lettre · lettre → nom · forme → lettre</dt><dd>questions de l'alphabet</dd>
+        <dt>Mot demandé · Pris pour</dt><dd>le mot interrogé, et celui que l'élève a choisi à la place</dd>
+        <dt>À une haraka près</dt><dd>réponses de grammaire justes à une voyelle courte près</dd>
+        <dt>Partagée · Sa voix · Synthèse · Rien</dt><dd>voix entendue : celle d'un lecteur, la sienne, la voix de l'appareil, ou aucune</dd>
+        <dt>Croix</dt><dd>tableau d'écriture fermé par la croix, sans le terminer</dd>
+        <dt>Rien écrit</dt><dd>tableau fermé sans aucun trait</dd>
+        <dt>Doigt · Souris · Stylet</dt><dd>outil utilisé pour écrire au tableau</dd>
+        <dt>Appareils-jours</dt><dd>un même appareil compte une fois par jour (son identifiant change chaque jour)</dd>
+      </dl></section>
     <p class="muted">Toutes les vues, dont la rétention et l'assiduité, sont aussi lisibles dans le Table Editor de Supabase.</p>`;
 }

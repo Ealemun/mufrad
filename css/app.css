@@ -402,3 +402,9 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 .alpha-case.pas-vue { opacity: .45; cursor: default; }
 /* Avertissement sous un enregistrement à refaire (son saturé) */
 .alerte { background: var(--bad-bg); color: var(--bad-deep); border: 2px solid var(--bad); border-radius: 12px; padding: 8px 12px; text-align: start; }
+
+/* Légende de l'écran Statistiques : terme à gauche, sens à droite ; l'un sous l'autre sur téléphone */
+.st-legende { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 14px; }
+.st-legende dt { font-weight: 600; color: var(--ink); }
+.st-legende dd { margin: 0; color: var(--muted); }
+@media (max-width: 520px) { .st-legende { grid-template-columns: 1fr; gap: 0; } .st-legende dd { margin-bottom: 8px; } }
