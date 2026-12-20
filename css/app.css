@@ -136,7 +136,8 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .ask { font-size: 21px; font-weight: 600; text-wrap: balance; }
 .ask small { display: block; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
 .prompt { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 6px 0 2px; }
-.prompt .ar { font-size: 56px; line-height: 1.55; }
+/* Mots arabes : interligne 1,8 pour que la queue d'un ي ou d'un ج ne touche pas ce qui suit (vérifié par tests/simulation.js) */
+.prompt .ar { font-size: 56px; line-height: 1.8; }
 /* Grandes lettres isolées : en Scheherazade New, la queue de ج, ع, ي… descend jusqu'à 0,58 em sous la ligne de base, plus bas
    que la boîte à interligne serré (1,2) : elle recouvrait les boutons de réponse. On réserve donc de la place dessous
    (chiffres mesurés et vérifiés par tests/simulation.js). */
@@ -146,14 +147,15 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .opts { display: grid; gap: 10px; }
 .opts.two { grid-template-columns: 1fr 1fr; align-items: start; }
 .opt { font: inherit; font-weight: 500; text-align: center; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; padding: 12px 14px; min-height: 60px; cursor: pointer; }
-.opt.ar { font-family: var(--font-ar); font-weight: 400; font-size: 34px; line-height: 1.5; padding: 2px 12px 8px; }
-.opt.glyph { font-size: 54px; line-height: 1.25; padding-bottom: .32em; }   /* même raison : la queue ne doit pas toucher le bord du bouton */
+/* Réponses en arabe : de la place au-dessus (hamza et voyelle empilées, ex. أَنْتَ, montent jusqu'à 11 px hors de la boîte) et dessous */
+.opt.ar { font-family: var(--font-ar); font-weight: 400; font-size: 34px; line-height: 1.5; padding: .34em 12px .24em; }
+.opt.glyph { font-size: 54px; line-height: 1.25; padding-top: 2px; padding-bottom: .32em; }   /* même raison : la queue ne doit pas toucher le bord du bouton */
 .opt.sel { border-color: var(--primary); background: var(--primary-soft); }
 .opt.right, .opt.locked { border-color: var(--good); background: var(--good-bg); }
 .opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
 .opt:disabled { cursor: default; color: var(--ink); }
 .fiche { align-items: center; text-align: center; }
-.fiche .ar { font-size: 56px; line-height: 1.55; }
+.fiche .ar { font-size: 56px; line-height: 1.8; }
 .fiche .glyph { font-size: 108px; line-height: 1.2; padding-bottom: .36em; }
 .fiche .fr { font-size: 26px; font-weight: 600; }
 .fiche p .ar { font-size: 30px; }
@@ -219,7 +221,7 @@ textarea { font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace; width: 100%;
 /* Les quatre formes d'une lettre sur sa fiche */
 .formes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; direction: rtl; }
 .formes div { border: 2px solid var(--line); border-radius: 12px; padding: 2px 4px 6px; display: flex; flex-direction: column; align-items: center; direction: ltr; }
-.formes .ar { font-size: 40px !important; line-height: 1.5; }
+.formes .ar { font-size: 40px !important; line-height: 1.5; padding-bottom: .15em; }   /* la queue de ـي ne touche plus le nom de la forme dessous */
 .formes span:last-child { font-size: 12px; color: var(--muted); }
 .node .ar { font-size: 30px; line-height: 1; }
 /* Piste d'un enregistrement et réglage du début et de la fin */
