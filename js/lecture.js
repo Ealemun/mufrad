@@ -1,42 +1,18 @@
 "use strict";
-/* Mufrad — « Lire l'arabe » : les signes de lecture, pour un vrai débutant qui vient d'apprendre l'alphabet
-   (voyelles brèves, sukūn, voyelles longues, tanwīn, shadda, hamza, article…).
-   Les leçons ont exactement le format de celles de la grammaire (voir l'en-tête de js/grammaire/chapitre-01.js)
-   et passent par le même moteur : des pages de cours, puis des questions. Trois différences :
-   - elles se lancent depuis le parcours, sous l'alphabet, et s'affichent dans l'onglet Parcours ;
-   - leurs questions ne vont pas dans la révision de grammaire : elles servent à vérifier qu'on sait lire ;
-   - une leçon faite est notée dans S.lu, et « Je sais déjà lire » les note toutes d'un coup, pour qui sait déjà lire.
-   Un identifiant de leçon ou de question ne change jamais et n'est jamais réutilisé. Contenu à relire par un enseignant. */
-const LECTURE = [];          // leçons, inscrites dans l'ordre par js/lecture/lecon-NN.js
-let luDemande = false;       // vrai pendant la confirmation de « Je sais déjà lire »
-const luFaite = l => Boolean(S.lu && S.lu[l.id]);
-const estLecture = id => LECTURE.some(l => l.id === id);
+/* Mufrad — « Lire l'arabe » : des planches de syllabes, à la manière des méthodes classiques (al-Qāʿida an-Nūrāniyya).
+   Pas de cours à lire : on touche une syllabe, on entend la voix enregistrée, on répète, puis on s'éprouve à l'oreille.
+   Les planches sont inscrites dans l'ordre par js/lecture/planche-NN.js. */
 
-// Bloc du parcours, juste sous l'alphabet : la liste des leçons de lecture et le moyen de tout passer
+// Bloc du parcours, juste sous l'alphabet : les planches
 function lectureParcours() {
-  if (!LECTURE.length) return "";
-  gSeen = {};
-  const faites = LECTURE.filter(luFaite).length, suivante = LECTURE.find(l => !luFaite(l));
-  const cartes = LECTURE.map(l => `<button class="glesson ${luFaite(l) ? "done" : ""}" data-act="g-lire" data-id="${l.id}"><span><b>${gText(l.titre, true)}</b><small>${gText(l.resume, true)}</small></span>
-      <span class="pill ${luFaite(l) ? "known" : suivante === l ? "learn" : ""}">${luFaite(l) ? "faite" : suivante === l ? "à faire" : "à venir"}</span></button>`).join("");
-  // Passer toute la partie d'un coup, avec une confirmation pour éviter le geste involontaire
-  const passer = !suivante ? "" : luDemande
-    ? `<div class="row center"><button class="btn small" data-act="g-lu-oui">Oui, je sais déjà lire</button><button class="btn small ghost" data-act="g-lu-non">Annuler</button></div>`
-    : `<button class="linkbtn" data-act="g-lu">Je sais déjà lire : passer cette partie</button>`;
-  return `<section class="panel lecture"><h3>Lire l'arabe · ${faites} / ${LECTURE.length}</h3>
-      <p class="muted">Après les lettres, les petits signes qui permettent de lire un mot sans hésiter. Chaque leçon se refait quand on veut.</p>
-      ${planchesParcours()}${cartes}${passer}<p class="muted">Contenu à relire par un enseignant.</p></section>`;
-}
-// « Je sais déjà lire » : toutes les leçons sont notées faites, leurs termes tenus pour connus
-function lectureToutLu() {
-  S.lu = S.lu || {}; S.connus = S.connus || {};
-  LECTURE.forEach(l => { S.lu[l.id] = true; (l.termes || []).forEach(id => { S.connus[id] = true; }); });
-  saveState();
+  if (!PLANCHES.length) return "";
+  return `<section class="panel lecture"><h3>Lire l'arabe</h3>${planchesParcours()}</section>`;
 }
 
 /* --- Planches de lecture (#planche) : la manière des méthodes classiques, comme al-Qāʿida an-Nūrāniyya.
    Pas de cours à lire : un tableau de syllabes. On touche une case, on entend la voix enregistrée, on répète.
-   Sous le tableau, on peut s'enregistrer et se réécouter à côté du modèle (rien n'est gardé ni envoyé : l'essai reste en mémoire).
+   Sous le tableau, on peut s'enregistrer et se réécouter à côté du modèle (rien n'est gardé ni envoyé : l'essai reste en mémoire),
+   puis s'éprouver à l'oreille : cinq syllabes à reconnaître parmi les trois voyelles de la même lettre.
    Chaque syllabe est un élément à part entière pour les voix (identifiant « sy-<lettre>-<signe> », par exemple sy-l2-a) :
    elle s'enregistre et se partage comme un mot, par l'enregistrement guidé. Elle n'entre ni dans la révision ni dans le glossaire.
    Une syllabe sans enregistrement reste muette : la voix de l'appareil lit mal une syllabe isolée, et une planche de lecture
@@ -75,7 +51,15 @@ function viewPlanche() {
   const p = pl && PLANCHES.find(x => x.id === pl.id);
   if (!p) return `<p><a class="btn" href="#accueil">Retour au parcours</a></p>`;
   const ids = plSyllabes(p), sansVoix = ids.filter(id => !voicesFor(id).length), miennes = ids.filter(id => CLIPS[id]);
-  const cases = ids.map(id => `<button class="pl-case ${pl.choisi === id ? "on" : ""} ${AUDIO[id] ? "" : "muette"}" data-act="g-pl-case" data-id="${id}" aria-label="${esc(BY_ID[id].fr)}">${AR(BY_ID[id].ar)}</button>`).join("");
+  const caseHtml = id => `<button class="pl-case ${pl.choisi === id ? "on" : ""} ${AUDIO[id] ? "" : "muette"}" data-act="g-pl-case" data-id="${id}" aria-label="${esc(BY_ID[id].fr)}">${AR(BY_ID[id].ar)}</button>`;
+  const grille = liste => `<div class="pl-grille ${p.forme || ""}" dir="rtl">${liste.map(caseHtml).join("")}</div>`;
+  // Avec des groupes (planche 1), chaque groupe a pour titre le nom arabe de l'endroit d'où sortent ses lettres
+  let debut = 0;
+  const cases = p.groupes
+    ? p.groupes.map(([m, n]) => { const part = ids.slice(debut * 3, (debut + n) * 3); debut += n;
+        return `<h3 class="pl-groupe">${AR(makhrajById(m).ar)}</h3>${grille(part)}`; }).join("")
+    : grille(ids);
+  if (pl.quiz) return viewPlancheQuiz(p);
   const id = pl.choisi, enCours = pl.rec && pl.rec.id === id;
   // Le pied : la syllabe touchée en grand, le modèle, puis mon essai
   const pied = !id ? `<p class="muted">Touchez une syllabe pour l'entendre, puis répétez-la.</p>`
@@ -89,11 +73,12 @@ function viewPlanche() {
           <button class="btn small ghost" data-act="g-pl-suppr" aria-label="Supprimer mon enregistrement">Supprimer</button></div>` : ""}`;
   return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
     <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>
-    <div class="pl-grille ${p.forme || ""}" dir="rtl">${cases}</div>
+    ${cases}
     <div class="pl-bas">${pied}${pl.msg ? `<p role="status"><b>${esc(pl.msg)}</b></p>` : ""}</div>
     <div class="pl-actions">
     ${sansVoix.length && canRecord() ? `<button class="btn small ghost" data-act="g-pl-guide">${ICON_MIC} Enregistrer les syllabes · ${sansVoix.length}</button>` : ""}
-    ${miennes.length ? `<button class="btn small ghost" data-act="g-pl-export">Télécharger mes enregistrements · ${miennes.length}</button>` : ""}
+    ${ids.some(id => AUDIO[id]) ? `<button class="btn small" data-act="g-pl-quiz">${ICON_SPEAK} Écouter et choisir</button>` : ""}
+    ${miennes.length && typeof isContributor === "function" && isContributor() ? `<button class="btn small ghost" data-act="g-pl-export">Télécharger mes enregistrements · ${miennes.length}</button>` : ""}
     </div>
     <p class="muted">${esc(p.source || "")}</p>`;
 }
@@ -160,11 +145,55 @@ async function plExporter(p) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+// --- Écouter et choisir : on entend une syllabe, on la reconnaît parmi les trois voyelles de la même lettre.
+// Seules les syllabes qui ont une voix sont posées (jamais de voix de synthèse). Rien n'est noté ni envoyé.
+const PL_QUESTIONS = 5;
+// Les trois syllabes de la lettre de la syllabe donnée (elles se suivent dans la planche : a, i, u)
+const plTrio = (p, id) => { const ids = plSyllabes(p), i = ids.indexOf(id) - ids.indexOf(id) % 3; return ids.slice(i, i + 3); };
+function plQuizStart(p) {
+  const avec = plSyllabes(p).filter(id => AUDIO[id]);
+  // Mélange simple, puis une seule syllabe par lettre tant que c'est possible
+  for (let i = avec.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [avec[i], avec[j]] = [avec[j], avec[i]]; }
+  const vues = new Set(), choisies = [];
+  avec.forEach(id => { const t = plTrio(p, id)[0]; if (!vues.has(t)) { vues.add(t); choisies.push(id); } });
+  avec.forEach(id => { if (!choisies.includes(id)) choisies.push(id); });
+  pl.quiz = { cibles: choisies.slice(0, PL_QUESTIONS), i: 0, juste: 0, repondu: null };
+  plQuizDire();
+}
+// Fait entendre la syllabe de la question en cours
+function plQuizDire() { const q = pl.quiz; if (q && q.cibles[q.i] && AUDIO[q.cibles[q.i]]) speak(q.cibles[q.i], "planche"); }
+function viewPlancheQuiz(p) {
+  const q = pl.quiz, fin = q.i >= q.cibles.length;
+  const entete = `<div class="row between"><h2>${AR(p.ar)}</h2><button class="btn small ghost" data-act="g-pl-q-fin">‹ Planche</button></div>`;
+  if (fin) return `${entete}<div class="pl-quiz"><p class="pl-score">${q.juste} / ${q.cibles.length}</p>
+    <div class="pl-actions"><button class="btn" data-act="g-pl-quiz">↺ Recommencer</button></div></div>`;
+  const cible = q.cibles[q.i];
+  const choix = plTrio(p, cible).map(id => {
+    const etat = q.repondu ? (id === cible ? "bon" : id === q.repondu ? "faux" : "") : "";
+    return `<button class="pl-case ${etat}" data-act="g-pl-q-choix" data-id="${id}" ${q.repondu ? "disabled" : ""} aria-label="${esc(BY_ID[id].fr)}">${AR(BY_ID[id].ar)}</button>`;
+  }).join("");
+  return `${entete}<div class="pl-quiz"><p class="muted">${q.i + 1} / ${q.cibles.length}</p>
+    <button class="btn pl-ecoute" data-act="g-pl-q-ecoute" aria-label="Réécouter">${ICON_SPEAK}</button>
+    <div class="pl-grille pl-choix ${p.forme || ""}" dir="rtl">${choix}</div>
+    ${q.repondu ? `<div class="pl-actions"><button class="btn" data-act="g-pl-q-suite">Suivant ›</button></div>` : ""}</div>`;
+}
+
 const plJouer = url => { try { new Audio(url).play().catch(() => {}); } catch (e) {} };
 // Gestes de la planche (appelés par gramClick, js/grammaire.js)
 function plClick(act, el) {
   switch (act) {
-    case "g-pl-open": pl = { id: el.dataset.id, choisi: null, moi: {}, rec: null, msg: "" }; location.hash = "#planche"; break;
+    case "g-pl-open": pl = { id: el.dataset.id, choisi: null, moi: {}, rec: null, msg: "", quiz: null }; location.hash = "#planche"; break;
+    // Écouter et choisir
+    case "g-pl-quiz": plQuizStart(PLANCHES.find(x => x.id === pl.id)); break;
+    case "g-pl-q-ecoute": plQuizDire(); break;
+    case "g-pl-q-choix": {
+      const q = pl.quiz; if (q.repondu) break;
+      q.repondu = el.dataset.id;
+      if (q.repondu === q.cibles[q.i]) { q.juste++; sfx("ok"); } else sfx("ko");
+      break;
+    }
+    case "g-pl-q-suite": pl.quiz.i++; pl.quiz.repondu = null; plQuizDire(); break;
+    case "g-pl-q-fin": pl.quiz = null; break;
     case "g-pl-case":
       if (pl.rec) break;                              // pas de changement de case pendant qu'on s'enregistre
       pl.choisi = el.dataset.id; pl.msg = "";

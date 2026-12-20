@@ -26,3 +26,20 @@
 .pl-mienne .btn.small { white-space: nowrap; }
 /* Planche des lettres à sukūn : deux signes côte à côte, donc plus larges. Sur un très petit téléphone, une lettre par ligne. */
 @media (max-width: 359px) { .pl-grille.sakin { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Planche 1 : un titre arabe au-dessus de chaque groupe de lettres (le nom de l'endroit d'où elles sortent) */
+.pl-groupe { margin: 18px 0 0; text-align: center; color: var(--muted); }
+.pl-groupe .ar { font-size: 26px; line-height: 1.6; }
+.pl-groupe + .pl-grille { margin-top: 4px; }
+/* Écouter et choisir : un grand bouton d'écoute, puis les trois voyelles de la même lettre */
+.pl-quiz { text-align: center; }
+.pl-ecoute { width: 96px; height: 96px; border-radius: 50%; margin: 10px auto 18px; display: flex; align-items: center; justify-content: center; }
+.pl-ecoute svg { width: 44px; height: 44px; }
+.pl-choix { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 420px; margin-inline: auto; }
+.pl-choix .pl-case { min-height: 96px; margin: 0; }
+.pl-choix .pl-case .ar { font-size: 52px; }
+.pl-choix .pl-case:disabled { opacity: 1; cursor: default; }
+.pl-case.bon { border-color: var(--good, #2e8b57); box-shadow: 0 0 0 2px var(--good, #2e8b57); }
+.pl-case.faux { border-color: var(--bad, #c0392b); box-shadow: 0 0 0 2px var(--bad, #c0392b); }
+.pl-score { font-size: 56px; font-weight: 700; margin: 40px 0 10px; }
+.pl-quiz .pl-actions { justify-content: center; }

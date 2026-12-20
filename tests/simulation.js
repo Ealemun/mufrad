@@ -276,17 +276,9 @@ gs.i = gs.steps.findIndex(x => x.t !== "page" && x.t !== "verses"); render(); co
 const ambDefaut = $view.dataset.ambiance;
 gs = null; render();
 out.phase = { ambDefaut, reglages: viewSettings().includes('data-act="ambiance" data-a="sable" aria-pressed="true"'), phCours, bandeauCours, sansRejouer, phQuestion, bandeauQ, horsSeance: $view.dataset.phase === "" && !$view.innerHTML.includes('class="phase') };
-// Lire l'arabe : la partie apparaît sous l'alphabet ; une leçon se déroule dans le parcours, sans rien planifier,
-// et se note faite à la fin ; « Je sais déjà lire » note tout d'un coup
+// Lire l'arabe : le bloc apparaît sous l'alphabet avec une carte par planche ; il n'y a plus de leçon rédigée
 location.hash = ""; render();
-const lireVu = $view.innerHTML.includes('data-act="g-lire" data-id="r1"') && $view.innerHTML.includes("Je sais déjà lire");
-const cartesAvant = Object.keys(S.cards).length;
-gStartLesson("r1"); render();
-const lireEcran = gs.kind === "lecture" && $view.dataset.phase === "decouverte" && $view.innerHTML.includes("Des lettres et de petits signes");
-while (!gs.over) { const st = gs.steps[gs.i]; if (st.t === "q") { gs.picked = st.q.bon; gCheck(); } gNext(); }
-render(); const lireFin = $view.innerHTML.includes("Leçon terminée");
-const lireNote = S.lu.r1 === true && Object.keys(S.cards).length === cartesAvant && gs.right === gs.asked && gs.asked === 10;
-gs = null; S.lu = {}; lectureToutLu();
+const lireVu = $view.innerHTML.includes('data-act="g-pl-open" data-id="pl1"') && $view.innerHTML.includes('data-act="g-pl-open" data-id="pl2"') && !$view.innerHTML.includes("Je sais déjà lire");
 // Planche de lecture : 84 syllabes dans l'ordre du livre, connues des voix mais hors révision ; une case muette reste muette
 // (jamais la voix de l'appareil), une case avec voix se joue et se compte ; l'écran montre toutes les cases
 {
@@ -294,6 +286,12 @@ gs = null; S.lu = {}; lectureToutLu();
   plClick("g-pl-open", { dataset: { id: p.id } });
   const ecran0 = viewPlanche(); plClick("g-pl-case", { dataset: { id: ids[3] } }); const muette = dit === 0 && !(S.plVu && S.plVu[ids[3]]);
   AUDIO[ids[4]] = "blob:voix"; plClick("g-pl-case", { dataset: { id: ids[4] } });
+  // Ordre de la page 10 du livre pour la fin de la planche (س avant ز) et groupes par makhraj, avec leur nom arabe à l'écran
+  const lettresOrdre = p.lettres.join(""), ordreLivre = lettresOrdre.includes("طدتصسزظذثفوبم");
+  const nomsGroupes = p.groupes.map(([m]) => makhrajById(m).ar), nbGroupes = p.groupes.reduce((n, g) => n + g[1], 0);
+  const groupesJustes = p.groupes.every(([m, n], k) => { const debut = p.groupes.slice(0, k).reduce((t, g) => t + g[1], 0);
+    return p.lettres.slice(debut, debut + n).every(c => makhrajById(makhrajOf(c === "ا" ? "ء" : c).id).ar === makhrajById(m).ar); });
+  out.groupes = { ordreLivre, nbGroupes, groupesJustes, titres: ecran0.match(/class="pl-groupe"/g).length === p.groupes.length, nomAr: ecran0.includes(esc(nomsGroupes[0])) };
   out.planche = { n: ids.length, uniques: new Set(ids).size, premieres: ids.slice(0, 6).map(id => BY_ID[id].ar).join(" "), dernieres: ids.slice(-3).map(id => BY_ID[id].ar).join(" "),
     horsRevision: ids.every(id => BY_ID[id].type === "syllabe" && !ITEMS.includes(BY_ID[id])), cases: (ecran0.match(/class="pl-case/g) || []).length,
     muette, comptee: S.plVu[ids[4]] === 1 && dit === 0, choisie: viewPlanche().includes('pl-case on'), carte: planchesParcours().includes("1 / 84") };
@@ -309,10 +307,37 @@ gs = null; S.lu = {}; lectureToutLu();
   out.planche2 = { n: ids2.length, uniques: new Set(ids2).size, distinctes: ids2.every(i => !ids.includes(i)),
     premieres: ids2.slice(0, 6).map(id => BY_ID[id].ar).join(" "), seizieme: ids2.slice(45, 48).map(id => BY_ID[id].ar).join(" "), dernieres: ids2.slice(-3).map(id => BY_ID[id].ar).join(" "),
     nom: BY_ID[ids2[0]].fr, cases: (viewPlanche().match(/class="pl-case/g) || []).length, source: viewPlanche().includes("leçon 10"),
-    source1: (pl = { id: "pl1", choisi: null, moi: {}, rec: null, msg: "" }, viewPlanche().includes("leçon 4")), carte: planchesParcours().includes("0 / 75") };
+    source1: (pl = { id: "pl1", choisi: null, moi: {}, rec: null, msg: "" }, viewPlanche().includes("leçon 4")), carte: planchesParcours().includes("0 / 48") };
+  // Écouter et choisir : sans voix, le bouton n'existe pas ; avec des voix, 5 questions au plus, posées sur des syllabes qui ont une voix,
+  // trois choix = les trois voyelles de la même lettre ; une bonne réponse compte, la fin donne le score
+  pl = { id: "pl1", choisi: null, moi: {}, rec: null, msg: "", quiz: null };
+  delete AUDIO[ids[4]];
+  const sansBouton = !viewPlanche().includes('data-act="g-pl-quiz"');
+  [ids[0], ids[4], ids[7], ids[10], ids[13], ids[16]].forEach(i => { AUDIO[i] = "blob:voix"; });
+  const avecBouton = viewPlanche().includes('data-act="g-pl-quiz"');
+  dit = 0; plClick("g-pl-quiz", {}); const qz = pl.quiz; let bonnes = 0, ecrans = 0;
+  const cibles = qz.cibles.slice(), lettresDistinctes = new Set(cibles.map(id => plTrio(p, id)[0])).size === cibles.length;
+  for (let k = 0; k < qz.cibles.length; k++) {
+    const cible = qz.cibles[qz.i], ecran = viewPlanche(); ecrans += (ecran.match(/data-act="g-pl-q-choix"/g) || []).length === 3 ? 1 : 0;
+    const faux = plTrio(p, cible).find(i => i !== cible);
+    plClick("g-pl-q-choix", { dataset: { id: k === 0 ? faux : cible } });       // la première réponse est fausse
+    plClick("g-pl-q-choix", { dataset: { id: cible } });                           // une seconde réponse n'est pas prise en compte
+    if (k === 0) bonnes = qz.juste;
+    plClick("g-pl-q-suite", {});
+  }
+  const fini = viewPlanche().includes("4 / 5");
+  out.quiz = { sansBouton, avecBouton, n: cibles.length, ecrans, lettresDistinctes, premiereFausse: bonnes === 0, score: qz.juste, fini, synthese: dit === 0 };
+  plClick("g-pl-q-fin", {}); out.quiz.retour = pl.quiz === null && viewPlanche().includes('class="pl-grille');
+  // Le bouton d'archive n'est offert qu'aux contributeurs
+  CLIPS[ids[0]] = { cut: new Blob([]) }; const niveauAvant = myLevel;
+  myLevel = "utilisateur"; const exportUtilisateur = viewPlanche().includes('data-act="g-pl-export"');
+  myLevel = "contributeur"; const exportContributeur = viewPlanche().includes('data-act="g-pl-export"');
+  myLevel = niveauAvant; delete CLIPS[ids[0]];
+  out.exportReserve = { exportUtilisateur, exportContributeur };
+  [0, 4, 7, 10, 13, 16].forEach(k => { delete AUDIO[ids[k]]; });
   delete AUDIO[ids[4]]; speakFn = garde; pl = null; location.hash = "#accueil";
 }
-out.lecture = { lireVu, lireEcran, lireFin, lireNote, toutLu: LECTURE.every(luFaite), apresPasser: !lectureParcours().includes("Je sais déjà lire") };
+out.lecture = { lireVu };
 S.cards = {}; S.days = {}; location.hash = "";
 // « Réviser au choix » (panneau du parcours) : les unités sont repliées sauf celle en cours ;
 // le bouton de départ, collé en bas, s'active dès qu'une leçon est cochée. Le glossaire ne contient plus ce choix.
@@ -586,13 +611,17 @@ assert.deepStrictEqual(r.defilement, { hautLecon: 0, resteLa: 300, pageSuivante:
   "Défilement : chaque nouvel écran s'ouvre en haut, la liste de grammaire se retrouve à sa place en revenant");
 assert.deepStrictEqual(r.planche, { n: 84, uniques: 84, premieres: "أَ إِ أُ هَ هِ هُ", dernieres: "مَ مِ مُ", horsRevision: true, cases: 84, muette: true, comptee: true, choisie: true, carte: true },
   "Planche de lecture : 84 syllabes dans l'ordre d'al-Qāʿida an-Nūrāniyya, muettes sans enregistrement");
-assert.deepStrictEqual(r.planche2, { n: 75, uniques: 75, distinctes: true, premieres: "أَبْ إِبْ أُبْ أَتْ إِتْ أُتْ", seizieme: "أَظْ إِظْ أُظْ", dernieres: "أَهْ إِهْ أُهْ",
-  nom: "bāʾ · sukūn après fatḥa", cases: 75, source: true, source1: true, carte: true },
-  "Planche 2 : 75 syllabes à sukūn dans l'ordre de la leçon 10, distinctes de celles de la planche 1, chaque planche cite sa leçon");
+assert.deepStrictEqual(r.planche2, { n: 48, uniques: 48, distinctes: true, premieres: "أَبْ إِبْ أُبْ أَتْ إِتْ أُتْ", seizieme: "أَظْ إِظْ أُظْ", dernieres: "أَظْ إِظْ أُظْ",
+  nom: "bāʾ · sukūn après fatḥa", cases: 48, source: true, source1: true, carte: true },
+  "Planche 2 : 48 syllabes à sukūn, les 16 lettres de la page du livre (ب à ظ), distinctes de celles de la planche 1, chaque planche cite sa leçon");
+assert.deepStrictEqual(r.groupes, { ordreLivre: true, nbGroupes: 28, groupesJustes: true, titres: true, nomAr: true },
+  "Planche 1 : ordre de la page 10 du livre (ص س ز ظ), lettres rangées par makhraj, nom arabe du makhraj au-dessus de chaque groupe");
+assert.deepStrictEqual(r.quiz, { sansBouton: true, avecBouton: true, n: 5, ecrans: 5, lettresDistinctes: true, premiereFausse: true, score: 4, fini: true, synthese: true, retour: true },
+  "Écouter et choisir : 5 questions sur des syllabes qui ont une voix, trois voyelles au choix, une seule réponse comptée par question, score à la fin");
+assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
-assert.deepStrictEqual(r.lecture, { lireVu: true, lireEcran: true, lireFin: true, lireNote: true, toutLu: true, apresPasser: true },
-  "Lire l'arabe : la partie s'affiche sous l'alphabet, une leçon se fait dans le parcours sans planifier de révision, « Je sais déjà lire » passe tout");
+assert.deepStrictEqual(r.lecture, { lireVu: true }, "Lire l'arabe : le bloc s'affiche sous l'alphabet avec une carte par planche, sans leçon rédigée");
 assert.deepStrictEqual(r.phase, { ambDefaut: "sable", reglages: true, phCours: "decouverte", bandeauCours: true, sansRejouer: true, phQuestion: "exercice", bandeauQ: true, horsSeance: true },
   "Phase : bandeau « Je découvre » sur le cours, « Je m'exerce » sur les questions, animé seulement quand la phase change");
 assert.deepStrictEqual(r.gramDoubles, [],"grammaire : identifiant en double");
