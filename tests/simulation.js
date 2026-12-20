@@ -851,11 +851,13 @@ assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true
 // la plus haute 0,833 ; avec hamza et voyelle empilées (أَ, ex. الأُولى) 1,41. Une boîte d'interligne L offre, au-dessus de la ligne de base,
 // L/2 + (1,343 - 0,694)/2 em, et au-dessous L/2 - (1,343 - 0,694)/2 em ; le remplissage s'y ajoute.
 {
-  const css = ["css/app.css"].map(lire).join("\n"), nombre = v => parseFloat(v);
+  const css = ["css/app.css", "css/lecture.css"].map(lire).join("\n"), nombre = v => parseFloat(v);
   const regle = sel => { const m = css.match(new RegExp("^" + sel.replace(/\./g, "\\.") + " \\{([^}]*)\\}", "m")); return m ? m[1] : ""; };
   // [sélecteur, place minimale dessous, place minimale dessus] en em
   [[".prompt .glyph", 0.574, 0.833], [".fiche .glyph", 0.574, 0.833], [".opt.glyph", 0.574, 0.833], [".alpha-case .ar", 0.574, 0.833],
-   [".prompt .ar", 0.574, 0.833], [".fiche .ar", 0.574, 0.833], [".formes .ar", 0.574, 0.833], [".opt.ar", 0.574, 1.41]].forEach(([sel, minBas, minHaut]) => {
+   [".prompt .ar", 0.574, 0.833], [".fiche .ar", 0.574, 0.833], [".formes .ar", 0.574, 0.833], [".opt.ar", 0.574, 1.41],
+   // planches de lecture : une lettre avec sa voyelle (hamza + ḍamma de أُ en haut, kasra en bas)
+   [".pl-case .ar", 0.574, 1.41], [".pl-choix .pl-case .ar", 0.574, 1.41], [".pl-grand .ar", 0.574, 1.41]].forEach(([sel, minBas, minHaut]) => {
     const r = regle(sel), taille = nombre((r.match(/font-size:\s*([\d.]+)px/) || [])[1]), L = nombre((r.match(/line-height:\s*([\d.]+)/) || [])[1]);
     const em = v => /em$/.test(v) ? nombre(v) : /px$/.test(v) ? nombre(v) / taille : 0;
     let haut = 0, bas = 0;
