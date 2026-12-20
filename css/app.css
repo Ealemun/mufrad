@@ -266,7 +266,11 @@ select.field { appearance: auto; }
 .wrow { flex-wrap: wrap; }
 .wrow .mini { margin-left: auto; }
 /* Liste des mots : unités et leçons pliables */
-.unit-banner.slim { padding-top: 10px; padding-bottom: 10px; margin-top: 12px; }
+/* Liste des mots : 8 px entre deux leçons (et entre une unité et sa première leçon), 22 px avant une nouvelle unité, pour qu'on voie
+   où l'une finit et où l'autre commence sans que rien ne soit collé. Le premier élément de la liste n'ajoute rien : le gap de l'écran suffit. */
+.unit-banner.slim { padding-top: 10px; padding-bottom: 10px; margin-top: 22px; }
+#wlist > .panel { margin-top: 8px; }
+#wlist > :first-child { margin-top: 0; }
 .lhead { font: inherit; font-weight: 600; width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: none; border: 0; color: var(--ink); cursor: pointer; text-align: left; padding: 0; }
 .lhead .muted { white-space: nowrap; font-weight: 500; }
 /* Liens dans le texte (page des conditions, réglages) : couleur de l'action principale ; lien discret aligné comme un bouton */

@@ -644,6 +644,12 @@ assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true
     assert.ok(L / 2 + (1.343 - 0.694) / 2 + haut >= minHaut - 0.002, sel + " : le haut des lettres (ك ل, ou hamza et voyelle) déborde au-dessus de la boîte");
   });
 }
+// Glossaire : rien n'est collé. Un écart entre deux leçons (au moins 4 px), plus grand encore entre deux unités.
+{
+  const css = lire("css/app.css"), marge = sel => { const m = css.match(new RegExp("^" + sel.replace(/[.>#]/g, "\\$&") + " \\{[^}]*margin-top:\\s*(\\d+)px", "m")); return m ? Number(m[1]) : 0; };
+  assert.ok(marge("#wlist > .panel") >= 4, "glossaire : les leçons se touchent");
+  assert.ok(marge(".unit-banner.slim") > marge("#wlist > .panel"), "glossaire : l'écart entre deux unités doit dépasser celui entre deux leçons");
+}
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");
