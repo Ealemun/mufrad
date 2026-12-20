@@ -52,7 +52,8 @@ function gKbSettings() {
 //   - la première fois que le clavier apparaît (vu : S.tutoClavier) ;
 //   - la première fois qu'un mot à jumeau impose les voyelles à un élève qui les a masquées (vu : S.tutoVoyelles),
 //     car en vocabulaire les harakat peuvent changer le sens ; si le premier tuto a déjà été vu, seules les cartes 1 et 2 reviennent.
-// On le revoit en entier depuis l'engrenage du clavier (« Comment utiliser le clavier ? »).
+// On le revoit en entier depuis l'engrenage du clavier (« Comment utiliser le clavier ? ») ou depuis les Réglages (Aide) ;
+// hors d'un exercice, c'est viewSettings (js/app.js) qui affiche les cartes, puisqu'il n'y a pas de clavier à l'écran.
 // kt : tuto ouvert, ou null. { cartes : numéros des cartes montrées, i : carte affichée, jumeau : ouvert par un mot à jumeau }
 let kt = null;
 function ktOuvrirSiDu(voyelles) {
@@ -91,12 +92,13 @@ function ktVue() {
   const points = kt.cartes.map((_, k) => `<i class="${k === kt.i ? "on" : ""}"></i>`).join("");
   return `<div class="kt-scrim" aria-hidden="true"></div>
     <div class="kt-carte" role="dialog" aria-modal="true" aria-labelledby="kt-titre">
-      ${pourquoi}<h2 id="kt-titre">${c.titre}</h2>
+      <p class="tag">Tuto du clavier</p>${pourquoi}<h2 id="kt-titre">${c.titre}</h2>
       <div class="kt-exemple" dir="rtl">${c.exemple}</div>
       <p>${c.texte}</p>
       <div class="kt-points" aria-label="Carte ${kt.i + 1} sur ${kt.cartes.length}">${points}</div>
-      <div class="row between">${dernier ? "<span></span>" : `<button class="linkbtn" data-act="kt-fin">Passer</button>`}
-        <button class="btn small" data-act="${dernier ? "kt-fin" : "kt-suivant"}">${dernier ? "J'ai compris" : "Suivant"}</button></div></div>`;
+      <div class="row between kt-nav">${dernier ? "<span></span>" : `<button class="linkbtn" data-act="kt-fin">Passer</button>`}
+        <span class="row">${kt.i > 0 ? `<button class="btn small ghost" data-act="kt-precedent">Précédent</button>` : ""}
+        <button class="btn small" data-act="${dernier ? "kt-fin" : "kt-suivant"}">${dernier ? "J'ai compris" : "Suivant"}</button></span></div></div>`;
 }
 // Fin du tuto (dernière carte ou « Passer ») : il est noté comme vu, et ne revient plus de lui-même
 function ktFermer() {
@@ -108,6 +110,7 @@ function ktFermer() {
 // Appuis sur les boutons du tuto
 function ktClick(act) {
   if (act === "kt-suivant" && kt) kt.i = Math.min(kt.i + 1, kt.cartes.length - 1);
+  else if (act === "kt-precedent" && kt) kt.i = Math.max(kt.i - 1, 0);
   else if (act === "kt-fin") ktFermer();
   else if (act === "kt-revoir") { gKbOpts = false; kt = { cartes: [0, 1, 2], i: 0, jumeau: false }; }   // depuis l'engrenage
   render();

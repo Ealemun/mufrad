@@ -61,10 +61,11 @@ function accueilBulle() {
   const e = ACCUEIL[accueilEnCours.i], dernier = accueilEnCours.i === ACCUEIL.length - 1;
   const points = ACCUEIL.map((_, k) => `<i class="${k === accueilEnCours.i ? "on" : ""}"></i>`).join("");
   const texte = typeof e.texte === "function" ? e.texte() : e.texte;
-  return `${e.titre ? `<h2 id="ac-titre">${e.titre}</h2>` : ""}<p>${texte}</p>
+  return `<p class="tag">Découvrir Mufrad</p>${e.titre ? `<h2 id="ac-titre">${e.titre}</h2>` : ""}<p>${texte}</p>
     <div class="ac-points" aria-label="Étape ${accueilEnCours.i + 1} sur ${ACCUEIL.length}">${points}</div>
-    <div class="row between"><button class="linkbtn" data-act="ac-passer">Passer</button>
-      ${dernier ? "" : `<button class="btn small" data-act="ac-suivant">Suivant</button>`}</div>`;
+    <div class="row between ac-nav"><button class="linkbtn" data-act="ac-passer">Passer</button>
+      <span class="row">${accueilEnCours.i > 0 ? `<button class="btn small ghost" data-act="ac-precedent">Précédent</button>` : ""}
+      ${dernier ? "" : `<button class="btn small" data-act="ac-suivant">Suivant</button>`}</span></div>`;
 }
 
 // Dessine ou replace le calque : fond qui bloque les appuis, spot autour de la cible, bulle à côté.
@@ -102,6 +103,12 @@ function accueilClick(act, el, e) {
     accueilEnCours.i = Math.min(accueilEnCours.i + 1, ACCUEIL.length - 1);
     // Élément absent de l'écran (ex. « Je connais déjà » quand toute l'unité est vue) : on passe à l'étape suivante
     if (typeof document.querySelector === "function" && ACCUEIL[accueilEnCours.i].cible && !accueilCible() && accueilEnCours.i < ACCUEIL.length - 1) accueilEnCours.i++;
+    render(); accueilMontrer(); return;
+  }
+  if (act === "ac-precedent" && accueilEnCours && accueilEnCours.i > 0) {
+    accueilEnCours.i--;
+    // Même règle qu'en avançant : une étape dont l'élément n'est pas à l'écran est sautée
+    if (typeof document.querySelector === "function" && ACCUEIL[accueilEnCours.i].cible && !accueilCible() && accueilEnCours.i > 0) accueilEnCours.i--;
     render(); accueilMontrer(); return;
   }
   if (act === "ac-passer") { accueilFermer(); render(); return; }

@@ -271,6 +271,10 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   const t = {};
   t.premier = gKeyboard().includes('class="kt-carte"') && kt.cartes.length === 3 && !kt.jumeau;
   document.dispatchClic("kt-suivant"); t.deuxieme = kt.i === 1 && ktVue().includes("kt-touche haraka") && ktVue().includes("ـَ");
+  // « Précédent » revient d'une carte (absent sur la première), et chaque carte dit de quel tuto il s'agit
+  t.precedent = ktVue().includes("kt-precedent") && ktVue().includes("Tuto du clavier");
+  document.dispatchClic("kt-precedent"); t.precedent = t.precedent && kt.i === 0 && !ktVue().includes("kt-precedent");
+  document.dispatchClic("kt-suivant");
   document.dispatchClic("kt-suivant"); t.dernier = gKeyboard().includes("J'ai compris") && !gKeyboard().includes("kt-suivant");
   document.dispatchClic("kt-fin"); t.vu = S.tutoClavier === true && !S.tutoVoyelles && kt === null && !gKeyboard().includes("kt-carte");
   t.jumeau = gKeyboard(true).includes("kt-pourquoi") && kt.cartes.join() === "1,2";
@@ -284,6 +288,10 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   delete S.tutoClavier; gKeyboard(); document.dispatchClic("kt-fin"); t.passer = S.tutoClavier === true;
   gKbOpts = true; t.ligne = gKeyboard().includes('data-act="kt-revoir">Comment utiliser le clavier ?');
   document.dispatchClic("kt-revoir"); t.revoir = !gKbOpts && kt.cartes.length === 3 && gKeyboard().includes("kt-carte");
+  document.dispatchClic("kt-fin");
+  // Depuis les Réglages (Aide), sans clavier à l'écran : les cartes s'affichent par-dessus les réglages
+  t.aide = viewSettings().includes('data-act="kt-revoir"') && !viewSettings().includes("kt-carte");
+  document.dispatchClic("kt-revoir"); t.aide = t.aide && viewSettings().includes("kt-carte");
   document.dispatchClic("kt-fin");
   out.tutoClavier = t;
 }
@@ -313,6 +321,10 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   accueilEnCours = null; delete S.accueilVu; S.cards = {}; location.hash = ""; sess = null;
   render(); t.premier = Boolean(accueilEnCours) && accueilEnCours.i === 0 && accueilBulle().includes("مُفْرَد") && accueilBulle().includes("singulier");
   document.dispatchClic("ac-suivant"); t.suivant = accueilEnCours.i === 1 && !accueilBulle().includes("ac-titre");
+  // Chaque bulle dit ce que c'est ; « Précédent » ramène à l'étape d'avant, et n'existe pas sur la première
+  t.precedent = accueilBulle().includes("Découvrir Mufrad") && accueilBulle().includes("ac-precedent");
+  document.dispatchClic("ac-precedent"); t.precedent = t.precedent && accueilEnCours.i === 0 && !accueilBulle().includes("ac-precedent");
+  document.dispatchClic("ac-suivant");
   document.dispatchClic("ac-passer"); t.passer = accueilEnCours === null && S.accueilVu === true;
   render(); t.pasDeuxFois = accueilEnCours === null;
   delete S.accueilVu; S.cards = { l1: schedule(undefined, 3, today()) }; render(); t.dejaCommence = accueilEnCours === null;
@@ -689,10 +701,10 @@ assert.deepStrictEqual(r.ecoute, { synthese: true, enregistree: true }, "pas de 
 assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, glisse: true, relache: true, borne: true, coupe: true, silence: true, referme: true }, "réglage du volume");
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
 assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: true, vu: true, jumeau: true, jumeauVu: true, avecVoyelles: true,
-  ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true }, "Tuto du clavier");
+  ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
-assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
+assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");
 assert.deepStrictEqual([...new Set(r.ambigues)], [], "question fabriquée ambiguë");
 assert.deepStrictEqual([...new Set(r.jumeauxEcrits)], [], "un mot qui a un jumeau est demandé à l'écrit sans voyelles");

@@ -145,6 +145,8 @@ p .kt-touche { min-height: 38px; min-width: 44px; vertical-align: middle; margin
 .kt-points i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-deep); }
 .kt-points i.on { background: var(--gold); }
 .kt-carte .row.between { align-items: center; }
+.kt-carte .tag, .ac-bulle .tag { margin-bottom: -4px; }   /* petit titre : de quel tuto il s'agit */
+.kt-nav > .row, .ac-nav > .row { gap: 8px; flex-wrap: nowrap; }   /* Précédent et Suivant côte à côte */
 @media (prefers-reduced-motion: no-preference) { .kt-carte { animation: kt-entree .2s ease-out; } }
 @keyframes kt-entree { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 /* Fenêtre de définition : les mots arabes pris dans une phrase française restent un peu plus grands que le texte,

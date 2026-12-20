@@ -1345,7 +1345,8 @@ function viewSettings() {
       <div class="row"><button class="btn small ghost" data-act="copy">Copier</button><button class="btn small ghost" data-act="import">Remplacer par le texte collé</button></div>
       ${uiMsg ? `<p role="status"><b>${esc(uiMsg)}</b></p>` : ""}</section>
     <section class="panel"><h3>Aide</h3>
-      <button class="btn ghost" data-act="ac-revoir">Revoir l'accueil</button></section>
+      <button class="btn ghost" data-act="ac-revoir">Revoir l'accueil</button>
+      <button class="btn ghost" data-act="kt-revoir">Comment utiliser le clavier ?</button></section>
     <section class="panel"><h3>Version alpha</h3>
       <p class="muted">Cette version est en cours de test. Le contenu n'est pas encore entièrement relu et la progression peut être remise à zéro d'une version à l'autre.</p>
       <a class="btn ghost" href="https://github.com/Ealemun/mufrad/issues">Signaler un problème</a>
@@ -1355,7 +1356,7 @@ function viewSettings() {
       <div class="row"><button class="btn small ghost" data-act="skip">Avancer d'un jour</button>
       ${askReset ? `<button class="btn small" data-act="reset-yes">Confirmer : tout effacer</button><button class="btn small ghost" data-act="reset-no">Annuler</button>`
                  : `<button class="btn small ghost" data-act="reset">Effacer la progression</button>`}</div></section>
-    <a class="discret" href="#avance">Paramètres avancés</a>`;
+    <a class="discret" href="#avance">Paramètres avancés</a>${ktVue()}`;   // tuto du clavier ouvert depuis l'Aide (js/clavier.js)
 }
 
 // --- Paramètres avancés (#avance), ouverts par le lien discret en bas des réglages :
