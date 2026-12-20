@@ -621,7 +621,7 @@ function posePhase(p) {
 function render() {
   const r = route(), inSess = sess && r === "accueil";
   const cle = cleEcran(r, inSess), avant = $view.scrollTop || 0;   // défilement de l'écran affiché, avant qu'on le remplace
-  if (gramRender(r)) return placeEcran(cle, avant);   // une leçon de grammaire en cours dessine elle-même tout l'écran (js/grammaire.js)
+  if (gramRender(r)) { accueilPlacer(); return placeEcran(cle, avant); }   // une leçon de grammaire en cours dessine elle-même tout l'écran (js/grammaire.js)
   if (inSess) {
     $top.innerHTML = sess.over ? "" : sessHead();
     $view.innerHTML = sess.over ? viewSummary() : viewTask();
@@ -629,6 +629,7 @@ function render() {
     placeEcran(cle, avant);
     $foot.innerHTML = sessFoot();
   } else {
+    accueilSiPremier();   // tout premier lancement : l'accueil guidé (js/accueil.js)
     const known = ITEMS.filter(isKnown).length;
     $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>
       <span class="alpha">${ESSAI ? "essai · " + esc(ESSAI) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
@@ -646,6 +647,7 @@ function render() {
     }
     $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "voix" && (r === "partage" || r === "enregistrer")) || (h === "reglages" && (r === "statistiques" || r === "avance")) || (h === "accueil" && !TABS.some(t => t[0] === r) && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance") ? 'aria-current="page"' : ""}>${label}${h === "voix" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
   }
+  accueilPlacer();   // calque de l'accueil guidé : replacé sur l'écran qu'on vient de dessiner, ou retiré
 }
 
 // --- Parcours : maîtrise globale, révision du jour, puis une pastille par leçon du manuel.
@@ -1299,6 +1301,8 @@ function viewSettings() {
       <textarea id="io" spellcheck="false">${esc(JSON.stringify({ v: S.v, goal: S.goal, unit: S.unit, translit: S.translit, cards: S.cards, log: S.log, days: S.days }))}</textarea>
       <div class="row"><button class="btn small ghost" data-act="copy">Copier</button><button class="btn small ghost" data-act="import">Remplacer par le texte collé</button></div>
       ${uiMsg ? `<p role="status"><b>${esc(uiMsg)}</b></p>` : ""}</section>
+    <section class="panel"><h3>Aide</h3>
+      <button class="btn ghost" data-act="ac-revoir">Revoir l'accueil</button></section>
     <section class="panel"><h3>Version alpha</h3>
       <p class="muted">Cette version est en cours de test. Le contenu n'est pas encore entièrement relu et la progression peut être remise à zéro d'une version à l'autre.</p>
       <a class="btn ghost" href="https://github.com/Ealemun/mufrad/issues">Signaler un problème</a>
@@ -1881,7 +1885,7 @@ let minuterieMesure = null;
 let versionApp = "";      // numéro de la copie hors ligne en service (sw.js), lu au démarrage
 let actifDepuis = Date.now(), cacheDepuis = 0;   // pour le temps actif d'une visite
 let erreursNotees = 0;    // au plus 10 erreurs par visite, pour ne pas inonder la base
-const CLICS_MUETS = ["pick", "check", "next", "match", "g-pick", "g-check", "g-next", "g-key", "g-key-del"];
+const CLICS_MUETS = ["pick", "check", "next", "match", "g-pick", "g-check", "g-next", "g-key", "g-key-del", "ac-fond"];   // ac-fond : appui à côté du spot, pendant l'accueil
 
 // Identifiant de l'appareil pour aujourd'hui ; un nouveau est tiré au premier besoin de chaque jour
 function appareilId() {
@@ -2025,11 +2029,12 @@ document.addEventListener("click", e => {
   // les réponses les décrivent déjà, et ils feraient l'essentiel du volume.
   if (!CLICS_MUETS.includes(act)) noter("clic", [act, el.dataset.l, el.dataset.u, el.dataset.m, el.dataset.on, el.dataset.g, el.dataset.w].filter(x => x != null && x !== "").join(":"));
   if (act === "t-open") { tableauOpen(); return; }             // tableau d'écriture : traité dans js/tableau.js
+  if (act.startsWith("ac-")) { accueilClick(act, el, e); return; }   // accueil guidé : js/accueil.js
   if (act.startsWith("g-")) { gramClick(act, el); return; }   // grammaire : traitée dans js/grammaire.js
   if (act !== "copy" && act !== "import") uiMsg = "";
   switch (act) {
     // Parcours
-    case "node": sheet = Number(el.dataset.l); break;
+    case "node": accueilNoeud(); sheet = Number(el.dataset.l); break;   // à la dernière étape de l'accueil, ce rond le termine
     case "pick-open": sheet = "choix"; break;                // panneau « Réviser au choix »
     case "alphabet-open": sheet = "alphabet"; break;         // panneau des 28 lettres
     // Revoir des fiches sans exercice : le panneau reste ouvert dessous (sheet n'est pas remis à zéro)
