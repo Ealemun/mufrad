@@ -12,15 +12,16 @@ function lectureParcours() {
 }
 // Chiffres arabes pour le numéro d'une leçon (١، ٢…)
 const chiffresAr = n => String(n).replace(/\d/g, c => "٠١٢٣٤٥٦٧٨٩"[c]);
-// Page « Lire l'arabe » : les leçons du livre dans l'ordre. Une leçon avec planche s'ouvre ; la leçon 1 renvoie à l'alphabet
-// du parcours, qui la couvre déjà ; les autres sont « à venir ».
+// Page « Lire l'arabe » : les leçons du livre dans l'ordre, titre arabe et sous-titre français. Une leçon avec planche s'ouvre ;
+// la leçon 1 ouvre le panneau de l'alphabet, qui la couvre déjà ; les autres sont « à venir ».
 function viewLire() {
   const cartes = LECONS_LIVRE.map(l => {
     const p = PLANCHES.find(x => x.lecon === l.n), num = `<span class="lire-num">${AR(l.dernier ? "الأَخير" : chiffresAr(l.n))}</span>`;
-    const titre = `<span class="lire-titre">${AR(l.ar)}</span>`;
+    const titre = `<span class="lire-titre">${AR(l.ar)}<small>${esc(l.fr)}</small></span>`;
     if (p) { const n = plSyllabes(p).length, v = plVues(p);
       return `<button class="glesson lire-lecon ${v >= n ? "done" : ""}" data-act="g-pl-open" data-id="${p.id}">${num}${titre}<span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></button>`; }
-    if (l.n === 1) return `<a class="glesson lire-lecon" href="#accueil">${num}${titre}<span class="pill known">${AR("أ ب ت")}</span></a>`;
+    // La leçon 1 (les lettres seules) est déjà l'alphabet du parcours : elle ouvre le panneau des 28 lettres
+    if (l.n === 1) return `<button class="glesson lire-lecon" data-act="g-pl-alpha">${num}${titre}<span class="pill known">Alphabet ›</span></button>`;
     return `<div class="glesson lire-lecon a-venir" aria-disabled="true">${num}${titre}<span class="pill">à venir</span></div>`;
   }).join("");
   return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
@@ -30,7 +31,7 @@ function viewLire() {
 /* --- Planches de lecture (#planche) : la manière des méthodes classiques, comme al-Qāʿida an-Nūrāniyya.
    Pas de cours à lire : un tableau de syllabes. On touche une case, on entend la voix enregistrée, on répète.
    Sous le tableau, on peut s'enregistrer et se réécouter à côté du modèle (rien n'est gardé ni envoyé : l'essai reste en mémoire),
-   puis s'éprouver à l'oreille : cinq syllabes à reconnaître parmi les trois voyelles de la même lettre.
+   puis s'exercer à l'oreille (« Je m'exerce ») : cinq syllabes à reconnaître parmi les trois voyelles de la même lettre.
    Chaque syllabe est un élément à part entière pour les voix (identifiant « sy-<lettre>-<signe> », par exemple sy-l2-a) :
    elle s'enregistre et se partage comme un mot, par l'enregistrement guidé. Elle n'entre ni dans la révision ni dans le glossaire.
    Une syllabe sans enregistrement reste muette : la voix de l'appareil lit mal une syllabe isolée, et une planche de lecture
@@ -92,7 +93,7 @@ function viewPlanche() {
           <button class="btn small ghost" data-act="g-pl-suppr" aria-label="Supprimer mon enregistrement">Supprimer</button></div>` : ""}`;
   // En haut : revoir l'explication, et l'exercice d'écoute dès qu'une syllabe a une voix
   const haut = `<div class="pl-haut">${p.intro ? `<button class="btn small ghost pl-revoir" data-act="g-pl-intro" aria-label="Revoir l'explication">${AR(p.intro.filter(e => e.nom).map(e => BY_ID[e.on].ar).join(" "))}</button>` : ""}
-    ${ids.some(i => AUDIO[i]) ? `<button class="btn small" data-act="g-pl-quiz">${ICON_SPEAK} Écouter et choisir</button>` : ""}</div>`;
+    ${ids.some(i => AUDIO[i]) ? `<button class="btn small" data-act="g-pl-quiz">✎ Je m'exerce</button>` : ""}</div>`;
   return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#lire">‹ Leçons</a></div>
     <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>${haut}
     ${cases}
@@ -182,7 +183,7 @@ function viewPlancheIntro(p) {
       <button class="btn" data-act="${dernier ? "g-pl-i-fin" : "g-pl-i-suiv"}">${dernier ? "Planche ›" : "Suivant ›"}</button></div></div>`;
 }
 
-// --- Écouter et choisir : on entend une syllabe, on la reconnaît parmi les trois voyelles de la même lettre.
+// --- « Je m'exerce » : on entend une syllabe, on la reconnaît parmi les trois voyelles de la même lettre.
 // Seules les syllabes qui ont une voix sont posées (jamais de voix de synthèse). Rien n'est noté ni envoyé.
 const PL_QUESTIONS = 5;
 // Les trois syllabes de la lettre de la syllabe donnée (elles se suivent dans la planche : a, i, u)
@@ -229,6 +230,8 @@ function plClick(act, el) {
       location.hash = "#planche"; break;
     }
     // Écrans d'explication
+    // Panneau des 28 lettres (js/app.js). Le changement d'adresse referme tout panneau : on l'ouvre donc juste après.
+    case "g-pl-alpha": location.hash = "#accueil"; setTimeout(() => { sheet = "alphabet"; render(); }, 0); break;
     case "g-pl-intro": pl.intro = 0; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;
     case "g-pl-i-son": if (AUDIO[el.dataset.id]) speak(el.dataset.id, "planche"); break;
     case "g-pl-i-suiv": pl.intro++; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;

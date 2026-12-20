@@ -598,7 +598,9 @@ function render() {
     $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : viewHome();
     const sh2 = document.querySelector ? document.querySelector(".sheet") : null;
     if (sh2 && shTop) sh2.scrollTop = shTop;   // même panneau ouvert : on reste là où on était
-    posePhase("");   // hors séance : ni découverte ni exercice
+    // Planche de lecture : l'explication et le tableau se découvrent, « Je m'exerce » prend l'ambiance des exercices
+    const phPl = r === "planche" && typeof pl !== "undefined" && pl ? (pl.quiz ? "exercice" : "decouverte") : "";
+    posePhase(phPl);   // ailleurs hors séance : ni découverte ni exercice
     placeEcran(cle, avant);   // avant le recentrage du parcours sur la leçon en cours, qui passe après
     if (r === "voix" || r === "enregistrer") pending.forEach(drawWave); // les pistes se dessinent une fois les éléments en place
     if (wantScroll && !sheet && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire") {

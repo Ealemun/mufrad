@@ -291,8 +291,10 @@ location.hash = ""; render();
 const lireVu = $view.innerHTML.includes('href="#lire"') && !$view.innerHTML.includes('data-act="g-pl-open"') && !$view.innerHTML.includes("Je sais déjà lire");
 // Page « Lire l'arabe » : les 17 leçons du livre, les planches s'ouvrent, la leçon 1 renvoie à l'alphabet, le reste est à venir
 location.hash = "#lire"; render(); const pageLire = $view.innerHTML;
+out.alphaOuvert = () => sheet === "alphabet";
 out.pageLire = { lecons: (pageLire.match(/class="glesson lire-lecon/g) || []).length, pl1: pageLire.includes('data-act="g-pl-open" data-id="pl1"'),
-  pl2: pageLire.includes('data-act="g-pl-open" data-id="pl2"'), alphabet: pageLire.includes('<a class="glesson lire-lecon" href="#accueil">'),
+  pl2: pageLire.includes('data-act="g-pl-open" data-id="pl2"'), alphabet: pageLire.includes('data-act="g-pl-alpha"') && (plClick("g-pl-alpha", {}), location.hash === "#accueil"),
+  sousTitres: LECONS_LIVRE.every(l => l.fr && pageLire.includes(esc(l.fr))),
   aVenir: (pageLire.match(/a-venir/g) || []).length, ordre: LECONS_LIVRE.every((l, i) => l.n === i + 1), rattachees: PLANCHES.map(p => p.lecon).join(",") };
 location.hash = "";
 // Planche de lecture : 84 syllabes dans l'ordre du livre, connues des voix mais hors révision ; une case muette reste muette
@@ -356,6 +358,8 @@ location.hash = "";
     plClick("g-pl-q-suite", {});
   }
   const fini = viewPlanche().includes("4 / 5");
+  render(); location.hash = "#planche"; render(); const phaseExo = $view.dataset.phase; plClick("g-pl-q-fin", {}); render(); const phaseTableau = $view.dataset.phase;
+  out.phases = { phaseExo, phaseTableau }; plClick("g-pl-quiz", {}); pl.quiz.i = qz.cibles.length; pl.quiz.juste = qz.juste;
   out.quiz = { sansBouton, avecBouton, n: cibles.length, ecrans, lettresDistinctes, premiereFausse: bonnes === 0, score: qz.juste, fini, synthese: dit === 0 };
   plClick("g-pl-q-fin", {}); out.quiz.retour = pl.quiz === null && viewPlanche().includes('class="pl-grille');
   // Le bouton d'archive n'est offert qu'aux contributeurs
@@ -671,10 +675,11 @@ assert.deepStrictEqual(r.groupes, { ordreLivre: true, nbGroupes: 28, groupesJust
 assert.deepStrictEqual(r.quiz, { sansBouton: true, avecBouton: true, n: 5, ecrans: 5, lettresDistinctes: true, premiereFausse: true, score: 4, fini: true, synthese: true, retour: true },
   "Écouter et choisir : 5 questions sur des syllabes qui ont une voix, trois voyelles au choix, une seule réponse comptée par question, score à la fin");
 assert.strictEqual(r.importNom, true, "Import groupé : des fichiers nommés par identifiant vont chacun à leur syllabe, quel que soit l'ordre");
+assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouverte" }, "Planche : « Je m'exerce » prend l'ambiance des exercices, le tableau celle de la découverte");
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
-assert.deepStrictEqual(r.pageLire, { lecons: 17, pl1: true, pl2: true, alphabet: true, aVenir: 14, ordre: true, rattachees: "4,10" },
+assert.deepStrictEqual(r.pageLire, { lecons: 17, pl1: true, pl2: true, alphabet: true, sousTitres: true, aVenir: 14, ordre: true, rattachees: "4,10" },
   "Page Lire l'arabe : les 17 leçons du livre dans l'ordre, planches des leçons 4 et 10, leçon 1 vers l'alphabet, 14 à venir");
 assert.deepStrictEqual(r.intro, { premier: true, troisieme: true, apresIntro: true, vue: true, sansIntro: true, rouverte: true, muet: true },
   "Explication : trois écrans avant la planche à la première ouverture, plus ensuite, réouverts par le bouton, muets sans voix");
@@ -715,6 +720,7 @@ assert.ok(r.adminSimple, "Partage des voix : un utilisateur voit seulement l'acc
 assert.deepStrictEqual(r.voixEtat, { aucun: true, moi: true, badge: true, point: true }, "Voix : état de chaque élément visible (moi, autre, à enregistrer)");
 assert.deepStrictEqual(r.choixVoix, { sansAncien: true, avecAncien: true, rognage: true }, "Voix : choisir entre l'ancien et le nouvel enregistrement");
 // Les réponses de la base factice arrivent après coup (promesses) : on vérifie au tour suivant
+setTimeout(() => assert.strictEqual(r.alphaOuvert(), true, "Leçon 1 de la page Lire l'arabe : le panneau de l'alphabet s'ouvre sur le parcours"), 0);
 setTimeout(() => assert.deepStrictEqual(r.essai(), { refus: true, lecture: true, jamaisAppele: true, auth: true, stats: true }, "Version d'essai : lecture seule de la vraie base, sauf les statistiques"), 0);
 assert.deepStrictEqual(r.fiches, { lien: true, queFiches: true, rienNote: true, alphabet: true, ouvrables: true }, "revoir les fiches : sans exercice ni note ; alphabet dans l'ordre, seules les lettres vues s'ouvrent");
 assert.deepStrictEqual(r.numeros, { label: true, court: true, alphabet: true, insertion: true, interne: true }, "numéros de leçons : rang dans l'unité, recalculé quand on insère ou ajoute une leçon");
