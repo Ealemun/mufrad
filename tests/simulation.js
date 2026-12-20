@@ -699,6 +699,36 @@ assert.ok(r.vocalOk && r.vocalFaux && r.vocalShadda, "avec les voyelles : l'écr
 assert.ok(r.clavierVoyelles && r.clavierSans, "la rangée des voyelles suit le réglage");
 assert.deepStrictEqual(r.ecoute, { synthese: true, enregistree: true }, "pas de question d'écoute sans voix enregistrée");
 assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, glisse: true, relache: true, borne: true, coupe: true, silence: true, referme: true }, "réglage du volume");
+// Textes arabes : l'encre ne doit pas déborder de sa boîte (sinon elle recouvre ce qui suit : boutons de réponse, translittération…).
+// Mesures de Scheherazade New, en em : montée de la police 1,343, descente 0,694 ; encre la plus basse d'une lettre seule (ي final) 0,574,
+// la plus haute 0,833 ; avec hamza et voyelle empilées (أَ, ex. الأُولى) 1,41. Une boîte d'interligne L offre, au-dessus de la ligne de base,
+// L/2 + (1,343 - 0,694)/2 em, et au-dessous L/2 - (1,343 - 0,694)/2 em ; le remplissage s'y ajoute.
+{
+  const css = ["css/app.css"].map(lire).join("\n"), nombre = v => parseFloat(v);
+  const regle = sel => { const m = css.match(new RegExp("^" + sel.replace(/\./g, "\\.") + " \\{([^}]*)\\}", "m")); return m ? m[1] : ""; };
+  // [sélecteur, place minimale dessous, place minimale dessus] en em
+  [[".prompt .glyph", 0.574, 0.833], [".fiche .glyph", 0.574, 0.833], [".opt.glyph", 0.574, 0.833], [".alpha-case .ar", 0.574, 0.833],
+   [".prompt .ar", 0.574, 0.833], [".fiche .ar", 0.574, 0.833], [".formes .ar", 0.574, 0.833], [".opt.ar", 0.574, 1.41]].forEach(([sel, minBas, minHaut]) => {
+    const r = regle(sel), taille = nombre((r.match(/font-size:\s*([\d.]+)px/) || [])[1]), L = nombre((r.match(/line-height:\s*([\d.]+)/) || [])[1]);
+    const em = v => /em$/.test(v) ? nombre(v) : /px$/.test(v) ? nombre(v) / taille : 0;
+    let haut = 0, bas = 0;
+    r.split(";").forEach(d => {            // les déclarations se lisent dans l'ordre : la dernière l'emporte
+      const [p, v] = d.split(":").map(x => (x || "").trim()), t = (v || "").replace(/!important/, "").trim().split(/\s+/);
+      if (p === "padding") { haut = em(t[0]); bas = em(t.length === 1 ? t[0] : t.length === 2 ? t[0] : t[2]); }
+      if (p === "padding-top") haut = em(t[0]);
+      if (p === "padding-bottom") bas = em(t[0]);
+    });
+    assert.ok(L > 0, sel + " : règle introuvable ou sans interligne");
+    assert.ok(L / 2 - (1.343 - 0.694) / 2 + bas >= minBas - 0.002, sel + " : la queue des lettres (ج ع ي…) déborde sous la boîte et recouvre ce qui suit");
+    assert.ok(L / 2 + (1.343 - 0.694) / 2 + haut >= minHaut - 0.002, sel + " : le haut des lettres (ك ل, ou hamza et voyelle) déborde au-dessus de la boîte");
+  });
+}
+// Glossaire : rien n'est collé. Un écart entre deux leçons (au moins 4 px), plus grand encore entre deux unités.
+{
+  const css = lire("css/app.css"), marge = sel => { const m = css.match(new RegExp("^" + sel.replace(/[.>#]/g, "\\$&") + " \\{[^}]*margin-top:\\s*(\\d+)px", "m")); return m ? Number(m[1]) : 0; };
+  assert.ok(marge("#wlist > .panel") >= 4, "glossaire : les leçons se touchent");
+  assert.ok(marge(".unit-banner.slim") > marge("#wlist > .panel"), "glossaire : l'écart entre deux unités doit dépasser celui entre deux leçons");
+}
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
 assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: true, vu: true, jumeau: true, jumeauVu: true, avecVoyelles: true,
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
