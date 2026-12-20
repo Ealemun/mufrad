@@ -503,6 +503,21 @@ out.horsLecon = WORDS.filter(m => !UNITS.find(x => x.n === m.u).lessons.some(([l
 const nums = UNITS.flatMap(x => x.lessons.map(([l]) => l)); out.leconsDoubles = nums.length - new Set(nums).size;
 out.leconsVides = nums.filter(l => itemsOf(l).length < 3);
 const vus = {}; out.traductionsDoubles = WORDS.filter(m => (vus[m.fr] = (vus[m.fr] || 0) + 1) > 1).map(m => m.id + " : " + m.fr);
+// Statistiques : une vue qui dépasse le délai de la base ne doit pas empêcher d'afficher les autres
+out.statsLent = async () => {
+  const sauf = { sb, me, myLevel };
+  me = { id: "adm" }; myLevel = "administrateur";
+  const faux = lente => ({ from: v => ({ select: () => ({ limit: () => Promise.resolve(!lente || v === lente
+    ? { data: null, error: { message: "canceling statement due to statement timeout" } } : { data: [], error: null }) }) }) });
+  sb = faux("stats_lecons"); statsData = null; statsMsg = "";
+  await statsCharger();
+  const partiel = { donnees: statsData !== null, msg: /Lecture incomplète/.test(statsMsg) && statsMsg.includes("stats_lecons"), page: viewStats().includes("En bref") };
+  sb = faux(null); statsData = null; statsMsg = "";
+  await statsCharger();
+  const total = { rien: statsData === null, msg: /Lecture impossible/.test(statsMsg) };
+  ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
+  return { partiel, total };
+};
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -623,3 +638,7 @@ assert.deepStrictEqual(r.leconsVides, [], "une leçon doit compter au moins 3 é
 assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la même traduction : préciser entre parenthèses");
 assert.strictEqual(r.dieu, false);
 console.log("Simulation réussie :", JSON.stringify({ elements: r.items, dus: r.dus, dusApres: r.dusApres, acquis: r.acquis }));
+r.statsLent().then(x => {
+  assert.deepStrictEqual(x.partiel, { donnees: true, msg: true, page: true }, "Statistiques : une vue trop lente n'empêche pas d'afficher les autres");
+  assert.deepStrictEqual(x.total, { rien: true, msg: true }, "Statistiques : si toutes les vues échouent, message d'erreur");
+}).catch(e => { console.error(e); process.exit(1); });

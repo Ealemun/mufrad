@@ -12,19 +12,31 @@ const STATS_VUES = {
   stats_grammaire: 10, stats_audio: 10, stats_tableau: 10, stats_erreurs: 10, stats_appareils: 10, stats_heures: 200
 };
 
-// Lit toutes les vues en parallèle, puis redessine
+// Lit les vues une à une (et non toutes en même temps : onze calculs lourds à la fois dépassent le délai de la base),
+// puis redessine. Une vue qui échoue (délai dépassé, par exemple) ne bloque plus les autres :
+// son tableau reste vide et un message dit lesquelles n'ont pas pu être lues.
 async function statsCharger() {
   if (!sb || statsCharge) return;
   statsCharge = true; statsMsg = "Lecture des statistiques…"; render();
   try {
-    const noms = Object.keys(STATS_VUES);
-    const res = await Promise.all(noms.map(v => sb.from(v).select("*").limit(STATS_VUES[v])));
-    const err = res.find(r => r.error);
-    if (err) statsMsg = /does not exist|schema cache/i.test(err.error.message || "")
-      ? "Les vues n'existent pas encore : exécutez supabase/0007_statistiques.sql dans l'éditeur SQL de Supabase."
-      : "Lecture impossible : " + err.error.message;
-    else { statsData = {}; noms.forEach((v, i) => { statsData[v] = res[i].data || []; }); statsMsg = ""; }
-  } catch (e) { statsMsg = "Lecture impossible (réseau ?)."; }
+    const noms = Object.keys(STATS_VUES), echecs = [];
+    let absentes = false, premiere = "";
+    const d = {};   // rempli à part : l'écran n'affiche rien de partiel pendant la lecture
+    for (const v of noms) {
+      const r = await sb.from(v).select("*").limit(STATS_VUES[v]);
+      d[v] = r.error ? [] : r.data || [];
+      if (r.error) {
+        echecs.push(v);
+        if (!premiere) premiere = r.error.message || "";
+        if (/does not exist|schema cache/i.test(r.error.message || "")) absentes = true;
+      }
+    }
+    statsData = d;
+    if (absentes) { statsData = null; statsMsg = "Les vues n'existent pas encore : exécutez supabase/0007_statistiques.sql dans l'éditeur SQL de Supabase."; }
+    else if (echecs.length === noms.length) { statsData = null; statsMsg = "Lecture impossible : " + premiere; }
+    else if (echecs.length) statsMsg = "Lecture incomplète (" + premiere + ") : " + echecs.join(", ") + " n'ont pas pu être lues. Si c'est un délai dépassé, exécutez supabase/0008_statistiques_delai.sql.";
+    else statsMsg = "";
+  } catch (e) { statsData = null; statsMsg = "Lecture impossible (réseau ?)."; }
   statsCharge = false; render();
 }
 
