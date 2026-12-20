@@ -627,7 +627,7 @@ assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true
 {
   const css = lire("css/app.css"), nombre = v => parseFloat(v);
   const regle = sel => { const m = css.match(new RegExp("^" + sel.replace(/\./g, "\\.") + " \\{([^}]*)\\}", "m")); return m ? m[1] : ""; };
-  [".prompt .glyph", ".fiche .glyph", ".opt.glyph"].forEach(sel => {
+  [".prompt .glyph", ".fiche .glyph", ".opt.glyph", ".alpha-case .ar"].forEach(sel => {
     const r = regle(sel), taille = nombre((r.match(/font-size:\s*([\d.]+)px/) || [])[1]), L = nombre((r.match(/line-height:\s*([\d.]+)/) || [])[1]);
     const pb = r.match(/padding-bottom:\s*([\d.]+)(em|px)/), bas = !pb ? 0 : pb[2] === "em" ? nombre(pb[1]) : nombre(pb[1]) / taille;
     assert.ok(L > 0 && L / 2 - (1.343 - 0.694) / 2 + bas >= 0.574, sel + " : la queue des lettres (ج ع ي…) déborde sous la boîte et recouvre ce qui suit");
