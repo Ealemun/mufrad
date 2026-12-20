@@ -53,7 +53,7 @@ Le test joue une leçon, une révision avec une erreur et plusieurs révisions d
 | `docs/ajouter-une-unite.md` | Marche à suivre pour préparer et intégrer une nouvelle unité |
 | `js/app.js` | Séances, révision espacée, écrans |
 | `tests/simulation.js` | Test de bout en bout |
-| `outils/decoupe_audio.py` | Découpe un enregistrement long en un fichier par lettre ou par mot (demande ffmpeg) |
+| `outils/decoupe_audio.py` | Découpe un enregistrement long en un fichier par lettre, par mot ou par syllabe d'une planche (demande ffmpeg) |
 | `outils/icones.py` | Fabrique les fichiers d'icône à partir d'une image carrée |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Installation sur téléphone et fonctionnement hors ligne |
 | `supabase/0001_schema_initial.sql` | Schéma de la base pour l'alpha 1 (comptes, synchronisation, voix partagées) |
@@ -96,6 +96,19 @@ Pour la remplacer :
 2. Découper : `python outils/decoupe_audio.py lecon.wav --noms noms.txt --sortie lecon/`
    (`noms.txt` : un nom par ligne, autant que d'éléments dans la leçon).
 3. Dans l'onglet « Voix », ajouter tous les fichiers de la leçon d'un coup, les écouter, rogner les bords si besoin, puis déposer.
+
+## Voix d'une planche de « Lire l'arabe » à partir d'un enregistrement de la page
+
+1. Un enregistrement où la page du livre est lue d'une traite, avec un petit blanc entre les syllabes.
+2. `python outils/decoupe_audio.py page.mp3 --planche pl1 --essai` montre le découpage sans rien écrire.
+   Chaque morceau reçoit l'identifiant de sa syllabe (`sy-l7-a`, `sk-l7-a`…), dans l'ordre de la planche lu dans `js/lecture/`.
+   - `--debut` / `--fin` (secondes) : écarter une annonce ou une conclusion parlée.
+   - `--depuis` / `--jusqua` : l'enregistrement ne lit qu'une partie de la planche (`--liste-planche` donne les identifiants).
+   - `--repetitions 2 --garder 1` : le maître lit, la classe répète ; on garde le maître.
+3. Sans `--essai`, les fichiers `.wav` et `decoupe.csv` (instants de chaque morceau) sont écrits dans `--sortie`.
+   Le script n'écrit rien s'il ne trouve pas le bon nombre de morceaux, ou si un morceau a une durée anormale.
+4. Onglet « Voix », pastille de la planche : importer les fichiers d'un coup (un lot partiel est accepté
+   s'il est nommé par identifiant), écouter, puis déposer.
 
 ## Suite prévue
 
