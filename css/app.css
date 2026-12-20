@@ -430,8 +430,8 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
    Le spot n'a pas de fond : son ombre immense fait l'assombrissement, ce qui laisse l'élément montré en pleine lumière. */
 #accueil-calque { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
 .ac-fond { position: absolute; inset: 0; pointer-events: auto; }
-.ac-fond.plein { background: rgba(8, 12, 30, .55); }   /* carte du milieu : pas de spot, tout l'écran est assombri */
-.ac-spot { position: absolute; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(8, 12, 30, .55), 0 0 0 3px var(--gold); pointer-events: none; }
+.ac-fond.plein { background: rgba(2, 4, 12, .68); }   /* carte du milieu : pas de spot, tout l'écran est assombri */
+.ac-spot { position: absolute; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(2, 4, 12, .68), 0 0 0 3px var(--gold);   /* voile presque noir : il se voit aussi en thème sombre */ pointer-events: none; }
 .ac-bulle { position: absolute; pointer-events: auto; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px;
   border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .ac-bulle.milieu { left: 50% !important; top: 50%; transform: translate(-50%, -50%); text-align: center; }
