@@ -393,7 +393,7 @@ function initAudio() {
     const pick = () => {
       const v = speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang));
       if (v && !speakFn) {
-        speakFn = txt => { const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = 0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); };
+        speakFn = txt => { if (!volume()) return; const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = 0.8; u.volume = volume(); speechSynthesis.cancel(); speechSynthesis.speak(u); };
         audioReady();
       }
     };
@@ -404,7 +404,7 @@ function speak(id, dep) {
   const it = BY_ID[id]; if (!it) return;
   // statistiques : voix de l'appareil (enregistrement local), voix partagée, synthèse, ou rien à entendre
   noter("ecoute", id, { src: AUDIO[id] ? (CLIPS[id] && AUDIO[id] === CLIPS[id].url ? "perso" : "partagee") : speakFn ? "synthese" : "aucune", dep: dep || "bouton" });
-  if (AUDIO[id]) { try { new Audio(AUDIO[id]).play().catch(() => {}); } catch (e) {} return; }
+  if (AUDIO[id]) { jouerUrl(AUDIO[id]); return; }
   if (speakFn) speakFn(SAY[it.ar] || (it.type === "letter" ? NAME_AR[it.id] : it.ar).replace("؟", ""));
 }
 
@@ -486,14 +486,36 @@ function deleteClip(id) {
 
 // --- Bruitages : de courtes notes fabriquées par le navigateur (aucun fichier), désactivables dans les réglages
 let actx = null;
+// --- Volume des sons de l'application (voix enregistrées, voix de l'appareil, bruitages) : S.volume, de 0 (coupé) à 1 (fort).
+// Il s'ajoute au volume du téléphone. Sur iPhone, le volume d'un lecteur audio ne se règle pas : les voix enregistrées
+// passent donc par le moteur audio de la page (décodées une fois, puis jouées à travers un réglage de gain).
+const VOLUMES = [[0, "Coupé"], [0.3, "Faible"], [0.6, "Moyen"], [1, "Fort"]];
+const volume = () => (typeof S.volume === "number" ? S.volume : 1);
+const SONS = new Map();   // adresse d'un enregistrement -> son décodé, pour ne le télécharger qu'une fois
+function jouerUrl(url) {
+  const v = volume(); if (!v) return;
+  const simple = () => { try { const a = new Audio(url); a.volume = v; a.play().catch(() => {}); } catch (e) {} };   // lecteur ordinaire, en secours
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();          // réveillé pendant l'appui : iPhone l'exige
+    const lancer = buf => { const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = buf; g.gain.value = v; src.connect(g); g.connect(actx.destination); src.start(); };
+    if (SONS.has(url)) return lancer(SONS.get(url));
+    fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((ok, ko) => actx.decodeAudioData(b, ok, ko)))
+      .then(buf => { SONS.set(url, buf); lancer(buf); })
+      .catch(simple);
+  } catch (e) { simple(); }
+}
+// Réglage du volume : quatre boutons, partagés par les réglages et l'engrenage des séances
+const volumeSeg = () => `<div class="seg quatre">${VOLUMES.map(([v, nom]) => `<button data-act="volume" data-v="${v}" aria-pressed="${volume() === v}">${nom}</button>`).join("")}</div>`;
 function note(freq, at, dur, vol) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = "triangle"; o.frequency.value = freq;
-  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + dur); // extinction douce, sans clic
+  g.gain.setValueAtTime(Math.max(vol * volume(), 0.0011), at);   // au volume réglé (au-dessus du plancher de l'extinction) g.gain.exponentialRampToValueAtTime(0.001, at + dur); // extinction douce, sans clic
   o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + dur);
 }
 function sfx(name) {
-  if (S.sfx === false) return;
+  if (S.sfx === false || !volume()) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     const t = actx.currentTime;
@@ -736,7 +758,18 @@ function sessHead() {
   return `<div class="sess-head"><button class="icon" data-act="quit" aria-label="Quitter la séance">✕</button>
     <button class="icon" data-act="back" aria-label="Carte précédente" ${canBack ? "" : "disabled"}>‹</button>
     ${fiche ? "" : `<button class="ecrire-haut ${S.crayonVu ? "" : "pulse"}" data-act="t-open" aria-label="Ouvrir le tableau pour écrire">✎ Écrire</button>`}
-    <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div></div>`;
+    <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+    <button class="icon gear-sess" data-act="s-opts" aria-expanded="${sessOpts}" aria-label="Réglages de la séance">${ICON_GEAR}</button></div>
+    ${sessOpts ? reglagesSeance() : ""}`;
+}
+// Engrenage de la séance : les réglages qu'on change sur le moment, sans quitter la séance. D'autres pourront s'y ajouter.
+let sessOpts = false;
+function reglagesSeance() {
+  return `<div class="sess-opts" role="group" aria-label="Réglages de la séance">
+    <p class="muted">Volume</p>${volumeSeg()}
+    <p class="muted">Bruitages</p><div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div>
+    <p class="muted">Affichage</p><div class="seg"><button data-act="translit" data-on="1" aria-pressed="${S.translit}">Avec translittération</button><button data-act="translit" data-on="0" aria-pressed="${!S.translit}">Arabe seul</button></div>
+    <button class="btn small ghost" data-act="s-opts">Fermer</button></div>`;
 }
 // Carte affichée : la carte en cours, ou une carte déjà faite quand on est revenu en arrière
 function snapshot() { return sess.peek !== null ? sess.hist[sess.peek] : { task: sess.tasks[sess.i], cur: sess.cur }; }
@@ -1234,7 +1267,10 @@ function viewSettings() {
       <p class="muted">Couleurs de l'écran quand on découvre (on lit et on écoute) et quand on s'exerce (on répond).</p>
       <div class="ambiances">${AMBIANCES.map(([k, nom, dc, ds, ec, es]) => `<button data-act="ambiance" data-a="${k}" aria-pressed="${(S.ambiance || "sable") === k}">
         <span class="amb-apercu" aria-hidden="true"><span style="background:light-dark(${dc},${ds})"></span><span style="background:light-dark(${ec},${es})"></span></span>${nom}</button>`).join("")}</div></section>
-    <section class="panel"><h3>Bruitages</h3>
+    <section class="panel"><h3>Son</h3>
+      <p class="muted">Volume des voix et des bruitages, en plus de celui de l'appareil. Aussi réglable pendant une séance, par l'engrenage.</p>
+      ${volumeSeg()}
+      <p class="muted">Bruitages</p>
       <div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div></section>
     <section class="panel"><h3>Sauvegarde</h3>
       ${sb && me ? `<p class="muted">Votre progression peut être gardée dans votre compte. Synchronisez sur chaque appareil : les réponses de tous vos appareils sont réunies, même celles faites hors ligne, sans rien effacer.</p>
@@ -2018,7 +2054,7 @@ document.addEventListener("click", e => {
     case "stats-reload": statsData = null; statsMsg = ""; statsCharger(); return;   // écran Statistiques (js/statistiques.js)
     case "quit": case "home":                                                 // les réponses déjà données sont conservées
       if (sess && !sess.over) noter("seance_quittee", sess.kind, { ...sessStats(), pos: sess.i, total: sess.tasks.length });
-      sess = null; wantScroll = true; break;
+      sess = null; sessOpts = false; wantScroll = true; break;
     case "next":                                            // on garde la carte faite pour pouvoir la relire
       sess.hist.push({ task: sess.tasks[sess.i], cur: sess.cur }); sess.i++; showTask(); return;
     case "back": sess.peek = sess.peek === null ? sess.hist.length - 1 : Math.max(0, sess.peek - 1); break;
@@ -2128,6 +2164,8 @@ document.addEventListener("click", e => {
     case "traces": S.traces = el.dataset.on === "1"; saveState(); break;   // tableau d'écriture : garder ou non ce qu'on y écrit
     case "ambiance": S.ambiance = el.dataset.a; saveState(); break;   // ambiance des séances (réglages)
     case "sfx": S.sfx = el.dataset.on === "1"; saveState(); if (S.sfx) sfx("ok"); break;
+    case "volume": S.volume = Number(el.dataset.v); saveState(); sfx("ok"); break;      // on entend tout de suite le niveau choisi
+    case "s-opts": sessOpts = !sessOpts; break;                                          // engrenage de la séance : ouvre ou ferme
     case "goal": S.goal = Number(el.dataset.g); saveState(); break;
     case "translit": S.translit = el.dataset.on === "1"; saveState(); break;
     case "skip": S.offset = (S.offset || 0) + 1; saveState(); break;

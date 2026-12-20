@@ -221,7 +221,6 @@ gs = { typed: "الكلام", picked: null }; out.ecritOk = gIsRight({ type: "ec
 S.harakat = true; gs = { typed: "الكَلامَ", picked: null }; out.vocalOk = gIsRight({ type: "ecrit", answer: "الْكَلَامَ" });
 gs.typed = "الكَلامُ"; out.vocalFaux = !gIsRight({ type: "ecrit", answer: "الْكَلَامَ" }); gs.typed = "مُرَكَّبٌ"; out.vocalShadda = gIsRight({ type: "ecrit", answer: "مُرَكَّبٌ" });
 out.clavierVoyelles = gKeyboard().includes("fatha"); S.harakat = false; out.clavierSans = !gKeyboard().includes("fatha"); gs = null;
-// Engrenage du clavier : fermé, il n'affiche que lui ; ouvert, les réglages voyelles et disposition, sans « Choix seulement »
 // Écoute : avec la seule voix de synthèse de l'appareil, aucune question d'écoute ; avec une voix enregistrée, oui
 {
   const mot = WORDS.find(w => !AUDIO[w.id]), garde = speakFn, carte = S.cards[mot.id];
@@ -231,6 +230,18 @@ out.clavierVoyelles = gKeyboard().includes("fatha"); S.harakat = false; out.clav
   speakFn = garde; if (carte) S.cards[mot.id] = carte; else delete S.cards[mot.id];
   out.ecoute = { synthese: !sansVoix.includes("listen"), enregistree: avecVoix.includes("listen") };
 }
+// Volume : réglable dans les réglages et par l'engrenage d'une séance ; « Coupé » fait taire voix et bruitages
+{
+  out.volume = { reglages: viewSettings().includes('data-act="volume" data-v="0.3"'), defaut: volume() === 1 };
+  startDrill(WORDS.filter(w => w.l === 1), "Leçon 1");
+  out.volume.engrenage = sessHead().includes('data-act="s-opts"') && !sessHead().includes('class="sess-opts"');
+  document.dispatchClic("s-opts"); out.volume.ouvert = sessHead().includes('class="sess-opts"') && sessHead().includes('data-act="volume"');
+  document.dispatchClic("volume", { v: "0" }); out.volume.coupe = S.volume === 0 && volume() === 0;
+  let joue = false; const garde = window.Audio; window.Audio = function () { joue = true; this.play = () => Promise.resolve(); };
+  jouerUrl("blob:essai"); window.Audio = garde; out.volume.silence = !joue;
+  document.dispatchClic("quit"); out.volume.referme = sessOpts === false; delete S.volume;
+}
+// Engrenage du clavier : fermé, il n'affiche que lui ; ouvert, les réglages voyelles et disposition, sans « Choix seulement »
 out.clavierEngrenage = gKeyboard().includes('data-act="g-kb-opts"') && !gKeyboard().includes('class="gkb-opts"');
 gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-act="g-layout" data-m="alpha"') && k.includes('data-m="voyelles"') && !k.includes('data-m="non"'); } gKbOpts = false;
 // Les deux dispositions du clavier portent les 28 lettres
@@ -592,6 +603,7 @@ assert.ok(r.ecritOk && r.ecritFaux, "un mot écrit sans voyelles est accepté, u
 assert.ok(r.vocalOk && r.vocalFaux && r.vocalShadda, "avec les voyelles : l'écriture courante est acceptée, une voyelle fausse est refusée");
 assert.ok(r.clavierVoyelles && r.clavierSans, "la rangée des voyelles suit le réglage");
 assert.deepStrictEqual(r.ecoute, { synthese: true, enregistree: true }, "pas de question d'écoute sans voix enregistrée");
+assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, coupe: true, silence: true, referme: true }, "réglage du volume");
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");

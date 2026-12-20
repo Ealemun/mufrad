@@ -112,6 +112,13 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .sess-head { display: flex; align-items: center; gap: 10px; padding: 12px 18px 0; }
 .icon { font: inherit; font-size: 24px; line-height: 1; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 12px; }
 .icon:disabled { opacity: .3; cursor: default; }
+/* Engrenage des séances, au bout de la barre de progression, et ses réglages déroulés sous l'en-tête */
+.gear-sess { display: grid; place-items: center; flex: none; }
+.gear-sess svg { width: 22px; height: 22px; }
+.gear-sess[aria-expanded="true"] { color: var(--gold); }
+.sess-opts { margin: 10px 18px 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; gap: 6px; }
+.sess-opts .muted { margin: 4px 0 0; font-size: 14px; }
+.sess-opts .btn { justify-self: end; }
 .bar { flex: 1; height: 16px; border-radius: 8px; background: var(--line); overflow: hidden; }
 .bar span { display: block; height: 100%; border-radius: 8px; background: var(--gold); min-width: 8px; }
 .ask { font-size: 21px; font-weight: 600; text-wrap: balance; }
