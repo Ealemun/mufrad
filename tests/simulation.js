@@ -222,6 +222,15 @@ S.harakat = true; gs = { typed: "الكَلامَ", picked: null }; out.vocalOk 
 gs.typed = "الكَلامُ"; out.vocalFaux = !gIsRight({ type: "ecrit", answer: "الْكَلَامَ" }); gs.typed = "مُرَكَّبٌ"; out.vocalShadda = gIsRight({ type: "ecrit", answer: "مُرَكَّبٌ" });
 out.clavierVoyelles = gKeyboard().includes("fatha"); S.harakat = false; out.clavierSans = !gKeyboard().includes("fatha"); gs = null;
 // Engrenage du clavier : fermé, il n'affiche que lui ; ouvert, les réglages voyelles et disposition, sans « Choix seulement »
+// Écoute : avec la seule voix de synthèse de l'appareil, aucune question d'écoute ; avec une voix enregistrée, oui
+{
+  const mot = WORDS.find(w => !AUDIO[w.id]), garde = speakFn, carte = S.cards[mot.id];
+  speakFn = () => {}; S.cards[mot.id] = { ...schedule(undefined, 3, today()), s: 1 };
+  const sansVoix = Array.from({ length: 60 }, () => reviewExercise(mot));
+  AUDIO[mot.id] = "blob:essai"; const avecVoix = Array.from({ length: 60 }, () => reviewExercise(mot)); delete AUDIO[mot.id];
+  speakFn = garde; if (carte) S.cards[mot.id] = carte; else delete S.cards[mot.id];
+  out.ecoute = { synthese: !sansVoix.includes("listen"), enregistree: avecVoix.includes("listen") };
+}
 out.clavierEngrenage = gKeyboard().includes('data-act="g-kb-opts"') && !gKeyboard().includes('class="gkb-opts"');
 gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-act="g-layout" data-m="alpha"') && k.includes('data-m="voyelles"') && !k.includes('data-m="non"'); } gKbOpts = false;
 // Les deux dispositions du clavier portent les 28 lettres
@@ -582,6 +591,7 @@ assert.deepStrictEqual(r.trous, [], "mot manquant : question mal formée pour ce
 assert.ok(r.ecritOk && r.ecritFaux, "un mot écrit sans voyelles est accepté, un mot faux est refusé");
 assert.ok(r.vocalOk && r.vocalFaux && r.vocalShadda, "avec les voyelles : l'écriture courante est acceptée, une voyelle fausse est refusée");
 assert.ok(r.clavierVoyelles && r.clavierSans, "la rangée des voyelles suit le réglage");
+assert.deepStrictEqual(r.ecoute, { synthese: true, enregistree: true }, "pas de question d'écoute sans voix enregistrée");
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");

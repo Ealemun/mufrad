@@ -169,12 +169,12 @@ function hardItems() { return ITEMS.filter(it => isSeen(it) && S.cards[it.id].la
 //   tour 2 : reconnaître la lettre sous une autre forme (début, milieu ou fin de mot), sans aucune phonétique.
 function letterEx(it, round) {
   if (round === 2) return "f2l";
-  return !S.translit && canSpeak(it.id) ? "listen" : "l2n";
+  return !S.translit && canListen(it.id) ? "listen" : "l2n";
 }
 // Exercice pour une révision : reconnaissance tant que le mot est jeune, production ensuite.
 function reviewExercise(it) {
   if (it.type === "letter") return letterEx(it, Math.random() < 0.5 ? 1 : 2);
-  if (canSpeak(it.id) && Math.random() < 0.3) return "listen";
+  if (canListen(it.id) && Math.random() < 0.3) return "listen";
   return isSeen(it) && S.cards[it.id].s >= 7 ? "fr2ar" : "ar2fr";
 }
 const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar" };
@@ -384,6 +384,9 @@ const SAY = {
 
 let speakFn = null; // lecture par la voix arabe de l'appareil, si elle existe
 const canSpeak = id => Boolean(AUDIO[id] || speakFn);
+// Exercice d'écoute (« Qu'entendez-vous ? ») : seulement avec une voix enregistrée par une personne.
+// La voix de synthèse de l'appareil reste possible derrière le bouton « Écouter », jamais comme question.
+const canListen = id => Boolean(AUDIO[id]);
 function audioReady() { if (!sess || sess.over) render(); }
 function initAudio() {
   try {
