@@ -425,3 +425,21 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 .st-legende dt { font-weight: 600; color: var(--ink); }
 .st-legende dd { margin: 0; color: var(--muted); }
 @media (max-width: 520px) { .st-legende { grid-template-columns: 1fr; gap: 0; } .st-legende dd { margin-bottom: 8px; } }
+
+/* Accueil guidé (js/accueil.js) : fond assombri qui bloque les appuis, spot sur l'élément montré, bulle à côté.
+   Le spot n'a pas de fond : son ombre immense fait l'assombrissement, ce qui laisse l'élément montré en pleine lumière. */
+#accueil-calque { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
+.ac-fond { position: absolute; inset: 0; pointer-events: auto; }
+.ac-fond.plein { background: rgba(2, 4, 12, .68); }   /* carte du milieu : pas de spot, tout l'écran est assombri */
+.ac-spot { position: absolute; border-radius: 16px; box-shadow: 0 0 0 9999px rgba(2, 4, 12, .68), 0 0 0 3px var(--gold);   /* voile presque noir : il se voit aussi en thème sombre */ pointer-events: none; }
+.ac-bulle { position: absolute; pointer-events: auto; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px;
+  border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.ac-bulle.milieu { left: 50% !important; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+.ac-bulle h2 { font-size: 22px; }
+.ac-bulle p { line-height: 1.45; }
+.ac-bulle p .ar { font-size: 1.5em; line-height: 1.2; }   /* arabe glissé dans une phrase : nettement plus grand que le français */
+.ac-points { display: flex; justify-content: center; gap: 8px; }
+.ac-points i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-deep); }
+.ac-points i.on { background: var(--gold); }
+.ac-bulle .row.between { align-items: center; }
+@media (prefers-reduced-motion: no-preference) { .ac-spot { transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; } }

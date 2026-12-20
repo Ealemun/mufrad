@@ -6,7 +6,7 @@ const lire = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter(f => f.endsWith(".js")).sort();
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"),
-  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/app.js")].join("\n");
+  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
@@ -305,6 +305,27 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   [...gBare(sans.ar)].forEach(k => document.dispatchClic("kb-key", { k })); document.dispatchClic("kb-key", { k: "ب" }); document.dispatchClic("kb-del");
   out.vocabEcrit.touches = sess.cur.typed === gBare(sans.ar); document.dispatchClic("check"); out.vocabEcrit.corrige = sess.cur.checked && sess.cur.ok && sessFoot().includes("Bien joué");
   sess = null;
+}
+// Accueil guidé : il s'ouvre au tout premier lancement (aucune progression), pas pour qui a déjà commencé ni après l'avoir vu ;
+// « Suivant » avance, « Passer » le termine et le note vu ; à la dernière étape, toucher le premier rond le termine ; Réglages le rouvre
+{
+  const gardeCartes = S.cards, gardeHash = location.hash, t = {};
+  accueilEnCours = null; delete S.accueilVu; S.cards = {}; location.hash = ""; sess = null;
+  render(); t.premier = Boolean(accueilEnCours) && accueilEnCours.i === 0 && accueilBulle().includes("مُفْرَد") && accueilBulle().includes("singulier");
+  document.dispatchClic("ac-suivant"); t.suivant = accueilEnCours.i === 1 && !accueilBulle().includes("ac-titre");
+  document.dispatchClic("ac-passer"); t.passer = accueilEnCours === null && S.accueilVu === true;
+  render(); t.pasDeuxFois = accueilEnCours === null;
+  delete S.accueilVu; S.cards = { l1: schedule(undefined, 3, today()) }; render(); t.dejaCommence = accueilEnCours === null;
+  // Dernière étape : pas de « Suivant », et toucher le premier rond termine l'accueil (le panneau de la leçon s'ouvre)
+  S.cards = {}; render(); accueilEnCours.i = ACCUEIL.length - 1;
+  t.derniere = !accueilBulle().includes("ac-suivant") && accueilBulle().includes("premier rond");
+  document.dispatchClic("node", { l: String(nextLesson()) }); t.rond = accueilEnCours === null && S.accueilVu === true && sheet === nextLesson();
+  sheet = null; t.reglages = viewSettings().includes('data-act="ac-revoir"');
+  // Revu depuis les Réglages alors que l'unité en cours est pliée : elle est dépliée, pour que son rond soit à l'écran
+  S.fold = { [accueilUnite()]: true };
+  document.dispatchClic("ac-revoir"); t.revoir = Boolean(accueilEnCours) && accueilEnCours.i === 0 && isOpen(UNITS.find(u => u.n === accueilUnite()), nextLesson());
+  accueilFermer(); S.cards = gardeCartes; location.hash = gardeHash;
+  out.accueil = t;
 }
 // Les deux dispositions du clavier portent les 28 lettres
 out.clavier = ["classique", "alpha"].map(l => G_KEYS.every(k => G_ROWS[l].flat().includes(k)));
@@ -671,6 +692,7 @@ assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: 
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
+assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");
 assert.deepStrictEqual([...new Set(r.ambigues)], [], "question fabriquée ambiguë");
 assert.deepStrictEqual([...new Set(r.jumeauxEcrits)], [], "un mot qui a un jumeau est demandé à l'écrit sans voyelles");
