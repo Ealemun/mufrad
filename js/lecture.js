@@ -218,7 +218,7 @@ function viewPlancheQuiz(p) {
 
 // Fait entendre la syllabe mise en avant sur l'écran d'explication en cours, si elle a une voix
 function plIntroDire(p) { const e = p && p.intro && p.intro[pl.intro]; if (e && AUDIO[e.on]) speak(e.on, "planche"); }
-const plJouer = url => { try { new Audio(url).play().catch(() => {}); } catch (e) {} };
+const plJouer = url => jouerUrl(url);   // même lecteur que le reste de l'appli : il suit le réglage du volume (js/app.js)
 // Gestes de la planche (appelés par gramClick, js/grammaire.js)
 function plClick(act, el) {
   switch (act) {

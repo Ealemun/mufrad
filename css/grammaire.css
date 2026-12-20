@@ -111,6 +111,10 @@ h3 .gi, small .gi, .muted .gi, .gloss .gi, .pill .gi { font-size: 1.9em; }
 .gkey { font-family: var(--font-ar); font-size: 24px; line-height: 1; min-height: 46px; padding: 0 0 6px; border-radius: 12px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); color: var(--ink); cursor: pointer; }
 .gkey:active { transform: translateY(2px); border-bottom-width: 2px; }
 .gkrow .gkey.wide { flex: 1.6 1 0; max-width: 70px; font-family: inherit; font-size: 20px; padding: 0; }
+/* Touches des voyelles (harakat) : le signe, petit par nature, est écrit nettement plus grand que les lettres, sur une tatwīl (ـ).
+   Scheherazade place ses signes bas : interligne nul et marge du bas pour remonter le trait au milieu de la touche,
+   un peu plus haute que les autres (52 px) pour que les signes du dessous (kasra, tanwin) y tiennent. Réglé sur le site à 375 px. */
+.gkey.haraka { font-size: 40px; line-height: 0; min-height: 52px; padding: 0 0 22px; display: grid; place-items: center; overflow: hidden; }
 .gkb-note { text-align: center; font-size: 14px; margin-top: 6px; }
 /* En tête du clavier : la consigne au milieu, l'engrenage des réglages à droite */
 .gkb-head { display: flex; align-items: center; justify-content: center; gap: 4px; margin-top: 8px; }
@@ -119,6 +123,32 @@ h3 .gi, small .gi, .muted .gi, .gloss .gi, .pill .gi { font-size: 1.9em; }
 .gkb-head .gear[aria-expanded="true"] { color: var(--gold); }
 .gkb-opts { margin-top: 8px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
 .gkb-opts .muted { margin: 4px 0; font-size: 14px; }
+/* Tuto du clavier (js/clavier.js, ktVue) : une carte au milieu de l'écran, au-dessus de tout (panneaux, onglets, messages).
+   Les exemples reprennent l'allure des touches du clavier ; l'arabe y est plus grand que le texte pour bien se lire. */
+.gkb-opts .kt-revoir { display: block; margin: 6px auto 0; }
+.kt-scrim { position: fixed; inset: 0; background: rgba(2, 4, 12, .68); z-index: 20; }   /* voile presque noir : il se voit aussi en thème sombre */
+.kt-carte { position: fixed; z-index: 21; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+.kt-carte h2 { font-size: 22px; }
+.kt-carte p { line-height: 1.45; }
+.kt-carte p .ar { font-size: 1.5em; line-height: 1.2; }   /* arabe glissé dans une phrase : nettement plus grand que le français */
+.kt-exemple { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 12px 8px; border-radius: 16px; background: var(--paper); }
+.kt-suite { display: inline-flex; gap: 6px; }
+.kt-ligne { display: inline-flex; align-items: center; gap: 10px; }   /* une suite de touches et son résultat ne se séparent pas */
+.kt-touche { display: inline-grid; place-items: center; min-width: 44px; min-height: 46px; cursor: default; }
+.kt-touche.wide { font-family: var(--font-ui); font-size: 20px; min-width: 52px; padding: 0; }
+p .kt-touche { min-height: 38px; min-width: 44px; vertical-align: middle; margin: 0 2px; }   /* ⌫ dans le texte */
+.kt-egal { font-size: 22px; color: var(--muted); }
+.kt-res { font-size: 44px; line-height: 1.3; min-width: 1.4em; color: var(--primary); }
+.kt-pourquoi { font-size: 15px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); text-align: start; }
+.kt-points { display: flex; justify-content: center; gap: 8px; }
+.kt-points i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-deep); }
+.kt-points i.on { background: var(--gold); }
+.kt-carte .row.between { align-items: center; }
+.kt-carte .tag, .ac-bulle .tag { margin-bottom: -4px; }   /* petit titre : de quel tuto il s'agit */
+.kt-nav > .row, .ac-nav > .row { gap: 8px; flex-wrap: nowrap; }   /* Précédent et Suivant côte à côte */
+@media (prefers-reduced-motion: no-preference) { .kt-carte { animation: kt-entree .2s ease-out; } }
+@keyframes kt-entree { from { opacity: 0; transform: translate(-50%, -46%); } to { opacity: 1; transform: translate(-50%, -50%); } }
 /* Fenêtre de définition : les mots arabes pris dans une phrase française restent un peu plus grands que le texte,
    sans le doubler, pour que la phrase garde ses lignes et se lise d'un trait */
 .sheet p .ar.gi { font-size: 1.45em; line-height: 1.2; }   /* comme dans les questions (.ask) */

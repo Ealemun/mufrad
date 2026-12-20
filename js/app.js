@@ -176,12 +176,23 @@ function letterEx(it, round) {
 function reviewExercise(it) {
   if (it.type === "letter") return letterEx(it, Math.random() < 0.5 ? 1 : 2);
   if (canListen(it.id) && Math.random() < 0.3) return "listen";
-  return isSeen(it) && S.cards[it.id].s >= 7 ? "fr2ar" : "ar2fr";
+  if (!(isSeen(it) && S.cards[it.id].s >= 7)) return "ar2fr";
+  // Mot bien installé : le produire, une fois sur deux en l'écrivant au clavier arabe (si l'apprenant écrit, voir gWrite)
+  return peutEcrire(it) && Math.random() < 0.5 ? "ecrire" : "fr2ar";
 }
-const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar" };
+// Un mot peut être demandé à l'écrit : un seul mot (le clavier n'a pas d'espace), pas trop long, et l'apprenant écrit.
+const peutEcrire = it => it.type === "word" && gWrite() && !/\s/.test(it.ar.trim()) && gBare(it.ar).length <= 12;
+// Les voyelles sont exigées si l'apprenant l'a choisi, ou si le mot a un jumeau qui ne diffère que par elles (مِنْ / مَنْ)
+const voyellesExigees = it => gHarakat() || gTwins(it.ar).length > 0;
+// Le mot écrit est-il juste ? Sans les voyelles, on compare les lettres seules (formes de l'alif et ى / ي confondus).
+const ecritJuste = (it, typed) => (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar));
+const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr" };
 function otherWay(task) {
   const it = BY_ID[task.id];
-  return it.type === "letter" ? letterEx(it, task.ex === "f2l" ? 1 : 2) : FLIP[task.ex];
+  if (it.type === "letter") return letterEx(it, task.ex === "f2l" ? 1 : 2);
+  // Mot reconnu une première fois : la seconde question le fait produire, une fois sur deux en l'écrivant au clavier
+  if (FLIP[task.ex] === "fr2ar" && peutEcrire(it) && Math.random() < 0.5) return "ecrire";
+  return FLIP[task.ex];
 }
 
 // l : leçon travaillée (seulement pour « apprendre ») ; t0 : début, pour la durée notée dans les statistiques
@@ -290,6 +301,7 @@ function showTask() {
   const task = sess.tasks[sess.i];
   if (task.kind === "q") {
     sess.cur = { opts: shuffle([BY_ID[task.id], ...distractors(BY_ID[task.id])]), picked: null, checked: false, t0: Date.now() };
+    if (task.ex === "ecrire") sess.cur.typed = "";   // mot à écrire au clavier arabe : le champ part vide
     // Pour la question sur les formes, on tire une fois pour toutes la forme montrée (jamais la forme isolée)
     if (task.ex === "f2l") { const f = formsOf(BY_ID[task.id]); sess.cur.form = shuffle([f.debut, f.milieu, f.fin].filter(x => x !== f.isolee))[0]; }
   }
@@ -341,7 +353,7 @@ function noterReponse(task, ok, ms, choix, st) {
 //    (s'entraîner en avance ne doit pas gonfler artificiellement la maîtrise).
 function finalize(task, st, ms) {
   const card = S.cards[task.id], t = today();
-  const production = task.ex === "fr2ar" || task.ex === "n2l";
+  const production = task.ex === "fr2ar" || task.ex === "n2l" || task.ex === "ecrire";
   if (!card) {
     S.cards[task.id] = schedule(undefined, st.err ? 1 : 3, t);
     dayRec(t).newIds.push(task.id); sess.learned++;
@@ -363,6 +375,25 @@ function finishSession() {
   sess.over = true;
   sfx("done");
   render();
+}
+
+// Vérifie la réponse de la carte en cours : la proposition choisie, ou le mot écrit au clavier.
+// Renvoie faux s'il n'y a rien à vérifier. Le texte tapé n'est jamais envoyé dans les statistiques.
+function verifier() {
+  const task = sess.tasks[sess.i], c = sess.cur;
+  if (sess.peek !== null || c.checked) return false;
+  if (task.ex === "ecrire") {
+    if (!c.typed) return false;
+    c.checked = true; c.ok = ecritJuste(BY_ID[task.id], c.typed);
+    sfx(c.ok ? "ok" : "ko");
+    answer(task, c.ok, Date.now() - c.t0, null);
+    return true;
+  }
+  if (c.picked === null) return false;
+  c.checked = true;
+  sfx(c.opts[c.picked].id === task.id ? "ok" : "ko");
+  answer(task, c.opts[c.picked].id === task.id, Date.now() - c.t0, c.opts[c.picked].id);
+  return true;
 }
 
 /* ---------- 6. AUDIO ---------- */
@@ -394,7 +425,7 @@ function initAudio() {
     const pick = () => {
       const v = speechSynthesis.getVoices().find(v => /^ar/i.test(v.lang));
       if (v && !speakFn) {
-        speakFn = txt => { const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = 0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); };
+        speakFn = txt => { if (!volume()) return; const u = new SpeechSynthesisUtterance(txt); u.voice = v; u.lang = v.lang; u.rate = 0.8; u.volume = volume(); speechSynthesis.cancel(); speechSynthesis.speak(u); };
         audioReady();
       }
     };
@@ -405,7 +436,7 @@ function speak(id, dep) {
   const it = BY_ID[id]; if (!it) return;
   // statistiques : voix de l'appareil (enregistrement local), voix partagée, synthèse, ou rien à entendre
   noter("ecoute", id, { src: AUDIO[id] ? (CLIPS[id] && AUDIO[id] === CLIPS[id].url ? "perso" : "partagee") : speakFn ? "synthese" : "aucune", dep: dep || "bouton" });
-  if (AUDIO[id]) { try { new Audio(AUDIO[id]).play().catch(() => {}); } catch (e) {} return; }
+  if (AUDIO[id]) { jouerUrl(AUDIO[id]); return; }
   if (it.type === "syllabe") return;   // une syllabe isolée ne se lit qu'avec une voix enregistrée (js/lecture.js)
   if (speakFn) speakFn(SAY[it.ar] || (it.type === "letter" ? NAME_AR[it.id] : it.ar).replace("؟", ""));
 }
@@ -488,16 +519,56 @@ function deleteClip(id) {
 
 // --- Bruitages : de courtes notes fabriquées par le navigateur (aucun fichier), désactivables dans les réglages
 let actx = null;
+// --- Volume des sons de l'application (voix enregistrées, voix de l'appareil, bruitages) : S.volume, de 0 (coupé) à 1 (fort).
+// Il s'ajoute au volume du téléphone. Sur iPhone, le volume d'un lecteur audio ne se règle pas : les voix enregistrées
+// passent donc par le moteur audio de la page (décodées une fois, puis jouées à travers un réglage de gain).
+const volume = () => (typeof S.volume === "number" ? S.volume : 1);
+const SONS = new Map();   // adresse d'un enregistrement -> son décodé, pour ne le télécharger qu'une fois
+function jouerUrl(url) {
+  const v = volume(); if (!v) return;
+  const simple = () => { try { const a = new Audio(url); a.volume = v; a.play().catch(() => {}); } catch (e) {} };   // lecteur ordinaire, en secours
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();          // réveillé pendant l'appui : iPhone l'exige
+    const lancer = buf => { const src = actx.createBufferSource(), g = actx.createGain(); src.buffer = buf; g.gain.value = v; src.connect(g); g.connect(actx.destination); src.start(); };
+    if (SONS.has(url)) return lancer(SONS.get(url));
+    fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((ok, ko) => actx.decodeAudioData(b, ok, ko)))
+      .then(buf => { SONS.set(url, buf); lancer(buf); })
+      .catch(simple);
+  } catch (e) { simple(); }
+}
+// Réglage du volume : un curseur de 0 à 100 %, partagé par les réglages et l'engrenage des séances.
+// Il n'a pas de data-act : le gestionnaire de clics ne voit que les clics. Ce sont les événements « input » (pendant
+// qu'on glisse) et « change » (au relâchement) qui le lisent, voir glisserVolume et fixerVolume. La partie remplie de
+// la barre suit la variable --p, posée ici puis mise à jour en glissant.
+const volumeCurseur = () => { const p = Math.round(volume() * 100);
+  return `<div class="vol"><span class="vol-ico" aria-hidden="true">${ICON_SPEAK}</span>
+    <input type="range" class="vol-range" data-vol="1" min="0" max="100" step="1" value="${p}" style="--p:${p}%" aria-label="Volume" aria-valuetext="${p} %">
+    <output class="vol-val" aria-hidden="true">${p} %</output></div>`; };
+// Pendant qu'on glisse : on met à jour l'affichage et S.volume en mémoire (pour qu'un redessin de l'écran ne ramène pas
+// le curseur en arrière). Ni son, ni sauvegarde, ni redessin : redessiner détruirait le curseur sous le doigt.
+function glisserVolume(el) {
+  const p = Math.min(100, Math.max(0, Math.round(Number(el.value)) || 0));
+  S.volume = p / 100;
+  if (el.style && el.style.setProperty) el.style.setProperty("--p", p + "%");
+  if (el.setAttribute) el.setAttribute("aria-valuetext", p + " %");
+  const sortie = el.nextElementSibling; if (sortie) sortie.textContent = p + " %";   // le nombre affiché à droite
+}
+// Au relâchement : on garde la valeur, puis on joue une courte note à ce niveau, même si les bruitages sont coupés
+function fixerVolume(el) { glisserVolume(el); saveState(); noter("clic", "volume"); sfx("ok", true); }
 function note(freq, at, dur, vol) {
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = "triangle"; o.frequency.value = freq;
-  g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + dur); // extinction douce, sans clic
+  g.gain.setValueAtTime(Math.max(vol * volume(), 0.0011), at);   // au volume réglé (au-dessus du plancher de l'extinction)
+  g.gain.exponentialRampToValueAtTime(0.001, at + dur); // extinction douce, sans clic
   o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + dur);
 }
-function sfx(name) {
-  if (S.sfx === false) return;
+function sfx(name, force) {   // force : le réglage du volume joue sa note de contrôle même si les bruitages sont coupés
+  if ((S.sfx === false && !force) || !volume()) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();          // réveillé pendant le geste : iPhone l'exige
     const t = actx.currentTime;
     if (name === "tap")  note(620, t, 0.06, 0.08);                                              // sélection
     if (name === "ok")   { note(660, t, 0.12, 0.12); note(990, t + 0.1, 0.2, 0.12); }           // bonne réponse : deux notes montantes
@@ -583,7 +654,7 @@ function posePhase(p) {
 function render() {
   const r = route(), inSess = sess && r === "accueil";
   const cle = cleEcran(r, inSess), avant = $view.scrollTop || 0;   // défilement de l'écran affiché, avant qu'on le remplace
-  if (gramRender(r)) return placeEcran(cle, avant);   // une leçon de grammaire en cours dessine elle-même tout l'écran (js/grammaire.js)
+  if (gramRender(r)) { accueilPlacer(); return placeEcran(cle, avant); }   // une leçon de grammaire en cours dessine elle-même tout l'écran (js/grammaire.js)
   if (inSess) {
     $top.innerHTML = sess.over ? "" : sessHead();
     $view.innerHTML = sess.over ? viewSummary() : viewTask();
@@ -591,6 +662,7 @@ function render() {
     placeEcran(cle, avant);
     $foot.innerHTML = sessFoot();
   } else {
+    accueilSiPremier();   // tout premier lancement : l'accueil guidé (js/accueil.js)
     const known = ITEMS.filter(isKnown).length;
     $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>
       <span class="alpha">${ESSAI ? "essai · " + esc(ESSAI) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
@@ -610,6 +682,7 @@ function render() {
     }
     $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "voix" && (r === "partage" || r === "enregistrer")) || (h === "reglages" && (r === "statistiques" || r === "avance")) || (h === "accueil" && !TABS.some(t => t[0] === r) && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance") ? 'aria-current="page"' : ""}>${label}${h === "voix" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
   }
+  accueilPlacer();   // calque de l'accueil guidé : replacé sur l'écran qu'on vient de dessiner, ou retiré
 }
 
 // --- Parcours : maîtrise globale, révision du jour, puis une pastille par leçon du manuel.
@@ -741,7 +814,18 @@ function sessHead() {
   return `<div class="sess-head"><button class="icon" data-act="quit" aria-label="Quitter la séance">✕</button>
     <button class="icon" data-act="back" aria-label="Carte précédente" ${canBack ? "" : "disabled"}>‹</button>
     ${fiche ? "" : `<button class="ecrire-haut ${S.crayonVu ? "" : "pulse"}" data-act="t-open" aria-label="Ouvrir le tableau pour écrire">✎ Écrire</button>`}
-    <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div></div>`;
+    <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
+    <button class="icon gear-sess" data-act="s-opts" aria-expanded="${sessOpts}" aria-label="Réglages de la séance">${ICON_GEAR}</button></div>
+    ${sessOpts ? reglagesSeance() : ""}`;
+}
+// Engrenage de la séance : les réglages qu'on change sur le moment, sans quitter la séance. D'autres pourront s'y ajouter.
+let sessOpts = false;
+function reglagesSeance() {
+  return `<div class="sess-opts" role="group" aria-label="Réglages de la séance">
+    <p class="muted">Volume</p>${volumeCurseur()}
+    <p class="muted">Bruitages</p><div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div>
+    <p class="muted">Affichage</p><div class="seg"><button data-act="translit" data-on="1" aria-pressed="${S.translit}">Avec translittération</button><button data-act="translit" data-on="0" aria-pressed="${!S.translit}">Arabe seul</button></div>
+    <button class="btn small ghost" data-act="s-opts">Fermer</button></div>`;
 }
 // Carte affichée : la carte en cours, ou une carte déjà faite quand on est revenu en arrière
 function snapshot() { return sess.peek !== null ? sess.hist[sess.peek] : { task: sess.tasks[sess.i], cur: sess.cur }; }
@@ -758,18 +842,20 @@ function sessFoot() {
   const { task, cur } = snapshot(), ro = sess.peek !== null;
   let verdict = "", tone = "";
   if (task.kind === "q" && cur.checked) {
-    const it = BY_ID[task.id], ok = cur.opts[cur.picked].id === it.id;
+    const it = BY_ID[task.id], ok = task.ex === "ecrire" ? cur.ok : cur.opts[cur.picked].id === it.id;
     const detail = it.type === "letter" ? `${AR(it.ar)} ${esc(it.name)}` : `${AR(it.ar)} ${S.translit ? `<span class="tr">${esc(it.tr)}</span>` : ""} · ${esc(it.fr)}`;
     tone = ok ? "ok" : "ko";
     // Le verdict est porté par un signe et un texte, pas seulement par la couleur
-    verdict = `<div class="verdict" role="status"><b>${ok ? "✓ Bien joué" : "✗ Bonne réponse :"}</b><span>${detail}</span></div>`;
+    // Mot écrit faux par ses seules voyelles : on le dit, pour qu'on ne cherche pas l'erreur dans les lettres
+    const presque = task.ex === "ecrire" && !ok && gNorm(cur.typed) === gNorm(it.ar);
+    verdict = `<div class="verdict" role="status"><b>${ok ? "✓ Bien joué" : presque ? "✗ Les lettres sont justes, revoyez les voyelles :" : "✗ Bonne réponse :"}</b><span>${detail}</span></div>`;
   }
   let button;
   if (ro) button = `<button class="btn ${tone === "ko" ? "bad" : tone === "ok" ? "good" : ""}" data-act="fwd">${sess.peek === sess.hist.length - 1 ? "Revenir à la carte en cours" : "Carte suivante"}</button>`;
   else if (task.kind === "intro") button = `<button class="btn" data-act="next">Continuer</button>`;
   else if (task.kind === "match") button = `<button class="btn" data-act="next" ${cur.left.every(id => cur.done[id]) ? "" : "disabled"}>Continuer</button>`;
   else if (cur.checked) button = `<button class="btn ${tone === "ok" ? "good" : "bad"}" data-act="next">Continuer</button>`;
-  else button = `<button class="btn" data-act="check" ${cur.picked === null ? "disabled" : ""}>Vérifier</button>`;
+  else button = `<button class="btn" data-act="check" ${(task.ex === "ecrire" ? !cur.typed : cur.picked === null) ? "disabled" : ""}>Vérifier</button>`;
   // Fiche (découverte ou rappel) : rien à répondre, le bouton du tableau se place au-dessus de « Continuer »
   const ecrire = task.kind === "intro" ? `<button class="btn ghost ecrire-bas ${S.crayonVu ? "" : "pulse"}" data-act="t-open">✎ Écrire au tableau</button>` : "";
   return `<div class="act ${tone}">${verdict}${ecrire}${button}</div>`;
@@ -793,6 +879,7 @@ function viewIntro(it) {
 // Question à quatre choix : on sélectionne, puis on vérifie
 function viewQuestion(task, c, ro) {
   const it = BY_ID[task.id], ex = task.ex;
+  if (ex === "ecrire") return viewEcrire(it, c, ro);
   let prompt, optLabel, optCls = "", two = false, ask;
   if (ex === "ar2fr")  { ask = "Que signifie ce mot ?";             prompt = AR(it.ar) + translit(it) + speakBtn(it.id);  optLabel = o => esc(o.fr); }
   if (ex === "fr2ar")  { ask = "Comment le dit-on en arabe ?";      prompt = `<span class="fr">${esc(it.fr)}</span>`; optLabel = o => esc(o.ar); optCls = "ar"; }
@@ -810,6 +897,15 @@ function viewQuestion(task, c, ro) {
     return `<button class="${cls}"${attrs} data-act="pick" data-k="${k}" ${c.checked || ro ? "disabled" : ""}>${optLabel(o)}</button>`;
   }).join("");
   return `<p class="ask"><small>${lessonHtml(it.l)}</small>${ask}</p><div class="prompt">${prompt}</div><div class="opts ${two ? "two" : ""}">${opts}</div>`;
+}
+
+// Écrire le mot au clavier arabe, à partir du français. Le champ montre ce qui est tapé ; le clavier disparaît une fois
+// la réponse vérifiée (ou quand on relit une carte déjà faite). Les voyelles s'affichent si la réponse les exige.
+function viewEcrire(it, c, ro) {
+  const etat = c.checked ? (c.ok ? "right" : "wrong") : "";
+  return `<p class="ask"><small>${lessonHtml(it.l)}</small>Écrivez ce mot en arabe</p><div class="prompt"><span class="fr">${esc(it.fr)}</span></div>
+    <div class="gfield ar ${etat}" lang="ar" dir="rtl" aria-live="polite" aria-label="Votre réponse">${esc(c.typed) || `<span class="muted">…</span>`}</div>
+    ${c.checked || ro ? "" : gKeyboard(gTwins(it.ar).length > 0)}`;
 }
 
 // Association de paires : on touche un mot d'un côté, puis son correspondant de l'autre, dans l'ordre qu'on veut
@@ -1263,7 +1359,10 @@ function viewSettings() {
       <p class="muted">Couleurs de l'écran quand on découvre (on lit et on écoute) et quand on s'exerce (on répond).</p>
       <div class="ambiances">${AMBIANCES.map(([k, nom, dc, ds, ec, es]) => `<button data-act="ambiance" data-a="${k}" aria-pressed="${(S.ambiance || "sable") === k}">
         <span class="amb-apercu" aria-hidden="true"><span style="background:light-dark(${dc},${ds})"></span><span style="background:light-dark(${ec},${es})"></span></span>${nom}</button>`).join("")}</div></section>
-    <section class="panel"><h3>Bruitages</h3>
+    <section class="panel"><h3>Son</h3>
+      <p class="muted">Volume des voix et des bruitages, en plus de celui de l'appareil. On entend le niveau en relâchant le curseur. Aussi réglable pendant une séance, par l'engrenage.</p>
+      ${volumeCurseur()}
+      <p class="muted">Bruitages</p>
       <div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div></section>
     <section class="panel"><h3>Sauvegarde</h3>
       ${sb && me ? `<p class="muted">Votre progression peut être gardée dans votre compte. Synchronisez sur chaque appareil : les réponses de tous vos appareils sont réunies, même celles faites hors ligne, sans rien effacer.</p>
@@ -1274,6 +1373,9 @@ function viewSettings() {
       <textarea id="io" spellcheck="false">${esc(JSON.stringify({ v: S.v, goal: S.goal, unit: S.unit, translit: S.translit, cards: S.cards, log: S.log, days: S.days }))}</textarea>
       <div class="row"><button class="btn small ghost" data-act="copy">Copier</button><button class="btn small ghost" data-act="import">Remplacer par le texte collé</button></div>
       ${uiMsg ? `<p role="status"><b>${esc(uiMsg)}</b></p>` : ""}</section>
+    <section class="panel"><h3>Aide</h3>
+      <button class="btn ghost" data-act="ac-revoir">Revoir l'accueil</button>
+      <button class="btn ghost" data-act="kt-revoir">Comment utiliser le clavier ?</button></section>
     <section class="panel"><h3>Version alpha</h3>
       <p class="muted">Cette version est en cours de test. Le contenu n'est pas encore entièrement relu et la progression peut être remise à zéro d'une version à l'autre.</p>
       <a class="btn ghost" href="https://github.com/Ealemun/mufrad/issues">Signaler un problème</a>
@@ -1283,7 +1385,7 @@ function viewSettings() {
       <div class="row"><button class="btn small ghost" data-act="skip">Avancer d'un jour</button>
       ${askReset ? `<button class="btn small" data-act="reset-yes">Confirmer : tout effacer</button><button class="btn small ghost" data-act="reset-no">Annuler</button>`
                  : `<button class="btn small ghost" data-act="reset">Effacer la progression</button>`}</div></section>
-    <a class="discret" href="#avance">Paramètres avancés</a>`;
+    <a class="discret" href="#avance">Paramètres avancés</a>${ktVue()}`;   // tuto du clavier ouvert depuis l'Aide (js/clavier.js)
 }
 
 // --- Paramètres avancés (#avance), ouverts par le lien discret en bas des réglages :
@@ -1856,7 +1958,7 @@ let minuterieMesure = null;
 let versionApp = "";      // numéro de la copie hors ligne en service (sw.js), lu au démarrage
 let actifDepuis = Date.now(), cacheDepuis = 0;   // pour le temps actif d'une visite
 let erreursNotees = 0;    // au plus 10 erreurs par visite, pour ne pas inonder la base
-const CLICS_MUETS = ["pick", "check", "next", "match", "g-pick", "g-check", "g-next", "g-key", "g-key-del"];
+const CLICS_MUETS = ["pick", "check", "next", "match", "g-pick", "g-check", "g-next", "kb-key", "kb-del", "ac-fond"];   // ac-fond : appui à côté du spot, pendant l'accueil
 
 // Identifiant de l'appareil pour aujourd'hui ; un nouveau est tiré au premier besoin de chaque jour
 function appareilId() {
@@ -2000,11 +2102,14 @@ document.addEventListener("click", e => {
   // les réponses les décrivent déjà, et ils feraient l'essentiel du volume.
   if (!CLICS_MUETS.includes(act)) noter("clic", [act, el.dataset.l, el.dataset.u, el.dataset.m, el.dataset.on, el.dataset.g, el.dataset.w].filter(x => x != null && x !== "").join(":"));
   if (act === "t-open") { tableauOpen(); return; }             // tableau d'écriture : traité dans js/tableau.js
+  if (act.startsWith("kb-")) { kbClick(act, el); return; }   // clavier arabe : js/clavier.js
+  if (act.startsWith("kt-")) { ktClick(act); return; }       // tuto du clavier : js/clavier.js
+  if (act.startsWith("ac-")) { accueilClick(act, el, e); return; }   // accueil guidé : js/accueil.js
   if (act.startsWith("g-")) { gramClick(act, el); return; }   // grammaire : traitée dans js/grammaire.js
   if (act !== "copy" && act !== "import") uiMsg = "";
   switch (act) {
     // Parcours
-    case "node": sheet = Number(el.dataset.l); break;
+    case "node": accueilNoeud(); sheet = Number(el.dataset.l); break;   // à la dernière étape de l'accueil, ce rond le termine
     case "pick-open": sheet = "choix"; break;                // panneau « Réviser au choix »
     case "alphabet-open": sheet = "alphabet"; break;         // panneau des 28 lettres
     // Revoir des fiches sans exercice : le panneau reste ouvert dessous (sheet n'est pas remis à zéro)
@@ -2047,7 +2152,7 @@ document.addEventListener("click", e => {
     case "stats-reload": statsData = null; statsMsg = ""; statsCharger(); return;   // écran Statistiques (js/statistiques.js)
     case "quit": case "home":                                                 // les réponses déjà données sont conservées
       if (sess && !sess.over) noter("seance_quittee", sess.kind, { ...sessStats(), pos: sess.i, total: sess.tasks.length });
-      sess = null; wantScroll = true; break;
+      sess = null; sessOpts = false; wantScroll = true; break;
     case "next":                                            // on garde la carte faite pour pouvoir la relire
       sess.hist.push({ task: sess.tasks[sess.i], cur: sess.cur }); sess.i++; showTask(); return;
     case "back": sess.peek = sess.peek === null ? sess.hist.length - 1 : Math.max(0, sess.peek - 1); break;
@@ -2061,14 +2166,7 @@ document.addEventListener("click", e => {
         if ((ex === "fr2ar" || ex === "n2l") && canSpeak(c.opts[k].id)) speak(c.opts[k].id, "choix"); else sfx("tap");
       }
       break;
-    case "check": {                                         // vérification de la proposition sélectionnée
-      const task = sess.tasks[sess.i], c = sess.cur;
-      if (sess.peek !== null || c.checked || c.picked === null) return;
-      c.checked = true;
-      sfx(c.opts[c.picked].id === task.id ? "ok" : "ko");
-      answer(task, c.opts[c.picked].id === task.id, Date.now() - c.t0, c.opts[c.picked].id);
-      break;
-    }
+    case "check": if (!verifier()) return; break;          // vérification de la réponse (choix ou mot écrit)
     case "match": {                                         // association de paires, dans n'importe quel ordre
       if (sess.peek !== null) return;
       const c = sess.cur, pick = { side: el.dataset.side, id: el.dataset.id };
@@ -2159,12 +2257,13 @@ document.addEventListener("click", e => {
     case "traces": S.traces = el.dataset.on === "1"; saveState(); break;   // tableau d'écriture : garder ou non ce qu'on y écrit
     case "ambiance": S.ambiance = el.dataset.a; saveState(); break;   // ambiance des séances (réglages)
     case "sfx": S.sfx = el.dataset.on === "1"; saveState(); if (S.sfx) sfx("ok"); break;
+    case "s-opts": sessOpts = !sessOpts; break;                                          // engrenage de la séance : ouvre ou ferme
     case "goal": S.goal = Number(el.dataset.g); saveState(); break;
     case "translit": S.translit = el.dataset.on === "1"; saveState(); break;
     case "skip": S.offset = (S.offset || 0) + 1; saveState(); break;
     case "reset": askReset = true; break;
     case "reset-no": askReset = false; break;
-    case "reset-yes": { const m = S.mesure, t = S.traces; S = blankState(); S.mesure = m; S.traces = t; } saveState();   // le choix sur les statistiques est gardé
+    case "reset-yes": { const m = S.mesure, t = S.traces; S = blankState(); S.mesure = m; S.traces = t; } saveState();   // le choix sur les statistiques est gardé (les tutos vus sont effacés : ils reviendront)
       askReset = false; sess = null; break;
     case "copy": {
       const ta = document.getElementById("io");
@@ -2187,6 +2286,7 @@ document.addEventListener("click", e => {
 // Fichiers audio choisis dans l'onglet Voix : ils vont en liste d'attente, jamais directement en dépôt
 document.addEventListener("change", e => {
   const el = e.target;
+  if (el.dataset && el.dataset.vol) { fixerVolume(el); return; }   // curseur de volume lâché : on garde et on fait entendre
   if (el.dataset && el.dataset.mic) { S.mic = el.value; saveState(); return; }   // choix du micro
   if (el.dataset && el.dataset.adm) {                                               // filtres de la page Gestion des voix
     if (el.dataset.adm === "lesson") adminLesson = el.value;
@@ -2214,6 +2314,7 @@ document.addEventListener("change", e => {
 });
 
 document.addEventListener("input", e => {
+  if (e.target.dataset && e.target.dataset.vol) { glisserVolume(e.target); return; }   // curseur de volume en mouvement
   // Recherche dans la liste des mots : on ne redessine que la liste, pour garder le curseur dans le champ
   if (e.target.dataset && e.target.dataset.wq) { wordQuery = e.target.value; const box = document.getElementById("wlist"); if (box) box.innerHTML = wordList(); return; }
   const el = e.target;

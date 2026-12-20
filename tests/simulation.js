@@ -7,7 +7,7 @@ const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
 const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"),
-  lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/app.js")].join("\n");
+  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
@@ -19,6 +19,7 @@ global.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { sto
 // Les écouteurs posés par l'application sont gardés, pour pouvoir simuler un appui sur un bouton (data-act)
 const ecouteurs = {};
 global.document = { getElementById: el, querySelectorAll: () => [], addEventListener(t, f) { (ecouteurs[t] = ecouteurs[t] || []).push(f); },
+  dispatchSaisie: (type, cible) => (ecouteurs[type] || []).forEach(f => f({ target: cible })),   // input / change d'un curseur ou d'un champ
   dispatchClic: (act, data) => (ecouteurs.click || []).forEach(f => f({ target: { closest: () => ({ dataset: { act, ...(data || {}) } }) } })),
   dispatchChange: target => (ecouteurs.change || []).forEach(f => f({ target })) };   // choix de fichiers, menus
 global.window = { addEventListener() {} };
@@ -37,7 +38,11 @@ const run = failOnce => {
   while (!sess.over && n < 3000) {
     const t = sess.tasks[sess.i], c = sess.cur; n++;
     sessHead(); viewTask(); sessFoot();                       // chaque écran doit pouvoir s'afficher
-    if (t.kind === "q") {
+    if (t.kind === "q" && t.ex === "ecrire") {                 // mot à écrire : on tape le mot juste (ou une lettre fausse)
+      c.typed = failOnce && !failed ? "ب" : BY_ID[t.id].ar;
+      if (failOnce && !failed) { failed = true; firstFail = t.id; }
+      verifier(); sessFoot();                                   // comme le bouton « Vérifier »
+    } else if (t.kind === "q") {
       const good = c.opts.findIndex(o => o.id === t.id);
       c.picked = failOnce && !failed ? (good + 1) % c.opts.length : good;
       if (failOnce && !failed) { failed = true; firstFail = t.id; }
@@ -222,8 +227,7 @@ gs = { typed: "الكلام", picked: null }; out.ecritOk = gIsRight({ type: "ec
 // Avec les voyelles : le mot vocalisé comme on l'écrit à la main est accepté, une voyelle fausse est refusée
 S.harakat = true; gs = { typed: "الكَلامَ", picked: null }; out.vocalOk = gIsRight({ type: "ecrit", answer: "الْكَلَامَ" });
 gs.typed = "الكَلامُ"; out.vocalFaux = !gIsRight({ type: "ecrit", answer: "الْكَلَامَ" }); gs.typed = "مُرَكَّبٌ"; out.vocalShadda = gIsRight({ type: "ecrit", answer: "مُرَكَّبٌ" });
-out.clavierVoyelles = gKeyboard().includes("fatha"); S.harakat = false; out.clavierSans = !gKeyboard().includes("fatha"); gs = null;
-// Engrenage du clavier : fermé, il n'affiche que lui ; ouvert, les réglages voyelles et disposition, sans « Choix seulement »
+out.clavierVoyelles = gKeyboard().includes("fatha") && gKeyboard().includes('class="gkey ar haraka"'); S.harakat = false; out.clavierSans = !gKeyboard().includes("fatha"); gs = null;
 // Écoute : avec la seule voix de synthèse de l'appareil, aucune question d'écoute ; avec une voix enregistrée, oui
 {
   const mot = WORDS.find(w => !AUDIO[w.id]), garde = speakFn, carte = S.cards[mot.id];
@@ -233,8 +237,110 @@ out.clavierVoyelles = gKeyboard().includes("fatha"); S.harakat = false; out.clav
   speakFn = garde; if (carte) S.cards[mot.id] = carte; else delete S.cards[mot.id];
   out.ecoute = { synthese: !sansVoix.includes("listen"), enregistree: avecVoix.includes("listen") };
 }
-out.clavierEngrenage = gKeyboard().includes('data-act="g-kb-opts"') && !gKeyboard().includes('class="gkb-opts"');
+// Volume : un curseur de 0 à 100 % dans les réglages et dans l'engrenage d'une séance ; « 0 » fait taire voix et bruitages
+{
+  const curseur = h => h.includes('type="range"') && h.includes('data-vol="1"') && h.includes('min="0"') && h.includes('max="100"');
+  out.volume = { reglages: curseur(viewSettings()) && viewSettings().includes('value="100"') && !viewSettings().includes('data-v='), defaut: volume() === 1 };
+  startDrill(WORDS.filter(w => w.l === 1), "Leçon 1");
+  out.volume.engrenage = sessHead().includes('data-act="s-opts"') && !sessHead().includes('class="sess-opts"');
+  document.dispatchClic("s-opts"); out.volume.ouvert = sessHead().includes('class="sess-opts"') && curseur(sessHead());
+  // Faux moteur audio : compte les notes réellement lancées
+  let notes = 0; const gardeCtx = window.AudioContext, gardeActx = actx;
+  window.AudioContext = function () { this.currentTime = 0; this.state = "running"; this.destination = {};
+    this.createOscillator = () => ({ frequency: {}, connect() {}, start() { notes++; }, stop() {} });
+    this.createGain = () => ({ gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }); };
+  actx = null; S.sfx = false;   // bruitages coupés : la note de contrôle du curseur doit quand même s'entendre
+  const cible = { dataset: { vol: "1" }, value: "40" };
+  document.dispatchSaisie("input", cible);   // en glissant : la valeur change, aucun son, rien n'est encore gardé
+  out.volume.glisse = S.volume === 0.4 && notes === 0 && !(localStorage.getItem(KEY) || "").includes('"volume":0.4');
+  document.dispatchSaisie("change", cible);  // au relâchement : gardé, et on entend le niveau
+  out.volume.relache = notes > 0 && (localStorage.getItem(KEY) || "").includes('"volume":0.4') && viewSettings().includes('value="40"');
+  cible.value = "250"; document.dispatchSaisie("input", cible); out.volume.borne = S.volume === 1;   // valeur hors limites : ramenée à 100 %
+  cible.value = "0"; document.dispatchSaisie("input", cible); notes = 0; document.dispatchSaisie("change", cible);
+  out.volume.coupe = S.volume === 0 && volume() === 0 && notes === 0;
+  let joue = false; const garde = window.Audio; window.Audio = function () { joue = true; this.play = () => Promise.resolve(); };
+  jouerUrl("blob:essai"); window.Audio = garde; out.volume.silence = !joue;
+  window.AudioContext = gardeCtx; actx = gardeActx; delete S.sfx;
+  document.dispatchClic("quit"); out.volume.referme = sessOpts === false; delete S.volume;
+}
+// Engrenage du clavier : fermé, il n'affiche que lui ; ouvert, les réglages voyelles et disposition, sans « Choix seulement »
+out.clavierEngrenage = gKeyboard().includes('data-act="kb-opts"') && !gKeyboard().includes('class="gkb-opts"');
 gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-act="g-layout" data-m="alpha"') && k.includes('data-m="voyelles"') && !k.includes('data-m="non"'); } gKbOpts = false;
+// Tuto du clavier : trois cartes à la première apparition du clavier, puis plus jamais d'elles-mêmes ;
+// les cartes des voyelles reviennent la première fois qu'un mot à jumeau impose des voyelles masquées ; l'engrenage le rouvre
+{
+  kt = null; delete S.tutoClavier; delete S.tutoVoyelles; S.harakat = false;
+  const t = {};
+  t.premier = gKeyboard().includes('class="kt-carte"') && kt.cartes.length === 3 && !kt.jumeau;
+  document.dispatchClic("kt-suivant"); t.deuxieme = kt.i === 1 && ktVue().includes("kt-touche haraka") && ktVue().includes("ـَ");
+  // « Précédent » revient d'une carte (absent sur la première), et chaque carte dit de quel tuto il s'agit
+  t.precedent = ktVue().includes("kt-precedent") && ktVue().includes("Tuto du clavier");
+  document.dispatchClic("kt-precedent"); t.precedent = t.precedent && kt.i === 0 && !ktVue().includes("kt-precedent");
+  document.dispatchClic("kt-suivant");
+  document.dispatchClic("kt-suivant"); t.dernier = gKeyboard().includes("J'ai compris") && !gKeyboard().includes("kt-suivant");
+  document.dispatchClic("kt-fin"); t.vu = S.tutoClavier === true && !S.tutoVoyelles && kt === null && !gKeyboard().includes("kt-carte");
+  t.jumeau = gKeyboard(true).includes("kt-pourquoi") && kt.cartes.join() === "1,2";
+  document.dispatchClic("kt-fin"); t.jumeauVu = S.tutoVoyelles === true && !gKeyboard(true).includes("kt-carte");
+  // Un élève qui écrit déjà les voyelles n'a pas de tuto pour un mot à jumeau
+  delete S.tutoVoyelles; S.harakat = true; t.avecVoyelles = !gKeyboard(true).includes("kt-carte") && !S.tutoVoyelles; S.harakat = false; S.tutoVoyelles = true;
+  // Premier clavier montré pour un mot à jumeau : les trois cartes, avec la raison en tête, et les deux tutos sont notés vus
+  delete S.tutoClavier; delete S.tutoVoyelles; gKeyboard(true); t.ensemble = kt.cartes.length === 3 && kt.jumeau;
+  document.dispatchClic("kt-fin"); t.ensembleVu = S.tutoClavier === true && S.tutoVoyelles === true;
+  // « Passer » dès la première carte compte comme vu
+  delete S.tutoClavier; gKeyboard(); document.dispatchClic("kt-fin"); t.passer = S.tutoClavier === true;
+  gKbOpts = true; t.ligne = gKeyboard().includes('data-act="kt-revoir">Comment utiliser le clavier ?');
+  document.dispatchClic("kt-revoir"); t.revoir = !gKbOpts && kt.cartes.length === 3 && gKeyboard().includes("kt-carte");
+  document.dispatchClic("kt-fin");
+  // Depuis les Réglages (Aide), sans clavier à l'écran : les cartes s'affichent par-dessus les réglages
+  t.aide = viewSettings().includes('data-act="kt-revoir"') && !viewSettings().includes("kt-carte");
+  document.dispatchClic("kt-revoir"); t.aide = t.aide && viewSettings().includes("kt-carte");
+  document.dispatchClic("kt-fin");
+  out.tutoClavier = t;
+}
+// Écrire un mot du vocabulaire : seulement un mot seul ; un mot installé est parfois demandé à l'écrit, jamais si l'apprenant
+// a choisi « Choix seulement » ; un mot sans jumeau s'écrit sans voyelles, un mot à jumeau les exige et montre leur rangée
+{
+  const seul = WORDS.find(w => peutEcrire(w)), phrase = WORDS.find(w => /\s/.test(w.ar.trim()));
+  const jum = WORDS.find(w => peutEcrire(w) && gTwins(w.ar).length), sans = WORDS.find(w => peutEcrire(w) && !gTwins(w.ar).length);
+  const garde = S.cards[seul.id]; S.cards[seul.id] = { ...schedule(undefined, 3, today()), s: 30 };
+  const exs = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = false;
+  const exsSans = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = true;
+  if (garde) S.cards[seul.id] = garde; else delete S.cards[seul.id];
+  const autres = Array.from({ length: 60 }, () => otherWay({ id: seul.id, ex: "ar2fr" }));   // révision d'une leçon : seconde question
+  out.vocabEcrit = { revisionLecon: autres.includes("ecrire") && autres.includes("fr2ar"), seul: Boolean(seul), phrase: !phrase || !peutEcrire(phrase), demande: exs.includes("ecrire"), jamaisSiChoix: !exsSans.includes("ecrire"),
+    lettresSeules: ecritJuste(sans, gBare(sans.ar)), jumeauStrict: !ecritJuste(jum, gBare(jum.ar)) && ecritJuste(jum, jum.ar),
+    rangeeJumeau: viewEcrire(jum, { typed: "" }, false).includes("fatha") && !viewEcrire(sans, { typed: "" }, false).includes("fatha") };
+  // Les touches remplissent le champ de la carte en cours, et « Vérifier » corrige le mot
+  sess = blankSession("daily", "Révision du jour"); sess.st[sans.id] = { need: 1, err: false }; sess.tasks.push({ kind: "q", id: sans.id, ex: "ecrire" }); sess.n = 1; showTask();
+  [...gBare(sans.ar)].forEach(k => document.dispatchClic("kb-key", { k })); document.dispatchClic("kb-key", { k: "ب" }); document.dispatchClic("kb-del");
+  out.vocabEcrit.touches = sess.cur.typed === gBare(sans.ar); document.dispatchClic("check"); out.vocabEcrit.corrige = sess.cur.checked && sess.cur.ok && sessFoot().includes("Bien joué");
+  sess = null;
+}
+// Accueil guidé : il s'ouvre au tout premier lancement (aucune progression), pas pour qui a déjà commencé ni après l'avoir vu ;
+// « Suivant » avance, « Passer » le termine et le note vu ; à la dernière étape, toucher le premier rond le termine ; Réglages le rouvre
+{
+  const gardeCartes = S.cards, gardeHash = location.hash, t = {};
+  accueilEnCours = null; delete S.accueilVu; S.cards = {}; location.hash = ""; sess = null;
+  render(); t.premier = Boolean(accueilEnCours) && accueilEnCours.i === 0 && accueilBulle().includes("مُفْرَد") && accueilBulle().includes("singulier");
+  document.dispatchClic("ac-suivant"); t.suivant = accueilEnCours.i === 1 && !accueilBulle().includes("ac-titre");
+  // Chaque bulle dit ce que c'est ; « Précédent » ramène à l'étape d'avant, et n'existe pas sur la première
+  t.precedent = accueilBulle().includes("Découvrir Mufrad") && accueilBulle().includes("ac-precedent");
+  document.dispatchClic("ac-precedent"); t.precedent = t.precedent && accueilEnCours.i === 0 && !accueilBulle().includes("ac-precedent");
+  document.dispatchClic("ac-suivant");
+  document.dispatchClic("ac-passer"); t.passer = accueilEnCours === null && S.accueilVu === true;
+  render(); t.pasDeuxFois = accueilEnCours === null;
+  delete S.accueilVu; S.cards = { l1: schedule(undefined, 3, today()) }; render(); t.dejaCommence = accueilEnCours === null;
+  // Dernière étape : pas de « Suivant », et toucher le premier rond termine l'accueil (le panneau de la leçon s'ouvre)
+  S.cards = {}; render(); accueilEnCours.i = ACCUEIL.length - 1;
+  t.derniere = !accueilBulle().includes("ac-suivant") && accueilBulle().includes("premier rond");
+  document.dispatchClic("node", { l: String(nextLesson()) }); t.rond = accueilEnCours === null && S.accueilVu === true && sheet === nextLesson();
+  sheet = null; t.reglages = viewSettings().includes('data-act="ac-revoir"');
+  // Revu depuis les Réglages alors que l'unité en cours est pliée : elle est dépliée, pour que son rond soit à l'écran
+  S.fold = { [accueilUnite()]: true };
+  document.dispatchClic("ac-revoir"); t.revoir = Boolean(accueilEnCours) && accueilEnCours.i === 0 && isOpen(UNITS.find(u => u.n === accueilUnite()), nextLesson());
+  accueilFermer(); S.cards = gardeCartes; location.hash = gardeHash;
+  out.accueil = t;
+}
 // Les deux dispositions du clavier portent les 28 lettres
 out.clavier = ["classique", "alpha"].map(l => G_KEYS.every(k => G_ROWS[l].flat().includes(k)));
 // « Je connais déjà ce bab » : tout entre en révision aujourd'hui, les termes sont connus
@@ -699,8 +805,43 @@ assert.ok(r.ecritOk && r.ecritFaux, "un mot écrit sans voyelles est accepté, u
 assert.ok(r.vocalOk && r.vocalFaux && r.vocalShadda, "avec les voyelles : l'écriture courante est acceptée, une voyelle fausse est refusée");
 assert.ok(r.clavierVoyelles && r.clavierSans, "la rangée des voyelles suit le réglage");
 assert.deepStrictEqual(r.ecoute, { synthese: true, enregistree: true }, "pas de question d'écoute sans voix enregistrée");
+assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, glisse: true, relache: true, borne: true, coupe: true, silence: true, referme: true }, "réglage du volume");
+// Textes arabes : l'encre ne doit pas déborder de sa boîte (sinon elle recouvre ce qui suit : boutons de réponse, translittération…).
+// Mesures de Scheherazade New, en em : montée de la police 1,343, descente 0,694 ; encre la plus basse d'une lettre seule (ي final) 0,574,
+// la plus haute 0,833 ; avec hamza et voyelle empilées (أَ, ex. الأُولى) 1,41. Une boîte d'interligne L offre, au-dessus de la ligne de base,
+// L/2 + (1,343 - 0,694)/2 em, et au-dessous L/2 - (1,343 - 0,694)/2 em ; le remplissage s'y ajoute.
+{
+  const css = ["css/app.css"].map(lire).join("\n"), nombre = v => parseFloat(v);
+  const regle = sel => { const m = css.match(new RegExp("^" + sel.replace(/\./g, "\\.") + " \\{([^}]*)\\}", "m")); return m ? m[1] : ""; };
+  // [sélecteur, place minimale dessous, place minimale dessus] en em
+  [[".prompt .glyph", 0.574, 0.833], [".fiche .glyph", 0.574, 0.833], [".opt.glyph", 0.574, 0.833], [".alpha-case .ar", 0.574, 0.833],
+   [".prompt .ar", 0.574, 0.833], [".fiche .ar", 0.574, 0.833], [".formes .ar", 0.574, 0.833], [".opt.ar", 0.574, 1.41]].forEach(([sel, minBas, minHaut]) => {
+    const r = regle(sel), taille = nombre((r.match(/font-size:\s*([\d.]+)px/) || [])[1]), L = nombre((r.match(/line-height:\s*([\d.]+)/) || [])[1]);
+    const em = v => /em$/.test(v) ? nombre(v) : /px$/.test(v) ? nombre(v) / taille : 0;
+    let haut = 0, bas = 0;
+    r.split(";").forEach(d => {            // les déclarations se lisent dans l'ordre : la dernière l'emporte
+      const [p, v] = d.split(":").map(x => (x || "").trim()), t = (v || "").replace(/!important/, "").trim().split(/\s+/);
+      if (p === "padding") { haut = em(t[0]); bas = em(t.length === 1 ? t[0] : t.length === 2 ? t[0] : t[2]); }
+      if (p === "padding-top") haut = em(t[0]);
+      if (p === "padding-bottom") bas = em(t[0]);
+    });
+    assert.ok(L > 0, sel + " : règle introuvable ou sans interligne");
+    assert.ok(L / 2 - (1.343 - 0.694) / 2 + bas >= minBas - 0.002, sel + " : la queue des lettres (ج ع ي…) déborde sous la boîte et recouvre ce qui suit");
+    assert.ok(L / 2 + (1.343 - 0.694) / 2 + haut >= minHaut - 0.002, sel + " : le haut des lettres (ك ل, ou hamza et voyelle) déborde au-dessus de la boîte");
+  });
+}
+// Glossaire : rien n'est collé. Un écart entre deux leçons (au moins 4 px), plus grand encore entre deux unités.
+{
+  const css = lire("css/app.css"), marge = sel => { const m = css.match(new RegExp("^" + sel.replace(/[.>#]/g, "\\$&") + " \\{[^}]*margin-top:\\s*(\\d+)px", "m")); return m ? Number(m[1]) : 0; };
+  assert.ok(marge("#wlist > .panel") >= 4, "glossaire : les leçons se touchent");
+  assert.ok(marge(".unit-banner.slim") > marge("#wlist > .panel"), "glossaire : l'écart entre deux unités doit dépasser celui entre deux leçons");
+}
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
+assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: true, vu: true, jumeau: true, jumeauVu: true, avecVoyelles: true,
+  ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
+assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
+assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
 assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");
 assert.deepStrictEqual([...new Set(r.ambigues)], [], "question fabriquée ambiguë");
 assert.deepStrictEqual([...new Set(r.jumeauxEcrits)], [], "un mot qui a un jumeau est demandé à l'écrit sans voyelles");
