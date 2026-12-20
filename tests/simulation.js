@@ -275,7 +275,9 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   t.derniere = !accueilBulle().includes("ac-suivant") && accueilBulle().includes("premier rond");
   document.dispatchClic("node", { l: String(nextLesson()) }); t.rond = accueilEnCours === null && S.accueilVu === true && sheet === nextLesson();
   sheet = null; t.reglages = viewSettings().includes('data-act="ac-revoir"');
-  document.dispatchClic("ac-revoir"); t.revoir = Boolean(accueilEnCours) && accueilEnCours.i === 0;
+  // Revu depuis les Réglages alors que l'unité en cours est pliée : elle est dépliée, pour que son rond soit à l'écran
+  S.fold = { [accueilUnite()]: true };
+  document.dispatchClic("ac-revoir"); t.revoir = Boolean(accueilEnCours) && accueilEnCours.i === 0 && isOpen(UNITS.find(u => u.n === accueilUnite()), nextLesson());
   accueilFermer(); S.cards = gardeCartes; location.hash = gardeHash;
   out.accueil = t;
 }

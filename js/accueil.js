@@ -35,7 +35,13 @@ let accueilEnCours = null;   // accueil guidé ouvert : { i : étape affichée }
 
 // Au tout premier lancement (aucune progression sur l'appareil, accueil jamais vu), sur le parcours, hors séance
 function accueilSiPremier() {
-  if (!accueilEnCours && !S.accueilVu && !Object.keys(S.cards).length && route() === "accueil" && !sess) accueilEnCours = { i: 0 };
+  if (!accueilEnCours && !S.accueilVu && !Object.keys(S.cards).length && route() === "accueil" && !sess) accueilOuvrir();
+}
+// Ouvre l'accueil à sa première étape. L'unité de la leçon en cours est dépliée dans le parcours : sinon son rond
+// et son lien « Je connais déjà » ne seraient pas à l'écran, et les dernières bulles n'auraient rien à montrer.
+function accueilOuvrir() {
+  accueilEnCours = { i: 0 };
+  S.fold = S.fold || {}; S.fold[accueilUnite()] = false;
 }
 // Fin de l'accueil (dernière étape ou « Passer ») : noté comme vu, il ne revient plus de lui-même
 function accueilFermer() {
@@ -99,7 +105,7 @@ function accueilClick(act, el, e) {
     render(); accueilMontrer(); return;
   }
   if (act === "ac-passer") { accueilFermer(); render(); return; }
-  if (act === "ac-revoir") { accueilEnCours = { i: 0 }; sheet = null; location.hash = "#accueil"; render(); return; }   // depuis les Réglages
+  if (act === "ac-revoir") { accueilOuvrir(); sheet = null; location.hash = "#accueil"; render(); return; }   // depuis les Réglages
   if (act === "ac-fond" && accueilEnCours && ACCUEIL[accueilEnCours.i].fin) {
     const c = accueilCible(), r = c && c.getBoundingClientRect();
     if (r && e && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { accueilFermer(); c.click(); }
