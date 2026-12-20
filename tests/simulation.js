@@ -288,12 +288,25 @@ gs = null; render();
 out.phase = { ambDefaut, reglages: viewSettings().includes('data-act="ambiance" data-a="sable" aria-pressed="true"'), phCours, bandeauCours, sansRejouer, phQuestion, bandeauQ, horsSeance: $view.dataset.phase === "" && !$view.innerHTML.includes('class="phase') };
 // Lire l'arabe : le bloc apparaît sous l'alphabet avec une carte par planche ; il n'y a plus de leçon rédigée
 location.hash = ""; render();
-const lireVu = $view.innerHTML.includes('data-act="g-pl-open" data-id="pl1"') && $view.innerHTML.includes('data-act="g-pl-open" data-id="pl2"') && !$view.innerHTML.includes("Je sais déjà lire");
+const lireVu = $view.innerHTML.includes('href="#lire"') && !$view.innerHTML.includes('data-act="g-pl-open"') && !$view.innerHTML.includes("Je sais déjà lire");
+// Page « Lire l'arabe » : les 17 leçons du livre, les planches s'ouvrent, la leçon 1 renvoie à l'alphabet, le reste est à venir
+location.hash = "#lire"; render(); const pageLire = $view.innerHTML;
+out.pageLire = { lecons: (pageLire.match(/class="glesson lire-lecon/g) || []).length, pl1: pageLire.includes('data-act="g-pl-open" data-id="pl1"'),
+  pl2: pageLire.includes('data-act="g-pl-open" data-id="pl2"'), alphabet: pageLire.includes('<a class="glesson lire-lecon" href="#accueil">'),
+  aVenir: (pageLire.match(/a-venir/g) || []).length, ordre: LECONS_LIVRE.every((l, i) => l.n === i + 1), rattachees: PLANCHES.map(p => p.lecon).join(",") };
+location.hash = "";
 // Planche de lecture : 84 syllabes dans l'ordre du livre, connues des voix mais hors révision ; une case muette reste muette
 // (jamais la voix de l'appareil), une case avec voix se joue et se compte ; l'écran montre toutes les cases
 {
   const p = PLANCHES[0], ids = plSyllabes(p); let dit = 0; const garde = speakFn; speakFn = () => { dit++; };
+  // Première ouverture : les trois écrans d'explication (fatḥa, kasra, ḍamma) viennent avant la planche, puis ne reviennent plus seuls
   plClick("g-pl-open", { dataset: { id: p.id } });
+  const intro1 = viewPlanche(); plClick("g-pl-i-suiv", {}); plClick("g-pl-i-suiv", {}); const intro3 = viewPlanche();
+  plClick("g-pl-i-fin", {}); const apresIntro = viewPlanche().includes('class="pl-grille');
+  plClick("g-pl-open", { dataset: { id: p.id } }); const sansIntro = pl.intro === null;
+  plClick("g-pl-intro", {}); const rouverte = pl.intro === 0; plClick("g-pl-i-fin", {});
+  out.intro = { premier: intro1.includes(esc("فَتْحَة")) && (intro1.match(/data-act="g-pl-i-son"/g) || []).length === 3, troisieme: intro3.includes(esc("ضَمَّة")) && intro3.includes('data-act="g-pl-i-fin"'),
+    apresIntro, vue: S.plIntro.pl1 === 1, sansIntro, rouverte, muet: dit === 0 };
   const ecran0 = viewPlanche(); plClick("g-pl-case", { dataset: { id: ids[3] } }); const muette = dit === 0 && !(S.plVu && S.plVu[ids[3]]);
   AUDIO[ids[4]] = "blob:voix"; plClick("g-pl-case", { dataset: { id: ids[4] } });
   // Ordre de la page 10 du livre pour la fin de la planche (س avant ز) et groupes par makhraj, avec leur nom arabe à l'écran
@@ -661,6 +674,10 @@ assert.strictEqual(r.importNom, true, "Import groupé : des fichiers nommés par
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
+assert.deepStrictEqual(r.pageLire, { lecons: 17, pl1: true, pl2: true, alphabet: true, aVenir: 14, ordre: true, rattachees: "4,10" },
+  "Page Lire l'arabe : les 17 leçons du livre dans l'ordre, planches des leçons 4 et 10, leçon 1 vers l'alphabet, 14 à venir");
+assert.deepStrictEqual(r.intro, { premier: true, troisieme: true, apresIntro: true, vue: true, sansIntro: true, rouverte: true, muet: true },
+  "Explication : trois écrans avant la planche à la première ouverture, plus ensuite, réouverts par le bouton, muets sans voix");
 assert.deepStrictEqual(r.lecture, { lireVu: true }, "Lire l'arabe : le bloc s'affiche sous l'alphabet avec une carte par planche, sans leçon rédigée");
 assert.deepStrictEqual(r.phase, { ambDefaut: "sable", reglages: true, phCours: "decouverte", bandeauCours: true, sansRejouer: true, phQuestion: "exercice", bandeauQ: true, horsSeance: true },
   "Phase : bandeau « Je découvre » sur le cours, « Je m'exerce » sur les questions, animé seulement quand la phase change");

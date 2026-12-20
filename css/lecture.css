@@ -43,3 +43,34 @@
 .pl-case.faux { border-color: var(--bad, #c0392b); box-shadow: 0 0 0 2px var(--bad, #c0392b); }
 .pl-score { font-size: 56px; font-weight: 700; margin: 40px 0 10px; }
 .pl-quiz .pl-actions { justify-content: center; }
+
+/* Page « Lire l'arabe » : une ligne par leçon du livre, numéro arabe à droite, titre arabe lisible */
+.lire-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.lire-lecon { text-decoration: none; direction: rtl; }
+.lire-num { min-width: 44px; text-align: center; color: var(--muted); }
+.lire-num .ar { font-size: 22px; }
+.lire-titre { flex: 1; text-align: right; }
+.lire-titre .ar { font-size: 24px; line-height: 1.7; }
+.lire-lecon .pill { direction: ltr; }
+.lire-lecon.a-venir { opacity: .55; cursor: default; }
+.panel.lecture .glesson { text-decoration: none; }
+.panel.lecture .glesson .ar { font-size: 22px; }
+/* Haut de la planche : revoir l'explication, s'exercer à l'oreille */
+.pl-haut { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
+.pl-haut .btn.small svg { width: 18px; height: 18px; vertical-align: -3px; }
+/* Écrans d'explication : le signe en très grand, son nom, la lettre avec chaque signe, une phrase */
+.pl-intro { text-align: center; }
+.pl-signe { margin: 8px 0 0; }
+.pl-signe .ar { font-size: 110px; line-height: 1.4; }
+.pl-nom { margin: 0 0 8px; }
+.pl-nom .ar { font-size: 34px; }
+.pl-phrase { font-size: 18px; margin: 16px auto; max-width: 420px; }
+.pl-phrase .ar { font-size: 28px; }
+.pl-points { display: flex; justify-content: center; gap: 6px; margin: 8px 0 16px; }
+.pl-points i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.pl-points i.on { background: var(--ink); }
+.pl-nav { display: flex; gap: 8px; max-width: 420px; margin-inline: auto; }
+.pl-nav .btn { flex: 1; margin: 0; }
+.pl-nav .pl-prec { flex: 0 0 64px; }
+.pl-revoir .ar { font-size: 26px; line-height: 1; }
+.lire-lecon .pill .ar { font-size: 18px; }

@@ -3,10 +3,28 @@
    Pas de cours à lire : on touche une syllabe, on entend la voix enregistrée, on répète, puis on s'éprouve à l'oreille.
    Les planches sont inscrites dans l'ordre par js/lecture/planche-NN.js. */
 
-// Bloc du parcours, juste sous l'alphabet : les planches
+// Bloc du parcours, juste sous l'alphabet : une seule carte, qui ouvre la page des leçons (#lire)
 function lectureParcours() {
   if (!PLANCHES.length) return "";
-  return `<section class="panel lecture"><h3>Lire l'arabe</h3>${planchesParcours()}</section>`;
+  const n = PLANCHES.reduce((t, p) => t + plSyllabes(p).length, 0), v = PLANCHES.reduce((t, p) => t + plVues(p), 0);
+  return `<section class="panel lecture"><a class="glesson" href="#lire"><span><b>Lire l'arabe</b>${AR("القاعِدَةُ النّورانِيَّة")}</span>
+    <span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></a></section>`;
+}
+// Chiffres arabes pour le numéro d'une leçon (١، ٢…)
+const chiffresAr = n => String(n).replace(/\d/g, c => "٠١٢٣٤٥٦٧٨٩"[c]);
+// Page « Lire l'arabe » : les leçons du livre dans l'ordre. Une leçon avec planche s'ouvre ; la leçon 1 renvoie à l'alphabet
+// du parcours, qui la couvre déjà ; les autres sont « à venir ».
+function viewLire() {
+  const cartes = LECONS_LIVRE.map(l => {
+    const p = PLANCHES.find(x => x.lecon === l.n), num = `<span class="lire-num">${AR(l.dernier ? "الأَخير" : chiffresAr(l.n))}</span>`;
+    const titre = `<span class="lire-titre">${AR(l.ar)}</span>`;
+    if (p) { const n = plSyllabes(p).length, v = plVues(p);
+      return `<button class="glesson lire-lecon ${v >= n ? "done" : ""}" data-act="g-pl-open" data-id="${p.id}">${num}${titre}<span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></button>`; }
+    if (l.n === 1) return `<a class="glesson lire-lecon" href="#accueil">${num}${titre}<span class="pill known">${AR("أ ب ت")}</span></a>`;
+    return `<div class="glesson lire-lecon a-venir" aria-disabled="true">${num}${titre}<span class="pill">à venir</span></div>`;
+  }).join("");
+  return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
+    <p class="muted">${AR("القاعِدَةُ النّورانِيَّة")}</p><div class="lire-liste">${cartes}</div>`;
 }
 
 /* --- Planches de lecture (#planche) : la manière des méthodes classiques, comme al-Qāʿida an-Nūrāniyya.
@@ -60,6 +78,7 @@ function viewPlanche() {
         return `<h3 class="pl-groupe">${AR(makhrajById(m).ar)}</h3>${grille(part)}`; }).join("")
     : grille(ids);
   if (pl.quiz) return viewPlancheQuiz(p);
+  if (pl.intro != null && p.intro) return viewPlancheIntro(p);
   const id = pl.choisi, enCours = pl.rec && pl.rec.id === id;
   // Le pied : la syllabe touchée en grand, le modèle, puis mon essai
   const pied = !id ? `<p class="muted">Touchez une syllabe pour l'entendre, puis répétez-la.</p>`
@@ -71,13 +90,15 @@ function viewPlanche() {
        ${CLIPS[id] && !enCours ? `<div class="pl-mienne"><span class="muted">Le modèle est ma voix</span>
           <button class="btn small ghost" data-act="g-pl-refaire" aria-label="Refaire mon enregistrement">↺ Refaire</button>
           <button class="btn small ghost" data-act="g-pl-suppr" aria-label="Supprimer mon enregistrement">Supprimer</button></div>` : ""}`;
-  return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
-    <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>
+  // En haut : revoir l'explication, et l'exercice d'écoute dès qu'une syllabe a une voix
+  const haut = `<div class="pl-haut">${p.intro ? `<button class="btn small ghost pl-revoir" data-act="g-pl-intro" aria-label="Revoir l'explication">${AR(p.intro.filter(e => e.nom).map(e => BY_ID[e.on].ar).join(" "))}</button>` : ""}
+    ${ids.some(i => AUDIO[i]) ? `<button class="btn small" data-act="g-pl-quiz">${ICON_SPEAK} Écouter et choisir</button>` : ""}</div>`;
+  return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#lire">‹ Leçons</a></div>
+    <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>${haut}
     ${cases}
     <div class="pl-bas">${pied}${pl.msg ? `<p role="status"><b>${esc(pl.msg)}</b></p>` : ""}</div>
     <div class="pl-actions">
     ${sansVoix.length && canRecord() ? `<button class="btn small ghost" data-act="g-pl-guide">${ICON_MIC} Enregistrer les syllabes · ${sansVoix.length}</button>` : ""}
-    ${ids.some(id => AUDIO[id]) ? `<button class="btn small" data-act="g-pl-quiz">${ICON_SPEAK} Écouter et choisir</button>` : ""}
     ${miennes.length && typeof isContributor === "function" && isContributor() ? `<button class="btn small ghost" data-act="g-pl-export">Télécharger mes enregistrements · ${miennes.length}</button>` : ""}
     </div>
     <p class="muted">${esc(p.source || "")}</p>`;
@@ -145,6 +166,22 @@ async function plExporter(p) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+// --- Écrans d'explication avant la planche : un signe par écran, en très grand, avec son nom arabe, une phrase courte,
+// et la même lettre avec chaque signe (on touche pour entendre ; sans voix, la case reste muette). Vus une fois, ils ne
+// reviennent plus d'eux-mêmes : le bouton en haut de la planche les rouvre.
+function viewPlancheIntro(p) {
+  const k = pl.intro, e = p.intro[k], dernier = k === p.intro.length - 1;
+  const cases = e.ids.map(id => `<button class="pl-case ${id === e.on ? "on" : ""} ${AUDIO[id] ? "" : "muette"}" data-act="g-pl-i-son" data-id="${id}" aria-label="${esc(BY_ID[id].fr)}">${AR(BY_ID[id].ar)}</button>`).join("");
+  const points = p.intro.map((_, i) => `<i class="${i === k ? "on" : ""}"></i>`).join("");
+  return `<div class="row between"><h2>${AR(LECONS_LIVRE.find(l => l.n === p.lecon).ar)}</h2><button class="btn small ghost" data-act="g-pl-i-fin">Planche ›</button></div>
+    <div class="pl-intro">${e.nom ? `<p class="pl-signe">${AR(BY_ID[e.on].ar)}</p>` : ""}${e.nom ? `<p class="pl-nom">${AR(e.nom)}</p>` : ""}
+    <div class="pl-grille pl-choix" dir="rtl" style="grid-template-columns: repeat(${e.ids.length}, minmax(0, 1fr))">${cases}</div>
+    <p class="pl-phrase">${esc(e.fr).replace(/([\u0600-\u06FF]+)/g, m => AR(m))}</p>
+    <div class="pl-points" aria-hidden="true">${points}</div>
+    <div class="pl-nav">${k > 0 ? `<button class="btn ghost pl-prec" data-act="g-pl-i-prec" aria-label="Écran précédent">‹</button>` : ""}
+      <button class="btn" data-act="${dernier ? "g-pl-i-fin" : "g-pl-i-suiv"}">${dernier ? "Planche ›" : "Suivant ›"}</button></div></div>`;
+}
+
 // --- Écouter et choisir : on entend une syllabe, on la reconnaît parmi les trois voyelles de la même lettre.
 // Seules les syllabes qui ont une voix sont posées (jamais de voix de synthèse). Rien n'est noté ni envoyé.
 const PL_QUESTIONS = 5;
@@ -178,11 +215,25 @@ function viewPlancheQuiz(p) {
     ${q.repondu ? `<div class="pl-actions"><button class="btn" data-act="g-pl-q-suite">Suivant ›</button></div>` : ""}</div>`;
 }
 
+// Fait entendre la syllabe mise en avant sur l'écran d'explication en cours, si elle a une voix
+function plIntroDire(p) { const e = p && p.intro && p.intro[pl.intro]; if (e && AUDIO[e.on]) speak(e.on, "planche"); }
 const plJouer = url => { try { new Audio(url).play().catch(() => {}); } catch (e) {} };
 // Gestes de la planche (appelés par gramClick, js/grammaire.js)
 function plClick(act, el) {
   switch (act) {
-    case "g-pl-open": pl = { id: el.dataset.id, choisi: null, moi: {}, rec: null, msg: "", quiz: null }; location.hash = "#planche"; break;
+    case "g-pl-open": {
+      // L'explication s'ouvre d'elle-même la première fois seulement
+      const p = PLANCHES.find(x => x.id === el.dataset.id), vue = S.plIntro && S.plIntro[el.dataset.id];
+      pl = { id: el.dataset.id, choisi: null, moi: {}, rec: null, msg: "", quiz: null, intro: p && p.intro && !vue ? 0 : null };
+      if (pl.intro === 0) plIntroDire(p);
+      location.hash = "#planche"; break;
+    }
+    // Écrans d'explication
+    case "g-pl-intro": pl.intro = 0; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;
+    case "g-pl-i-son": if (AUDIO[el.dataset.id]) speak(el.dataset.id, "planche"); break;
+    case "g-pl-i-suiv": pl.intro++; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;
+    case "g-pl-i-prec": pl.intro--; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;
+    case "g-pl-i-fin": pl.intro = null; S.plIntro = S.plIntro || {}; S.plIntro[pl.id] = 1; saveState(); break;
     // Écouter et choisir
     case "g-pl-quiz": plQuizStart(PLANCHES.find(x => x.id === pl.id)); break;
     case "g-pl-q-ecoute": plQuizDire(); break;

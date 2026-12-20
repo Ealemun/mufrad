@@ -8,8 +8,13 @@
    ce que le livre traite à part (leçon 8), et ce sera une autre planche. L'alif n'y est pas non plus : il ne porte pas de sukūn. */
 
 PLANCHES.push({
-  id: "pl2", forme: "sakin", ar: "السُّكُون", fr: "Chaque lettre sans voyelle, après une hamza",
+  id: "pl2", lecon: 10, forme: "sakin", ar: "السُّكُون", fr: "Chaque lettre sans voyelle, après une hamza",
   lettres: ["ب", "ت", "ث", "ج", "ح", "خ", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ"],
-  signes: ["a", "i", "u"], source: "D'après al-Qāʿida an-Nūrāniyya, leçon 10."
+  signes: ["a", "i", "u"], source: "D'après al-Qāʿida an-Nūrāniyya, leçon 10.",
+  // Le signe, puis la même lettre avec une voyelle et avec un sukūn, pour entendre la différence
+  intro: [
+    { nom: "سُكون", fr: "Un petit rond au-dessus de la lettre. Elle n'a pas de voyelle, on s'arrête dessus.", ids: ["sk-l7-a", "sk-l7-i", "sk-l7-u"], on: "sk-l7-a" },
+    { nom: "", fr: "Avec une voyelle, la lettre s'ouvre sur la suivante. Avec un sukūn, elle ferme la syllabe.", ids: ["sy-l7-a", "sk-l7-a"], on: "sk-l7-a" }
+  ]
 });
 planchesInscrire();
