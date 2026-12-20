@@ -225,7 +225,7 @@ gs = { typed: "الكلام", picked: null }; out.ecritOk = gIsRight({ type: "ec
 // Avec les voyelles : le mot vocalisé comme on l'écrit à la main est accepté, une voyelle fausse est refusée
 S.harakat = true; gs = { typed: "الكَلامَ", picked: null }; out.vocalOk = gIsRight({ type: "ecrit", answer: "الْكَلَامَ" });
 gs.typed = "الكَلامُ"; out.vocalFaux = !gIsRight({ type: "ecrit", answer: "الْكَلَامَ" }); gs.typed = "مُرَكَّبٌ"; out.vocalShadda = gIsRight({ type: "ecrit", answer: "مُرَكَّبٌ" });
-out.clavierVoyelles = gKeyboard().includes("fatha"); S.harakat = false; out.clavierSans = !gKeyboard().includes("fatha"); gs = null;
+out.clavierVoyelles = gKeyboard().includes("fatha") && gKeyboard().includes('class="gkey ar haraka"'); S.harakat = false; out.clavierSans = !gKeyboard().includes("fatha"); gs = null;
 // Écoute : avec la seule voix de synthèse de l'appareil, aucune question d'écoute ; avec une voix enregistrée, oui
 {
   const mot = WORDS.find(w => !AUDIO[w.id]), garde = speakFn, carte = S.cards[mot.id];

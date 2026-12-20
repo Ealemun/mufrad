@@ -19,8 +19,9 @@ function gKeyboard(voyelles) {
   const key = k => `<button class="gkey ar" lang="ar" data-act="kb-key" data-k="${k}">${k}</button>`;
   const del = `<button class="gkey wide" data-act="kb-del" aria-label="Effacer le dernier signe">⌫</button>`;
   const rows = G_ROWS[lay].map((r, n) => `<div class="gkrow" dir="${lay === "alpha" ? "rtl" : "ltr"}">${r.map(key).join("")}${n === G_ROWS[lay].length - 1 ? del : ""}</div>`).join("");
-  // Une voyelle se pose sur la lettre qu'on vient d'écrire ; le petit rond montre où elle se place
-  const marks = avecVoyelles ? `<div class="gkrow" dir="rtl">${G_HARAKAT.map(([m, nom]) => `<button class="gkey ar" lang="ar" data-act="kb-key" data-k="${m}" aria-label="${nom}">◌${m}</button>`).join("")}</div>` : "";
+  // Une voyelle se pose sur la lettre qu'on vient d'écrire ; le petit rond montre où elle se place.
+  // Classe « haraka » : ces touches sont écrites plus grand, sinon le signe est trop petit pour se lire
+  const marks = avecVoyelles ? `<div class="gkrow" dir="rtl">${G_HARAKAT.map(([m, nom]) => `<button class="gkey ar haraka" lang="ar" data-act="kb-key" data-k="${m}" aria-label="${nom}">◌${m}</button>`).join("")}</div>` : "";
   // Consigne : elle dit si les voyelles comptent, et pourquoi quand c'est le mot qui les impose
   const note = voyelles && !gHarakat() ? "Ce mot a un jumeau aux voyelles près : écrivez aussi ses voyelles."
     : avecVoyelles ? "Écrivez chaque lettre, puis sa voyelle." : "Inutile d'écrire les voyelles.";
@@ -60,7 +61,7 @@ function ktOuvrirSiDu(voyelles) {
   else if (jumeau) kt = { cartes: [1, 2], i: 0, jumeau };
 }
 // Une touche dessinée comme celles du clavier, pour les exemples des cartes (elle ne fait rien)
-const ktTouche = (k, cls) => `<span class="gkey kt-touche ${cls || ""}" lang="ar">${k}</span>`;
+const ktTouche = (k, cls) => `<span class="gkey kt-touche ${k.startsWith("◌") ? "haraka" : ""} ${cls || ""}" lang="ar">${k}</span>`;   // ◌… : une voyelle, écrite plus grand
 // L'exemple se lit de droite à gauche comme l'arabe : les touches, puis la flèche vers le résultat, à gauche
 const ktEgal = res => `<span class="kt-egal" aria-hidden="true">←</span><span class="kt-res ar" lang="ar">${res}</span>`;
 // Contenu des cartes : titre, exemple (des touches puis le résultat), explication
