@@ -724,6 +724,21 @@ out.statsLent = async () => {
   ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
   return { partiel, total, facultative };
 };
+// Pastille « en ligne » : visible seulement s'il y a au moins une personne ; sa lecture passe par la fonction en_ligne
+out.enLigne = async () => {
+  const sauf = { sb, enLigne };
+  const html = n => { enLigne = n; return enLigneHtml(); };
+  const res = { trois: html(3).includes("3") && html(3).includes("en ligne"), zero: html(0) === "", inconnu: html(null) === "" };
+  sb = { rpc: nom => Promise.resolve({ data: nom === "en_ligne" ? 7 : null, error: null }) };
+  enLigne = null; lireEnLigne(); await new Promise(r => setTimeout(r, 0));
+  res.lu = enLigne === 7;
+  sb = { rpc: () => Promise.resolve({ data: null, error: { message: "function public.en_ligne() does not exist" } }) };
+  enLigne = 5; lireEnLigne(); await new Promise(r => setTimeout(r, 0));
+  res.absente = enLigne === null;   // fonction absente : la pastille disparaît, rien ne casse
+  res.essai = RPC_LECTURE.includes("en_ligne");   // lecture seule : permise aussi en version d'essai
+  ({ sb, enLigne } = sauf);
+  return res;
+};
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -904,4 +919,5 @@ r.statsLent().then(x => {
   assert.deepStrictEqual(x.facultative, { donnees: true, msg: true, tuile: true }, "Statistiques : la vue facultative « en ligne » peut manquer sans rien casser");
   assert.deepStrictEqual(x.partiel, { donnees: true, msg: true, page: true, legende: true }, "Statistiques : une vue trop lente n'empêche pas d'afficher les autres");
   assert.deepStrictEqual(x.total, { rien: true, msg: true }, "Statistiques : si toutes les vues échouent, message d'erreur");
-}).catch(e => { console.error(e); process.exit(1); });
+}).then(() => r.enLigne()).then(x => assert.deepStrictEqual(x, { trois: true, zero: true, inconnu: true, lu: true, absente: true, essai: true }, "Pastille « en ligne »"))
+  .catch(e => { console.error(e); process.exit(1); });

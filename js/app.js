@@ -664,7 +664,7 @@ function render() {
   } else {
     accueilSiPremier();   // tout premier lancement : l'accueil guidé (js/accueil.js)
     const known = ITEMS.filter(isKnown).length;
-    $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>
+    $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>${enLigneHtml()}
       <span class="alpha">${ESSAI ? "essai · " + esc(ESSAI) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
     const sh = document.querySelector ? document.querySelector(".sheet") : null, shTop = sh ? sh.scrollTop : 0;
     $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : viewHome();
@@ -1425,7 +1425,7 @@ const refresh = () => { if ((!sess || sess.over) && !(typeof editForm !== "undef
 // mais chaque écriture (ajout, modification, suppression de ligne ou de fichier, fonction qui écrit) est refusée
 // avec un message, sans jamais atteindre le serveur.
 const ESSAI_REFUS = "version d'essai : rien n'est enregistré ni supprimé dans la vraie base";
-const RPC_LECTURE = ["lecteurs"];   // fonctions de la base qui ne font que lire : autorisées en essai
+const RPC_LECTURE = ["lecteurs", "en_ligne"];   // fonctions de la base qui ne font que lire : autorisées en essai
 // Seule écriture permise en essai : les statistiques, marquées du nom de la branche et écartées des chiffres
 const RPC_ESSAI = [...RPC_LECTURE, "noter_evenements_v2"];
 function lectureSeule(client) {
@@ -1442,12 +1442,44 @@ function lectureSeule(client) {
   } });
 }
 
+// --- Personnes en ligne : un petit nombre affiché en haut pour tout le monde, à côté des flammes.
+// La base ne renvoie qu'un total (fonction en_ligne de supabase/0010_en_ligne.sql), jamais de détail sur personne.
+// Sans cette fonction ou sans réseau, la pastille n'apparaît tout simplement pas.
+let enLigne = null;   // dernier total reçu (null : inconnu)
+function enLigneHtml() {
+  return enLigne > 0 ? `<span class="stat enligne" title="Personnes en ligne en ce moment"><i aria-hidden="true"></i>${enLigne} <small>en ligne</small></span>` : "";
+}
+// Met la pastille à jour sur place (sans redessiner l'écran, pour ne rien perdre de ce qu'on est en train de saisir)
+function majEnLigne() {
+  const haut = typeof document !== "undefined" && document.querySelector ? document.querySelector(".top") : null;
+  if (!haut || !haut.querySelector) return;   // en séance ou hors écran principal : pas de pastille
+  const ancien = haut.querySelector(".enligne");
+  if (ancien) ancien.remove();
+  const html = enLigneHtml();
+  if (html && haut.children && haut.children[0] && haut.children[0].insertAdjacentHTML) haut.children[0].insertAdjacentHTML("afterend", html);
+}
+function lireEnLigne() {
+  if (!sb || (typeof document !== "undefined" && document.visibilityState === "hidden")) return;
+  sb.rpc("en_ligne").then(r => {
+    const n = r && !r.error && typeof r.data === "number" ? r.data : null;
+    if (n !== enLigne) { enLigne = n; majEnLigne(); }
+  }, () => {});
+}
+// Une lecture à l'ouverture, puis une par minute tant que l'application est visible
+function demarrerEnLigne() {
+  if (typeof window === "undefined" || typeof setInterval === "undefined") return;
+  lireEnLigne();
+  setInterval(lireEnLigne, 60000);
+  if (document.addEventListener) document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lireEnLigne(); });
+}
+
 function initCloud() {
   try {
     if (typeof supabase === "undefined" || !supabase.createClient) return;
     sb = supabase.createClient(SB_URL, SB_KEY);
     if (ESSAI) sb = lectureSeule(sb);   // version d'essai : la vraie base est lue, jamais modifiée
     noterOuverture();   // statistiques d'usage (section 11)
+    demarrerEnLigne();  // pastille « en ligne » de l'en-tête
     // À chaque connexion ou déconnexion ; le délai évite d'appeler la base depuis l'intérieur de son propre signal
     sb.auth.onAuthStateChange((evt, session) => { setTimeout(() => onSession(session), 0); });
     loadVoices();
