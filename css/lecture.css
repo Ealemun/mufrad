@@ -1,6 +1,6 @@
 /* Planches de lecture (js/lecture.js) : un tableau de syllabes à toucher, à la manière d'al-Qāʿida an-Nūrāniyya.
    Couleurs par les variables de l'application ; chaque case fait au moins 44 px. */
-.pl-grille { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 14px; }
+.pl-grille { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 14px; }
 .pl-case { min-height: 58px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0; }
 .pl-case .ar { font-size: 32px; line-height: 1.7; }
 /* Une lettre occupe trois cases : un filet plus marqué sépare les deux lettres d'une même ligne */
