@@ -2199,7 +2199,14 @@ document.addEventListener("change", e => {
     const its = voiceItems(voiceCle(el.dataset.bulk));
     const files = Array.from(el.files).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
     if (files.length !== its.length) uiMsg = `${voicePlanche(voiceCle(el.dataset.bulk)) ? "Cette planche compte" : "Cette leçon compte"} ${its.length} éléments et vous avez choisi ${files.length} fichiers : rien n'a été ajouté.`;
-    else { files.forEach((f, i) => addPending(its[i].id, f)); uiMsg = "Écoutez chaque enregistrement ci-dessus pour vérifier l'ordre, puis déposez."; }
+    else {
+      // Fichiers nommés par leur identifiant (sy-l7-a.wav…, comme ceux de l'archive téléchargée) : chacun va à son élément,
+      // quel que soit l'ordre. Sinon, ils sont attribués dans l'ordre de la liste.
+      const parNom = files.map(f => f.name.replace(/\.[^.]+$/, "")), ids = its.map(it => it.id);
+      const nommes = parNom.every(n => ids.includes(n)) && new Set(parNom).size === files.length;
+      files.forEach((f, i) => addPending(nommes ? parNom[i] : its[i].id, f));
+      uiMsg = nommes ? "Chaque fichier a été attribué d'après son nom. Écoutez-les ci-dessus, puis déposez." : "Écoutez chaque enregistrement ci-dessus pour vérifier l'ordre, puis déposez.";
+    }
   }
   render();
 });

@@ -19,7 +19,8 @@ global.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { sto
 // Les écouteurs posés par l'application sont gardés, pour pouvoir simuler un appui sur un bouton (data-act)
 const ecouteurs = {};
 global.document = { getElementById: el, querySelectorAll: () => [], addEventListener(t, f) { (ecouteurs[t] = ecouteurs[t] || []).push(f); },
-  dispatchClic: (act, data) => (ecouteurs.click || []).forEach(f => f({ target: { closest: () => ({ dataset: { act, ...(data || {}) } }) } })) };
+  dispatchClic: (act, data) => (ecouteurs.click || []).forEach(f => f({ target: { closest: () => ({ dataset: { act, ...(data || {}) } }) } })),
+  dispatchChange: target => (ecouteurs.change || []).forEach(f => f({ target })) };   // choix de fichiers, menus
 global.window = { addEventListener() {} };
 global.location = { hash: "" };
 global.speechSynthesis = { getVoices: () => [] };
@@ -309,6 +310,13 @@ const lireVu = $view.innerHTML.includes('data-act="g-pl-open" data-id="pl1"') &&
   out.plancheVoix = { pastille: voix.includes('data-act="voice-lesson" data-l="pl1" aria-pressed="true"'), lignes: (voix.match(/class="vrow /g) || []).length,
     titre: voix.includes("· 1 / 84</h3>"), file: guideQueue(p.id).length === 84 && guideQueue(p.id)[0] === ids[0], total: voix.includes("/ " + (ITEMS.length + PLANCHES.reduce((n, x) => n + plSyllabes(x).length, 0)) + "</b>"),
     lecon: voiceItems(101).length === itemsOf(101).length };
+  // Import groupé de fichiers nommés par identifiant, dans le désordre : chacun va à sa syllabe
+  const pendAvant = pending.slice(); pending.length = 0; const ajouts = [];
+  const gardeAdd = addPending; addPending = (id, f) => ajouts.push([id, f.name]);
+  const melange = ids.slice().reverse().map(i => ({ name: i + ".wav" }));
+  document.dispatchChange({ dataset: { bulk: "pl1" }, files: melange });
+  out.importNom = ajouts.length === 84 && ajouts.every(([id, n]) => n === id + ".wav");
+  addPending = gardeAdd; pending.push(...pendAvant);
   voiceLesson = leconAvant;
   // Planche 2 : les lettres avec un sukūn après une hamza vocalisée (أَبْ إِبْ أُبْ), de ب à ه, sans alif, wāw ni yāʾ
   const p2 = PLANCHES.find(x => x.id === "pl2"), ids2 = plSyllabes(p2);
@@ -649,6 +657,7 @@ assert.deepStrictEqual(r.groupes, { ordreLivre: true, nbGroupes: 28, groupesJust
   "Planche 1 : ordre de la page 10 du livre (ص س ز ظ), lettres rangées par makhraj, nom arabe du makhraj au-dessus de chaque groupe");
 assert.deepStrictEqual(r.quiz, { sansBouton: true, avecBouton: true, n: 5, ecrans: 5, lettresDistinctes: true, premiereFausse: true, score: 4, fini: true, synthese: true, retour: true },
   "Écouter et choisir : 5 questions sur des syllabes qui ont une voix, trois voyelles au choix, une seule réponse comptée par question, score à la fin");
+assert.strictEqual(r.importNom, true, "Import groupé : des fichiers nommés par identifiant vont chacun à leur syllabe, quel que soit l'ordre");
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
