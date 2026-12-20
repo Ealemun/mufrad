@@ -9,8 +9,10 @@ let statsCharge = false;     // une lecture est en cours
 // Vues lues, avec le nombre de lignes gardées pour l'écran
 const STATS_VUES = {
   stats_par_jour: 30, stats_semaines: 12, stats_lecons: 200, stats_questions: 15, stats_confusions: 15,
-  stats_grammaire: 10, stats_audio: 10, stats_tableau: 10, stats_erreurs: 10, stats_appareils: 10, stats_heures: 200
+  stats_grammaire: 10, stats_audio: 10, stats_tableau: 10, stats_erreurs: 10, stats_appareils: 10, stats_heures: 200, stats_en_ligne: 1
 };
+// Vues facultatives (ajoutées après coup, voir supabase/0009) : si elles manquent ou échouent, le reste s'affiche normalement
+const STATS_FACULTATIVES = ["stats_en_ligne"];
 
 // Lit les vues une à une (et non toutes en même temps : onze calculs lourds à la fois dépassent le délai de la base),
 // puis redessine. Une vue qui échoue (délai dépassé, par exemple) ne bloque plus les autres :
@@ -25,6 +27,7 @@ async function statsCharger() {
     for (const v of noms) {
       const r = await sb.from(v).select("*").limit(STATS_VUES[v]);
       d[v] = r.error ? [] : r.data || [];
+      if (r.error && STATS_FACULTATIVES.includes(v)) continue;
       if (r.error) {
         echecs.push(v);
         if (!premiere) premiere = r.error.message || "";
@@ -33,7 +36,8 @@ async function statsCharger() {
     }
     statsData = d;
     if (absentes) { statsData = null; statsMsg = "Les vues n'existent pas encore : exécutez supabase/0007_statistiques.sql dans l'éditeur SQL de Supabase."; }
-    else if (echecs.length === noms.length) { statsData = null; statsMsg = "Lecture impossible : " + premiere; }
+    else if (echecs.length === noms.length - STATS_FACULTATIVES.length) {   // toutes les vues obligatoires ont échoué
+      statsData = null; statsMsg = "Lecture impossible : " + premiere; }
     else if (echecs.length) statsMsg = "Lecture incomplète (" + premiere + ") : " + echecs.join(", ") + " n'ont pas pu être lues. Si c'est un délai dépassé, exécutez supabase/0008_statistiques_delai.sql.";
     else statsMsg = "";
   } catch (e) { statsData = null; statsMsg = "Lecture impossible (réseau ?)."; }
@@ -132,11 +136,14 @@ function viewStats() {
   const somme = k => sept.reduce((n, j) => n + (Number(j[k]) || 0), 0);
   const rep7 = somme("reponses"), justes7 = sept.reduce((n, j) => n + (Number(j.reponses) || 0) * (Number(j.reussite_pct) || 0) / 100, 0);
   const semaine = D.stats_semaines[0] || {};
+  const enLigne = (D.stats_en_ligne || [])[0];   // absent tant que 0009_stats_en_ligne.sql n'a pas été exécuté
   // Heure la plus fréquentée
   const heures = {}; D.stats_heures.forEach(h => { heures[h.heure] = (heures[h.heure] || 0) + Number(h.ouvertures); });
   const pic = Object.keys(heures).sort((a, b) => heures[b] - heures[a])[0];
   return tete + `
     <section class="panel"><h3>En bref</h3>
+      <div class="tiles"><div><b>${enLigne ? statsNb(enLigne.en_ligne) : "—"}</b>en ligne maintenant</div>
+        <div><b>${enLigne ? statsNb(enLigne.actifs_30min) : "—"}</b>actifs ces 30 minutes</div></div>
       <div class="tiles"><div><b>${statsNb(auj.visiteurs || 0)}</b>visiteurs aujourd'hui</div>
         <div><b>${statsNb(semaine.appareils_actifs || 0)}</b>appareils actifs cette semaine</div></div>
       <div class="tiles"><div><b>${statsNb(somme("seances_finies"))}</b>séances finies (7 j)</div>
@@ -168,6 +175,8 @@ function viewStats() {
     <section class="panel"><h3>Légende</h3>
       <p class="muted">Ce que veulent dire les abréviations des tableaux ci-dessus.</p>
       <dl class="st-legende">
+        <dt>En ligne maintenant</dt><dd>appareils dont la dernière action date de moins de 5 minutes et qui n'ont pas quitté l'application</dd>
+        <dt>Actifs ces 30 minutes</dt><dd>appareils qui ont fait quelque chose dans la demi-heure écoulée</dd>
         <dt>Rép.</dt><dd>nombre de réponses données</dd>
         <dt>Réussite</dt><dd>part de bonnes réponses, tous essais confondus</dd>
         <dt>1er essai</dt><dd>part de bonnes réponses au premier essai seulement</dd>
