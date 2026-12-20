@@ -1233,8 +1233,8 @@ function viewVoices() {
     ${wait}
     <section class="panel"><h3>${voicePlanche(voiceLesson) ? AR(voicePlanche(voiceLesson).ar) : lessonHtml(voiceLesson)} · ${have} / ${its.length}</h3>
       ${micro && guideQueue(voiceLesson).length ? `<button class="btn gold" data-act="rg-start" data-l="${voiceLesson}">${ICON_MIC} Enregistrer · ${guideQueue(voiceLesson).length}</button>` : ""}
-      <p class="muted">Pour aller vite : lisez toute la leçon d'une traite, dans l'ordre ci-dessous, découpez l'enregistrement avec le script, puis ajoutez tous les fichiers d'un coup. Vous les écouterez avant de les déposer.</p>
-      <label class="btn ghost" for="f-bulk">Ajouter les ${its.length} fichiers de la leçon, dans l'ordre</label>
+      <p class="muted">Pour aller vite : lisez ${voicePlanche(voiceLesson) ? "toute la planche" : "toute la leçon"} d'une traite, dans l'ordre ci-dessous, découpez l'enregistrement avec le script, puis ajoutez tous les fichiers d'un coup. Vous les écouterez avant de les déposer.</p>
+      <label class="btn ghost" for="f-bulk">Ajouter les ${its.length} fichiers ${voicePlanche(voiceLesson) ? "de la planche" : "de la leçon"}, dans l'ordre</label>
       <input class="vh" type="file" accept="audio/*" multiple id="f-bulk" data-bulk="${voiceLesson}">
       ${uiMsg ? `<p role="status"><b>${esc(uiMsg)}</b></p>` : ""}${sbMsg ? `<p role="status"><b>${esc(sbMsg)}</b></p>` : ""}
       <div class="vlegend">${["moi", "autre", "aucun"].map(st => `<span>${voiceBadge(st)}${st === "moi" ? "moi" : st === "autre" ? "autre voix" : "à enregistrer"}</span>`).join("")}</div>
@@ -2194,7 +2194,7 @@ document.addEventListener("change", e => {
   } else if (el.dataset.bulk) {                // tous les fichiers d'une leçon : rangés par nom, attribués dans l'ordre de la leçon
     const its = voiceItems(voiceCle(el.dataset.bulk));
     const files = Array.from(el.files).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-    if (files.length !== its.length) uiMsg = `Cette leçon compte ${its.length} éléments et vous avez choisi ${files.length} fichiers : rien n'a été ajouté.`;
+    if (files.length !== its.length) uiMsg = `${voicePlanche(voiceCle(el.dataset.bulk)) ? "Cette planche compte" : "Cette leçon compte"} ${its.length} éléments et vous avez choisi ${files.length} fichiers : rien n'a été ajouté.`;
     else { files.forEach((f, i) => addPending(its[i].id, f)); uiMsg = "Écoutez chaque enregistrement ci-dessus pour vérifier l'ordre, puis déposez."; }
   }
   render();
