@@ -6,42 +6,63 @@ let statsData = null;        // dernières données lues : nom de la vue -> lign
 let statsMsg = "";           // message d'état (chargement, erreur)
 let statsCharge = false;     // une lecture est en cours
 
-// Vues lues, avec le nombre de lignes gardées pour l'écran
+// Vues lues, dans l'ordre où elles s'affichent, avec le nombre de lignes gardées pour l'écran.
+// Les plus utiles et les plus rapides d'abord : chaque partie de l'écran apparaît dès que sa vue est arrivée.
 const STATS_VUES = {
-  stats_par_jour: 30, stats_semaines: 12, stats_lecons: 200, stats_questions: 15, stats_confusions: 15,
-  stats_grammaire: 10, stats_audio: 10, stats_tableau: 10, stats_erreurs: 10, stats_appareils: 10, stats_heures: 200, stats_en_ligne: 1
+  stats_en_ligne: 1, stats_par_jour: 30, stats_semaines: 12, stats_lecons: 200, stats_questions: 10, stats_confusions: 10,
+  stats_grammaire: 10, stats_audio: 10, stats_tableau: 10, stats_appareils: 10, stats_erreurs: 10, stats_heures: 200
 };
 // Vues facultatives (ajoutées après coup, voir supabase/0009) : si elles manquent ou échouent, le reste s'affiche normalement
 const STATS_FACULTATIVES = ["stats_en_ligne"];
+// Listes tronquées : un bouton « Voir plus » relit la vue avec trois fois plus de lignes
+const STATS_PLUS = ["stats_questions", "stats_confusions", "stats_grammaire", "stats_audio", "stats_tableau", "stats_appareils", "stats_erreurs"];
 
-// Lit les vues une à une (et non toutes en même temps : onze calculs lourds à la fois dépassent le délai de la base),
-// puis redessine. Une vue qui échoue (délai dépassé, par exemple) ne bloque plus les autres :
-// son tableau reste vide et un message dit lesquelles n'ont pas pu être lues.
+let statsEtat = {};          // état de chaque vue : "attente", "ok" ou "echec"
+let statsLimite = {};        // nombre de lignes demandé pour chaque vue (grandit avec « Voir plus »)
+
+// Lit une vue ; renvoie l'erreur éventuelle et range les lignes (ou une liste vide) dans statsData
+async function statsLire(v) {
+  const r = await sb.from(v).select("*").limit(statsLimite[v]);
+  statsData[v] = r.error ? [] : r.data || [];
+  statsEtat[v] = r.error ? "echec" : "ok";
+  return r.error || null;
+}
+
+// Lit les vues une à une (onze calculs lourds à la fois dépasseraient le délai de la base) et redessine l'écran
+// après chacune : on voit les premiers chiffres tout de suite, le reste arrive au fur et à mesure.
+// Une vue qui échoue (délai dépassé, par exemple) ne bloque pas les autres : sa partie le dit, et un message nomme les absentes.
 async function statsCharger() {
   if (!sb || statsCharge) return;
-  statsCharge = true; statsMsg = "Lecture des statistiques…"; render();
+  statsCharge = true; statsMsg = "";
+  const noms = Object.keys(STATS_VUES), echecs = [];
+  statsData = {}; statsEtat = {}; statsLimite = { ...STATS_VUES };
+  noms.forEach(v => { statsEtat[v] = "attente"; });
+  render();
+  let absentes = false, premiere = "", lues = 0;
   try {
-    const noms = Object.keys(STATS_VUES), echecs = [];
-    let absentes = false, premiere = "";
-    const d = {};   // rempli à part : l'écran n'affiche rien de partiel pendant la lecture
     for (const v of noms) {
-      const r = await sb.from(v).select("*").limit(STATS_VUES[v]);
-      d[v] = r.error ? [] : r.data || [];
-      if (r.error && STATS_FACULTATIVES.includes(v)) continue;
-      if (r.error) {
+      const err = await statsLire(v);
+      lues++;
+      if (err && !STATS_FACULTATIVES.includes(v)) {
         echecs.push(v);
-        if (!premiere) premiere = r.error.message || "";
-        if (/does not exist|schema cache/i.test(r.error.message || "")) absentes = true;
+        if (!premiere) premiere = err.message || "";
+        if (/does not exist|schema cache/i.test(err.message || "")) { absentes = true; break; }   // inutile d'insister : rien n'est installé
       }
+      render();
     }
-    statsData = d;
-    if (absentes) { statsData = null; statsMsg = "Les vues n'existent pas encore : exécutez supabase/0007_statistiques.sql dans l'éditeur SQL de Supabase."; }
-    else if (echecs.length === noms.length - STATS_FACULTATIVES.length) {   // toutes les vues obligatoires ont échoué
-      statsData = null; statsMsg = "Lecture impossible : " + premiere; }
-    else if (echecs.length) statsMsg = "Lecture incomplète (" + premiere + ") : " + echecs.join(", ") + " n'ont pas pu être lues. Si c'est un délai dépassé, exécutez supabase/0008_statistiques_delai.sql.";
-    else statsMsg = "";
-  } catch (e) { statsData = null; statsMsg = "Lecture impossible (réseau ?)."; }
+  } catch (e) { statsData = null; statsMsg = "Lecture impossible (réseau ?)."; statsCharge = false; render(); return; }
+  if (absentes) { statsData = null; statsMsg = "Les vues n'existent pas encore : exécutez supabase/0007_statistiques.sql dans l'éditeur SQL de Supabase."; }
+  else if (echecs.length === noms.length - STATS_FACULTATIVES.length) { statsData = null; statsMsg = "Lecture impossible : " + premiere; }   // toutes les vues obligatoires ont échoué
+  else if (echecs.length) statsMsg = "Lecture incomplète (" + premiere + ") : " + echecs.join(", ") + " n'ont pas pu être lues. Si c'est un délai dépassé, exécutez supabase/0008_statistiques_delai.sql.";
   statsCharge = false; render();
+}
+
+// « Voir plus » : relit une seule vue avec trois fois plus de lignes
+async function statsPlus(v) {
+  if (!sb || !statsData || !STATS_PLUS.includes(v) || statsEtat[v] === "attente") return;
+  statsLimite[v] *= 3; statsEtat[v] = "attente"; render();
+  try { await statsLire(v); } catch (e) { statsEtat[v] = "echec"; }
+  render();
 }
 
 // Nom lisible d'un élément du vocabulaire : le mot arabe et sa traduction, sinon l'identifiant brut
@@ -131,47 +152,50 @@ function viewStats() {
     <div class="row"><button class="btn small ghost" data-act="stats-reload">Actualiser</button><a class="linkbtn" href="#reglages">Retour aux réglages</a></div>
     ${statsMsg ? `<p role="status"><b>${esc(statsMsg)}</b></p>` : ""}</section>`;
   if (!statsData) return tete;
-  const D = statsData, auj = D.stats_par_jour.find(j => j.jour === today()) || {};
-  const sept = D.stats_par_jour.filter(j => diffDays(j.jour, today()) < 7);
+  const D = statsData, g = v => D[v] || [];
+  // Une partie de l'écran : « Chargement… » tant que sa vue n'est pas arrivée, un mot si elle a échoué,
+  // sinon son contenu (fabriqué par fn à partir des lignes) et, si la liste est tronquée, « Voir plus »
+  const partie = (titre, v, fn) => {
+    const etat = statsEtat[v], l = g(v);
+    const plus = STATS_PLUS.includes(v) && etat === "ok" && l.length >= statsLimite[v]
+      ? `<div class="row"><button class="btn small ghost" data-act="stats-plus" data-v="${v}">Voir plus</button></div>` : "";
+    return `<section class="panel"><h3>${titre}</h3>` + (etat === "attente" ? `<p class="muted" role="status">Chargement…</p>`
+      : etat === "echec" ? `<p class="muted">Cette partie n'a pas pu être lue.</p>` : fn(l) + plus) + `</section>`;
+  };
+  const auj = g("stats_par_jour").find(j => j.jour === today()) || {};
+  const sept = g("stats_par_jour").filter(j => diffDays(j.jour, today()) < 7);
   const somme = k => sept.reduce((n, j) => n + (Number(j[k]) || 0), 0);
   const rep7 = somme("reponses"), justes7 = sept.reduce((n, j) => n + (Number(j.reponses) || 0) * (Number(j.reussite_pct) || 0) / 100, 0);
-  const semaine = D.stats_semaines[0] || {};
-  const enLigne = (D.stats_en_ligne || [])[0];   // absent tant que 0009_stats_en_ligne.sql n'a pas été exécuté
+  const semaine = g("stats_semaines")[0] || {};
+  const enLigne = g("stats_en_ligne")[0];   // absent tant que 0009_stats_en_ligne.sql n'a pas été exécuté
   // Heure la plus fréquentée
-  const heures = {}; D.stats_heures.forEach(h => { heures[h.heure] = (heures[h.heure] || 0) + Number(h.ouvertures); });
+  const heures = {}; g("stats_heures").forEach(h => { heures[h.heure] = (heures[h.heure] || 0) + Number(h.ouvertures); });
   const pic = Object.keys(heures).sort((a, b) => heures[b] - heures[a])[0];
+  const jourOk = statsEtat.stats_par_jour === "ok", semOk = statsEtat.stats_semaines === "ok";   // « — » tant qu'un chiffre n'est pas arrivé
   return tete + `
     <section class="panel"><h3>En bref</h3>
       <div class="tiles"><div><b>${enLigne ? statsNb(enLigne.en_ligne) : "—"}</b>en ligne maintenant</div>
         <div><b>${enLigne ? statsNb(enLigne.actifs_30min) : "—"}</b>actifs ces 30 minutes</div></div>
-      <div class="tiles"><div><b>${statsNb(auj.visiteurs || 0)}</b>visiteurs aujourd'hui</div>
-        <div><b>${statsNb(semaine.appareils_actifs || 0)}</b>appareils actifs cette semaine</div></div>
-      <div class="tiles"><div><b>${statsNb(somme("seances_finies"))}</b>séances finies (7 j)</div>
-        <div><b>${rep7 ? statsNb(Math.round(100 * justes7 / rep7)) + " %" : "—"}</b>de bonnes réponses (7 j)</div></div>
+      <div class="tiles"><div><b>${jourOk ? statsNb(auj.visiteurs || 0) : "—"}</b>visiteurs aujourd'hui</div>
+        <div><b>${semOk ? statsNb(semaine.appareils_actifs || 0) : "—"}</b>appareils actifs cette semaine</div></div>
+      <div class="tiles"><div><b>${jourOk ? statsNb(somme("seances_finies")) : "—"}</b>séances finies (7 j)</div>
+        <div><b>${jourOk && rep7 ? statsNb(Math.round(100 * justes7 / rep7)) + " %" : "—"}</b>de bonnes réponses (7 j)</div></div>
       ${pic != null ? `<p class="muted">Heure la plus fréquentée : ${esc(pic)} h (heure de Paris).</p>` : ""}</section>
-    <section class="panel"><h3>Visiteurs par jour</h3>${statsBarres(D.stats_par_jour)}</section>
-    <section class="panel"><h3>Leçons</h3>
-      ${statsTable(["Leçon", "Début", "Finies", "Quittées", "Sans faire", "Min."],
-        D.stats_lecons.filter(l => l.lecon && /^\d+$/.test(l.lecon) && LESSON_TITLE[l.lecon]).map(l => [lessonHtml(Number(l.lecon)), statsNb(l.commencees), statsNb(l.finies), statsNb(l.quittees), statsNb(l.validees_sans_les_faire), statsNb(l.minutes_mediane)]))}</section>
-    <section class="panel"><h3>Mots les moins réussis</h3>
-      ${statsTable(["Mot", "Exercice", "Rép.", "Réussite", "1er essai", "Sec."],
-        D.stats_questions.map(q => [statsMot(q.element), esc(STATS_EX[q.exercice] || q.exercice || ""), statsNb(q.reponses), statsNb(q.reussite_pct) + " %", statsNb(q.reussite_premier_essai_pct) + " %", statsNb(q.secondes_mediane)]))}</section>
-    <section class="panel"><h3>Confusions les plus fréquentes</h3>
-      ${statsTable(["Mot demandé", "Pris pour", "Fois"], D.stats_confusions.map(c => [statsMot(c.element), statsMot(c.pris_pour), statsNb(c.fois)]))}</section>
-    <section class="panel"><h3>Grammaire : questions les moins réussies</h3>
-      ${statsTable(["Question", "Type", "Rép.", "Réussite", "À une haraka près"],
-        D.stats_grammaire.map(q => [`<code>${esc(q.question)}</code>`, esc(q.type_question || ""), statsNb(q.reponses), statsNb(q.reussite_pct) + " %", statsNb(q.justes_a_une_haraka_pres)]))}</section>
-    <section class="panel"><h3>Écoutes</h3>
-      ${statsTable(["Élément", "Écoutes", "Partagée", "Sa voix", "Synthèse", "Rien"],
-        D.stats_audio.map(a => [statsMot(a.element), statsNb(a.ecoutes), statsNb(a.voix_partagee), statsNb(a.sa_voix), statsNb(a.synthese), statsNb(a.rien_a_entendre)]))}</section>
-    <section class="panel"><h3>Tableau d'écriture</h3>
-      ${statsTable(["Contexte", "Ouvertures", "Terminés", "Croix", "Rien écrit", "Doigt", "Souris", "Stylet"],
-        D.stats_tableau.map(t => [esc(t.contexte || ""), statsNb(t.ouvertures), statsNb(t.termines), statsNb(t.fermes_par_la_croix), statsNb(t.rien_ecrit), statsNb(t.au_doigt), statsNb(t.a_la_souris), statsNb(t.au_stylet)]))}</section>
-    <section class="panel"><h3>Appareils</h3>
-      ${statsTable(["Écran", "Installée", "Version", "Langue", "Appareils-jours"],
-        D.stats_appareils.map(a => [esc(a.ecran || "?"), a.installee ? "oui" : "non", esc(a.version || "?"), esc(a.langue || "?"), statsNb(a.appareils_jours)]))}</section>
-    <section class="panel"><h3>Erreurs techniques</h3>
-      ${statsTable(["Message", "Version", "Fois", "Dernière fois"], D.stats_erreurs.map(e => [esc(e.message || ""), esc(e.version || "?"), statsNb(e.fois), esc(String(e.derniere_fois || "").slice(0, 16).replace("T", " "))]))}</section>
+    ${partie("Visiteurs par jour", "stats_par_jour", l => statsBarres(l))}
+    ${partie("Leçons", "stats_lecons", l => statsTable(["Leçon", "Début", "Finies", "Quittées", "Sans faire", "Min."],
+        l.filter(x => x.lecon && /^\d+$/.test(x.lecon) && LESSON_TITLE[x.lecon]).map(x => [lessonHtml(Number(x.lecon)), statsNb(x.commencees), statsNb(x.finies), statsNb(x.quittees), statsNb(x.validees_sans_les_faire), statsNb(x.minutes_mediane)])))}
+    ${partie("Mots les moins réussis", "stats_questions", l => statsTable(["Mot", "Exercice", "Rép.", "Réussite", "1er essai", "Sec."],
+        l.map(q => [statsMot(q.element), esc(STATS_EX[q.exercice] || q.exercice || ""), statsNb(q.reponses), statsNb(q.reussite_pct) + " %", statsNb(q.reussite_premier_essai_pct) + " %", statsNb(q.secondes_mediane)])))}
+    ${partie("Confusions les plus fréquentes", "stats_confusions", l => statsTable(["Mot demandé", "Pris pour", "Fois"], l.map(c => [statsMot(c.element), statsMot(c.pris_pour), statsNb(c.fois)])))}
+    ${partie("Grammaire : questions les moins réussies", "stats_grammaire", l => statsTable(["Question", "Type", "Rép.", "Réussite", "À une haraka près"],
+        l.map(q => [`<code>${esc(q.question)}</code>`, esc(q.type_question || ""), statsNb(q.reponses), statsNb(q.reussite_pct) + " %", statsNb(q.justes_a_une_haraka_pres)])))}
+    ${partie("Écoutes", "stats_audio", l => statsTable(["Élément", "Écoutes", "Partagée", "Sa voix", "Synthèse", "Rien"],
+        l.map(a => [statsMot(a.element), statsNb(a.ecoutes), statsNb(a.voix_partagee), statsNb(a.sa_voix), statsNb(a.synthese), statsNb(a.rien_a_entendre)])))}
+    ${partie("Tableau d'écriture", "stats_tableau", l => statsTable(["Contexte", "Ouvertures", "Terminés", "Croix", "Rien écrit", "Doigt", "Souris", "Stylet"],
+        l.map(t => [esc(t.contexte || ""), statsNb(t.ouvertures), statsNb(t.termines), statsNb(t.fermes_par_la_croix), statsNb(t.rien_ecrit), statsNb(t.au_doigt), statsNb(t.a_la_souris), statsNb(t.au_stylet)])))}
+    ${partie("Appareils", "stats_appareils", l => statsTable(["Écran", "Installée", "Version", "Langue", "Appareils-jours"],
+        l.map(a => [esc(a.ecran || "?"), a.installee ? "oui" : "non", esc(a.version || "?"), esc(a.langue || "?"), statsNb(a.appareils_jours)])))}
+    ${partie("Erreurs techniques", "stats_erreurs", l => statsTable(["Message", "Version", "Fois", "Dernière fois"], l.map(e => [esc(e.message || ""), esc(e.version || "?"), statsNb(e.fois), esc(String(e.derniere_fois || "").slice(0, 16).replace("T", " "))])))}
     <section class="panel"><h3>Légende</h3>
       <p class="muted">Ce que veulent dire les abréviations des tableaux ci-dessus.</p>
       <dl class="st-legende">

@@ -2181,7 +2181,8 @@ document.addEventListener("click", e => {
     case "drill-hard": sheet = null; startDrill(hardItems(), "Éléments en difficulté"); location.hash = "#accueil"; return;
     // Séance
     case "speak": speak(el.dataset.id); return;
-    case "stats-reload": statsData = null; statsMsg = ""; statsCharger(); return;   // écran Statistiques (js/statistiques.js)
+    case "stats-plus": statsPlus(el.dataset.v); return;   // « Voir plus » d'une liste de l'écran Statistiques
+    case "stats-reload": if (!statsCharge) { statsData = null; statsMsg = ""; statsCharger(); } return;   // écran Statistiques (js/statistiques.js)
     case "quit": case "home":                                                 // les réponses déjà données sont conservées
       if (sess && !sess.over) noter("seance_quittee", sess.kind, { ...sessStats(), pos: sess.i, total: sess.tasks.length });
       sess = null; sessOpts = false; wantScroll = true; break;

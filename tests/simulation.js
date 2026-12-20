@@ -739,6 +739,28 @@ out.enLigne = async () => {
   ({ sb, enLigne } = sauf);
   return res;
 };
+// Statistiques progressives : chaque partie apparaît dès que sa vue est arrivée, et « Voir plus » relit une liste plus longue
+out.statsProgressif = async () => {
+  const sauf = { sb, me, myLevel };
+  me = { id: "adm" }; myLevel = "administrateur";
+  let pendant = "";
+  sb = { from: v => ({ select: () => ({ limit: n => {
+    if (v === "stats_confusions") { try { pendant = viewStats(); } catch (e) { console.log("ERR", e.message); } }
+    return Promise.resolve({ data: Array.from({ length: n }, () => ({ jour: today(), heure: 12, ouvertures: 1, element: "w01", pris_pour: "w02", fois: 1, message: "x", version: "1", derniere_fois: "" })), error: null });
+  } }) }) };
+  statsData = null; statsMsg = "";
+  await statsCharger();
+  const res = {
+    // à ce moment-là : « Visiteurs par jour » est déjà là, « Confusions » attend encore
+    progressif: (sec => sec("Visiteurs par jour") !== "" && !sec("Visiteurs par jour").includes("Chargement") && sec("Confusions").includes("Chargement"))(t => pendant.split("<section").find(x => x.includes("<h3>" + t)) || ""),
+    voirPlus: viewStats().includes('data-act="stats-plus" data-v="stats_erreurs"'),
+    sansPlus: !viewStats().includes('data-v="stats_lecons"')   // les vues de 200 lignes n'ont pas de bouton
+  };
+  await statsPlus("stats_erreurs");
+  res.triple = statsLimite.stats_erreurs === 30 && statsData.stats_erreurs.length === 30 && statsEtat.stats_erreurs === "ok";
+  ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
+  return res;
+};
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -920,4 +942,5 @@ r.statsLent().then(x => {
   assert.deepStrictEqual(x.partiel, { donnees: true, msg: true, page: true, legende: true }, "Statistiques : une vue trop lente n'empêche pas d'afficher les autres");
   assert.deepStrictEqual(x.total, { rien: true, msg: true }, "Statistiques : si toutes les vues échouent, message d'erreur");
 }).then(() => r.enLigne()).then(x => assert.deepStrictEqual(x, { trois: true, zero: true, inconnu: true, lu: true, absente: true, essai: true }, "Pastille « en ligne »"))
+  .then(() => r.statsProgressif()).then(x => assert.deepStrictEqual(x, { progressif: true, voirPlus: true, sansPlus: true, triple: true }, "Statistiques : affichage progressif et « Voir plus »"))
   .catch(e => { console.error(e); process.exit(1); });
