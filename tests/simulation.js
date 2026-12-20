@@ -437,6 +437,15 @@ location.hash = "";
   const melange = ids.slice().reverse().map(i => ({ name: i + ".wav" }));
   document.dispatchChange({ dataset: { bulk: "pl1" }, files: melange });
   out.importNom = ajouts.length === 84 && ajouts.every(([id, n]) => n === id + ".wav");
+  // Import partiel : quelques fichiers bien nommés passent ; un seul nom inconnu, et le lot incomplet est refusé
+  ajouts.length = 0;
+  document.dispatchChange({ dataset: { bulk: "pl1" }, files: ["sy-l7-u.wav", "sy-l7-a.wav", "sy-l25-i.mp3"].map(name => ({ name })) });
+  const partielOk = ajouts.length === 3 && ajouts.every(([id, n]) => n.startsWith(id + "."));
+  ajouts.length = 0;
+  document.dispatchChange({ dataset: { bulk: "pl1" }, files: ["sy-l7-a.wav", "bonjour.wav"].map(name => ({ name })) });
+  out.importPartiel = { partielOk, refuse: ajouts.length === 0 && uiMsg.includes("rien n'a été ajouté") };
+  // Ordre de chaque planche, comparé plus bas à celui que lit outils/decoupe_audio.py
+  out.ordresPlanches = Object.fromEntries(PLANCHES.map(x => [x.id, plSyllabes(x)]));
   addPending = gardeAdd; pending.push(...pendAvant);
   voiceLesson = leconAvant;
   // Planche 2 : les lettres avec un sukūn après une hamza vocalisée (أَبْ إِبْ أُبْ), de ب à ه, sans alif, wāw ni yāʾ
@@ -821,6 +830,19 @@ assert.deepStrictEqual(r.groupes, { ordreLivre: true, nbGroupes: 28, groupesJust
 assert.deepStrictEqual(r.quiz, { sansBouton: true, avecBouton: true, n: 5, ecrans: 5, lettresDistinctes: true, premiereFausse: true, score: 4, fini: true, synthese: true, retour: true },
   "Écouter et choisir : 5 questions sur des syllabes qui ont une voix, trois voyelles au choix, une seule réponse comptée par question, score à la fin");
 assert.strictEqual(r.importNom, true, "Import groupé : des fichiers nommés par identifiant vont chacun à leur syllabe, quel que soit l'ordre");
+assert.deepStrictEqual(r.importPartiel, { partielOk: true, refuse: true }, "Import groupé : un lot partiel passe s'il est entièrement nommé par identifiant");
+// Le script de découpage nomme les morceaux dans l'ordre de la planche : il doit lire le même ordre que l'application.
+// Il faut python3 ; sans lui, la vérification est sautée (et le dit).
+{
+  const { spawnSync } = require("child_process"), script = path.join(__dirname, "..", "outils", "decoupe_audio.py");
+  const essai = spawnSync("python3", ["--version"]);
+  if (essai.error || essai.status !== 0) console.log("python3 absent : ordre de outils/decoupe_audio.py non vérifié");
+  else Object.entries(r.ordresPlanches).forEach(([id, ordre]) => {
+    const res = spawnSync("python3", [script, "--liste-planche", "--planche", id], { encoding: "utf8" });
+    assert.strictEqual(res.status, 0, "decoupe_audio.py --liste-planche " + id + " : " + res.stderr);
+    assert.deepStrictEqual(res.stdout.trim().split(/\r?\n/), ordre, "decoupe_audio.py : ordre de la planche " + id + " différent de l'application");
+  });
+}
 assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouverte" }, "Planche : « Je m'exerce » prend l'ambiance des exercices, le tableau celle de la découverte");
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
