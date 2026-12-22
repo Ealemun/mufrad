@@ -91,7 +91,7 @@
 /* Leçon 2 (js/lecture/graphies.js) : une page du livre, six cases par ligne, fond clair et couleurs du livre même en thème sombre.
    La taille et la place de chaque mot se calculent d'après son encre (graphiesPlacer) : il est d'abord posé au milieu de la case. */
 .gr-page { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1.5px solid #333; border-right: 1.5px solid #333;
-  background: #fffdf8; margin: 12px 0 0; border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+  background: #fffdf8; margin: 12px 0 0; border-radius: 4px; overflow: hidden; flex-shrink: 0; width: 100%; box-sizing: border-box; }
 .gr-case { position: relative; overflow: hidden; height: 72px; padding: 0; border: 0; border-left: 1.5px solid #333; border-bottom: 1.5px solid #333;
   background: transparent; font-family: "Amiri Quran", "Amiri Texte", serif; cursor: pointer; }
 .gr-case.texte { font-family: "Amiri Texte", serif; }
