@@ -837,12 +837,20 @@ assert.deepStrictEqual(r.arc, { coran: true, ye: true, cls: true }, "écriture d
 // Polices de l'écriture du livre : servies avec l'application, gardées hors ligne, et leur licence à côté
 {
   const sw = lire("sw.js"), css = lire("css/lecture.css");
-  ["polices/amiri-quran.woff2", "polices/amiri.woff2"].forEach(f => {
+  ["css/polices/amiri-quran.woff2", "css/polices/amiri.woff2"].forEach(f => {
     assert.ok(fs.statSync(path.join(__dirname, "..", f)).size > 10000, f + " absente ou vide");
     assert.ok(sw.includes('"' + f + '"'), f + " n'est pas gardée hors ligne (sw.js)");
-    assert.ok(css.includes("url(../" + f + ")"), f + " n'est pas déclarée dans css/lecture.css");
+    assert.ok(css.includes("url(" + f.replace("css/", "") + ")"), f + " n'est pas déclarée dans css/lecture.css");
   });
-  assert.ok(lire("polices/OFL.txt").includes("SIL Open Font License"), "licence des polices absente");
+  assert.ok(lire("css/polices/OFL.txt").includes("SIL Open Font License"), "licence des polices absente");
+}
+// Tout fichier gardé hors ligne doit être mis en ligne : la mise en ligne (.github/workflows/site.yml) ne copie que certains
+// fichiers et dossiers, pour le site comme pour les versions d'essai. Un fichier ailleurs donnerait une erreur 404 en ligne.
+{
+  const copie = (lire(".github/workflows/site.yml").match(/cp -r ([^\n]*?) _site\//) || [])[1].split(/\s+/);
+  const BASEsw = JSON.parse(lire("sw.js").match(/const BASE = (\[[^\]]*\])/)[1]);
+  const absents = BASEsw.filter(f => f !== "./" && !copie.includes(f.split("/")[0]));
+  assert.deepStrictEqual(absents, [], "fichiers gardés hors ligne mais jamais mis en ligne (absents de la copie de site.yml)");
 }
 assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouverte" }, "Planche : « Je m'exerce » prend l'ambiance des exercices, le tableau celle de la découverte");
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");

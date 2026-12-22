@@ -1,11 +1,11 @@
 /* Planches de lecture (js/lecture.js) : un tableau de syllabes à toucher, à la manière d'al-Qāʿida an-Nūrāniyya.
    Couleurs par les variables de l'application ; chaque case fait au moins 44 px. */
-/* Écriture du livre (graphies des lettres, mots avec tous leurs signes) : Amiri Quran, servie avec l'application (polices/, licence OFL).
+/* Écriture du livre (graphies des lettres, mots avec tous leurs signes) : Amiri Quran, servie avec l'application (css/polices/, licence OFL).
    Amiri Quran n'a pas la lettre ے : un mot qui la contient s'écrit tout entier en Amiri, du même dessin, sinon ے viendrait d'une autre
    police et ne se lierait plus à la lettre d'avant. Le choix se fait dans ARC (js/lecture.js). Le fichier n'est chargé qu'à la première
    lettre écrite ainsi. */
-@font-face { font-family: "Amiri Quran"; src: url(../polices/amiri-quran.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Amiri Texte"; src: url(../polices/amiri.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Amiri Quran"; src: url(polices/amiri-quran.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Amiri Texte"; src: url(polices/amiri.woff2) format("woff2"); font-display: swap; }
 .ar.coran { font-family: "Amiri Quran", "Amiri Texte", serif; }
 .ar.coran.ye { font-family: "Amiri Texte", serif; }
 .pl-grille { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 14px; }
