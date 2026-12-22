@@ -87,3 +87,21 @@
 .pl-nav .pl-prec { flex: 0 0 64px; }
 .pl-revoir .ar { font-size: 26px; line-height: 1; }
 .lire-lecon .pill .ar { font-size: 18px; }
+
+/* Leçon 2 (js/lecture/graphies.js) : une page du livre, six cases par ligne, fond clair et couleurs du livre même en thème sombre.
+   La taille et la place de chaque mot se calculent d'après son encre (graphiesPlacer) : il est d'abord posé au milieu de la case. */
+.gr-page { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1.5px solid #333; border-right: 1.5px solid #333;
+  background: #fffdf8; margin: 12px 0 0; border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+.gr-case { position: relative; overflow: hidden; height: 72px; padding: 0; border: 0; border-left: 1.5px solid #333; border-bottom: 1.5px solid #333;
+  background: transparent; font-family: "Amiri Quran", "Amiri Texte", serif; cursor: pointer; }
+.gr-case.texte { font-family: "Amiri Texte", serif; }
+.gr-case.on { background: #fbeec8; box-shadow: inset 0 0 0 3px var(--gold); }
+.gr-mot { position: absolute; left: 50%; top: 50%; line-height: 0; white-space: nowrap; font-size: 30px; transform: translate(-50%, 0); }
+.gr-r { color: #e8412b } .gr-g { color: #3f9d3f } .gr-b { color: #2fa8dc } .gr-k { color: #231f20 }
+/* Numéro de la page du livre, sous le tableau, comme en bas de la page imprimée */
+.gr-num { text-align: center; margin: 4px 0 0; color: var(--muted); }
+.gr-num .ar { font-size: 20px; }
+/* La case touchée, en grand, collée en bas de l'écran */
+.gr-bas { display: flex; justify-content: center; }
+.gr-grand { width: 180px; height: 150px; border: 1.5px solid #333; border-radius: 8px; background: #fffdf8; cursor: default; }
+@media (min-width: 700px) { .gr-page { max-width: 640px; margin-inline: auto; } .gr-case { height: 100px; } }

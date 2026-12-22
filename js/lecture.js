@@ -24,6 +24,8 @@ function viewLire() {
       return `<button class="glesson lire-lecon ${v >= n ? "done" : ""}" data-act="g-pl-open" data-id="${p.id}">${num}${titre}<span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></button>`; }
     // La leçon 1 (les lettres seules) est déjà l'alphabet du parcours : elle ouvre le panneau des 28 lettres
     if (l.n === 1) return `<button class="glesson lire-lecon" data-act="g-pl-alpha">${num}${titre}<span class="pill known">Alphabet ›</span></button>`;
+    // La leçon 2 (les lettres attachées) se regarde : les deux pages du livre, écrites avec ses couleurs (js/lecture/graphies.js)
+    if (l.n === 2) return `<a class="glesson lire-lecon" href="#graphies">${num}${titre}<span class="pill known">${AR("لا")} ›</span></a>`;
     return `<div class="glesson lire-lecon a-venir" aria-disabled="true">${num}${titre}<span class="pill">à venir</span></div>`;
   }).join("");
   return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
@@ -234,6 +236,8 @@ function plClick(act, el) {
     // Écrans d'explication
     // Panneau des 28 lettres (js/app.js). Le changement d'adresse referme tout panneau : on l'ouvre donc juste après.
     case "g-pl-alpha": location.hash = "#accueil"; setTimeout(() => { sheet = "alphabet"; render(); }, 0); break;
+    // Leçon 2 : la case touchée se montre en grand en bas de l'écran ; la toucher de nouveau la referme
+    case "g-pl-gr": grChoisi = grChoisi === el.dataset.id ? null : el.dataset.id; break;
     case "g-pl-intro": pl.intro = 0; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;
     case "g-pl-i-son": if (AUDIO[el.dataset.id]) speak(el.dataset.id, "planche"); break;
     case "g-pl-i-suiv": pl.intro++; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;
