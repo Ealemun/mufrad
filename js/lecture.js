@@ -10,6 +10,8 @@ function lectureParcours() {
   return `<section class="panel lecture"><a class="glesson" href="#lire"><span><b>Lire l'arabe</b>${AR("القاعِدَةُ النّورانِيَّة")}</span>
     <span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></a></section>`;
 }
+// Arabe écrit comme dans le livre, en Amiri Quran ; un texte qui contient ے passe tout entier en Amiri, qui l'a (voir css/lecture.css)
+const ARC = (txt, cls) => AR(txt, "coran" + (txt.includes("\u06D2") ? " ye" : "") + (cls ? " " + cls : ""));
 // Chiffres arabes pour le numéro d'une leçon (١، ٢…)
 const chiffresAr = n => String(n).replace(/\d/g, c => "٠١٢٣٤٥٦٧٨٩"[c]);
 // Page « Lire l'arabe » : les leçons du livre dans l'ordre, titre arabe et sous-titre français. Une leçon avec planche s'ouvre ;

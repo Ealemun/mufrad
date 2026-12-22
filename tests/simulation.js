@@ -468,6 +468,8 @@ location.hash = "";
   out.phases = { phaseExo, phaseTableau }; plClick("g-pl-quiz", {}); pl.quiz.i = qz.cibles.length; pl.quiz.juste = qz.juste;
   out.quiz = { sansBouton, avecBouton, n: cibles.length, ecrans, lettresDistinctes, premiereFausse: bonnes === 0, score: qz.juste, fini, synthese: dit === 0 };
   plClick("g-pl-q-fin", {}); out.quiz.retour = pl.quiz === null && viewPlanche().includes('class="pl-grille');
+  // Écriture du livre : Amiri Quran, sauf un texte qui contient ے, écrit tout entier en Amiri (Amiri Quran n'a pas cette lettre)
+  out.arc = { coran: ARC("نَجْم").includes('class="ar coran"'), ye: ARC("بے").includes('class="ar coran ye"'), cls: ARC("لا", "x").includes('class="ar coran x"') };
   // Le bouton d'archive n'est offert qu'aux contributeurs
   CLIPS[ids[0]] = { cut: new Blob([]) }; const niveauAvant = myLevel;
   myLevel = "utilisateur"; const exportUtilisateur = viewPlanche().includes('data-act="g-pl-export"');
@@ -821,6 +823,17 @@ assert.deepStrictEqual(r.groupes, { ordreLivre: true, nbGroupes: 28, groupesJust
 assert.deepStrictEqual(r.quiz, { sansBouton: true, avecBouton: true, n: 5, ecrans: 5, lettresDistinctes: true, premiereFausse: true, score: 4, fini: true, synthese: true, retour: true },
   "Écouter et choisir : 5 questions sur des syllabes qui ont une voix, trois voyelles au choix, une seule réponse comptée par question, score à la fin");
 assert.strictEqual(r.importNom, true, "Import groupé : des fichiers nommés par identifiant vont chacun à leur syllabe, quel que soit l'ordre");
+assert.deepStrictEqual(r.arc, { coran: true, ye: true, cls: true }, "écriture du livre : police choisie selon la présence de ے");
+// Polices de l'écriture du livre : servies avec l'application, gardées hors ligne, et leur licence à côté
+{
+  const sw = lire("sw.js"), css = lire("css/lecture.css");
+  ["polices/amiri-quran.woff2", "polices/amiri.woff2"].forEach(f => {
+    assert.ok(fs.statSync(path.join(__dirname, "..", f)).size > 10000, f + " absente ou vide");
+    assert.ok(sw.includes('"' + f + '"'), f + " n'est pas gardée hors ligne (sw.js)");
+    assert.ok(css.includes("url(../" + f + ")"), f + " n'est pas déclarée dans css/lecture.css");
+  });
+  assert.ok(lire("polices/OFL.txt").includes("SIL Open Font License"), "licence des polices absente");
+}
 assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouverte" }, "Planche : « Je m'exerce » prend l'ambiance des exercices, le tableau celle de la découverte");
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
