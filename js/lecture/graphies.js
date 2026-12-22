@@ -68,11 +68,17 @@ function grPlacer(el) {
   mot.style.fontSize = taille + "px";
   mot.style.transform = `translate(calc(-50% + ${dx}px), ${dy}px)`;
 }
-// Appelé après chaque affichage de l'écran (js/app.js), une fois les deux polices chargées
+// Appelé après chaque affichage de l'écran (js/app.js), une fois les deux polices chargées.
+// À la première ouverture de l'appli sur cette page, la feuille de style n'est pas encore lue : les polices ne sont pas connues
+// et les cases n'ont pas leur taille. On recommence donc quand la page a fini de charger, et quand l'écran change de taille.
+let grEcoute = false;
 function graphiesPlacer() {
   if (typeof document === "undefined" || !document.fonts || !document.querySelectorAll) return;
   grCtx = grCtx || document.createElement("canvas").getContext("2d");
   if (!grCtx || !grCtx.measureText) return;
-  document.fonts.load('10px "Amiri Quran"').then(() => document.fonts.load('10px "Amiri Texte"'))
+  const placer = () => document.fonts.load('10px "Amiri Quran"').then(() => document.fonts.load('10px "Amiri Texte"'))
     .then(() => document.querySelectorAll(".gr-case").forEach(grPlacer));
+  placer();
+  if (document.readyState !== "complete") addEventListener("load", placer, { once: true });
+  if (!grEcoute) { grEcoute = true; addEventListener("resize", () => { if (document.querySelector(".gr-case")) graphiesPlacer(); }); }
 }
