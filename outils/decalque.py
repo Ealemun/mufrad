@@ -23,16 +23,21 @@ from fontTools.cu2qu import curve_to_quadratic
 
 racine = Path(__file__).resolve().parent.parent
 sortie = racine / "outils" / "decalques"
-DPI = 600
+DPI = 300          # la résolution du scan dans le PDF : au-delà, le livre n'a pas plus de détail
+GRILLE = 4         # le scan est agrandi quatre fois (en courbes) avant d'être suivi : les bords passent entre ses points
 TRAIT = 275        # épaisseur du trait de liaison dans la police
 MARGE = 40         # approche gauche du glyphe
-# Le scan a fait trembler les bords, que le dessin du livre a nets : on lisse sur LISSAGE pas du bord (un pas = un demi-point
-# à 600 ppp), et on ne garde que les points qui s'écartent de plus de ECART points du livre du bord lissé
-LISSAGE = 20
-ECART = 1.5
+# Le scan a fait trembler les bords, que le dessin du livre a nets : on lisse sur LISSAGE pas du bord (un pas = un quart de
+# point du scan), et on ne garde que les points qui s'écartent de plus de ECART pas du bord lissé
+LISSAGE = 10
+ECART = 0.5
 
 ALIF = 1418        # hauteur de l'alif seul (uni0627) dans la police
 BAS_ALIF = -8      # et son bas
+
+# Le tableau de la page 7, en points à 600 ppp : bords des colonnes (de gauche à droite) et des rangées
+COLS = [421, 1051, 1679, 2310, 2938, 3568, 4193]
+RANGS = [1064, 1610, 2156, 2699, 3244, 3788, 4333, 4874, 5413, 5952]
 
 
 def case(x0, y0, x1, y1):
@@ -40,38 +45,36 @@ def case(x0, y0, x1, y1):
     return (x0 + 15, y0 + 15, x1 - 15, y1 - 15)
 
 
-# Les lettres à décalquer : page du livre (= page du PDF), case (x0, y0, x1, y1 en points à 600 ppp) et couleur ; pour une
-# lettre seule, « alif » : la case de l'alif seul qui donne l'échelle et la ligne (sur la même rangée du tableau, ou une
-# rangée de même hauteur)
-LETTRES = {
-    # Mim de fin posé sur la ligne, à la longue queue en biais (يم, page 7)
-    "mim_ligne": {"page": 7, "case": (2340, 4350, 2940, 4860), "couleur": "rouge"},
-    # Les cinq لا de la page 7, lam rouge et alif noir, chacun de son dessin
-    "la_1": {"page": 7, "case": case(2938, 1064, 3568, 1610), "couleur": "rouge", "deux": "noir", "alif": case(3568, 1064, 4193, 1610)},
-    "la_2": {"page": 7, "case": case(2310, 1064, 2938, 1610), "couleur": "rouge", "deux": "noir", "alif": case(3568, 1064, 4193, 1610)},
-    "la_3": {"page": 7, "case": case(1051, 1064, 1679, 1610), "couleur": "rouge", "deux": "noir", "alif": case(3568, 1064, 4193, 1610)},
-    "la_4": {"page": 7, "case": case(3568, 1610, 4193, 2156), "couleur": "rouge", "deux": "noir", "alif": case(3568, 1064, 4193, 1610)},
-    "la_5": {"page": 7, "case": case(2310, 1610, 2938, 2156), "couleur": "rouge", "deux": "noir", "alif": case(3568, 1064, 4193, 1610)},
-}
+def case_p7(i):
+    # La case i de la page 7, comptée de droite à gauche puis de haut en bas
+    r, c = divmod(i, 6)
+    return case(COLS[5 - c], RANGS[r], COLS[6 - c], RANGS[r + 1])
 
-# Les suites dont le livre dessine les lettres autrement que la police : chaque lettre est décalquée à part et coupée là où
-# elle touche la suivante. « lettres » : nom et couleur de chaque lettre, de droite à gauche ; une lettre sans nom n'est pas
-# décalquée (la police garde la sienne) et sert seulement à trouver le raccord. « ligne » : « trait » quand le bas du trait de
-# liaison donne la ligne, sinon la ligne vient de l'alif seul, comme pour لا.
+
+# Les cinq لا de la page 7, lam rouge et alif noir, chacun de son dessin (cases 1, 2, 4, 8, 6)
+LA = {1: 1, 2: 2, 3: 4, 4: 6, 5: 8}
+ALIF_P7 = case_p7(0)
+
+# Les cases dont le livre dessine les lettres autrement que la police. Toutes les lettres d'une case sont décalquées
+# ensemble et coupées là où leur couleur change : posées côte à côte, elles redonnent la case du livre.
+# « lettres », de droite à gauche : (couleur, lettre, forme, n), le dessin n de la lettre, choisi par le sélecteur U+FE00 + n. Le sélecteur ne voit que la lettre, pas sa forme : deux formes d'une même lettre prennent des n différents.
+# « ligne » : « trait » quand le bas du trait au raccord donne la ligne, sinon celle de l'alif seul, comme pour لا.
 SUITES = {
-    # كا : le kaf long et plat (case 14) et le kaf court et penché (case 15)
-    "ka_1": {"page": 7, "case": case(2310, 2156, 2938, 2699), "lettres": [("kaf_1", "rouge"), (None, "noir")], "ligne": "trait"},
-    "ka_2": {"page": 7, "case": case(1679, 2156, 2310, 2699), "lettres": [("kaf_2", "rouge"), (None, "noir")], "ligne": "trait"},
-    # لح empilé (case 7) : le lam n'est qu'un trait qui entre dans la tête du ح
-    "lh_1": {"page": 7, "case": case(2938, 1610, 3568, 2156), "lettres": [("lam_lh", "rouge"), ("ha_lh", "vert")], "ligne": "alif"},
-    # le sin final des cases 28 à 32 est une seule courbe, sans dents : décalqué dans بس (case 28)
-    "bs_1": {"page": 7, "case": case(1051, 3244, 1679, 3788), "lettres": [(None, "bleu"), ("sin_1", "vert")], "ligne": "trait"},
+    7: {"lettres": [("rouge", 0x0644, "init", 1), ("vert", 0x062D, "fina", 1)], "ligne": "alif"},     # لح empilé
+    12: {"lettres": [("rouge", 0x0643, "init", 1), ("vert", 0x0628, "fina", 1)], "ligne": "trait"},   # كب
+    13: {"lettres": [("rouge", 0x0643, "init", 2), ("vert", 0x0628, "fina", 2)], "ligne": "trait"},
+    14: {"lettres": [("rouge", 0x0643, "init", 3), ("noir", 0x0627, "fina", 6)], "ligne": "trait"},   # كا (1 à 5 : لا)
+    15: {"lettres": [("rouge", 0x0643, "init", 4), ("noir", 0x0627, "fina", 7)], "ligne": "trait"},
+    28: {"lettres": [("bleu", 0x0628, "init", 3), ("vert", 0x0633, "fina", 1)], "ligne": "trait"},    # بس : sin sans dents (ب 1 et 2 : finales de كب)
+    29: {"lettres": [("bleu", 0x064A, "init", 1), ("vert", 0x0633, "fina", 2)], "ligne": "trait"},
+    30: {"lettres": [("rouge", 0x0646, "init", 1), ("vert", 0x0633, "fina", 3)], "ligne": "trait"},
+    31: {"lettres": [("bleu", 0x062A, "init", 1), ("vert", 0x0633, "fina", 4)], "ligne": "trait"},
+    32: {"lettres": [("bleu", 0x062B, "init", 1), ("vert", 0x0633, "fina", 5)], "ligne": "trait"},
 }
-ALIF_P7 = case(3568, 1064, 4193, 1610)
 
 
 def teinte(img, couleur):
-    # Part de la couleur de la lettre dans chaque point, de 0 à 1 : les bords adoucis du livre donnent des valeurs entre deux
+    # Part de la couleur de la lettre dans chaque point, de 0 à 1 (sert à trouver la couleur pure de chaque lettre)
     r, g, b = (img[..., i].astype(float) for i in range(3))
     if couleur == "rouge":
         s = r - (g + b) / 2
@@ -84,20 +87,59 @@ def teinte(img, couleur):
     return np.clip((s - 50) / 80, 0, 1)
 
 
-def liaison(masque, encre):
-    # Raccord avec la lettre d'avant, à droite : l'encre d'une autre couleur qui touche la lettre. Renvoie la colonne où
-    # elles se touchent, le haut et le bas du trait de liaison de la lettre d'avant, mesurés un peu plus à droite
-    contact = encre & ndimage.binary_dilation(masque, iterations=3)
-    ys, xs = np.nonzero(contact)
-    x = int(np.median(xs))
-    col = encre[:, x + 12]
-    y0 = int(np.median(ys))
-    haut = bas = y0
-    while col[haut - 1]:
-        haut -= 1
-    while col[bas + 1]:
-        bas += 1
-    return x, haut, bas
+def rendre(pdf, page, case):
+    # La case à la résolution du scan, agrandie GRILLE fois en courbes (les bords adoucis du scan restent adoucis)
+    doc = fitz.open(pdf)
+    pix = doc[page].get_pixmap(dpi=DPI, clip=fitz.Rect(*case) * (72 / 600))
+    img = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[..., :3].astype(float)
+    return np.clip(ndimage.zoom(img, (GRILLE, GRILLE, 1), order=3), 0, 255)
+
+
+def lettres(img, couleurs):
+    # Chaque point est un mélange du papier et de la couleur d'une lettre (ou de deux, à leur frontière). Pour chaque couleur :
+    # sa part dans le point (0 sur le papier, 1 dans la lettre) et l'écart du point à ce mélange. Le point va à la lettre dont
+    # le mélange l'explique le mieux, et il est encré quand sa part passe la moitié : le bord tombe au milieu du dégradé du
+    # livre, et la coupe entre deux lettres là où leur couleur change.
+    clair = (img.min(2) > 200) & (np.ptp(img, axis=2) < 40)
+    papier = np.median(img[clair], axis=0)
+    parts, ecarts = [], []
+    for c in couleurs:
+        t = teinte(img, c)
+        pur = np.median(img[t >= (0.95 if (t >= 0.95).sum() > 50 else 0.8)], axis=0) - papier
+        d = img - papier
+        a = np.clip((d @ pur) / (pur @ pur), 0, 2)
+        parts.append(a)
+        ecarts.append(np.linalg.norm(d - a[..., None] * pur, axis=2))
+    lab = np.argmin(ecarts, axis=0)
+    encre = np.take_along_axis(np.stack(parts), lab[None], 0)[0] > 0.5
+    if len(couleurs) > 1:   # quelques points isolés d'une autre couleur dans une lettre : rendus à leur voisinage
+        lab = ndimage.median_filter(lab, size=9)
+    masques = [encre & (lab == i) for i in range(len(couleurs))]
+    # sans les poussières : les taches de moins d'un centième de la plus grande (les points des lettres restent)
+    etiquettes = [ndimage.label(m) for m in masques]
+    plus = max(np.bincount(l.ravel())[1:].max() for l, n in etiquettes if n)
+    masques = [np.isin(l, np.nonzero(np.bincount(l.ravel())[1:] >= plus / 100)[0] + 1) for l, n in etiquettes]
+    if len(masques) > 1:
+        # Le livre laisse un mince filet blanc entre deux couleurs : il est rendu aux deux lettres, chacune jusqu'à son milieu
+        R = 6 * GRILLE
+        loin = np.stack([ndimage.distance_transform_edt(~m) for m in masques])
+        tout = np.logical_or.reduce(masques)
+        ferme = ndimage.distance_transform_edt(ndimage.distance_transform_edt(~tout) <= R) > R
+        proche = np.argmin(loin, axis=0)
+        deux = np.sort(loin, axis=0)[1] <= R   # près d'au moins deux lettres
+        filet = ferme & ~tout & deux
+        masques = [m | (filet & (proche == i)) for i, m in enumerate(masques)]
+    return masques
+
+
+def echelle(pdf, page, alif):
+    # L'alif seul prend la hauteur de celui de la police : unités de police par pas de la grille, et la ligne (son bas)
+    a = lettres(rendre(pdf, page, alif), ["noir"])[0]
+    lab, _ = ndimage.label(a)
+    a = lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1
+    ys = np.nonzero(a.any(1))[0]
+    k = ALIF / (ys[-1] - ys[0] + 1)
+    return k, ys[-1] + 1 + BAS_ALIF / k
 
 
 def bords(m):
@@ -129,7 +171,7 @@ def bords(m):
     return contours
 
 
-def pointes(c, w=8, seuil=75):
+def pointes(c, w=12, seuil=70):
     # Points où le bord tourne d'un coup (plus de « seuil » degrés sur w pas de chaque côté) : on ne les arrondit pas
     av, ap = c - np.roll(c, w, 0), np.roll(c, -w, 0) - c
     a = np.degrees(np.abs(np.arctan2(av[:, 0] * ap[:, 1] - av[:, 1] * ap[:, 0], (av * ap).sum(1))))
@@ -185,30 +227,13 @@ def courbes(pts, ferme):
     return res
 
 
-def rendre(pdf, page, case):
-    doc = fitz.open(pdf)
-    pix = doc[page].get_pixmap(dpi=DPI, clip=fitz.Rect(*case) * (72 / DPI))
-    return np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[..., :3]
-
-
-def tache(t, part=0.02):
-    # Les points de la couleur, sans les poussières : les taches d'au moins « part » de la plus grande
-    m = ndimage.binary_opening(t > 0.5, iterations=1)
-    lab, n = ndimage.label(m)
-    tailles = np.bincount(lab.ravel())[1:]
-    return np.isin(lab, np.nonzero(tailles >= part * tailles.max())[0] + 1)
-
-
 def tracer(m, vers_police):
     # Les bords de la tache, lissés et simplifiés, en unités de police
-    f = ndimage.gaussian_filter(m.astype(float), 1.0)   # bords plus fins : la teinte lissée, agrandie deux fois,
-    f = ndimage.zoom(f, 2, order=1) > 0.5               # puis coupée à mi-hauteur
     res = []
-    for c in bords(f):
-        c = c / 2
+    for c in bords(m):
         if len(c) < 40:
             continue
-        coins = pointes(c * 2)
+        coins = pointes(c)
         morceaux, ouvert = lisser(c, coins, LISSAGE)
         if not ouvert:   # un bord sans pointe : fermé sur son premier point
             morceaux = [np.concatenate([morceaux[0], morceaux[0][:1]])]
@@ -236,94 +261,89 @@ def ecrire(contours):
     return res
 
 
-def decalquer(pdf, nom, page, case, couleur, deux=None, alif=None):
-    img = rendre(pdf, page, case)
-    t = teinte(img, couleur)
-    if deux:
-        t = np.maximum(t, teinte(img, deux))
-    m = tache(t, 0.02 if deux else 1)   # une lettre seule d'une couleur : sa plus grande tache
-    if alif:
-        a = tache(teinte(rendre(pdf, page, alif), "noir"), 1)
-        ys = np.nonzero(a.any(1))[0]
-        k = ALIF / (ys[-1] - ys[0] + 1)          # unités de police par point du livre
-        bas = ys[-1] + 1 + BAS_ALIF / k          # la ligne, à la même hauteur de case
-        x = np.nonzero(m.any(0))[0][-1] + 1      # le bord droit de la lettre
-    else:
-        autre = (np.max(img, axis=2) < 150) | (np.ptp(img.astype(int), axis=2) > 80)   # encre d'une autre couleur
-        autre &= t < 0.2
-        x, haut, bas = liaison(m, autre)
-        k = TRAIT / (bas - haut + 1)
-        bas += 1
-    # En unités de police : y vers le haut, la ligne à y = 0, le bord droit (ou le raccord) à x = 0
-    vers = lambda pts: np.column_stack([(pts[:, 0] - x) * k, (bas - pts[:, 1]) * k])
-    glyphe = tracer(m, vers)
-    xmin = min(u[:, 0].min() for u in glyphe)
-    decale = lambda us: [u + [MARGE - xmin, 0] for u in us]
-    glyphe = decale(glyphe)
-    sens = aire(max(glyphe, key=lambda u: abs(aire(u)))) > 0
-    trous = [u for u in glyphe if (aire(u) > 0) != sens]
+def glyphe_json(contours, k, chasse, source, **plus):
+    sens = aire(max(contours, key=lambda u: abs(aire(u)))) > 0
+    trous = [u for u in contours if (aire(u) > 0) != sens]
     centre = (np.mean([u[:, 0].mean() for u in trous]), np.mean([u[:, 1].mean() for u in trous])) if trous else None
-    res = {
-        "source": f"al-Qāʿida an-Nūrāniyya, page {page}, case {list(case)} à {DPI} ppp, couleur {couleur}" + (f" et {deux}" if deux else ""),
-        "echelle": round(k, 3),
-        # la chasse s'arrête où la lettre touche celle d'avant ; une lettre seule garde la même approche des deux côtés
-        "chasse": round(MARGE - xmin + (MARGE if alif else 0)),
-        "contours": ecrire(glyphe),
-        "trou": [round(centre[0]), round(centre[1])] if centre else None,
-    }
-    if deux:
-        # L'alif seul, posé par-dessus dans sa couleur : grossi d'un point du livre pour couvrir le bord du dessin entier
-        a = ndimage.binary_dilation(tache(teinte(img, deux)), iterations=1)
-        res["alif"] = ecrire(decale(tracer(a, vers)))
+    return {"source": source, "echelle": round(k, 3), "chasse": round(chasse), "contours": ecrire(contours),
+            "trou": [round(centre[0]), round(centre[1])] if centre else None, **plus}
+
+
+def ecrire_json(nom, res):
     sortie.mkdir(exist_ok=True)
     (sortie / f"{nom}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
     print(nom, "échelle", res["echelle"], "chasse", res["chasse"], "contours", [len(c) for c in res["contours"]],
           "alif", [len(c) for c in res.get("alif", [])])
 
 
-def decalquer_suite(pdf, page, case, lettres, ligne, alif=ALIF_P7):
-    # Chaque lettre de la suite, à l'échelle de l'alif seul. Le raccord entre la première lettre et la deuxième donne x = 0 :
-    # la première (à droite) part de là vers la droite, la deuxième finit là, au bout de sa chasse, où la police pose la
-    # lettre d'avant. La ligne : le bas du trait de la première lettre au raccord, ou celle de l'alif seul.
-    img = rendre(pdf, page, case)
-    masques = [tache(teinte(img, c), 0.02) for _, c in lettres]
-    a = tache(teinte(rendre(pdf, page, alif), "noir"), 1)
-    ys = np.nonzero(a.any(1))[0]
-    k = ALIF / (ys[-1] - ys[0] + 1)
-    # entre deux couleurs, le bord adouci du livre laisse quelques points à aucune des deux : on grossit les deux taches
-    contact = ndimage.binary_dilation(masques[1], iterations=10) & ndimage.binary_dilation(masques[0], iterations=10)
-    cy, cx = np.nonzero(contact)
-    x = float(np.median(cx))
-    if ligne == "trait":
-        bande = masques[0][:, int(x):int(x) + 25]
-        bas = np.nonzero(bande.any(1))[0][-1] + 1
-    else:
-        bas = ys[-1] + 1 + BAS_ALIF / k
+def coupe(gauche, droite):
+    # La colonne de la frontière entre deux lettres voisines : le milieu des points de l'une qui touchent l'autre
+    return float(np.median(np.nonzero(droite & ndimage.binary_dilation(gauche))[1]))
+
+
+def decalquer_la(pdf, n, numero, page=7):
+    # Un لا : le lam et l'alif ne font qu'un glyphe ; « alif » garde l'alif seul, que les pages posent par-dessus dans sa
+    # couleur (grossi d'un demi-point du scan pour couvrir le bord du dessin entier)
+    k, bas = echelle(pdf, page, ALIF_P7)
+    lam, alif = lettres(rendre(pdf, page, case_p7(numero)), ["rouge", "noir"])
+    tout = lam | alif
+    x = np.nonzero(tout.any(0))[0][-1] + 1
     vers = lambda pts: np.column_stack([(pts[:, 0] - x) * k, (bas - pts[:, 1]) * k])
-    for i, ((nom, couleur), m) in enumerate(zip(lettres, masques)):
+    g = tracer(tout, vers)
+    xmin = min(u[:, 0].min() for u in g)
+    decale = lambda us: [u + [MARGE - xmin, 0] for u in us]
+    res = glyphe_json(decale(g), k, MARGE - xmin + MARGE,
+                      f"al-Qāʿida an-Nūrāniyya, page {page}, case {numero}, rouge et noir")
+    res["alif"] = ecrire(decale(tracer(ndimage.binary_dilation(alif, iterations=2), vers)))
+    ecrire_json(f"la_{n}", res)
+
+
+def decalquer_suite(pdf, numero, lettres_case, ligne, page=7, noms=None, trait=False):
+    # Toutes les lettres d'une case, coupées à leur changement de couleur. Chaque lettre a son origine à sa frontière gauche
+    # (la dernière, à MARGE de son bord) et sa chasse va jusqu'à sa frontière droite (la première, à MARGE de son bord) :
+    # posées côte à côte par la police, elles se touchent exactement là où le livre change de couleur.
+    # « trait » : l'échelle vient de l'épaisseur du trait de liaison de la première lettre (celle qui reste de la police)
+    masques = lettres(rendre(pdf, page, case_p7(numero)), [c for c, *_ in lettres_case])
+    coupes = [coupe(masques[i], masques[i + 1]) for i in range(len(masques) - 1)]
+    k, bas = echelle(pdf, page, ALIF_P7)
+    tout = np.logical_or.reduce(masques)
+    if trait:
+        col = masques[0][:, int(coupes[0]) + 6 * GRILLE]   # un peu à droite du raccord, sans les points de la lettre
+        y = int(np.median(np.nonzero(masques[0] & ndimage.binary_dilation(masques[1]))[0]))
+        haut = bas = y
+        while col[haut - 1]:
+            haut -= 1
+        while col[bas + 1]:
+            bas += 1
+        k, bas = TRAIT / (bas - haut + 1), bas + 1
+    elif ligne == "trait":
+        x = int(coupes[0])
+        bas = np.nonzero(tout[:, x - 6:x + 7].any(1))[0][-1] + 1
+    # la lettre de droite passe un peu sous celle de gauche, posée après elle : pas de fente entre les deux couleurs
+    for i in range(len(masques) - 1):
+        masques[i] = masques[i] | (ndimage.binary_dilation(masques[i], iterations=8) & masques[i + 1])
+    for i, ((couleur, *quoi), m) in enumerate(zip(lettres_case, masques)):
+        nom = noms[i] if noms else f"p{page}c{numero}_{i + 1}"
         if not nom:
             continue
-        glyphe = tracer(m, vers)
-        if i == 0:   # à droite du raccord : la chasse va jusqu'au bout droit de la lettre
-            chasse = max(u[:, 0].max() for u in glyphe) + MARGE
-        else:        # à gauche : la lettre est décalée pour commencer à MARGE, le raccord tombe au bout de la chasse
-            d = MARGE - min(u[:, 0].min() for u in glyphe)
-            glyphe = [u + [d, 0] for u in glyphe]
-            chasse = d
-        res = {
-            "source": f"al-Qāʿida an-Nūrāniyya, page {page}, case {list(case)} à {DPI} ppp, couleur {couleur}",
-            "echelle": round(k, 3),
-            "chasse": round(chasse),
-            "contours": ecrire(glyphe),
-            "trou": None,
-        }
-        sortie.mkdir(exist_ok=True)
-        (sortie / f"{nom}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-        print(nom, "échelle", res["echelle"], "chasse", res["chasse"], "contours", [len(c) for c in res["contours"]])
+        xs = np.nonzero(m.any(0))[0]
+        origine = coupes[i] if i < len(coupes) else xs[0] - MARGE / k
+        fin = coupes[i - 1] if i > 0 else None
+        vers = lambda pts: np.column_stack([(pts[:, 0] - origine) * k, (bas - pts[:, 1]) * k])
+        g = tracer(m, vers)
+        chasse = (fin - origine) * k if fin is not None else max(u[:, 0].max() for u in g) + MARGE
+        plus = dict(zip(("unicode", "forme", "n"), quoi)) if quoi and quoi[0] else {}
+        res = glyphe_json(g, k, chasse, f"al-Qāʿida an-Nūrāniyya, page {page}, case {numero}, {couleur}", **plus)
+        if not trait:   # seul le mim garde sa boucle, où s'accrochent les voyelles
+            res["trou"] = None
+        ecrire_json(nom, res)
 
 
 if __name__ == "__main__":
-    for nom, l in LETTRES.items():
-        decalquer(sys.argv[1], nom, **l)
-    for l in SUITES.values():
-        decalquer_suite(sys.argv[1], **l)
+    pdf = sys.argv[1]
+    for n, numero in LA.items():
+        decalquer_la(pdf, n, numero)
+    # Mim de fin posé sur la ligne, à la longue queue en biais (يم, case 38) : il s'accroche au ي de la police
+    decalquer_suite(pdf, 38, [("noir",), ("rouge",)], "trait", noms=[None, "mim_ligne"], trait=True)
+    for numero, l in SUITES.items():
+        decalquer_suite(pdf, numero, l["lettres"], l["ligne"])

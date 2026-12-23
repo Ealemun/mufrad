@@ -264,11 +264,15 @@ for n, (lam, nom) in LA.items():
     decalque(f, nom, f"la_{n}.json", modele)
 # Les lettres que le livre dessine autrement dans une suite (outils/decalque.py, SUITES), choisies par le sélecteur n après
 # la lettre : le kaf long et plat de كا et كب (1) et le kaf court et penché (2), le lam réduit à un trait et le ح de لح empilé
-AUTRES = [(0x0643, 1, "uni0643.init.v1", "uni0643.init", "kaf_1.json"),
-          (0x0643, 2, "uni0643.init.v2", "uni0643.init", "kaf_2.json"),
-          (0x0644, 1, "uni0644.init.v1", "uni0644.init", "lam_lh.json"),
-          (0x062D, 1, "uni062D.fina.v1", "uni062D.fina", "ha_lh.json"),
-          (0x0633, 1, "uni0633.fina.v1", "uni0633.fina", "sin_1.json")]
+# Les autres cases décalquées lettre par lettre (outils/decalque.py, SUITES) : chaque lettre devient la forme n de sa lettre,
+# que le sélecteur de variante n choisit dans les pages
+import json
+AUTRES = []
+for chemin in sorted((racine / "outils" / "decalques").glob("p*c*_*.json")):
+    d = json.loads(chemin.read_text(encoding="utf-8"))
+    if d.get("unicode"):
+        modele = f"uni{d['unicode']:04X}.{d['forme']}"
+        AUTRES.append((d["unicode"], d["n"], f"{modele}.v{d['n']}", modele, chemin.name))
 for lettre, n, nom, modele, fichier in AUTRES:
     ajouter_forme(f, nom, modele)
     decalque(f, nom, fichier, modele)
