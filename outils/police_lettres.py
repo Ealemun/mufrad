@@ -148,6 +148,132 @@ def ajouter_forme(f, nom, modele, remplace=None, reglage=None):
                 ls.ReqFeatureIndex = place[ls.ReqFeatureIndex]
 
 
+def shadda_sur_madd(f, marge=60):
+    # Une lettre étroite suivie de آ (إِنَّآ, ٱلطَّآمَّةُ) : sa shadda, plus large qu'elle, déborde sur le madd de l'alif. Le livre
+    # la monte au-dessus du madd. Pour chaque lettre où ça touche, une copie de la shadda (seule ou avec sa voyelle), accrochée
+    # plus haut, la remplace quand l'alif à madd suit. La hauteur est celle qui laisse « marge » entre les deux.
+    from copy import deepcopy
+    from fontTools.ttLib.tables import otTables
+    from fontTools.otlLib.builder import buildSingleSubstSubtable, buildLookup
+    glyf, hmtx = f["glyf"], f["hmtx"]
+    classes = f["GDEF"].table.GlyphClassDef.classDefs
+    attaches = []   # (sous-table MarkBasePos, …) : pour trouver où une voyelle s'accroche sur une lettre
+    marques = []    # toutes les sous-tables où une voyelle est rangée
+    for L in f["GPOS"].table.LookupList.Lookup:
+        for st in L.SubTable:
+            st = st.ExtSubTable if L.LookupType == 9 else st
+            nom = type(st).__name__
+            if nom == "MarkBasePos":
+                attaches.append(st)
+            if nom in ("MarkBasePos", "MarkMarkPos", "MarkLigPos"):
+                marques.append(st)
+
+    def accroche(base, marque):
+        # Où tombe l'origine de « marque » posée sur « base » (depuis l'origine de la base)
+        for st in attaches:
+            if base in st.BaseCoverage.glyphs and marque in st.MarkCoverage.glyphs:
+                r = st.MarkArray.MarkRecord[st.MarkCoverage.glyphs.index(marque)]
+                a = st.BaseArray.BaseRecord[st.BaseCoverage.glyphs.index(base)].BaseAnchor[r.Class]
+                if a is not None:
+                    return a.XCoordinate - r.MarkAnchor.XCoordinate, a.YCoordinate - r.MarkAnchor.YCoordinate
+        return None
+
+    def boite(n):
+        g = glyf[n]
+        g.recalcBounds(glyf)
+        return (g.xMin, g.yMin, g.xMax, g.yMax) if hasattr(g, "xMin") else None
+
+    # Le madd sur l'alif de fin, et آ de fin dessiné d'un bloc : jusqu'où il va à droite, et en haut
+    alif = "uni0627.fina"
+    madds = []
+    for m in ("uni0653", "uni0653.small"):
+        o, b = accroche(alif, m), boite(m)
+        if o and b:
+            madds.append((o[0] + b[2], o[1] + b[1], o[1] + b[3]))
+    droite = max([x for x, _, _ in madds] + [boite("uni0622.fina")[2]])   # آ d'un bloc : son madd, même hauteur
+    dessous, haut = min(y for _, y, _ in madds), max(y for _, _, y in madds)
+    shaddas = [n for n in f.getGlyphOrder() if n.startswith("uni0651") and classes.get(n) == 3 and boite(n)]
+    bases = [n for n in f.getGlyphOrder() if n.endswith((".init", ".medi")) and classes.get(n) == 1]
+    chasse = hmtx[alif][0]
+    montees = {}   # (shadda, montée arrondie) -> lettres
+    for s in shaddas:
+        xm, ym, _, yM = boite(s)
+        for b in bases:
+            o = accroche(b, s)
+            if not o:
+                continue
+            gauche, bas = chasse + o[0] + xm, o[1] + ym   # la lettre est à droite de l'alif, à « chasse » de son origine
+            if gauche < droite + marge and bas < haut + marge and o[1] + yM > dessous - marge:
+                monte = -(-(haut + marge - bas) // 20) * 20
+                montees.setdefault((s, monte), []).append(b)
+    if not montees:
+        return 0
+    # Les copies montées : même dessin, accroche plus basse sur la voyelle, donc le dessin plus haut
+    copies = {}
+    for (s, monte) in sorted(montees):
+        nom = f"{s}.haut{monte}"
+        if nom in copies.values():
+            continue
+        f.setGlyphOrder(f.getGlyphOrder() + [nom])   # en dernier : les listes triées par numéro de glyphe restent triées
+        glyf.glyphs[nom] = deepcopy(glyf[s])
+        glyf.glyphOrder = f.getGlyphOrder()
+        hmtx[nom] = hmtx[s]
+        classes[nom] = 3
+        for st in marques:
+            nom_st = type(st).__name__
+            listes = [("MarkCoverage", "MarkArray", "MarkRecord", "MarkAnchor")] if nom_st != "MarkMarkPos" else \
+                [("Mark1Coverage", "Mark1Array", "MarkRecord", "MarkAnchor")]
+            for cov, arr, rec, anc in listes:
+                c = getattr(st, cov)
+                if s in c.glyphs:
+                    r = deepcopy(getattr(getattr(st, arr), rec)[c.glyphs.index(s)])
+                    getattr(r, anc).YCoordinate -= monte
+                    c.glyphs.append(nom)
+                    getattr(getattr(st, arr), rec).append(r)
+                    setattr(getattr(st, arr), "MarkCount", len(getattr(getattr(st, arr), rec)))
+            if nom_st == "MarkMarkPos" and s in st.Mark2Coverage.glyphs:   # une voyelle posée sur la shadda la suit
+                st.Mark2Coverage.glyphs.append(nom)
+                r = deepcopy(st.Mark2Array.Mark2Record[st.Mark2Coverage.glyphs.index(s)])
+                st.Mark2Array.Mark2Record.append(r)
+                st.Mark2Array.Mark2Count = len(st.Mark2Array.Mark2Record)
+        copies[(s, monte)] = nom
+    # La règle : lettre + shadda, puis l'alif et son madd (ou آ d'un bloc) ; la shadda prend sa copie montée
+    gsub = f["GSUB"].table
+    remplacer = {}
+    for (s, monte), nom in copies.items():
+        gsub.LookupList.Lookup.append(buildLookup([buildSingleSubstSubtable({s: nom})]))
+        remplacer[(s, monte)] = len(gsub.LookupList.Lookup) - 1
+
+    def couverture(glyphes):
+        c = otTables.Coverage()
+        ordre = f.getGlyphOrder()
+        c.glyphs = sorted(set(glyphes), key=ordre.index)
+        return c
+
+    sous_tables = []
+    for (s, monte), lettres in montees.items():
+        for suite in ([[alif], ["uni0653", "uni0653.small"]], [["uni0622.fina"]]):
+            st = otTables.ChainContextSubst()
+            st.Format = 3
+            st.BacktrackCoverage = [couverture(lettres)]
+            st.InputCoverage = [couverture([s])]
+            st.LookAheadCoverage = [couverture(g) for g in suite]
+            st.BacktrackGlyphCount, st.InputGlyphCount, st.LookAheadGlyphCount = 1, 1, len(suite)
+            rec = otTables.SubstLookupRecord()
+            rec.SequenceIndex, rec.LookupListIndex = 0, remplacer[(s, monte)]
+            st.SubstLookupRecord, st.SubstCount = [rec], 1
+            sous_tables.append(st)
+    regle = otTables.Lookup()
+    regle.LookupType, regle.LookupFlag, regle.SubTable, regle.SubTableCount = 6, 0, sous_tables, len(sous_tables)
+    gsub.LookupList.Lookup.append(regle)
+    gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
+    for r in gsub.FeatureList.FeatureRecord:
+        if r.FeatureTag == "liga":
+            r.Feature.LookupListIndex.append(gsub.LookupList.LookupCount - 1)
+            r.Feature.LookupCount = len(r.Feature.LookupListIndex)
+    return {k: len(v) for k, v in montees.items()}
+
+
 def dessin(contours):
     # Un glyphe fait des contours d'un décalque : points [x, y, sur la courbe], courbes du second degré
     stylo = TTGlyphPen(None)
@@ -319,6 +445,7 @@ for lettre, n, nom, modele, fichier in AUTRES:
     ajouter_forme(f, nom, modele)
     decalque(f, nom, fichier, modele)
 variante_la(f, LA, [(lettre, n, nom) for lettre, n, nom, _, _ in AUTRES])
+print("shaddas montées au-dessus du madd :", shadda_sur_madd(f))
 renommer(f, "Mufrad Livre")
 f.flavor = "woff2"
 f.save(polices / "mufrad-livre.woff2")
