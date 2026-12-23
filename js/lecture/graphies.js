@@ -351,7 +351,9 @@ function grPlacerTableau(cases, marge = 0.88) {
   cases.forEach((el, i) => {
     const m = e[i], W = el.clientWidth, mot = el.firstElementChild;
     const kk = Math.min(k, W * marge / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight),
-      (base - H * 0.07) / m.actualBoundingBoxAscent, (H * 0.95 - base) / Math.max(m.actualBoundingBoxDescent, 1e-6));
+      // un mot tout entier au-dessus (ou au-dessous) de la ligne, comme certains mots empilés du livre, n'a pas de limite de ce côté
+      m.actualBoundingBoxAscent > 0 ? (base - H * 0.07) / m.actualBoundingBoxAscent : Infinity,
+      m.actualBoundingBoxDescent > 0 ? (H * 0.95 - base) / m.actualBoundingBoxDescent : Infinity);
     mot.style.fontSize = 100 * kk + "px";
     mot.style.top = base - kk * (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + "px";
     mot.style.transform = `translate(calc(-50% + ${kk * (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2}px), 0)`;
