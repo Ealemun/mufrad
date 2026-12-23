@@ -853,7 +853,7 @@ assert.deepStrictEqual(r.arc, { coran: true, ye: true, cls: true }, "écriture d
 // Polices de l'écriture du livre : servies avec l'application, gardées hors ligne, et leur licence à côté
 {
   const sw = lire("sw.js"), css = lire("css/lecture.css");
-  ["css/polices/amiri-quran.woff2", "css/polices/amiri.woff2"].forEach(f => {
+  ["css/polices/amiri-quran.woff2", "css/polices/amiri-quran-livre.woff2", "css/polices/amiri-quran-lettres.woff2", "css/polices/amiri.woff2"].forEach(f => {
     assert.ok(fs.statSync(path.join(__dirname, "..", f)).size > 10000, f + " absente ou vide");
     assert.ok(sw.includes('"' + f + '"'), f + " n'est pas gardée hors ligne (sw.js)");
     assert.ok(css.includes("url(" + f.replace("css/", "") + ")"), f + " n'est pas déclarée dans css/lecture.css");

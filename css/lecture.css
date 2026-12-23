@@ -6,7 +6,9 @@
    lettre écrite ainsi. */
 @font-face { font-family: "Amiri Quran"; src: url(polices/amiri-quran.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Amiri Texte"; src: url(polices/amiri.woff2) format("woff2"); font-display: swap; }
-/* Copie d'Amiri Quran aux signes vides, pour la couche des lettres (grMot) */
+/* Copies d'Amiri Quran pour les pages du livre (outils/police_lettres.py) : kasra sous ح خ ع غ comme dans le livre,
+   et la même aux signes vides pour la couche des lettres (grMot) */
+@font-face { font-family: "Mufrad Livre"; src: url(polices/amiri-quran-livre.woff2) format("woff2"); font-display: block; }
 @font-face { font-family: "Mufrad Lettres"; src: url(polices/amiri-quran-lettres.woff2) format("woff2"); font-display: block; }
 .ar.coran { font-family: "Amiri Quran", "Amiri Texte", serif; }
 .ar.coran.ye { font-family: "Amiri Texte", serif; }
@@ -98,9 +100,9 @@
 /* Pages du livre (js/lecture/graphies.js) : un tableau, autant de colonnes que dans le livre, fond clair et couleurs du livre même en thème sombre.
    La taille et la place de chaque mot se calculent d'après son encre (graphiesPlacer) : il est d'abord posé au milieu de la case. */
 .gr-page { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1.5px solid #333; border-right: 1.5px solid #333;
-  background: #fffdf8; margin: 12px 0 0; border-radius: 4px; overflow: hidden; flex-shrink: 0; width: 100%; box-sizing: border-box; }
-.gr-case { position: relative; overflow: hidden; height: 72px; padding: 0; border: 0; border-left: 1.5px solid #333; border-bottom: 1.5px solid #333;
-  background: transparent; font-family: "Amiri Quran", "Amiri Texte", serif; cursor: pointer; }
+  grid-auto-rows: 72px; background: #fffdf8; margin: 12px 0 0; border-radius: 4px; overflow: hidden; flex-shrink: 0; width: 100%; box-sizing: border-box; }
+.gr-case { position: relative; overflow: hidden; padding: 0; border: 0; border-left: 1.5px solid #333; border-bottom: 1.5px solid #333;
+  background: transparent; font-family: "Mufrad Livre", "Amiri Texte", serif; cursor: pointer; }
 .gr-case.texte { font-family: "Amiri Texte", serif; }
 .gr-case.on { background: #fbeec8; box-shadow: inset 0 0 0 3px var(--gold); }
 .gr-mot { position: absolute; left: 50%; top: 50%; line-height: 0; white-space: nowrap; font-size: 30px; transform: translate(-50%, 0); }
@@ -111,15 +113,22 @@
 .gr-l { position: absolute; top: 0; right: 0; font-family: "Mufrad Lettres", "Amiri Texte", serif; }
 .gr-case.texte .gr-l { font-family: "Amiri Texte", serif; }
 .gr-case.l2 { grid-column: span 2; }
-/* Les trois familles de lettres, sous le dernier tableau de la leçon 5 */
-.gr-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 8px 0 0; padding: 6px 8px; background: #fffdf8;
-  border: 1.5px solid #333; border-radius: 4px; font-family: "Amiri Quran", serif; }
-.gr-legende p { margin: 0; font-size: 22px; line-height: 1.9; text-align: center; }
-.gr-legende span { display: block; color: #231f20; font-size: 20px; word-spacing: .4em; }
+/* Les familles de lettres du dernier tableau de la leçon 5 : la gorge et les lèvres dans les cases vides, la langue en dessous */
+.gr-legende, .gr-legende-case { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 8px; background: #fffdf8;
+  font-family: "Amiri Quran", serif; }
+.gr-legende { margin: 0; border: 1.5px solid #333; border-top: 0; border-radius: 0 0 4px 4px; }
+.gr-legende-case { border-left: 1.5px solid #333; border-bottom: 1.5px solid #333; }
+.gr-legende p, .gr-legende-case p { margin: 0; font-size: 17px; line-height: 1.45; color: #231f20; white-space: nowrap; }
+.gr-legende-case { gap: 0; padding: 0 6px; overflow: hidden; }
+.gr-legende p { white-space: normal; text-align: center; }
+.gr-legende-case p { font-size: 14px; line-height: 1.6; }
+.gr-legende p > span, .gr-legende-case p > span { word-spacing: .25em; }
+@media (min-width: 420px) { .gr-legende-case p { font-size: 16px; } }
 /* Numéro de la page du livre, sous le tableau, comme en bas de la page imprimée */
 .gr-num { text-align: center; margin: 4px 0 0; color: var(--muted); }
 .gr-num .ar { font-size: 20px; }
 /* La case touchée, en grand, collée en bas de l'écran */
-.gr-bas { display: flex; justify-content: center; }
+/* La grande case reste collée au bas de l'écran et couvre toute la largeur, bords du tableau compris */
+.gr-bas { display: flex; justify-content: center; margin-inline: -18px; padding-inline: 18px; }
 .gr-grand { width: 180px; height: 150px; border: 1.5px solid #333; border-radius: 8px; background: #fffdf8; cursor: default; }
-@media (min-width: 700px) { .gr-page, .gr-legende { max-width: 640px; margin-inline: auto; } .gr-case { height: 100px; } }
+@media (min-width: 700px) { .gr-page, .gr-legende { max-width: 640px; margin-inline: auto; } }
