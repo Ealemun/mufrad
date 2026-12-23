@@ -176,6 +176,27 @@ def decalque(f, nom, fichier, modele):
     glyf[nom] = g
     f["hmtx"][nom] = (d["chasse"], g.xMin)
     if not d["trou"]:
+        # Sans boucle : l'accroche garde sa place dans la largeur de la lettre, et monte (ou descend) d'autant que le dessin du
+        # livre dépasse celui du modèle à cet endroit. Sinon le madd des lettres détachées (leçon 3) tombe sur le ص, le mim…
+        m = glyf[modele]
+        m.recalcBounds(glyf)
+        def extreme(gl, x, signe):
+            ys = [p[1] for p in gl.getCoordinates(glyf)[0] if abs(p[0] - x) < 200]
+            return signe * max(signe * y for y in ys) if ys else (gl.yMax if signe > 0 else gl.yMin)
+        for L in f["GPOS"].table.LookupList.Lookup:
+            for st in L.SubTable:
+                st = st.ExtSubTable if L.LookupType == 9 else st
+                if type(st).__name__ == "MarkBasePos" and nom in st.BaseCoverage.glyphs:
+                    for a in st.BaseArray.BaseRecord[st.BaseCoverage.glyphs.index(nom)].BaseAnchor:
+                        if a is None:
+                            continue
+                        x = a.XCoordinate
+                        if m.xMax > m.xMin:
+                            a.XCoordinate = round(g.xMin + (x - m.xMin) * (g.xMax - g.xMin) / (m.xMax - m.xMin))
+                        if a.YCoordinate > 0:
+                            a.YCoordinate += max(0, extreme(g, a.XCoordinate, 1) - extreme(m, x, 1))
+                        else:
+                            a.YCoordinate -= max(0, extreme(m, x, -1) - extreme(g, a.XCoordinate, -1))
         return
     co, fins, _ = glyf[modele].getCoordinates(glyf)
     trou = co[fins[0] + 1:fins[1] + 1]

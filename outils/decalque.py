@@ -416,15 +416,17 @@ def separer(masques, cs):
     return res
 
 
-def decalquer_suite(pdf, page, cellule, numero, lettres_case, noms=None, trait=False):
+def decalquer_suite(pdf, page, cellule, numero, lettres_case, noms=None, trait=False, sans=()):
     # Toutes les lettres d'une case, coupées à leur changement de couleur. Chaque lettre a son origine à sa frontière gauche
     # (la dernière, à MARGE de son bord) et sa chasse va jusqu'à sa frontière droite (la première, à MARGE de son bord) :
     # posées côte à côte par la police, elles se touchent exactement là où le livre change de couleur.
     # L'échelle et la ligne sont celles de l'alif seul de la page 7 : toutes les cases du livre ont la même taille, et le
     # mot y est posé à la même hauteur.
     # « trait » (le mim) : l'échelle vient de l'épaisseur du trait de liaison de la première lettre (celle qui reste de la police)
+    # « sans » : des couleurs de la case qui ne sont pas des lettres (le madd rouge de la leçon 3) ; séparées des lettres,
+    # elles ne sont pas décalquées
     cs = [c for c, *_ in lettres_case]
-    masques = separer(lettres(rendre(pdf, page, cellule), list(dict.fromkeys(cs))), cs)
+    masques = separer(lettres(rendre(pdf, page, cellule), list(dict.fromkeys(cs)) + list(sans)), cs)
     coupes = [coupe(masques[i], masques[i + 1]) for i in range(len(masques) - 1)]
     k, bas = echelle(pdf, 7, ALIF_P7)
     if trait:
@@ -490,6 +492,20 @@ if __name__ == "__main__":
             debut, fin, c = cases[numero]
             c = (c + ["", "", ""])[:max(len(c), 4)]
             c[3] = jetons(c[3], ns)
+            remplacer.append((debut, fin, json.dumps(c, ensure_ascii=False).replace(", ", ",")))
+    # Leçon 3 (bas de la page 9) : chaque mot est d'une seule couleur, sans changement de couleur où couper. Les lettres seules
+    # (صٓ, قٓ, نٓ) y sont décalquées entières, sans leur madd rouge. Les mots reprennent les dessins des pages 7 à 9 les plus
+    # proches du livre, choisis en comparant leur encre à celle du livre : leurs « vI-N » sont écrits à la main dans graphies.js
+    # et suivent la numérotation ci-dessus (elle ne change que si les cases de la leçon 2 changent)
+    cells, cases = cellules(pdf, 9), cases_js(9)
+    for numero, (debut, fin, c) in enumerate(cases):
+        ls = [x for x in c[0] if x not in SIGNES]
+        if len(ls) == 1 and "\u0653" in c[0]:
+            compte[ord(ls[0])] = compte.get(ord(ls[0]), 0) + 1
+            n = compte[ord(ls[0])]
+            decalquer_suite(pdf, 9, cells[numero], numero, [("noir", ord(ls[0]), "isol", n)], sans=("rouge",))
+            c = (c + ["", "", ""])[:max(len(c), 4)]
+            c[3] = jetons(c[3], [n])
             remplacer.append((debut, fin, json.dumps(c, ensure_ascii=False).replace(", ", ",")))
     for debut, fin, texte in sorted(remplacer, reverse=True):
         js = js[:debut] + texte + js[fin:]
