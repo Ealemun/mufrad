@@ -356,7 +356,17 @@ function grPlacerTout() {
     // En ligne, les mots ne sont séparés que par le blanc de leur case : on en laisse davantage
     grPlacerTableau([...page.querySelectorAll(".gr-case:not(.gr-orne):not(.libre)")], page.classList.contains("gr-lignes") ? 0.74 : 0.88);
   });
-  document.querySelectorAll(".gr-grand").forEach(el => grPlacerTableau([el]));
+  // La grande case du bas s'élargit pour un mot long, jusqu'à toute la largeur de l'écran : le mot garde la taille que lui donne
+  // la hauteur de la case au lieu de rapetisser au milieu de blancs inutiles
+  document.querySelectorAll(".gr-grand").forEach(el => {
+    el.style.width = "";
+    const H = el.clientHeight, bas = el.parentElement, m = grMesure(el, 100);
+    if (!H || !bas) return;
+    const k = H * 0.8 / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+    const dispo = bas.clientWidth - parseFloat(getComputedStyle(bas).paddingLeft) - parseFloat(getComputedStyle(bas).paddingRight);
+    el.style.width = Math.round(Math.max(el.offsetWidth, Math.min(dispo, k * (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 0.8))) + "px";
+    grPlacerTableau([el]);
+  });
 }
 // Appelé après chaque affichage de l'écran (js/app.js), une fois les deux polices chargées.
 // À la première ouverture de l'appli sur cette page, la feuille de style n'est pas encore lue : les polices ne sont pas connues

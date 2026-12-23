@@ -1,6 +1,6 @@
 # Fabrique les deux copies d'Amiri Quran (licence OFL) qui écrivent les pages du livre (js/lecture/graphies.js) :
 # - css/polices/amiri-quran-livre.woff2 (« Mufrad Livre ») : Amiri Quran, mais la kasra de ح خ ع غ se pose sous la lettre,
-#   comme dans le livre, au lieu de se loger dans sa boucle, et le madd (ٓ) est plus long, comme la barre du livre ;
+#   comme dans le livre, au lieu de se loger dans sa boucle, et le madd (ٓ) s'allonge vers la gauche, comme la barre du livre, sans toucher la voyelle de la lettre d'avant ;
 # - css/polices/amiri-quran-lettres.woff2 (« Mufrad Lettres ») : la même, dont les signes (voyelles, madd, petits alifs… :
 #   la classe « mark » de la table GDEF) n'ont plus de dessin, sauf la hamza qui fait partie de la lettre (أ إ ؤ ئ).
 #   Chasses et règles de mise en forme identiques : un mot écrit avec cette copie tombe exactement sur le même mot écrit
@@ -50,13 +50,29 @@ def kasra_sous_la_boucle(f):
                 a.YCoordinate = g.yMin - 29
 
 
-def madd_long(f, facteur=1.6):
-    # Le dessin du madd, centré sur 0, étiré en largeur ; son approche gauche suit son nouveau bord
-    glyf = f["glyf"]
+def madd_long(f, facteur=1.4):
+    # Le dessin du madd étiré en largeur vers la gauche seulement : comme dans le livre, il part du haut de l'alif et file vers
+    # la lettre suivante, sans déborder sur la voyelle de la lettre d'avant. Son approche gauche suit son nouveau bord.
+    glyf, hmtx = f["glyf"], f["hmtx"]
+    # Bords de chaque glyphe avant : un glyphe composé qui contient le madd (آ) change de bord gauche
+    avant = {}
+    for n in f.getGlyphOrder():
+        glyf[n].recalcBounds(glyf)
+        avant[n] = getattr(glyf[n], "xMin", None)
     g = glyf["uni0653"]
+    droite = g.xMax
     g.coordinates.scale((facteur, 1))
     g.recalcBounds(glyf)
-    f["hmtx"]["uni0653"] = (f["hmtx"]["uni0653"][0], g.xMin)
+    g.coordinates.translate((droite - g.xMax, 0))
+    g.recalcBounds(glyf)
+    # Le navigateur cale le dessin d'après l'approche gauche : elle doit rester égale au bord gauche, sinon tout le آ glisse
+    for n in f.getGlyphOrder():
+        h = glyf[n]
+        h.recalcBounds(glyf)
+        x = getattr(h, "xMin", None)
+        if x is not None and avant[n] is not None and x != avant[n]:
+            largeur, approche = hmtx[n]
+            hmtx[n] = (largeur, approche + x - avant[n])
 
 
 f = TTFont(polices / "amiri-quran.woff2")

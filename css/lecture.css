@@ -98,24 +98,40 @@
 .pl-revoir .ar { font-size: 26px; line-height: 1; }
 .lire-lecon .pill .ar { font-size: 18px; }
 
-/* Pages du livre (js/lecture/graphies.js) : un tableau, autant de colonnes que dans le livre, fond clair et couleurs du livre même en thème sombre.
+/* Couleurs des pages du livre. Thème clair : papier crème et couleurs du livre. Thème sombre : papier bleu nuit, encre claire et couleurs
+   éclaircies pour garder le même contraste. Elles suivent le thème de l'appareil, ou celui choisi dans l'appli (data-theme sur <html>). */
+:root {
+  --gr-papier: #fffdf8; --gr-trait: #333; --gr-choisi: #fbeec8; --gr-encre: #231f20;
+  --gr-rouge: #e8412b; --gr-vert: #3f9d3f; --gr-bleu: #2fa8dc; --gr-or: #c98a3a; --gr-violet: #b0479e; --gr-indigo: #5a68b5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --gr-papier: #141d45; --gr-trait: #7d86b3; --gr-choisi: #3a3a4a; --gr-encre: #f1ead6;
+    --gr-rouge: #ff6f5c; --gr-vert: #6cd06c; --gr-bleu: #5cc8f2; --gr-or: #e6ac5e; --gr-violet: #e07ad0; --gr-indigo: #9aa6f0;
+  }
+}
+:root[data-theme="dark"] {
+  --gr-papier: #141d45; --gr-trait: #7d86b3; --gr-choisi: #3a3a4a; --gr-encre: #f1ead6;
+  --gr-rouge: #ff6f5c; --gr-vert: #6cd06c; --gr-bleu: #5cc8f2; --gr-or: #e6ac5e; --gr-violet: #e07ad0; --gr-indigo: #9aa6f0;
+}
+/* Pages du livre (js/lecture/graphies.js) : un tableau, autant de colonnes que dans le livre, papier et couleurs du livre, qui suivent le thème (variables --gr-* ci-dessous).
    La taille et la place de chaque mot se calculent d'après son encre (graphiesPlacer) : il est d'abord posé au milieu de la case. */
-.gr-page { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1.5px solid #333; border-right: 1.5px solid #333;
-  grid-auto-rows: 72px; background: #fffdf8; margin: 12px 0 0; border-radius: 4px; overflow: hidden; flex-shrink: 0; width: 100%; box-sizing: border-box; }
-.gr-case { position: relative; overflow: hidden; padding: 0; border: 0; border-left: 1.5px solid #333; border-bottom: 1.5px solid #333;
+.gr-page { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1.5px solid var(--gr-trait); border-right: 1.5px solid var(--gr-trait);
+  grid-auto-rows: 72px; background: var(--gr-papier); margin: 12px 0 0; border-radius: 4px; overflow: hidden; flex-shrink: 0; width: 100%; box-sizing: border-box; }
+.gr-case { position: relative; overflow: hidden; padding: 0; border: 0; border-left: 1.5px solid var(--gr-trait); border-bottom: 1.5px solid var(--gr-trait);
   background: transparent; font-family: "Mufrad Livre", "Amiri Texte", serif; cursor: pointer; }
 .gr-case.texte { font-family: "Amiri Texte", serif; }
 .gr-case.libre { display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 4px; cursor: default;
   font-family: "Amiri Texte", serif; font-size: 17px; line-height: 1.4; }
-.gr-case.on { background: #fbeec8; box-shadow: inset 0 0 0 3px var(--gold); }
+.gr-case.on { background: var(--gr-choisi); box-shadow: inset 0 0 0 3px var(--gold); }
 .gr-mot { position: absolute; left: 50%; top: 50%; line-height: 0; white-space: nowrap; font-size: 30px; transform: translate(-50%, 0); }
-.gr-r { color: #e8412b } .gr-g { color: #3f9d3f } .gr-b { color: #2fa8dc } .gr-k { color: #231f20 }
+.gr-r { color: var(--gr-rouge) } .gr-g { color: var(--gr-vert) } .gr-b { color: var(--gr-bleu) } .gr-k { color: var(--gr-encre) }
 /* Couleurs des voyelles selon la famille de la lettre : gorge (or), lèvres (bleu), langue (violet) */
-.gr-o { color: #c98a3a } .gr-p { color: #b0479e }
+.gr-o { color: var(--gr-or) } .gr-p { color: var(--gr-violet) }
 /* Bleu foncé des mots alternés (leçons 6 à 17) */
-.gr-n { color: #5a68b5 }
+.gr-n { color: var(--gr-indigo) }
 /* Une ligne du livre sans traits entre les mots : les lignes se suivent, chacune soulignée */
-.gr-feuille { display: flex; flex-direction: column; flex-shrink: 0; width: 100%; box-sizing: border-box; background: #fffdf8; border-radius: 4px; overflow: hidden; }
+.gr-feuille { display: flex; flex-direction: column; flex-shrink: 0; width: 100%; box-sizing: border-box; background: var(--gr-papier); border-radius: 4px; overflow: hidden; }
 .gr-page.gr-lignes { margin-top: 0; border-top: 0; border-right: 0; border-radius: 0; }
 .gr-lignes .gr-case { border-left: 0; }
 /* Ornement du livre dans une case vide */
@@ -126,11 +142,11 @@
 .gr-case.texte .gr-l { font-family: "Amiri Texte", serif; }
 .gr-case.l2 { grid-column: span 2; }
 /* Les familles de lettres du dernier tableau de la leçon 5 : la gorge et les lèvres dans les cases vides, la langue en dessous */
-.gr-legende, .gr-legende-case { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 8px; background: #fffdf8;
+.gr-legende, .gr-legende-case { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 8px; background: var(--gr-papier);
   font-family: "Amiri Quran", serif; }
-.gr-legende { margin: 0; border: 1.5px solid #333; border-top: 0; border-radius: 0 0 4px 4px; }
-.gr-legende-case { border-left: 1.5px solid #333; border-bottom: 1.5px solid #333; }
-.gr-legende p, .gr-legende-case p { margin: 0; font-size: 17px; line-height: 1.45; color: #231f20; white-space: nowrap; }
+.gr-legende { margin: 0; border: 1.5px solid var(--gr-trait); border-top: 0; border-radius: 0 0 4px 4px; }
+.gr-legende-case { border-left: 1.5px solid var(--gr-trait); border-bottom: 1.5px solid var(--gr-trait); }
+.gr-legende p, .gr-legende-case p { margin: 0; font-size: 17px; line-height: 1.45; color: var(--gr-encre); white-space: nowrap; }
 .gr-legende-case { gap: 0; padding: 0 6px; overflow: hidden; }
 .gr-legende p { white-space: normal; text-align: center; }
 .gr-legende-case p { font-size: 14px; line-height: 1.6; }
@@ -142,5 +158,5 @@
 /* La case touchée, en grand, collée en bas de l'écran */
 /* La grande case reste collée au bas de l'écran et couvre toute la largeur, bords du tableau compris */
 .gr-bas { display: flex; justify-content: center; margin-inline: -18px; padding-inline: 18px; }
-.gr-grand { width: 180px; height: 150px; border: 1.5px solid #333; border-radius: 8px; background: #fffdf8; cursor: default; }
+.gr-grand { width: 180px; max-width: 640px; height: 150px; border: 1.5px solid var(--gr-trait); border-radius: 8px; background: var(--gr-papier); cursor: default; }
 @media (min-width: 700px) { .gr-page, .gr-legende, .gr-feuille { max-width: 640px; margin-inline: auto; } .gr-feuille .gr-page { max-width: none; } }
