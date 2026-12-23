@@ -6,6 +6,8 @@
    lettre écrite ainsi. */
 @font-face { font-family: "Amiri Quran"; src: url(polices/amiri-quran.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Amiri Texte"; src: url(polices/amiri.woff2) format("woff2"); font-display: swap; }
+/* Copie d'Amiri Quran aux signes vides, pour la couche des lettres (grMot) */
+@font-face { font-family: "Mufrad Lettres"; src: url(polices/amiri-quran-lettres.woff2) format("woff2"); font-display: block; }
 .ar.coran { font-family: "Amiri Quran", "Amiri Texte", serif; }
 .ar.coran.ye { font-family: "Amiri Texte", serif; }
 .pl-grille { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 14px; }
@@ -66,6 +68,11 @@
 .lire-titre .ar { font-size: 24px; line-height: 1.7; }
 .lire-lecon .pill { direction: ltr; }
 .lire-lecon.a-venir { opacity: .55; cursor: default; }
+/* Sous une carte de planche : le lien vers les pages du livre de la même leçon */
+.lire-livre { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; margin: -4px 4px 2px; padding: 4px 12px;
+  border: 1px solid var(--line, #ccc); border-radius: 999px; color: inherit; text-decoration: none; }
+.lire-livre svg { width: 20px; height: 20px; }
+.lire-livre .ar { font-size: 20px; }
 .panel.lecture .glesson { text-decoration: none; }
 .panel.lecture .glesson .ar { font-size: 22px; }
 /* Haut de la planche : revoir l'explication, s'exercer à l'oreille */
@@ -88,7 +95,7 @@
 .pl-revoir .ar { font-size: 26px; line-height: 1; }
 .lire-lecon .pill .ar { font-size: 18px; }
 
-/* Leçon 2 (js/lecture/graphies.js) : une page du livre, six cases par ligne, fond clair et couleurs du livre même en thème sombre.
+/* Pages du livre (js/lecture/graphies.js) : un tableau, autant de colonnes que dans le livre, fond clair et couleurs du livre même en thème sombre.
    La taille et la place de chaque mot se calculent d'après son encre (graphiesPlacer) : il est d'abord posé au milieu de la case. */
 .gr-page { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1.5px solid #333; border-right: 1.5px solid #333;
   background: #fffdf8; margin: 12px 0 0; border-radius: 4px; overflow: hidden; flex-shrink: 0; width: 100%; box-sizing: border-box; }
@@ -98,10 +105,21 @@
 .gr-case.on { background: #fbeec8; box-shadow: inset 0 0 0 3px var(--gold); }
 .gr-mot { position: absolute; left: 50%; top: 50%; line-height: 0; white-space: nowrap; font-size: 30px; transform: translate(-50%, 0); }
 .gr-r { color: #e8412b } .gr-g { color: #3f9d3f } .gr-b { color: #2fa8dc } .gr-k { color: #231f20 }
+/* Couleurs des voyelles selon la famille de la lettre : gorge (or), lèvres (bleu), langue (violet) */
+.gr-o { color: #c98a3a } .gr-p { color: #b0479e }
+/* Mot avec signes : le mot entier dessous dans la couleur des signes, par-dessus le même mot aux signes vides (grMot) */
+.gr-l { position: absolute; top: 0; right: 0; font-family: "Mufrad Lettres", "Amiri Texte", serif; }
+.gr-case.texte .gr-l { font-family: "Amiri Texte", serif; }
+.gr-case.l2 { grid-column: span 2; }
+/* Les trois familles de lettres, sous le dernier tableau de la leçon 5 */
+.gr-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin: 8px 0 0; padding: 6px 8px; background: #fffdf8;
+  border: 1.5px solid #333; border-radius: 4px; font-family: "Amiri Quran", serif; }
+.gr-legende p { margin: 0; font-size: 22px; line-height: 1.9; text-align: center; }
+.gr-legende span { display: block; color: #231f20; font-size: 20px; word-spacing: .4em; }
 /* Numéro de la page du livre, sous le tableau, comme en bas de la page imprimée */
 .gr-num { text-align: center; margin: 4px 0 0; color: var(--muted); }
 .gr-num .ar { font-size: 20px; }
 /* La case touchée, en grand, collée en bas de l'écran */
 .gr-bas { display: flex; justify-content: center; }
 .gr-grand { width: 180px; height: 150px; border: 1.5px solid #333; border-radius: 8px; background: #fffdf8; cursor: default; }
-@media (min-width: 700px) { .gr-page { max-width: 640px; margin-inline: auto; } .gr-case { height: 100px; } }
+@media (min-width: 700px) { .gr-page, .gr-legende { max-width: 640px; margin-inline: auto; } .gr-case { height: 100px; } }

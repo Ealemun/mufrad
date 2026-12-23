@@ -402,15 +402,31 @@ out.pageLire = { lecons: (pageLire.match(/class="glesson lire-lecon/g) || []).le
   pl2: pageLire.includes('data-act="g-pl-open" data-id="pl2"'), alphabet: pageLire.includes('data-act="g-pl-alpha"') && (plClick("g-pl-alpha", {}), location.hash === "#accueil"),
   sousTitres: LECONS_LIVRE.every(l => l.fr && pageLire.includes(esc(l.fr))),
   aVenir: (pageLire.match(/a-venir/g) || []).length, ordre: LECONS_LIVRE.every((l, i) => l.n === i + 1), rattachees: PLANCHES.map(p => p.lecon).join(","),
-  lecon2: pageLire.includes('href="#graphies"') };
-// Leçon 2 : les deux pages du livre (7 et 8), 54 et 60 cases, une couleur par lettre ; toucher une case la montre en grand, la retoucher la ferme
+  lecon2: pageLire.includes('href="#graphies"'), livre: (pageLire.match(/href="#graphies-[0-9]+"/g) || []).join(" "),
+  lienPlanche: pageLire.includes('class="lire-livre" href="#graphies-4"') };
+// Pages du livre : chaque leçon écrite a ses tableaux, une couleur par lettre (les signes à part) ; toucher une case la montre en grand,
+// la retoucher la ferme ; une voyelle « auto » prend la couleur de la famille de sa lettre, dans la couche du dessous
 {
-  location.hash = "#graphies"; render(); const v = $view.innerHTML, sansTilde = c => [...c[0].replace(/~/g, "")].length;
-  plClick("g-pl-gr", { dataset: { id: "7-16" } }); render(); const grand = $view.innerHTML;
-  plClick("g-pl-gr", { dataset: { id: "7-16" } }); render(); const ferme = !$view.innerHTML.includes("gr-grand");
-  out.graphies = { pages: GRAPHIES.map(p => p.page + ":" + p.cases.length).join(" "), cases: (v.match(/class="gr-case /g) || []).length,
-    couleurs: GRAPHIES.every(p => p.cases.every(c => c[1].length === sansTilde(c) && /^[rgbk]+$/.test(c[1]))),
-    titre: v.includes(LECONS_LIVRE[1].ar), grand: grand.includes("gr-grand") && grand.includes('data-id="7-16"'), ferme };
+  location.hash = "#graphies"; render(); const v = $view.innerHTML;
+  plClick("g-pl-gr", { dataset: { id: "0-16" } }); render(); const grand = $view.innerHTML;
+  plClick("g-pl-gr", { dataset: { id: "0-16" } }); render(); const ferme = !$view.innerHTML.includes("gr-grand");
+  const vues = {};
+  for (const n of Object.keys(GRAPHIES)) { location.hash = n === "2" ? "#graphies" : "#graphies-" + n; render();
+    vues[n] = { cases: ($view.innerHTML.match(/class="gr-case /g) || []).length, titre: $view.innerHTML.includes(LECONS_LIVRE[n - 1].ar) }; }
+  location.hash = "#graphies-4"; render(); const v4 = $view.innerHTML;
+  location.hash = "#graphies-5"; render(); const v5 = $view.innerHTML;
+  location.hash = "#graphies-99"; render(); const inconnue = location.hash;
+  out.graphies = { tableaux: Object.entries(GRAPHIES).map(([n, g]) => n + "=" + g.blocs.map(bl => bl.page + ":" + bl.cases.length).join(",")).join(" "),
+    cases: Object.values(vues).map(x => x.cases).join(","), titres: Object.values(vues).every(x => x.titre),
+    couleurs: Object.values(GRAPHIES).every(g => g.blocs.every(bl => bl.cases.every(c => c[1].length === grBases(c[0]).length && /^[rgbk]+$/.test(c[1])))),
+    grand: grand.includes("gr-grand") && grand.includes('data-id="0-16"'), ferme,
+    // أَ : voyelle d'or sous la lettre noire (écrite avec ses signes, dans la police aux signes vides) ; بَ : bleue ; قَ : violette ;
+    // leçon 2 sans couche de signes
+    familles: v4.includes('<span class="gr-v gr-o">أَ</span>') && v4.includes('<span class="gr-v gr-b">بَ</span>') && v4.includes('<span class="gr-v gr-p">قَ</span>')
+      && v4.includes('<span class="gr-l"><span class="gr-k">أَ</span></span>') && !v.includes("gr-v"),
+    // مًا : pas de liant après le alif final, ni avant (le alif ne s'attache pas à la suite) ; la légende sous la leçon 5 seulement
+    liant: v5.includes('<span class="gr-k">مً\u200D</span><span class="gr-k">ا</span>'), legende: v5.includes("gr-legende") && !v4.includes("gr-legende"),
+    inconnue };
 }
 location.hash = "";
 // Planche de lecture : 84 syllabes dans l'ordre du livre, connues des voix mais hors révision ; une case muette reste muette
@@ -856,10 +872,12 @@ assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouver
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
-assert.deepStrictEqual(r.pageLire, { lecons: 17, pl1: true, pl2: true, alphabet: true, sousTitres: true, aVenir: 13, ordre: true, rattachees: "4,10", lecon2: true },
-  "Page Lire l'arabe : les 17 leçons du livre dans l'ordre, planches des leçons 4 et 10, leçon 1 vers l'alphabet, leçon 2 vers ses pages, 13 à venir");
-assert.deepStrictEqual(r.graphies, { pages: "7:54 8:60", cases: 114, couleurs: true, titre: true, grand: true, ferme: true },
-  "Leçon 2 : pages 7 et 8 du livre (54 et 60 cases), une couleur par lettre, la case touchée en grand puis refermée");
+assert.deepStrictEqual(r.pageLire, { lecons: 17, pl1: true, pl2: true, alphabet: true, sousTitres: true, aVenir: 11, ordre: true, rattachees: "4,10", lecon2: true,
+  livre: "#graphies-3 #graphies-4 #graphies-5".replace(/#/g, 'href="#').replace(/(\d)( |$)/g, '$1"$2'), lienPlanche: true },
+  "Page Lire l'arabe : les 17 leçons dans l'ordre, planches des leçons 4 et 10, leçon 1 vers l'alphabet, leçons 2, 3 et 5 vers leurs pages, la 4 par un lien sous sa planche, 11 à venir");
+assert.deepStrictEqual(r.graphies, { tableaux: "2=7:54,8:60,9:10,9:3 3=9:14 4=10:72,11:12 5=11:64,12:20", cases: "127,14,84,84", titres: true, couleurs: true,
+  grand: true, ferme: true, familles: true, liant: true, legende: true, inconnue: "#lire" },
+  "Pages du livre : leçons 2 à 5 avec leurs tableaux, une couleur par lettre, voyelles aux couleurs des familles, la case touchée en grand puis refermée");
 assert.ok(lire("sw.js").includes('"js/lecture/graphies.js"') && lire("index.html").includes('src="js/lecture/graphies.js"'), "Leçon 2 : le fichier est chargé par la page et gardé hors ligne");
 assert.deepStrictEqual(r.intro, { premier: true, troisieme: true, apresIntro: true, vue: true, sansIntro: true, rouverte: true, muet: true },
   "Explication : trois écrans avant la planche à la première ouverture, plus ensuite, réouverts par le bouton, muets sans voix");

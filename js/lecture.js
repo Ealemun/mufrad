@@ -15,17 +15,20 @@ const ARC = (txt, cls) => AR(txt, "coran" + (txt.includes("\u06D2") ? " ye" : ""
 // Chiffres arabes pour le numéro d'une leçon (١، ٢…)
 const chiffresAr = n => String(n).replace(/\d/g, c => "٠١٢٣٤٥٦٧٨٩"[c]);
 // Page « Lire l'arabe » : les leçons du livre dans l'ordre, titre arabe et sous-titre français. Une leçon avec planche s'ouvre ;
-// la leçon 1 ouvre le panneau de l'alphabet, qui la couvre déjà ; les autres sont « à venir ».
+// la leçon 1 ouvre le panneau de l'alphabet, qui la couvre déjà ; une leçon dont les pages sont écrites (js/lecture/graphies.js)
+// ouvre ses pages, et si elle a aussi sa planche, un lien sous la carte y mène ; les autres sont « à venir ».
 function viewLire() {
   const cartes = LECONS_LIVRE.map(l => {
     const p = PLANCHES.find(x => x.lecon === l.n), num = `<span class="lire-num">${AR(l.dernier ? "الأَخير" : chiffresAr(l.n))}</span>`;
     const titre = `<span class="lire-titre">${AR(l.ar)}<small>${esc(l.fr)}</small></span>`;
+    const g = GRAPHIES[l.n], adresse = l.n === 2 ? "#graphies" : "#graphies-" + l.n;
     if (p) { const n = plSyllabes(p).length, v = plVues(p);
-      return `<button class="glesson lire-lecon ${v >= n ? "done" : ""}" data-act="g-pl-open" data-id="${p.id}">${num}${titre}<span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></button>`; }
+      return `<button class="glesson lire-lecon ${v >= n ? "done" : ""}" data-act="g-pl-open" data-id="${p.id}">${num}${titre}<span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></button>`
+        + (g ? `<a class="lire-livre" href="${adresse}">${ICON_LIVRE}${AR(g.signe)} ›</a>` : ""); }
     // La leçon 1 (les lettres seules) est déjà l'alphabet du parcours : elle ouvre le panneau des 28 lettres
     if (l.n === 1) return `<button class="glesson lire-lecon" data-act="g-pl-alpha">${num}${titre}<span class="pill known">Alphabet ›</span></button>`;
-    // La leçon 2 (les lettres attachées) se regarde : les deux pages du livre, écrites avec ses couleurs (js/lecture/graphies.js)
-    if (l.n === 2) return `<a class="glesson lire-lecon" href="#graphies">${num}${titre}<span class="pill known">${AR("لا")} ›</span></a>`;
+    // Les pages du livre se regardent, écrites avec ses couleurs (js/lecture/graphies.js)
+    if (g) return `<a class="glesson lire-lecon" href="${adresse}">${num}${titre}<span class="pill known">${AR(g.signe)} ›</span></a>`;
     return `<div class="glesson lire-lecon a-venir" aria-disabled="true">${num}${titre}<span class="pill">à venir</span></div>`;
   }).join("");
   return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
