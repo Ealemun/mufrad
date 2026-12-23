@@ -26,8 +26,8 @@ const GRAPHIES = {
   2: { signe: "لا", blocs: [
   { page: 7, cols: 6, cases: [
     ["ا","k"],["لا","rk","","la1"],["لا","rk","","la2"],["با","gk"],["لا","rk","","la3"],["ل","r"],
-    ["~لا","rk","","la4"],["لح","rg","","pile"],["لا","rk","","la5"],["بلب","grg"],["ک","r","","texte"],["ك","r"],
-    ["كب","rg"],["كب","rg"],["كا","rk"],["كا","rk"],["بكت","brb"],["تكث","brb"],
+    ["~لا","rk","","la4"],["لح","rg","","pile v1-1 v2-1"],["لا","rk","","la5"],["بلب","grg"],["ک","r","","texte"],["ك","r"],
+    ["كب","rg","","v1-2"],["كب","rg","","v1-1"],["كا","rk","","v1-1"],["كا","rk","","v1-2"],["بكت","brb"],["تكث","brb"],
     ["ب","g"],["ت","b"],["ث","b"],["ن","r"],["ى","k"],["با","gk"],
     ["نا","rk"],["تا","bk"],["يا","kr"],["ثا","bk"],["بس","bg"],["يس","bg"],
     ["نس","rg"],["تس","bg"],["ثس","bg"],["ثج","br","","pile"],["تح","bg","","pile"],["نخ","rk","","pile"],
@@ -266,18 +266,21 @@ function grMot([t, c, v, cl, a]) {
   // variante invisible (U+FE00 + N) après l'alif (outils/police_lettres.py)
   const va = /(?:^|\s)la(\d)(?:\s|$)/.exec(cl || "");
   if (va) groupes.forEach((g, i) => { if (i && groupes[i - 1].l === "ل" && "اأإآ".includes(g.l)) g.x = String.fromCharCode(0xFE00 + +va[1]); });
+  // Le livre dessine aussi d'autres lettres autrement dans certaines suites (le kaf long ou court de كا, le لح empilé) : la case
+  // « vI-N » donne le dessin N à sa I-e lettre, par le même sélecteur, juste après la lettre (avant ses voyelles)
+  for (const [, i, n] of (cl || "").matchAll(/(?:^|\s)v(\d)-(\d)(?=\s|$)/g)) if (groupes[i - 1]) groupes[i - 1].x = String.fromCharCode(0xFE00 + +n);
   const lie = !t.includes("لا") && !(cl || "").includes("pile");
   const lien = i => lie && i < groupes.length - 1 && !GR_SANS_LIEN.includes(groupes[i].l) && groupes[i + 1].l !== " " ? ZWJ : "";
   let k = 0;   // couleur de chaque lettre (les espaces n'en ont pas)
   const coul = groupes.map(g => g.l === " " ? "" : c[k++]);
-  const ecrire = cs => groupes.map((g, i) => g.l === " " ? " " : `<span class="gr-${cs[i]}">${g.l}${g.s}${g.x || ""}${lien(i)}</span>`).join("");
+  const ecrire = cs => groupes.map((g, i) => g.l === " " ? " " : `<span class="gr-${cs[i]}">${g.l}${g.x || ""}${g.s}${lien(i)}</span>`).join("");
   const lettres = ecrire(coul);
   // لا s'écrit d'un seul glyphe, coloré comme le lam. Le livre montre l'alif d'une autre couleur : une couche par-dessus,
   // écrite avec une copie qui n'a que l'alif de لا (css/polices/mufrad-alif.woff2), où le lam prend la couleur de son alif
   const alifs = coul.map((x, i) => groupes[i].l === "ل" && "اأإآ".includes((groupes[i + 1] || {}).l) ? coul[i + 1] : x);
   const alif = !(cl || "").includes("texte") && alifs.some((x, i) => x !== coul[i])
     ? `<span class="gr-la">${avant}${ecrire(alifs)}${apres}</span>` : "";
-  const plein = avant + groupes.map((g, i) => g.l + g.s + (g.x || "") + lien(i)).join("") + apres;
+  const plein = avant + groupes.map((g, i) => g.l + (g.x || "") + g.s + lien(i)).join("") + apres;
   const signes = groupes.some(g => g.s);
   const couleur = v === "auto" ? grFamille(groupes[0].l) : v || "k";
   // Petit alif, petit wāw, petit yā', shadda d'une autre couleur (leçons 7 et 12) : une couche de plus entre les deux, écrite

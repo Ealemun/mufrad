@@ -217,11 +217,13 @@ def anti_liant(f, nom, remplace):
             r.Feature.LookupCount = len(r.Feature.LookupListIndex)
 
 
-def variante_la(f, la):
+def variante_la(f, la, autres=()):
     # Choisir un dessin de لا : « alif + sélecteur de variante n » (U+0627 U+FE00+n) donne un alif à part, uni0627.fina.la{n},
     # par la table des suites à variante (cmap 14, que les navigateurs appliquent avant toute règle : une règle qui regarderait
     # le sélecteur ne le verrait pas, il est sauté comme les autres caractères invisibles). Puis, dans « liga » après la
-    # règle qui assemble لا, le lam suivi de cet alif devient le dessin décalqué. « la » : n → (lam, dessin)
+    # règle qui assemble لا, le lam suivi de cet alif devient le dessin décalqué. « la » : n → (lam, dessin).
+    # « autres » : (lettre, n, dessin) pour les autres lettres décalquées, que le sélecteur n donne directement ; le dessin
+    # garde la forme (début, fin) du décalque, les règles de forme de la police ne le connaissent pas et le laissent.
     from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
     from fontTools.otlLib.builder import buildLigatureSubstSubtable, buildLookup
     table = CmapSubtable.newSubtable(14)
@@ -233,6 +235,8 @@ def variante_la(f, la):
         ajouter_forme(f, alif, "uni0627.fina")
         table.uvsDict[0xFE00 + n] = [(0x0627, alif)]
         regles[(lam, alif)] = nom
+    for lettre, n, nom in autres:
+        table.uvsDict.setdefault(0xFE00 + n, []).append((lettre, nom))
     f["cmap"].tables.append(table)
     f["cmap"].tables.sort(key=lambda t: (t.platformID, t.platEncID))
     gsub = f["GSUB"].table
@@ -258,7 +262,16 @@ for n, (lam, nom) in LA.items():
     modele = "uni06440627.fina" if n == 4 else "uni06440627"
     ajouter_forme(f, nom, modele)
     decalque(f, nom, f"la_{n}.json", modele)
-variante_la(f, LA)
+# Les lettres que le livre dessine autrement dans une suite (outils/decalque.py, SUITES), choisies par le sélecteur n après
+# la lettre : le kaf long et plat de كا et كب (1) et le kaf court et penché (2), le lam réduit à un trait et le ح de لح empilé
+AUTRES = [(0x0643, 1, "uni0643.init.v1", "uni0643.init", "kaf_1.json"),
+          (0x0643, 2, "uni0643.init.v2", "uni0643.init", "kaf_2.json"),
+          (0x0644, 1, "uni0644.init.v1", "uni0644.init", "lam_lh.json"),
+          (0x062D, 1, "uni062D.fina.v1", "uni062D.fina", "ha_lh.json")]
+for lettre, n, nom, modele, fichier in AUTRES:
+    ajouter_forme(f, nom, modele)
+    decalque(f, nom, fichier, modele)
+variante_la(f, LA, [(lettre, n, nom) for lettre, n, nom, _, _ in AUTRES])
 renommer(f, "Mufrad Livre")
 f.flavor = "woff2"
 f.save(polices / "mufrad-livre.woff2")

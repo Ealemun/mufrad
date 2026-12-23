@@ -9,6 +9,7 @@
 # Pour لا, le lam et l'alif ont chacun leur couleur : le glyphe garde les deux, et « alif » garde l'alif seul, que les pages
 # posent par-dessus dans sa couleur.
 # Le résultat va dans outils/decalques/<nom>.json : la fabrication des polices le lit sans avoir besoin du livre.
+# Les suites (SUITES) sont coupées entre leurs lettres, chacune devenant un glyphe à part : chacune garde sa couleur.
 # Usage : python outils/decalque.py livre.pdf
 #   (demande PyMuPDF, numpy, scipy, fontTools : pip install pymupdf numpy scipy fonttools)
 import json
@@ -53,6 +54,19 @@ LETTRES = {
     "la_5": {"page": 7, "case": case(2310, 1610, 2938, 2156), "couleur": "rouge", "deux": "noir", "alif": case(3568, 1064, 4193, 1610)},
 }
 
+# Les suites dont le livre dessine les lettres autrement que la police : chaque lettre est décalquée à part et coupée là où
+# elle touche la suivante. « lettres » : nom et couleur de chaque lettre, de droite à gauche ; une lettre sans nom n'est pas
+# décalquée (la police garde la sienne) et sert seulement à trouver le raccord. « ligne » : « trait » quand le bas du trait de
+# liaison donne la ligne, sinon la ligne vient de l'alif seul, comme pour لا.
+SUITES = {
+    # كا : le kaf long et plat (case 14) et le kaf court et penché (case 15)
+    "ka_1": {"page": 7, "case": case(2310, 2156, 2938, 2699), "lettres": [("kaf_1", "rouge"), (None, "noir")], "ligne": "trait"},
+    "ka_2": {"page": 7, "case": case(1679, 2156, 2310, 2699), "lettres": [("kaf_2", "rouge"), (None, "noir")], "ligne": "trait"},
+    # لح empilé (case 7) : le lam n'est qu'un trait qui entre dans la tête du ح
+    "lh_1": {"page": 7, "case": case(2938, 1610, 3568, 2156), "lettres": [("lam_lh", "rouge"), ("ha_lh", "vert")], "ligne": "alif"},
+}
+ALIF_P7 = case(3568, 1064, 4193, 1610)
+
 
 def teinte(img, couleur):
     # Part de la couleur de la lettre dans chaque point, de 0 à 1 : les bords adoucis du livre donnent des valeurs entre deux
@@ -61,8 +75,8 @@ def teinte(img, couleur):
         s = r - (g + b) / 2
     elif couleur == "bleu":
         s = b - r
-    elif couleur == "vert":
-        s = g - (r + b) / 2
+    elif couleur == "vert":   # le vert du livre est pâle : son écart aux deux autres est plus petit que celui du rouge
+        s = (g - (r + b) / 2) * 1.6
     else:   # noir
         s = 255 - np.maximum(np.maximum(r, g), b) - 60
     return np.clip((s - 50) / 80, 0, 1)
@@ -265,6 +279,49 @@ def decalquer(pdf, nom, page, case, couleur, deux=None, alif=None):
           "alif", [len(c) for c in res.get("alif", [])])
 
 
+def decalquer_suite(pdf, page, case, lettres, ligne, alif=ALIF_P7):
+    # Chaque lettre de la suite, à l'échelle de l'alif seul. Le raccord entre la première lettre et la deuxième donne x = 0 :
+    # la première (à droite) part de là vers la droite, la deuxième finit là, au bout de sa chasse, où la police pose la
+    # lettre d'avant. La ligne : le bas du trait de la première lettre au raccord, ou celle de l'alif seul.
+    img = rendre(pdf, page, case)
+    masques = [tache(teinte(img, c), 0.02) for _, c in lettres]
+    a = tache(teinte(rendre(pdf, page, alif), "noir"), 1)
+    ys = np.nonzero(a.any(1))[0]
+    k = ALIF / (ys[-1] - ys[0] + 1)
+    # entre deux couleurs, le bord adouci du livre laisse quelques points à aucune des deux : on grossit les deux taches
+    contact = ndimage.binary_dilation(masques[1], iterations=10) & ndimage.binary_dilation(masques[0], iterations=10)
+    cy, cx = np.nonzero(contact)
+    x = float(np.median(cx))
+    if ligne == "trait":
+        bande = masques[0][:, int(x):int(x) + 25]
+        bas = np.nonzero(bande.any(1))[0][-1] + 1
+    else:
+        bas = ys[-1] + 1 + BAS_ALIF / k
+    vers = lambda pts: np.column_stack([(pts[:, 0] - x) * k, (bas - pts[:, 1]) * k])
+    for i, ((nom, couleur), m) in enumerate(zip(lettres, masques)):
+        if not nom:
+            continue
+        glyphe = tracer(m, vers)
+        if i == 0:   # à droite du raccord : la chasse va jusqu'au bout droit de la lettre
+            chasse = max(u[:, 0].max() for u in glyphe) + MARGE
+        else:        # à gauche : la lettre est décalée pour commencer à MARGE, le raccord tombe au bout de la chasse
+            d = MARGE - min(u[:, 0].min() for u in glyphe)
+            glyphe = [u + [d, 0] for u in glyphe]
+            chasse = d
+        res = {
+            "source": f"al-Qāʿida an-Nūrāniyya, page {page}, case {list(case)} à {DPI} ppp, couleur {couleur}",
+            "echelle": round(k, 3),
+            "chasse": round(chasse),
+            "contours": ecrire(glyphe),
+            "trou": None,
+        }
+        sortie.mkdir(exist_ok=True)
+        (sortie / f"{nom}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+        print(nom, "échelle", res["echelle"], "chasse", res["chasse"], "contours", [len(c) for c in res["contours"]])
+
+
 if __name__ == "__main__":
     for nom, l in LETTRES.items():
         decalquer(sys.argv[1], nom, **l)
+    for l in SUITES.values():
+        decalquer_suite(sys.argv[1], **l)
