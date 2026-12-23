@@ -115,7 +115,7 @@
 /* Bleu foncé des mots alternés (leçons 6 à 17) */
 .gr-n { color: #5a68b5 }
 /* Une ligne du livre sans traits entre les mots : les lignes se suivent, chacune soulignée */
-.gr-feuille { display: flex; flex-direction: column; flex-shrink: 0; background: #fffdf8; border-radius: 4px; overflow: hidden; }
+.gr-feuille { display: flex; flex-direction: column; flex-shrink: 0; width: 100%; box-sizing: border-box; background: #fffdf8; border-radius: 4px; overflow: hidden; }
 .gr-page.gr-lignes { margin-top: 0; border-top: 0; border-right: 0; border-radius: 0; }
 .gr-lignes .gr-case { border-left: 0; }
 /* Ornement du livre dans une case vide */
