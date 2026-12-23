@@ -286,11 +286,61 @@ function startDaily() {
   showTask();
 }
 
-// Trois mauvaises réponses plausibles : même type, même leçon en priorité.
-function distractors(it) {
-  const pool = ITEMS.filter(o => o.type === it.type && o.id !== it.id && (it.type === "letter" || o.fr !== it.fr));
-  const near = shuffle(pool.filter(o => o.l === it.l)), far = shuffle(pool.filter(o => o.l !== it.l));
-  return [...near, ...far].slice(0, 3);
+// --- Mauvaises réponses qui ressemblent à la bonne, pour qu'on ne trouve pas par élimination ---
+// Lettres qui se ressemblent à l'œil (même squelette, points en plus ou en moins) et à l'oreille
+const LETTRES_VUE = ["بتثني", "جحخ", "دذ", "رزو", "سش", "صض", "طظ", "عغ", "فق", "كل", "مه", "صط", "در"];
+const LETTRES_SON = ["سصثز", "تط", "دضذظ", "ذزظ", "هح", "حخع", "عا", "كق", "غخر", "ثسش", "جشي", "وي", "بم", "نم", "لر"];
+const memeGroupe = (groupes, a, b) => groupes.some(g => g.includes(a) && g.includes(b));
+// Ressemblance de deux écritures arabes (sans voyelles) : lettres en commun, longueur, première et dernière lettre
+function arProche(a, b) {
+  const A = [...gNorm(a)], B = [...gNorm(b)];
+  if (!A.length || !B.length) return 0;
+  const reste = B.slice(); let communes = 0;
+  A.forEach(x => { const k = reste.indexOf(x); if (k >= 0) { communes++; reste.splice(k, 1); } });
+  const mots = t => String(t).trim().split(/\s+/).length;
+  return communes / Math.max(A.length, B.length) - 0.15 * Math.abs(A.length - B.length)
+    + (A[A.length - 1] === B[B.length - 1] ? 0.3 : 0) + (A[0] === B[0] ? 0.2 : 0) + (mots(a) === mots(b) ? 0.2 : -0.6);
+}
+// Sorte de traduction française : question, verbe conjugué, expression ou simple mot
+function frSorte(fr) {
+  const t = fr.toLowerCase().replace(/\(.*?\)/g, "").trim();
+  if (t.includes("?")) return "question";
+  if (/^(je|j'|tu|il|elle|on|nous|vous|ils|elles)\b/.test(t)) return "verbe";
+  return t.split(/\s+/).length > 3 ? "expression" : "mot";
+}
+function frProche(a, b) {
+  const la = a.replace(/\(.*?\)/g, "").trim(), lb = b.replace(/\(.*?\)/g, "").trim();
+  return (frSorte(a) === frSorte(b) ? 0.8 : 0) + 0.4 * Math.min(la.length, lb.length) / Math.max(la.length, lb.length, 1)
+    - 0.15 * Math.abs(la.split(/\s+/).length - lb.split(/\s+/).length);
+}
+// Les sens d'une traduction (« père (registre soutenu) » et « père » ont un sens commun) : deux mots qui partagent un sens
+// ne vont pas ensemble dans une même question, sinon deux réponses seraient justes.
+const frSens = fr => new Set(fr.toLowerCase().replace(/\(.*?\)/g, "").split(/[,;/]| ou /)
+  .map(x => x.trim().replace(/^(le |la |les |l'|un |une |des )/, "")).filter(Boolean));
+function memeSens(a, b) {
+  if (gNorm(a.ar) === gNorm(b.ar) && gVocal(a.ar) === gVocal(b.ar)) return true;
+  const sa = frSens(a.fr); return [...frSens(b.fr)].some(x => sa.has(x));
+}
+// Note de ressemblance d'une mauvaise réponse o avec l'élément it, selon ce que la question montre et fait choisir
+function ressemblance(it, o, ex) {
+  if (it.type === "letter") {
+    const vue = memeGroupe(LETTRES_VUE, it.ar, o.ar) ? 3 : 0, son = memeGroupe(LETTRES_SON, it.ar, o.ar) ? 3 : 0;
+    const auDessin = ex === "f2l" || ex === "l2n";   // on voit la lettre : ce sont les formes voisines qui trompent
+    return (auDessin ? vue + son / 3 : vue + son) + (o.l === it.l ? 0.5 : 0);
+  }
+  const lecon = (o.l === it.l ? 0.6 : 0) + (o.u === it.u ? 0.3 : 0) + (isSeen(o) ? 0.3 : 0);
+  return ex === "ar2fr" ? 2 * frProche(it.fr, o.fr) + 0.5 * arProche(it.ar, o.ar) + lecon
+                        : 2 * arProche(it.ar, o.ar) + 0.7 * frProche(it.fr, o.fr) + lecon;
+}
+// Trois mauvaises réponses : les plus ressemblantes, avec un peu de hasard pour varier d'une fois à l'autre.
+function distractors(it, ex) {
+  const pool = ITEMS.filter(o => o.type === it.type && o.id !== it.id && (it.type === "letter" || !memeSens(it, o)));
+  const notes = new Map(pool.map(o => [o.id, ressemblance(it, o, ex) + Math.random() * 0.6]));
+  const garde = [];
+  pool.sort((a, b) => notes.get(b.id) - notes.get(a.id)).forEach(o => {
+    if (garde.length < 3 && (it.type === "letter" || !garde.some(g => memeSens(g, o)))) garde.push(o);   // pas deux mauvaises réponses de même sens
+  });
+  return garde;
 }
 
 // Prépare la carte courante (choix des propositions) puis l'affiche.
@@ -300,7 +350,7 @@ function showTask() {
   gardeSeance(sess.i);   // si l'on quitte maintenant, on reprendra à cette carte
   const task = sess.tasks[sess.i];
   if (task.kind === "q") {
-    sess.cur = { opts: shuffle([BY_ID[task.id], ...distractors(BY_ID[task.id])]), picked: null, checked: false, t0: Date.now() };
+    sess.cur = { opts: shuffle([BY_ID[task.id], ...distractors(BY_ID[task.id], task.ex)]), picked: null, checked: false, t0: Date.now() };
     if (task.ex === "ecrire") sess.cur.typed = "";   // mot à écrire au clavier arabe : le champ part vide
     // Pour la question sur les formes, on tire une fois pour toutes la forme montrée (jamais la forme isolée)
     if (task.ex === "f2l") { const f = formsOf(BY_ID[task.id]); sess.cur.form = shuffle([f.debut, f.milieu, f.fin].filter(x => x !== f.isolee))[0]; }

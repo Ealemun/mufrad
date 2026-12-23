@@ -153,8 +153,10 @@ function gHoleHtml(v, hole, shown) {
 // kind : "trou" (mot manquant, à choisir), "ecrit" (mot manquant, à écrire), "ajuz" (seconde moitié), "suite" (vers suivant)
 function gVerseQuestion(v, kind) {
   const k = NAZM.indexOf(v), next = NAZM[k + 1];
-  const others = gMix(NAZM.filter(o => o.id !== v.id && (!next || o.id !== next.id)));
-  const near = others.filter(o => o.bab === v.bab), pool = [...near, ...others.filter(o => o.bab !== v.bab)].slice(0, 2);
+  // Deux autres vers, les plus proches : même chapitre, et même fin de vers que celui qu'on cherche (la rime ne trahit rien)
+  const cherche = kind === "suite" && next ? next.a : v.b, fin = t => gNorm(t).slice(-1);
+  const proche = o => (o.bab === v.bab ? 1 : 0) + (fin(kind === "suite" ? o.a : o.b) === fin(cherche) ? 1 : 0) + Math.random() * 0.8;
+  const pool = NAZM.filter(o => o.id !== v.id && (!next || o.id !== next.id)).map(o => [o, proche(o)]).sort((x, y) => y[1] - x[1]).slice(0, 2).map(x => x[0]);
   if (kind === "suite" && next) {
     const opts = gMix([next, ...pool]);
     return { id: v.id, verse: true, ask: "Quel {{bayt}} vient juste après ?", prompt: gVerseHtml(v), opts: opts.map(o => ({ html: esc(o.a), ar: true })), bon: opts.indexOf(next), why: "" };
@@ -167,7 +169,9 @@ function gVerseQuestion(v, kind) {
     if (kind === "ecrit" && (gHarakat() || !gTwins(hole.word).length)) return { ...base, type: "ecrit", ask: "Écrivez le mot qui manque.", answer: hole.word, opts: [], bon: -1 };
     // Trois autres mots du poème, différents du bon une fois les voyelles retirées
     const seen = new Set([gNorm(hole.word)]), wrong = [];
-    gMix(NAZM.filter(o => o.id !== v.id).flatMap(gHoles)).forEach(x => { if (wrong.length < 3 && !seen.has(gNorm(x.word))) { seen.add(gNorm(x.word)); wrong.push(x.word); } });
+    // Les mots du poème qui ressemblent le plus au mot caché (lettres, longueur, terminaison), un peu de hasard en plus
+    NAZM.filter(o => o.id !== v.id).flatMap(gHoles).map(x => [x.word, arProche(hole.word, x.word) + Math.random() * 0.5]).sort((x, y) => y[1] - x[1])
+      .forEach(([w]) => { if (wrong.length < 3 && !seen.has(gNorm(w))) { seen.add(gNorm(w)); wrong.push(w); } });
     const opts = gMix([hole.word, ...wrong]);
     return { ...base, ask: "Quel mot manque dans ce {{bayt}} ?", opts: opts.map(w => ({ html: esc(w), ar: true })), bon: opts.indexOf(hole.word) };
   }
