@@ -251,12 +251,12 @@ const ZWJ = "\u200D";
 // Lettres qui ne s'attachent jamais à la suivante : pas de liant après elles, sinon la lettre d'après prendrait une forme attachée
 const GR_SANS_LIEN = "اأإآٱدذرزوؤةء ";
 // Le mot d'une case, une lettre par <span> pour sa couleur. Le livre écrit chaque mot à plat, une lettre après l'autre,
-// alors qu'Amiri Quran empile certaines suites (بهم, تحت, يجب) : un liant invisible (ZWJ) après chaque lettre garde la liaison
+// alors que les polices empilent parfois certaines suites (بهم, تحت, يجب) : un liant invisible (ZWJ) après chaque lettre garde la liaison
 // et empêche ces empilements. Seul لا garde sa ligature, obligatoire ; une case « pile » garde l'empilement, comme dans le livre.
 // Les navigateurs donnent à un signe (voyelle, madd) la couleur de sa lettre, même dans son propre <span> : le mot s'écrit donc
 // deux fois, l'un sur l'autre. Dessous, le mot entier dans la couleur des signes ; dessus, le même mot dans la couleur de chaque
-// lettre, écrit avec une copie d'Amiri Quran dont les signes sont vides (css/polices/amiri-quran-lettres.woff2). Avec ses signes,
-// Amiri Quran allonge parfois une lettre (sous un madd) : la couche du dessus garde donc les signes pour tomber exactement sur l'autre.
+// lettre, écrit avec une copie de la police dont les signes sont vides (css/polices/mufrad-lettres.woff2). Avec ses signes,
+// la police allonge parfois une lettre (sous un madd) : la couche du dessus garde donc les signes pour tomber exactement sur l'autre.
 function grMot([t, c, v, cl, a]) {
   c = c || "k".repeat(grBases(t).length);
   const avant = t.startsWith("~") ? ZWJ : "", apres = t.endsWith("~") ? ZWJ : "";
@@ -270,7 +270,7 @@ function grMot([t, c, v, cl, a]) {
   const signes = groupes.some(g => g.s);
   const couleur = v === "auto" ? grFamille(groupes[0].l) : v || "k";
   // Petit alif, petit wāw, petit yā', shadda d'une autre couleur (leçons 7 et 12) : une couche de plus entre les deux, écrite
-  // avec une copie qui ne garde que ces signes-là (css/polices/amiri-quran-petits.woff2)
+  // avec une copie qui ne garde que ces signes-là (css/polices/mufrad-petits.woff2)
   const petits = a ? `<span class="gr-a gr-${a}">${plein}</span>` : "";
   return `<span class="gr-mot" lang="ar" dir="rtl" data-t="${plein}">${signes && v
     ? `<span class="gr-v gr-${couleur}">${plein}</span>${petits}<span class="gr-l">${avant}${lettres}${apres}</span>` : avant + lettres + apres}</span>`;

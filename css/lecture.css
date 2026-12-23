@@ -6,11 +6,11 @@
    lettre écrite ainsi. */
 @font-face { font-family: "Amiri Quran"; src: url(polices/amiri-quran.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Amiri Texte"; src: url(polices/amiri.woff2) format("woff2"); font-display: swap; }
-/* Copies d'Amiri Quran pour les pages du livre (outils/police_lettres.py) : kasra sous ح خ ع غ comme dans le livre,
-   et la même aux signes vides pour la couche des lettres (grMot) */
-@font-face { font-family: "Mufrad Livre"; src: url(polices/amiri-quran-livre.woff2) format("woff2"); font-display: block; }
-@font-face { font-family: "Mufrad Lettres"; src: url(polices/amiri-quran-lettres.woff2) format("woff2"); font-display: block; }
-@font-face { font-family: "Mufrad Petits"; src: url(polices/amiri-quran-petits.woff2) format("woff2"); font-display: block; }
+/* Copies de Scheherazade New Bold (SIL, licence OFL) pour les pages du livre (outils/police_lettres.py) : son dessin est le plus
+   proche du livre ; la même aux signes vides pour la couche des lettres, et une qui ne garde que les petits signes (grMot) */
+@font-face { font-family: "Mufrad Livre"; src: url(polices/mufrad-livre.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Mufrad Lettres"; src: url(polices/mufrad-lettres.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Mufrad Petits"; src: url(polices/mufrad-petits.woff2) format("woff2"); font-display: block; }
 .ar.coran { font-family: "Amiri Quran", "Amiri Texte", serif; }
 .ar.coran.ye { font-family: "Amiri Texte", serif; }
 .pl-grille { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 14px; }
