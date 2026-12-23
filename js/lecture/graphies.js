@@ -327,9 +327,10 @@ function viewGraphies() {
 let grCtx = null;
 function grMesure(el, taille) {
   grCtx.font = taille + "px " + getComputedStyle(el).fontFamily; grCtx.direction = "rtl"; grCtx.textAlign = "center";
-  // Le canevas ne connaît pas le réglage du mim posé sur la ligne (.mligne) : un liant après le mim de fin lui donne le même dessin
+  // Le canevas ne connaît pas le réglage du mim posé sur la ligne (.mligne) : la police donne la même forme au mim de fin
+  // suivi d'un anti-liant
   const t = el.firstElementChild.dataset.t;
-  return grCtx.measureText(el.closest(".mligne") ? t.replace(/م([\u064B-\u0652\u0670]*)(?=\s|$)/g, "م$1" + ZWJ) : t);
+  return grCtx.measureText(el.closest(".mligne") ? t.replace(/م([\u064B-\u0652\u0670]*)(?=\s|$)/g, "م$1\u200C") : t);
 }
 // La valeur sous laquelle tombent 85 % des nombres de la liste
 const grQuantile = l => [...l].sort((x, y) => x - y)[Math.min(l.length - 1, Math.floor(l.length * 0.85))];

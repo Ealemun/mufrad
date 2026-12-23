@@ -141,11 +141,91 @@ def ajouter_forme(f, nom, modele, remplace, reglage):
                 ls.ReqFeatureIndex = place[ls.ReqFeatureIndex]
 
 
+def queue_mim(f, nom):
+    # Mim de fin posé sur la ligne, dessiné d'après le livre (يم, ثم page 7) : la boucle du mim du milieu de mot, dont le
+    # trait de liaison vers la gauche devient une queue fine qui part du bas de la boucle et descend en biais jusqu'à une
+    # pointe. Les courbes suivent la queue relevée dans le livre, à l'échelle de l'épaisseur du trait de liaison.
+    from fontTools.pens.ttGlyphPen import TTGlyphPen
+    from fontTools.cu2qu import curve_to_quadratic
+    glyf = f["glyf"]
+    c, fins, drap = glyf["uni0645.medi"].getCoordinates(glyf)
+    tour = [(tuple(c[i]), drap[i] & 1) for i in range(fins[0] + 1)]
+    trou = [(tuple(c[i]), drap[i] & 1) for i in range(fins[0] + 1, fins[1] + 1)]
+    bas, haut = tour.index(((660, -27), 1)), tour.index(((376, 437), 1))   # le bas de la boucle, le haut de son flanc gauche
+    pointe, creux = (-800, -480), (140, 70)
+    courbes = [((660, -27), (500, -27), (-330, -440), pointe),   # dessous de la queue, presque à plat vers la pointe
+               (pointe, (-420, -300), (-30, -20), creux),         # dessus, jusqu'au creux sous la boucle
+               (creux, (90, 210), (260, 400), (376, 437))]        # flanc gauche de la boucle, arrondi comme dans le livre
+    stylo = TTGlyphPen(None)
+    def suivre(points):
+        attente = []
+        for p, sur in points:
+            if not sur:
+                attente.append(p)
+                continue
+            stylo.qCurveTo(*attente, p) if attente else stylo.lineTo(p)
+            attente = []
+        return attente
+    stylo.moveTo(tour[0][0])
+    suivre(tour[1:bas + 1])
+    for cb in courbes:
+        stylo.qCurveTo(*curve_to_quadratic(cb, 1.0)[1:])
+    reste = suivre(tour[haut + 1:])
+    stylo.qCurveTo(*reste, tour[0][0]) if reste else stylo.lineTo(tour[0][0])
+    stylo.closePath()
+    stylo.moveTo(trou[0][0])
+    reste = suivre(trou[1:])
+    stylo.qCurveTo(*reste, trou[0][0]) if reste else stylo.lineTo(trou[0][0])
+    stylo.closePath()
+    g = stylo.glyph()
+    # La queue passe loin à gauche : la lettre s'élargit d'autant, tout glisse vers la droite (le raccord avec la lettre
+    # d'avant reste au même endroit par rapport à la chasse), avec les accroches des voyelles
+    g.recalcBounds(glyf)
+    d = 40 - g.xMin
+    g.coordinates.translate((d, 0))
+    g.recalcBounds(glyf)
+    glyf[nom] = g
+    f["hmtx"][nom] = (f["hmtx"]["uni0645.medi"][0] + d, g.xMin)
+    for L in f["GPOS"].table.LookupList.Lookup:
+        for st in L.SubTable:
+            st = st.ExtSubTable if L.LookupType == 9 else st
+            if type(st).__name__ == "MarkBasePos" and nom in st.BaseCoverage.glyphs:
+                for a in st.BaseArray.BaseRecord[st.BaseCoverage.glyphs.index(nom)].BaseAnchor:
+                    if a is not None:
+                        a.XCoordinate += d
+
+
+def anti_liant(f, nom, remplace):
+    # Le canevas qui mesure les mots (graphies.js) n'applique pas les réglages comme ss01 : la même forme s'obtient aussi
+    # quand un anti-liant (U+200C) suit la lettre, par une règle des ligatures obligatoires, toujours appliquées
+    from fontTools.ttLib.tables import otTables
+    from fontTools.otlLib.builder import buildSingleSubstSubtable, buildLookup, buildCoverage
+    gsub = f["GSUB"].table
+    simple = len(gsub.LookupList.Lookup)
+    gsub.LookupList.Lookup.append(buildLookup([buildSingleSubstSubtable({remplace: nom})]))
+    st = otTables.ChainContextSubst()
+    st.Format = 3
+    st.BacktrackGlyphCount, st.BacktrackCoverage = 0, []
+    st.InputGlyphCount, st.InputCoverage = 1, [buildCoverage([remplace], f.getReverseGlyphMap())]
+    st.LookAheadGlyphCount, st.LookAheadCoverage = 1, [buildCoverage(["uni200C"], f.getReverseGlyphMap())]
+    sl = otTables.SubstLookupRecord()
+    sl.SequenceIndex, sl.LookupListIndex = 0, simple
+    st.SubstCount, st.SubstLookupRecord = 1, [sl]
+    gsub.LookupList.Lookup.append(buildLookup([st]))
+    gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
+    for r in gsub.FeatureList.FeatureRecord:
+        if r.FeatureTag == "rlig":
+            r.Feature.LookupListIndex.append(simple + 1)
+            r.Feature.LookupCount = len(r.Feature.LookupListIndex)
+
+
 f = reduire(source)
 madd_long(f)
-# Mim de fin posé sur la ligne, sa queue vers la gauche (لم, تم dans le livre) : le mim du milieu de mot, qui finit
-# déjà sur la ligne. Sans réglage, le mim de fin garde sa barre qui descend (حم, م).
+# Mim de fin posé sur la ligne, sa queue en biais vers la gauche (يم, ثم, لم, تم dans le livre), avec le réglage ss01
+# ou un anti-liant après lui. Sans eux, le mim de fin garde sa barre qui descend (حم, م).
 ajouter_forme(f, "uni0645.fina.ligne", "uni0645.medi", "uni0645.fina", "ss01")
+queue_mim(f, "uni0645.fina.ligne")
+anti_liant(f, "uni0645.fina.ligne", "uni0645.fina")
 renommer(f, "Mufrad Livre")
 f.flavor = "woff2"
 f.save(polices / "mufrad-livre.woff2")
