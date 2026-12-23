@@ -31,8 +31,8 @@ const GRAPHIES = {
     ["ب","g"],["ت","b"],["ث","b"],["ن","r"],["ى","k"],["با","gk"],
     ["نا","rk"],["تا","bk"],["يا","kr"],["ثا","bk"],["بس","bg"],["يس","bg"],
     ["نس","rg"],["تس","bg"],["ثس","bg"],["ثج","br","","pile"],["تح","bg","","pile"],["نخ","rk","","pile"],
-    ["يح","kg","","pile"],["بج","gr","","pile"],["يم","kr","","pile"],["بم","gr","","pile"],["نم","gr","","pile"],["تم","gr","","pile"],
-    ["ثم","br","","pile"],["بى","rk"],["يى","rk"],["نى","rk"],["تى","bk"],["ثى","bk"],
+    ["يح","kg","","pile"],["بج","gr","","pile"],["يم","kr","","pile mligne"],["بم","gr","","pile"],["نم","gr","","pile"],["تم","gr","","pile"],
+    ["ثم","br","","pile mligne"],["بى","rk"],["يى","rk"],["نى","rk"],["تى","bk"],["ثى","bk"],
     ["نبل","rgr"],["تنل","kbr"],["بيل","gkr"],["يتل","kgr"],["ثتل","kbr"],["نبن","rgr"]] },
   { page: 8, cols: 6, cases: [
     ["بنن","gbr"],["تين","bkr"],["يتن","kbr"],["ثن","br"],["ج","r"],["ح","g"],
@@ -47,8 +47,8 @@ const GRAPHIES = {
     ["بعد","grg"],["تغذ","bkb"],["أ","b"],["ؤ","b"],["ئ","b"],["ف","g"]] },
   { page: 9, cols: 5, cases: [
     ["ق","b"],["و","r"],["قو","br"],["فو","br"],["فقل","kbr"],
-    ["قفل","bgr"],["يف","kg"],["م","r"],["~م","r"],["حم","gr"]] },
-  { page: 9, cols: 3, cases: [["لم","gr","","pile"],["تم","br","","pile"],["تمت","grb"]] }] },
+    ["قفل","bgr"],["يف","kg"],["م","r"],["~م","r","","mligne"],["حم","gr"]] },
+  { page: 9, cols: 3, cases: [["لم","gr","","pile mligne"],["تم","br","","pile mligne"],["تمت","grb"]] }] },
   // Leçon 3 : les lettres détachées du début des sourates, le madd en rouge
   3: { signe: "الٓمٓ", blocs: [
   { page: 9, cols: 4, cases: [
@@ -264,8 +264,15 @@ function grMot([t, c, v, cl, a]) {
   for (const ch of t.replace(/~/g, "")) { if (groupes.length && GR_SIGNE.test(ch)) groupes[groupes.length - 1].s += ch; else groupes.push({ l: ch, s: "" }); }
   const lie = !t.includes("لا") && !(cl || "").includes("pile");
   const lien = i => lie && i < groupes.length - 1 && !GR_SANS_LIEN.includes(groupes[i].l) && groupes[i + 1].l !== " " ? ZWJ : "";
-  let k = 0;   // rang de la lettre (les espaces n'ont pas de couleur)
-  const lettres = groupes.map((g, i) => g.l === " " ? " " : `<span class="gr-${c[k++]}">${g.l}${g.s}${lien(i)}</span>`).join("");
+  let k = 0;   // couleur de chaque lettre (les espaces n'en ont pas)
+  const coul = groupes.map(g => g.l === " " ? "" : c[k++]);
+  const ecrire = cs => groupes.map((g, i) => g.l === " " ? " " : `<span class="gr-${cs[i]}">${g.l}${g.s}${lien(i)}</span>`).join("");
+  const lettres = ecrire(coul);
+  // لا s'écrit d'un seul glyphe, coloré comme le lam. Le livre montre l'alif d'une autre couleur : une couche par-dessus,
+  // écrite avec une copie qui n'a que l'alif de لا (css/polices/mufrad-alif.woff2), où le lam prend la couleur de son alif
+  const alifs = coul.map((x, i) => groupes[i].l === "ل" && "اأإآ".includes((groupes[i + 1] || {}).l) ? coul[i + 1] : x);
+  const alif = !(cl || "").includes("texte") && alifs.some((x, i) => x !== coul[i])
+    ? `<span class="gr-la">${avant}${ecrire(alifs)}${apres}</span>` : "";
   const plein = avant + groupes.map((g, i) => g.l + g.s + lien(i)).join("") + apres;
   const signes = groupes.some(g => g.s);
   const couleur = v === "auto" ? grFamille(groupes[0].l) : v || "k";
@@ -273,7 +280,7 @@ function grMot([t, c, v, cl, a]) {
   // avec une copie qui ne garde que ces signes-là (css/polices/mufrad-petits.woff2)
   const petits = a ? `<span class="gr-a gr-${a}">${plein}</span>` : "";
   return `<span class="gr-mot" lang="ar" dir="rtl" data-t="${plein}">${signes && v
-    ? `<span class="gr-v gr-${couleur}">${plein}</span>${petits}<span class="gr-l">${avant}${lettres}${apres}</span>` : avant + lettres + apres}</span>`;
+    ? `<span class="gr-v gr-${couleur}">${plein}</span>${petits}<span class="gr-l">${avant}${lettres}${apres}</span>` : avant + lettres + apres}${alif}</span>`;
 }
 // Une case de texte qui passe à la ligne (en-têtes et références du tableau de la page 28) : chaque mot dans la couleur de sa
 // première lettre
@@ -320,7 +327,9 @@ function viewGraphies() {
 let grCtx = null;
 function grMesure(el, taille) {
   grCtx.font = taille + "px " + getComputedStyle(el).fontFamily; grCtx.direction = "rtl"; grCtx.textAlign = "center";
-  return grCtx.measureText(el.firstElementChild.dataset.t);
+  // Le canevas ne connaît pas le réglage du mim posé sur la ligne (.mligne) : un liant après le mim de fin lui donne le même dessin
+  const t = el.firstElementChild.dataset.t;
+  return grCtx.measureText(el.closest(".mligne") ? t.replace(/م([\u064B-\u0652\u0670]*)(?=\s|$)/g, "م$1" + ZWJ) : t);
 }
 // La valeur sous laquelle tombent 85 % des nombres de la liste
 const grQuantile = l => [...l].sort((x, y) => x - y)[Math.min(l.length - 1, Math.floor(l.length * 0.85))];

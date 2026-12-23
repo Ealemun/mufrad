@@ -1,4 +1,4 @@
-# Fabrique les trois copies de Scheherazade New Bold (SIL, licence OFL : outils/sources/OFL-Scheherazade.txt) qui écrivent
+# Fabrique les quatre copies de Scheherazade New Bold (SIL, licence OFL : outils/sources/OFL-Scheherazade.txt) qui écrivent
 # les pages du livre (js/lecture/graphies.js). Son dessin est bien plus proche de celui du livre qu'Amiri Quran : trait épais,
 # voyelles posées près des lettres, kasra sous la shadda, soukoun en tête de خ. Seul le madd (ٓ) est allongé, comme dans le livre.
 # - css/polices/mufrad-livre.woff2 (« Mufrad Livre ») : la police, réduite aux lettres arabes, sous un autre nom
@@ -9,6 +9,9 @@
 #   avec « Mufrad Livre », sans ses signes. Sert à colorier les signes à part (grMot). Les petits wāw et yā' (ۥ ۦ) sont vidés aussi ;
 # - css/polices/mufrad-petits.woff2 (« Mufrad Petits ») : la même, qui garde le petit alif, le petit wāw et le petit yā',
 #   et la shadda, pour les colorier autrement que la lettre et sa voyelle (leçons 7 et 12).
+# - css/polices/mufrad-alif.woff2 (« Mufrad Alif ») : rien que l'alif de لا, pour le colorier autrement que le lam.
+# « Mufrad Livre » a aussi une forme que Scheherazade n'a pas : le mim de fin posé sur la ligne (réglage ss01), à côté de
+# celui dont la barre descend, car le livre et le Coran écrivent les deux.
 # Les signes doubles de la police (shadda + fatha, hamza + damma…) sont faits de deux morceaux : vider un signe vide aussi
 # ce morceau-là dans les signes doubles, l'autre morceau reste.
 # Usage : python outils/police_lettres.py   (demande fontTools et brotli : pip install fonttools brotli)
@@ -93,8 +96,56 @@ def madd_long(f, facteur=1.5):
     caler(f, avant)
 
 
+def ajouter_forme(f, nom, modele, remplace, reglage):
+    # Une forme de lettre que la police n'a pas, faite d'un dessin qu'elle a déjà (« modele »), avec sa chasse et ses points
+    # d'accroche des voyelles. Elle prend la place de « remplace » quand le mot demande le réglage « reglage » (ss01…) :
+    # le livre écrit la même lettre de plusieurs façons, comme dans le Coran, et chaque case choisit la sienne.
+    from copy import deepcopy
+    from fontTools.ttLib.tables import otTables
+    from fontTools.otlLib.builder import buildSingleSubstSubtable, buildLookup
+    ordre = f.getGlyphOrder()
+    f.setGlyphOrder(ordre + [nom])   # en dernier : les listes triées par numéro de glyphe restent triées
+    f["glyf"].glyphs[nom] = deepcopy(f["glyf"][modele])   # une copie du dessin, pas un renvoi
+    f["glyf"].glyphOrder = f.getGlyphOrder()
+    f["hmtx"][nom] = f["hmtx"][modele]
+    f["GDEF"].table.GlyphClassDef.classDefs[nom] = f["GDEF"].table.GlyphClassDef.classDefs.get(modele, 1)
+    # Accroche des voyelles : celle du modèle
+    for L in f["GPOS"].table.LookupList.Lookup:
+        for st in L.SubTable:
+            st = st.ExtSubTable if L.LookupType == 9 else st
+            if type(st).__name__ == "MarkBasePos" and modele in st.BaseCoverage.glyphs:
+                i = st.BaseCoverage.glyphs.index(modele)
+                st.BaseCoverage.glyphs.append(nom)
+                st.BaseArray.BaseRecord.append(deepcopy(st.BaseArray.BaseRecord[i]))
+                st.BaseArray.BaseCount = len(st.BaseArray.BaseRecord)
+    # Le réglage : une substitution simple, en dernier, après les formes de début, milieu et fin
+    gsub = f["GSUB"].table
+    gsub.LookupList.Lookup.append(buildLookup([buildSingleSubstSubtable({remplace: nom})]))
+    gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
+    fr = otTables.FeatureRecord()
+    fr.FeatureTag, fr.Feature = reglage, otTables.Feature()
+    fr.Feature.FeatureParams, fr.Feature.LookupListIndex = None, [len(gsub.LookupList.Lookup) - 1]
+    fr.Feature.LookupCount = 1
+    anciens = gsub.FeatureList.FeatureRecord + [fr]
+    tries = sorted(range(len(anciens)), key=lambda i: anciens[i].FeatureTag)   # la liste reste dans l'ordre alphabétique
+    place = {a: n for n, a in enumerate(tries)}
+    gsub.FeatureList.FeatureRecord = [anciens[i] for i in tries]
+    gsub.FeatureList.FeatureCount = len(anciens)
+    for s in gsub.ScriptList.ScriptRecord:
+        for ls in [s.Script.DefaultLangSys] + [r.LangSys for r in s.Script.LangSysRecord]:
+            if ls is None:
+                continue
+            ls.FeatureIndex = sorted([place[i] for i in ls.FeatureIndex] + [place[len(anciens) - 1]])
+            ls.FeatureCount = len(ls.FeatureIndex)
+            if ls.ReqFeatureIndex != 0xFFFF:   # le réglage obligatoire de la langue suit lui aussi sa nouvelle place
+                ls.ReqFeatureIndex = place[ls.ReqFeatureIndex]
+
+
 f = reduire(source)
 madd_long(f)
+# Mim de fin posé sur la ligne, sa queue vers la gauche (لم, تم dans le livre) : le mim du milieu de mot, qui finit
+# déjà sur la ligne. Sans réglage, le mim de fin garde sa barre qui descend (حم, م).
+ajouter_forme(f, "uni0645.fina.ligne", "uni0645.medi", "uni0645.fina", "ss01")
 renommer(f, "Mufrad Livre")
 f.flavor = "woff2"
 f.save(polices / "mufrad-livre.woff2")
@@ -128,3 +179,29 @@ print(n, "signes vidés")
 f, n = vider("Mufrad Petits", hamzas | petits)
 f.save(polices / "mufrad-petits.woff2")
 print(n, "signes vidés (petits gardés)")
+
+
+def alif_seul():
+    # « Mufrad Alif » : rien que l'alif de لا. La police écrit لا d'un seul glyphe (alif et lam assemblés), que le navigateur
+    # colore tout entier comme le lam ; le livre, lui, montre le lam et l'alif de deux couleurs. Cette copie n'a plus d'autre
+    # dessin que l'alif de ces glyphes, posé à sa place : une couche de plus par-dessus le mot, dans la couleur de l'alif (grMot).
+    f = TTFont(polices / "mufrad-livre.woff2")
+    glyf = f["glyf"]
+    ligatures = [n for n in f.getGlyphOrder() if n.startswith("uni06440627")]
+    garder = set()
+    for n in ligatures:   # les morceaux de l'alif doivent garder leur dessin, les glyphes qui s'en servent ailleurs non
+        g = glyf[n]
+        g.components = [c for c in g.components if not c.glyphName.startswith("_lamar")]
+        garder |= {c.glyphName for c in g.components}
+    avant = bords(f)
+    vides = [n for n in f.getGlyphOrder() if n not in garder and n not in ligatures and n != ".notdef"]
+    for n in vides:
+        glyf[n] = TTGlyphPen(None).glyph()
+    caler(f, avant, vides)
+    renommer(f, "Mufrad Alif")
+    return f, len(ligatures)
+
+
+f, n = alif_seul()
+f.save(polices / "mufrad-alif.woff2")
+print(n, "لا gardés pour l'alif")
