@@ -5,7 +5,7 @@
 // le nom de la copie porte celui de la branche, pour que les versions ne s'effacent pas l'une l'autre.
 const ESSAI = (self.location.pathname.match(/\/essai\/([^/]+)\//) || [])[1] || "";
 const PREFIXE = "mufrad-" + (ESSAI ? "essai-" + ESSAI + "-" : "") + "v";
-const CACHE = PREFIXE + "106";
+const CACHE = PREFIXE + "107";
 // Les fichiers d'unité ne sont pas listés ici : ils sont mis en copie à leur première lecture en ligne.
 const BASE = ["./", "index.html", "css/app.css", "js/contenu.js", "js/assemblage.js", "js/app.js", "js/clavier.js", "js/accueil.js", "js/grammaire.js", "js/lecture.js", "js/lecture/graphies.js", "css/lecture.css", "js/tableau.js", "js/tableau-lettres.js", "js/statistiques.js", "css/tableau.css", "css/grammaire.css", "js/makharij.js", "css/makharij.css", "css/polices/amiri-quran.woff2", "css/polices/mufrad-livre.woff2", "css/polices/mufrad-lettres.woff2", "css/polices/mufrad-petits.woff2", "css/polices/mufrad-alif.woff2", "css/polices/amiri.woff2", "manifest.webmanifest", "icons/icone-192.png"];
 

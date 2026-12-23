@@ -267,7 +267,8 @@ for n, (lam, nom) in LA.items():
 AUTRES = [(0x0643, 1, "uni0643.init.v1", "uni0643.init", "kaf_1.json"),
           (0x0643, 2, "uni0643.init.v2", "uni0643.init", "kaf_2.json"),
           (0x0644, 1, "uni0644.init.v1", "uni0644.init", "lam_lh.json"),
-          (0x062D, 1, "uni062D.fina.v1", "uni062D.fina", "ha_lh.json")]
+          (0x062D, 1, "uni062D.fina.v1", "uni062D.fina", "ha_lh.json"),
+          (0x0633, 1, "uni0633.fina.v1", "uni0633.fina", "sin_1.json")]
 for lettre, n, nom, modele, fichier in AUTRES:
     ajouter_forme(f, nom, modele)
     decalque(f, nom, fichier, modele)

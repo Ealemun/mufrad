@@ -64,6 +64,8 @@ SUITES = {
     "ka_2": {"page": 7, "case": case(1679, 2156, 2310, 2699), "lettres": [("kaf_2", "rouge"), (None, "noir")], "ligne": "trait"},
     # لح empilé (case 7) : le lam n'est qu'un trait qui entre dans la tête du ح
     "lh_1": {"page": 7, "case": case(2938, 1610, 3568, 2156), "lettres": [("lam_lh", "rouge"), ("ha_lh", "vert")], "ligne": "alif"},
+    # le sin final des cases 28 à 32 est une seule courbe, sans dents : décalqué dans بس (case 28)
+    "bs_1": {"page": 7, "case": case(1051, 3244, 1679, 3788), "lettres": [(None, "bleu"), ("sin_1", "vert")], "ligne": "trait"},
 }
 ALIF_P7 = case(3568, 1064, 4193, 1610)
 
