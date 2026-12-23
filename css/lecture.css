@@ -10,6 +10,7 @@
    et la même aux signes vides pour la couche des lettres (grMot) */
 @font-face { font-family: "Mufrad Livre"; src: url(polices/amiri-quran-livre.woff2) format("woff2"); font-display: block; }
 @font-face { font-family: "Mufrad Lettres"; src: url(polices/amiri-quran-lettres.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: "Mufrad Petits"; src: url(polices/amiri-quran-petits.woff2) format("woff2"); font-display: block; }
 .ar.coran { font-family: "Amiri Quran", "Amiri Texte", serif; }
 .ar.coran.ye { font-family: "Amiri Texte", serif; }
 .pl-grille { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 14px; }
@@ -104,13 +105,24 @@
 .gr-case { position: relative; overflow: hidden; padding: 0; border: 0; border-left: 1.5px solid #333; border-bottom: 1.5px solid #333;
   background: transparent; font-family: "Mufrad Livre", "Amiri Texte", serif; cursor: pointer; }
 .gr-case.texte { font-family: "Amiri Texte", serif; }
+.gr-case.libre { display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px 4px; cursor: default;
+  font-family: "Amiri Texte", serif; font-size: 17px; line-height: 1.4; }
 .gr-case.on { background: #fbeec8; box-shadow: inset 0 0 0 3px var(--gold); }
 .gr-mot { position: absolute; left: 50%; top: 50%; line-height: 0; white-space: nowrap; font-size: 30px; transform: translate(-50%, 0); }
 .gr-r { color: #e8412b } .gr-g { color: #3f9d3f } .gr-b { color: #2fa8dc } .gr-k { color: #231f20 }
 /* Couleurs des voyelles selon la famille de la lettre : gorge (or), lèvres (bleu), langue (violet) */
 .gr-o { color: #c98a3a } .gr-p { color: #b0479e }
+/* Bleu foncé des mots alternés (leçons 6 à 17) */
+.gr-n { color: #5a68b5 }
+/* Une ligne du livre sans traits entre les mots : les lignes se suivent, chacune soulignée */
+.gr-feuille { display: flex; flex-direction: column; flex-shrink: 0; background: #fffdf8; border-radius: 4px; overflow: hidden; }
+.gr-page.gr-lignes { margin-top: 0; border-top: 0; border-right: 0; border-radius: 0; }
+.gr-lignes .gr-case { border-left: 0; }
+/* Ornement du livre dans une case vide */
+.gr-orne { display: flex; align-items: center; justify-content: center; font-size: 26px; cursor: default; font-family: "Segoe UI Symbol", serif; }
 /* Mot avec signes : le mot entier dessous dans la couleur des signes, par-dessus le même mot aux signes vides (grMot) */
 .gr-l { position: absolute; top: 0; right: 0; font-family: "Mufrad Lettres", "Amiri Texte", serif; }
+.gr-a { position: absolute; top: 0; right: 0; font-family: "Mufrad Petits", "Amiri Texte", serif; }
 .gr-case.texte .gr-l { font-family: "Amiri Texte", serif; }
 .gr-case.l2 { grid-column: span 2; }
 /* Les familles de lettres du dernier tableau de la leçon 5 : la gorge et les lèvres dans les cases vides, la langue en dessous */
@@ -131,4 +143,4 @@
 /* La grande case reste collée au bas de l'écran et couvre toute la largeur, bords du tableau compris */
 .gr-bas { display: flex; justify-content: center; margin-inline: -18px; padding-inline: 18px; }
 .gr-grand { width: 180px; height: 150px; border: 1.5px solid #333; border-radius: 8px; background: #fffdf8; cursor: default; }
-@media (min-width: 700px) { .gr-page, .gr-legende { max-width: 640px; margin-inline: auto; } }
+@media (min-width: 700px) { .gr-page, .gr-legende, .gr-feuille { max-width: 640px; margin-inline: auto; } .gr-feuille .gr-page { max-width: none; } }

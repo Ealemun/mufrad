@@ -418,7 +418,7 @@ out.pageLire = { lecons: (pageLire.match(/class="glesson lire-lecon/g) || []).le
   location.hash = "#graphies-99"; render(); const inconnue = location.hash;
   out.graphies = { tableaux: Object.entries(GRAPHIES).map(([n, g]) => n + "=" + g.blocs.map(bl => bl.page + ":" + bl.cases.length).join(",")).join(" "),
     cases: Object.values(vues).map(x => x.cases).join(","), titres: Object.values(vues).every(x => x.titre),
-    couleurs: Object.values(GRAPHIES).every(g => g.blocs.every(bl => bl.cases.every(c => c[1].length === grBases(c[0]).length && /^[rgbk]+$/.test(c[1])))),
+    couleurs: Object.values(GRAPHIES).every(g => g.blocs.every(bl => bl.cases.every(c => !c[1] || c[1].length === grBases(c[0]).length && /^[rgbknop]+$/.test(c[1])))),
     grand: grand.includes("gr-grand") && grand.includes('data-id="0-16"'), ferme,
     // أَ : voyelle d'or sous la lettre noire (écrite avec ses signes, dans la police aux signes vides) ; بَ : bleue ; قَ : violette ;
     // leçon 2 sans couche de signes
@@ -853,7 +853,7 @@ assert.deepStrictEqual(r.arc, { coran: true, ye: true, cls: true }, "écriture d
 // Polices de l'écriture du livre : servies avec l'application, gardées hors ligne, et leur licence à côté
 {
   const sw = lire("sw.js"), css = lire("css/lecture.css");
-  ["css/polices/amiri-quran.woff2", "css/polices/amiri-quran-livre.woff2", "css/polices/amiri-quran-lettres.woff2", "css/polices/amiri.woff2"].forEach(f => {
+  ["css/polices/amiri-quran.woff2", "css/polices/amiri-quran-livre.woff2", "css/polices/amiri-quran-lettres.woff2", "css/polices/amiri-quran-petits.woff2", "css/polices/amiri.woff2"].forEach(f => {
     assert.ok(fs.statSync(path.join(__dirname, "..", f)).size > 10000, f + " absente ou vide");
     assert.ok(sw.includes('"' + f + '"'), f + " n'est pas gardée hors ligne (sw.js)");
     assert.ok(css.includes("url(" + f.replace("css/", "") + ")"), f + " n'est pas déclarée dans css/lecture.css");
@@ -872,12 +872,16 @@ assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouver
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
-assert.deepStrictEqual(r.pageLire, { lecons: 17, pl1: true, pl2: true, alphabet: true, sousTitres: true, aVenir: 11, ordre: true, rattachees: "4,10", lecon2: true,
-  livre: "#graphies-3 #graphies-4 #graphies-5".replace(/#/g, 'href="#').replace(/(\d)( |$)/g, '$1"$2'), lienPlanche: true },
-  "Page Lire l'arabe : les 17 leçons dans l'ordre, planches des leçons 4 et 10, leçon 1 vers l'alphabet, leçons 2, 3 et 5 vers leurs pages, la 4 par un lien sous sa planche, 11 à venir");
-assert.deepStrictEqual(r.graphies, { tableaux: "2=7:54,8:60,9:10,9:3 3=9:14 4=10:72,11:12 5=11:64,12:20", cases: "127,14,84,84", titres: true, couleurs: true,
+assert.deepStrictEqual(r.pageLire, { lecons: 17, pl1: true, pl2: true, alphabet: true, sousTitres: true, aVenir: 0, ordre: true, rattachees: "4,10", lecon2: true,
+  livre: Array.from({ length: 15 }, (_, i) => "#graphies-" + (i + 3)).join(" ").replace(/#/g, 'href="#').replace(/(\d)( |$)/g, '$1"$2'), lienPlanche: true },
+  "Page Lire l'arabe : les 17 leçons dans l'ordre, planches des leçons 4 et 10, leçon 1 vers l'alphabet, leçons 2, 3 et 5 à 17 vers leurs pages, la 4 par un lien sous sa planche, aucune à venir");
+assert.deepStrictEqual(r.graphies, { tableaux: "2=7:54,8:60,9:10,9:3 3=9:14 4=10:72,11:12 5=11:64,12:20 6=12:36,13:18 7=13:35 8=14:63,15:70,16:7 9=16:42,17:57,18:2 10=18:48 "
+    + "11=19:6,19:6,19:6,19:5,19:6,19:6,19:6,19:5,19:5,20:5,20:5,20:5,20:5,20:5,20:4,20:5,20:4,20:4,20:5,21:5,21:4,21:5,21:4,21:4,21:5,21:5,21:3,21:3,21:2,22:2,22:2,22:2,22:1,22:1,22:2 "
+    + "12=22:21,23:49 13=23:5,23:6,24:5,24:5,24:5,24:5,24:6,24:5,24:4,24:3,24:3,24:3,25:2 14=25:6,25:4,25:4,25:4,25:3,25:2,25:2 15=25:2,26:4,26:3,26:2 "
+    + "16=26:4,26:3,26:3,26:2 17=26:4,27:7,27:3,27:3,27:2,27:2,27:6,27:5,27:3,27:4,27:3,28:3,28:4,28:3,28:4,28:68",
+  cases: "127,14,84,84,54,35,140,101,48,148,70,57,25,11,12,124", titres: true, couleurs: true,
   grand: true, ferme: true, familles: true, liant: true, legende: true, inconnue: "#lire" },
-  "Pages du livre : leçons 2 à 5 avec leurs tableaux, une couleur par lettre, voyelles aux couleurs des familles, la case touchée en grand puis refermée");
+  "Pages du livre : leçons 2 à 17 avec leurs tableaux, une couleur par lettre, voyelles aux couleurs des familles, la case touchée en grand puis refermée");
 assert.ok(lire("sw.js").includes('"js/lecture/graphies.js"') && lire("index.html").includes('src="js/lecture/graphies.js"'), "Leçon 2 : le fichier est chargé par la page et gardé hors ligne");
 assert.deepStrictEqual(r.intro, { premier: true, troisieme: true, apresIntro: true, vue: true, sansIntro: true, rouverte: true, muet: true },
   "Explication : trois écrans avant la planche à la première ouverture, plus ensuite, réouverts par le bouton, muets sans voix");

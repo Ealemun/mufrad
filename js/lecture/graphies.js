@@ -3,11 +3,19 @@
    Pas de son pour l'instant : on regarde les lettres comme dans le livre, et on touche une case pour la voir en grand.
    Écriture : Amiri Quran (css/lecture.css), Amiri pour ک qu'Amiri Quran n'a pas.
    GRAPHIES[n] : la leçon n, son signe sur la page « Lire l'arabe », puis ses tableaux dans l'ordre du livre.
-   Un tableau : sa page, son nombre de colonnes, ses cases ; « legende » ajoute sous lui les trois familles de lettres.
-   Chaque case : le texte dans l'ordre de lecture, la couleur de chaque lettre (r rouge, g vert, b bleu, k noir ; les signes
-   ne comptent pas), la couleur des signes (voyelles, madd ; « auto » : celle de la famille de la lettre, comme dans le livre),
+   Un tableau : sa page, son nombre de colonnes, ses cases ; « legende » ajoute sous lui les trois familles de lettres ;
+   « lignes » : une ligne du livre sans traits entre les mots (leçons 11 à 17), un tableau par ligne.
+   « colonnes » : des colonnes de largeurs différentes (le tableau de la page 28).
+   Classe « libre » : un texte qui passe à la ligne, à taille fixe, qu'on ne touche pas (en-têtes, références de sourates).
+   Chaque case : le texte dans l'ordre de lecture, la couleur de chaque lettre (r rouge, g vert, b bleu clair, n bleu foncé,
+   o brun, p violet, k noir ; sans couleurs, tout est noir ; les signes
+   ne comptent pas), la couleur des signes (voyelles, madd ; « auto » : celle de la famille de la lettre, comme dans le livre ; vide : chaque signe
+   prend la couleur de sa lettre),
    puis des classes : « texte » pour écrire la case en Amiri, « l2 » pour une case large de deux colonnes.
    « pile » : la suite s'écrit empilée, comme dans le livre (لح, تم : la première lettre sur la seconde) ; sinon chaque mot est à plat.
+   Cinquième place : la couleur du petit alif, du petit wāw, du petit yā' et de la shadda (ٰ ۥ ۦ ّ), quand le livre les colore à
+   part (leçons 7 et 12).
+   Une case sans lettre (✣) est un ornement du livre, qu'on ne touche pas.
    « ~ » devant : la lettre est attachée à une lettre d'avant qu'on ne voit pas (forme de fin, لا attaché).
    « ~ » derrière : elle est attachée à une lettre d'après (forme de début). */
 // Une ligne du livre écrite d'un trait, cases séparées par des espaces : lettres noires, signes de la couleur de leur famille
@@ -55,7 +63,181 @@ const GRAPHIES = {
   // Leçon 5 : le tanwīn
   5: { signe: "بًا", blocs: [
   { page: 11, cols: 8, cases: grRangee("مًا مٍ مٌ بًا بٍ بٌ وًا وٍ وٌ فًا فٍ فٌ ثًا ثٍ ثٌ ذًى ذٍ ذٌ ظًا ظٍ ظٌ زًا زٍ زٌ سًا سٍ سٌ صًا صٍ صٌ ةً تٍ ةٌ دًى دٍ دٌ طًا طٍ طٌ رًا رٍ رٌ نًا نٍ نٌ لًا لٍ لٌ ضًا ضٍ ضٌ يًا ىٍ ىٌ شًا شٍ شٌ جًا جٍ جٌ كًا كٍ كٌ قًا") },
-  { page: 12, cols: 8, legende: true, cases: grRangee("قٍ قٌ خًا خٍ خٌ غًا غٍ غٌ حًا حٍ حٌ عًا عٍ عٌ هًا هٍ هٌ ءً ءٍ ءٌ") }] }
+  { page: 12, cols: 8, legende: true, cases: grRangee("قٍ قٌ خًا خٍ خٌ غًا غٍ غٌ حًا حٍ حٌ عًا عٍ عٌ هًا هٍ هٌ ءً ءٍ ءٌ") }] },
+  6: { signe: "أَحَدُ", blocs: [
+  { page: 12, cols: 6, cases: [
+    ["أَبَدًا","kkkk",""],["أَحَدُ","nnn",""],["أَخَذَ","kkk",""],["أَذِنَ","nnn",""],["أَمَرَ","kkk",""],["أَنَا۟","nnn",""],
+    ["بَخِلَ","kkk",""],["بَرَرَةٍ","nnnn",""],["جَعَلَ","kkk",""],["جَمَعَ","nnn",""],["حَسَدَ","kkk",""],["حَشَرَ","nnn",""],
+    ["خَشِيَ","kkk",""],["خَلَقَ","nnn",""],["خُلِقَ","kkk",""],["ذَكَرَ","nnn",""],["رَفَعَ","kkk",""],["رَقَبَةٍ","nnnn",""],
+    ["سُرُرٌ","kkk",""],["سَفَرَةٍ","nnnn",""],["صُحُفًا","kkkk",""],["وَسَطًا","nnnn",""],["طَبَقٍ","kkk",""],["طَبَقًا","nnnn",""],
+    ["طُوًى","kkk",""],["عَبَسَ","nnn",""],["عَدَلَ","kkk",""],["عَلَقٍ","nnn",""],["عَمَدٍ","kkk",""],["عِنَبًا","nnnn",""],
+    ["غَبَرَةٌ","kkkk",""],["فَعَلَ","nnn",""],["قَتَرَةٌ","kkkk",""],["قُتِلَ","nnn",""],["قَدَرَ","kkk",""],["قُرِئَ","nnn",""]] },
+  { page: 13, cols: 6, cases: [
+    ["قَسَمٌ","kkk",""],["كَبَدٍ","nnn",""],["كُتُبٌ","kkk",""],["كَسَبَ","nnn",""],["كَفَرَ","kkk",""],["كُفُوًا","nnnn",""],
+    ["لُبَدًا","kkkk",""],["لُمَزَةٍ","nnnn",""],["لَهَبٍ","kkk",""],["مَسَدٍ","nnn",""],["نَخِرَةً","kkkk",""],["وَجَدَ","nnn",""],
+    ["وَسَقَ","kkk",""],["وَقَبَ","nnn",""],["وَلَدَ","kkk",""],["وَهَبَ","nnn",""],["هُمَزَةٍ","kkkk",""],["هُدًى","nnn",""]] }] },
+  7: { signe: "بَٰ", blocs: [
+  { page: 13, cols: 7, cases: [
+    ["بَٰ","k","k","","p"],["ىَٰ","k","k","","b"],["رَٰ","k","k","","b"],["مَٰ","k","k","","b"],["لَٰ","k","k","","b"],["وَٰ","k","k","","b"],["نَٰ","k","k","","b"],
+    ["ءَٰ","k","k","","p"],["هَٰ","k","k","","p"],["عَٰ","k","k","","p"],["حَٰ","k","k","","p"],["غَٰ","k","k","","p"],["خَٰ","k","k","","p"],["تَٰ","k","k","","o"],
+    ["ثَٰ","k","k","","o"],["جَٰ","k","k","","o"],["دَٰ","k","k","","o"],["ذَٰ","k","k","","o"],["زَٰ","k","k","","o"],["سَٰ","k","k","","o"],["شَٰ","k","k","","o"],
+    ["صَٰ","k","k","","o"],["ضَٰ","k","k","","o"],["طَٰ","k","k","","o"],["ظَٰ","k","k","","o"],["فَٰ","k","k","","o"],["قَٰ","k","k","","o"],["كَٰ","k","k","","o"],
+    ["✣"],["إِۦ","k","k","","p"],["هِۦ","k","k","","p"],["وُۥ","k","k","","b"],["هُۥ","k","k","","p"],["ءُۥ","k","k","","p"],["✣"]] }] },
+  8: { signe: "بَا", blocs: [
+  { page: 14, cols: 7, cases: [
+    ["بَا","kp",""],["بُوا","kpp",""],["بِى","kp",""],["تَا","kp",""],["تُوا","kpp",""],["تِى","kp",""],["ثَا","kp",""],
+    ["ثُوا","kpp",""],["ثِى","kp",""],["حَا","kp",""],["حُوا","kpp",""],["حِى","kp",""],["خَا","kp",""],["خُوا","kpp",""],
+    ["خِى","kp",""],["رَا","kp",""],["رُوا","kpp",""],["رِى","kp",""],["زَا","kp",""],["زُوا","kpp",""],["زِى","kp",""],
+    ["طَا","kp",""],["طُوا","kpp",""],["طِى","kp",""],["ظَا","kp",""],["ظُوا","kpp",""],["ظِى","kp",""],["فَا","kp",""],
+    ["فُوا","kpp",""],["فِى","kp",""],["هَا","kp",""],["هُوا","kpp",""],["هِى","kp",""],["يَا","kp",""],["يُوا","kpp",""],
+    ["يِى","kp",""],["ءَا","kp",""],["أُوا","kpp",""],["إِى","kp",""],["جَا","kp",""],["جُوا","kpp",""],["جِى","kp",""],
+    ["دَا","kp",""],["دُوا","kpp",""],["دِى","kp",""],["ذَا","kp",""],["ذُوا","kpp",""],["ذِى","kp",""],["سَا","kp",""],
+    ["سُوا","kpp",""],["سِى","kp",""],["شَا","kp",""],["شُوا","kpp",""],["شِى","kp",""],["صَا","kp",""],["صُوا","kpp",""],
+    ["صِى","kp",""],["ضَا","kp",""],["ضُوا","kpp",""],["ضِى","kp",""],["عَا","kp",""],["عُوا","kpp",""],["عِى","kp",""]] },
+  { page: 15, cols: 7, cases: [
+    ["غَا","kp",""],["غُوا","kpp",""],["غِى","kp",""],["قَا","kp",""],["قُوا","kpp",""],["قِى","kp",""],["كَا","kp",""],
+    ["كُوا","kpp",""],["كِى","kp",""],["لَا","kp",""],["لُوا","kpp",""],["لِى","kp",""],["مَا","kp",""],["مُوا","kpp",""],
+    ["مِى","kp",""],["نَا","kp",""],["نُوا","kpp",""],["نِى","kp",""],["وَا","kp",""],["وُوا","kpp",""],["وِى","kp",""],
+    ["تَوْ","kb",""],["تَىْ","kb",""],["ثَوْ","kb",""],["ثَىْ","kb",""],["دَوْ","kb",""],["دَىْ","kb",""],["ذَوْ","kb",""],
+    ["ذَىْ","kb",""],["رَوْ","kb",""],["رَىْ","kb",""],["زَوْ","kb",""],["زَىْ","kb",""],["سَوْ","kb",""],["سَىْ","kb",""],
+    ["شَوْ","kb",""],["شَىْ","kb",""],["صَوْ","kb",""],["صَىْ","kb",""],["ضَوْ","kb",""],["ضَىْ","kb",""],["طَوْ","kb",""],
+    ["طَىْ","kb",""],["ظَوْ","kb",""],["ظَىْ","kb",""],["لَوْ","kb",""],["لَىْ","kb",""],["نَوْ","kb",""],["نَىْ","kb",""],
+    ["أَوْ","kb",""],["أَىْ","kb",""],["بَوْ","kb",""],["بَىْ","kb",""],["جَوْ","kb",""],["جَىْ","kb",""],["حَوْ","kb",""],
+    ["حَىْ","kb",""],["خَوْ","kb",""],["خَىْ","kb",""],["عَوْ","kb",""],["عَىْ","kb",""],["غَوْ","kb",""],["غَىْ","kb",""],
+    ["فَوْ","kb",""],["فَىْ","kb",""],["قَوْ","kb",""],["قَىْ","kb",""],["كَوْ","kb",""],["كَىْ","kb",""],["مَوْ","kb",""]] },
+  { page: 16, cols: 7, cases: [
+    ["مَىْ","kb",""],["وَوْ","kb",""],["وَىْ","kb",""],["هَوْ","kb",""],["هَىْ","kb",""],["يَوْ","kb",""],["يَىْ","kb",""]] }] },
+  9: { signe: "قَوْلٌ", blocs: [
+  { page: 16, cols: 6, cases: [
+    ["ءَامَنَ","kkkk",""],["ءَاوَىٰ","nnnn",""],["ءَانِيَةٍ","kkkkk",""],["إِۦلَٰفِ","nnn",""],["أَيْنَ","kkk",""],["بِهِۦ","nn",""],
+    ["جَآءَ","krk",""],["جِا۟ىٓءَ","nnrn",""],["جُوعٍ","kkk",""],["خَوْفٍ","nnn",""],["خَيْرٌ","kkk",""],["دَاوُۥدُ","nnnn",""],
+    ["ذَٰلِكَ","kkk",""],["رَضُوا۟","nnnn",""],["شَآءَ","krk",""],["مَٰلِكِ","nnn",""],["شَىْءٍ","kkk",""],["طَغَىٰ","nnn",""],
+    ["طَغَوْا","kkkk",""],["طَيْرًا","nnnn",""],["عَادٍ","kkk",""],["عَلَىٰ","nnn",""],["عَيْنٌ","kkk",""],["فِيهِ","nnn",""],
+    ["قَالَ","kkk",""],["قَوْلٌ","nnn",""],["كَانَ","kkk",""],["كَيْدًا","nnnn",""],["كَيْفَ","kkk",""],["لَوْحٍ","nnn",""],
+    ["لَيْسَ","kkk",""],["مَالًا","nnnn",""],["نَارًا","kkkk",""],["مَآءٍ","nrn",""],["وَيْلٌ","kkk",""],["يَوْمٍ","nnn",""],
+    ["يَرَهُۥ","kkk",""],["حَاسِدٍ","nnnn",""],["حَافِظٌ","kkkk",""],["دَافِقٍ","nnnn",""],["شَاهِدٍ","kkkk",""],["عَابِدٌ","nnnn",""]] },
+  { page: 17, cols: 6, cases: [
+    ["عَآئِلًا","krkkk",""],["غَاسِقٍ","nnnn",""],["نَاصِرٍ","kkkk",""],["وَالِدٍ","nnnn",""],["أَعُوذُ","kkkk",""],["أَكِيدُ","nnnn",""],
+    ["يَخَافُ","kkkk",""],["يَدَاهُ","nnnn",""],["يُقَالُ","kkkk",""],["تُرَابًا","nnnnn",""],["حِسَابًا","kkkkk",""],["سُبَاتًا","nnnnn",""],
+    ["سِرَاجًا","kkkkk",""],["سَلَٰمٌ","nnn",""],["شِدَادًا","kkkkk",""],["شَرَابًا","nnnnn",""],["صَوَابًا","kkkkk",""],["طَعَامٍ","nnnn",""],
+    ["عَذَابُ","kkkk",""],["عَطَآءً","nnrn",""],["غُثَآءً","kkrk",""],["كِتَابًا","nnnnn",""],["كِرَامًا","kkkkk",""],["لِبَاسًا","nnnnn",""],
+    ["لِسَانًا","kkkkk",""],["مَـَٔابًا","nnnnn",""],["مَتَٰعًا","kkkk",""],["مُطَاعٍ","nnnn",""],["مَعَاشًا","kkkkk",""],["مَفَازًا","nnnnn",""],
+    ["مِهَٰدًا","kkkk",""],["نَبَاتًا","nnnnn",""],["وِفَاقًا","kkkkk",""],["ثُبُورًا","nnnnn",""],["رَسُولٍ","kkkk",""],["شُهُودٌ","nnnn",""],
+    ["قُعُودٌ","kkkk",""],["وُجُوهٌ","nnnn",""],["أَثِيمٍ","kkkk",""],["أَلِيمٍ","nnnn",""],["بَصِيرًا","kkkkk",""],["خَبِيرًا","nnnnn",""],
+    ["رَحِيقٍ","kkkk",""],["شَهِيدٌ","nnnn",""],["عَظِيمٍ","kkkk",""],["قَرِيبًا","nnnnn",""],["كَرِيمٍ","kkkk",""],["مَجِيدٌ","nnnn",""],
+    ["مُحِيطٌ","kkkk",""],["نَعِيمٍ","nnnn",""],["يَتِيمًا","kkkkk",""],["يَسِيرًا","nnnnn",""],["رُوَيْدًا","kkkkk",""],["قُرَيْشٍ","nnnn",""],
+    ["عِيشَةٍ","kkkk","","l2"],["ٱلْمَوْءُۥدَةُ","nnnnnnn","","l2"],["مَوْضُوعَةٌ","kkkkkk","","l2"]] },
+  { page: 18, cols: 2, cases: [
+    ["مَوَٰزِينُهُۥ","kkkkkk",""],["يَوْمَئِذٍ","nnnnn",""]] }] },
+  10: { signe: "أَبْ", blocs: [
+  { page: 18, cols: 6, cases: [
+    ["أَبْ","kg",""],["إِبْ","kg",""],["أُبْ","kg",""],["أَتْ","ko",""],["إِتْ","ko",""],["أُتْ","ko",""],
+    ["أَثْ","kn",""],["إِثْ","kn",""],["أُثْ","kn",""],["أَجْ","kg",""],["إِجْ","kg",""],["أُجْ","kg",""],
+    ["أَحْ","kn",""],["إِحْ","kn",""],["أُحْ","kn",""],["أَخْ","kn",""],["إِخْ","kn",""],["أُخْ","kn",""],
+    ["أَدْ","kg",""],["إِدْ","kg",""],["أُدْ","kg",""],["أَذْ","kn",""],["إِذْ","kn",""],["أُذْ","kn",""],
+    ["أَرْ","kp",""],["إِرْ","kp",""],["أُرْ","kp",""],["أَزْ","kn",""],["إِزْ","kn",""],["أُزْ","kn",""],
+    ["أَسْ","kn",""],["إِسْ","kn",""],["أُسْ","kn",""],["أَشْ","kn",""],["إِشْ","kn",""],["أُشْ","kn",""],
+    ["أَصْ","kn",""],["إِصْ","kn",""],["أُصْ","kn",""],["أَضْ","kn",""],["إِضْ","kn",""],["أُضْ","kn",""],
+    ["أَطْ","kg",""],["إِطْ","kg",""],["أُطْ","kg",""],["أَظْ","kn",""],["إِظْ","kn",""],["أُظْ","kn",""]] }] },
+  11: { signe: "أَنْتَ", blocs: [
+  { page: 19, cols: 6, lignes: true, cases: [["أَنْتَ","krk",""],["إِهْدِ","nnn",""],["بَعْدُ","kkk",""],["بَطْشَ","ngn",""],["سَعْىَ","kkk",""],["كُنْتُ","nrn",""]] },
+  { page: 19, cols: 6, lignes: true, cases: [["لَسْتَ","kkk",""],["أَمْرٍ","nnn",""],["بَرْدًا","kkkk",""],["جَمْعًا","nnnn",""],["حَبْلُ","kgk",""],["خُسْرٍ","nnn",""]] },
+  { page: 19, cols: 6, lignes: true, cases: [["خَلْقًا","kkkk",""],["سَبْحًا","ngnn",""],["سَبْقًا","kgkk",""],["شَأْنُ","nnn",""],["صُبْحًا","kgkk",""],["ضَبْحًا","ngnn",""]] },
+  { page: 19, cols: 5, lignes: true, cases: [["عَبْدًا","kgkk",""],["عَدْنٍ","ngn",""],["عَشْرٍ","kkk",""],["عَصْفٍ","nnn",""],["غَرْقًا","kkkk",""]] },
+  { page: 19, cols: 6, lignes: true, cases: [["غُلْبًا","kkkk",""],["فَصْلُ","nnn",""],["قَدْحًا","kgkk",""],["قَضْبًا","nnnn",""],["كَأْسًا","kkkk",""],["كَدْحًا","ngnn",""]] },
+  { page: 19, cols: 6, lignes: true, cases: [["لَغْوًا","kkkk",""],["مِسْكٌ","nnn",""],["نَخْلًا","kkkk",""],["نَشْطًا","nnnn",""],["نَفْسٍ","kkk",""],["نَقْعًا","ngnn",""]] },
+  { page: 19, cols: 6, lignes: true, cases: [["يُسْرًا","kkkk",""],["أَبْقَىٰ","ngnn",""],["تَرْضَىٰ","kkkk",""],["تَنْسَىٰ","nrnn",""],["يَخْشَىٰ","kkkk",""],["يَسْعَىٰ","nnnn",""]] },
+  { page: 19, cols: 5, lignes: true, cases: [["يَتْلُوا۟","kkkkk",""],["يَدْعُوا۟","ngnnn",""],["تَجْرِى","kgkk",""],["يَهْدِى","nnnn",""],["يُغْنِى","kkkk",""]] },
+  { page: 19, cols: 5, lignes: true, cases: [["أَلْقَتْ","kkkk",""],["أَمْهِلْ","nnnn",""],["إِقْرَأْ","kgkk",""],["فَٱرْغَبْ","nnnng",""],["فَٱنْصَبْ","kkrkg",""]] },
+  { page: 20, cols: 5, lignes: true, cases: [["وَٱنْحَرْ","kkkkk",""],["أَخْرَجَ","nnnn",""],["أَرْسَلَ","kkkk",""],["أَغْطَشَ","nnnn",""],["أَفْلَحَ","kkkk",""]] },
+  { page: 20, cols: 5, lignes: true, cases: [["أَكْرَمَ","kkkk",""],["أَلْهَمَ","nnnn",""],["أَنْشَرَ","krkk",""],["أَنْقَضَ","nrnn",""],["دَمْدَمَ","kkkk",""]] },
+  { page: 20, cols: 5, lignes: true, cases: [["عَسْعَسَ","kkkk",""],["أَعْبُدُ","nnnn",""],["نَعْبُدُ","kkkk",""],["يَخْرُجُ","nnnn",""],["يَحْسَبُ","kkkk",""]] },
+  { page: 20, cols: 5, lignes: true, cases: [["يَشْرَبُ","kkkk",""],["يَشْهَدُ","nnnn",""],["تَرْهَقُ","kkkk",""],["تَعْرِفُ","nnnn",""],["أُقْسِمُ","kgkk",""]] },
+  { page: 20, cols: 5, lignes: true, cases: [["يُبْدِئُ","kgkk",""],["يُنْفَخُ","nrnn",""],["يَنْقَلِبُ","krkkk",""],["يُوَسْوِسُ","nnnnn",""],["ثَقُلَتْ","kkkk",""]] },
+  { page: 20, cols: 4, lignes: true, cases: [["حُشِرَتْ","kkkk",""],["سُطِحَتْ","nnnn",""],["كُشِطَتْ","kkkk",""],["نُشِرَتْ","nnnn",""]] },
+  { page: 20, cols: 5, lignes: true, cases: [["نُصِبَتْ","kkkk",""],["أَثَرْنَ","nnnn",""],["وَسَطْنَ","kkgk",""],["فَرَغْتَ","nnnn",""],["تَأْتُونَ","kkkkk",""]] },
+  { page: 20, cols: 4, lignes: true, cases: [["يُسْقَوْنَ","kkkkk",""],["يَفْعَلُونَ","nnnnnn",""],["يَعْمَلُونَ","kkkkkk",""],["يَعْلَمُونَ","nnnnnn",""]] },
+  { page: 20, cols: 4, lignes: true, cases: [["يَضْحَكُونَ","kkkkkk",""],["يَكْسِبُونَ","nnnnnn",""],["يَدْخُلُونَ","kgkkkk",""],["يَنْظُرُونَ","nrnnnn",""]] },
+  { page: 20, cols: 5, lignes: true, cases: [["تَعْبُدُونَ","kkkkkk",""],["أَنْعَمْتَ","nnnnn",""],["أَنْذَرْنَا","krkkkk",""],["أَنْزَلْنَا","nrnnnn",""],["خَلَقْنَا","kkgkk",""]] },
+  { page: 21, cols: 5, lignes: true, cases: [["رَفَعْنَا","kkkkk",""],["وَضَعْنَا","nnnnn",""],["نُطْفَةٍ","kgkk",""],["عِبْرَةٌ","ngnn",""],["زَجْرَةٌ","kgkk",""]] },
+  { page: 21, cols: 4, lignes: true, cases: [["تَذْكِرَةٌ","kkkkk",""],["مُسْفِرَةٌ","nnnnn",""],["مُؤْصَدَةٌ","kkkkk",""],["مَسْغَبَةٍ","nnnnn",""]] },
+  { page: 21, cols: 5, lignes: true, cases: [["مَقْرَبَةٍ","kgkkk",""],["مَتْرَبَةٍ","nnnnn",""],["تَضْلِيلٍ","kkkkk",""],["تَقْوِيمٍ","ngnnn",""],["تَكْذِيبٍ","kkkkk",""]] },
+  { page: 21, cols: 4, lignes: true, cases: [["تَسْنِيمٍ","kkkkk",""],["مِسْكِينًا","nnnnnn",""],["مَمْنُونٍ","kkkkk",""],["مَحْفُوظٍ","nnnnn",""]] },
+  { page: 21, cols: 4, lignes: true, cases: [["مَخْتُومٍ","kkkkk",""],["مَسْرُورًا","nnnnnn",""],["مَشْهُودٍ","kkkkk",""],["أَبْوَابًا","ngnnnn",""]] },
+  { page: 21, cols: 5, lignes: true, cases: [["مَصْفُوفَةٍ","kkkkkk",""],["أَزْوَٰجًا","nnnnn",""],["أَشْتَاتًا","kkkkkk",""],["إِطْعَٰمٌ","ngnn",""],["أَعْنَٰبًا","kkkkk",""]] },
+  { page: 21, cols: 5, lignes: true, cases: [["أَفْوَاجًا","kkkkkk",""],["أَلْفَافًا","nnnnnn",""],["قُرْءَانٌ","kkkkk",""],["ٱلْحَمْدُ","nnnnn",""],["وَٱلْفَجْرِ","kkkkgk",""]] },
+  { page: 21, cols: 3, lignes: true, cases: [["وَٱلْفَتْحُ","kkkkkk",""],["وَٱلْعَصْرِ","nnnnnn",""],["مِنَ ٱلْمُعْصِرَٰتِ","kkkkkkkkk",""]] },
+  { page: 21, cols: 3, lignes: true, cases: [["مَعَ ٱلْعُسْرِ","kkkkkkk",""],["مَا ٱلْقَارِعَةُ","nnnnnnnnn",""],["وَإِذَا ٱلْمَوْءُۥدَةُ","kkkkkkkkkkk",""]] },
+  { page: 21, cols: 2, lignes: true, cases: [["يَنْظُرُ ٱلْمَرْءُ","krkkkkkkk",""],["كَٱلْفَرَاشِ ٱلْمَبْثُوثِ","nnnnnnnnnngnnn",""]] },
+  { page: 22, cols: 2, lignes: true, cases: [["كَٱلْعِهْنِ ٱلْمَنْفُوشِ","kkkkkkkkkrkkk",""],["لَيْلَةُ ٱلْقَدْرِ","nnnnnnngn",""]] },
+  { page: 22, cols: 2, lignes: true, cases: [["أَخْرَجَتِ ٱلْأَرْضُ","kkkkkkkkkk",""],["مِنْ أَهْلِ ٱلْكِتَٰبِ","nnnnnnnnnn",""]] },
+  { page: 22, cols: 2, lignes: true, cases: [["عِنْدَ ذِى ٱلْعَرْشِ","krkkkkkkkk",""],["يَمْنَعُونَ ٱلْمَاعُونَ","nnnnnnnnnnnnn",""]] },
+  { page: 22, cols: 1, lignes: true, cases: [["وَهُوَ ٱلْغَفُورُ ٱلْوَدُودُ ذُو ٱلْعَرْشِ ٱلْمَجِيدُ","kkkkkkkkkkkkkkkkkkkkkkkkkkkk",""]] },
+  { page: 22, cols: 1, lignes: true, cases: [["لَقَدْ خَلَقْنَا ٱلْإِنْسَٰنَ فِىٓ أَحْسَنِ تَقْوِيمٍ","nngnngnnnnnrnnnrnnnnngnnn",""]] },
+  { page: 22, cols: 2, lignes: true, cases: [["أَعْطَيْنَٰكَ ٱلْكَوْثَرَ","kkkkkkkkkkkk",""],["ءَآلْـَٰٔنَ","nrnnn",""]] }] },
+  12: { signe: "بَّ", blocs: [
+  { page: 22, cols: 7, cases: [
+    ["أَبَّ","kk","k","","b"],["أَبِّ","kk","k","","b"],["أَبُّ","kk","k","","b"],["إِبَّ","kk","k","","b"],["إِبِّ","kk","k","","b"],["إِبُّ","kk","k","","b"],["أُبَّ","kk","k","","b"],
+    ["أُبِّ","kk","k","","b"],["أُبُّ","kk","k","","b"],["أَبًّا","kkk","k","","b"],["أَبٍّ","kk","k","","b"],["أَبٌّ","kk","k","","b"],["إِبًّا","kkk","k","","b"],["إِبٍّ","kk","k","","b"],
+    ["إِبٌّ","kk","k","","b"],["أُبًّا","kkk","k","","b"],["أُبٍّ","kk","k","","b"],["أُبٌّ","kk","k","","b"],["أَتَّ","kk","k","","b"],["أَتِّ","kk","k","","b"],["أَتُّ","kk","k","","b"]] },
+  { page: 23, cols: 7, cases: [
+    ["إِتَّ","kk","k","","b"],["إِتِّ","kk","k","","b"],["إِتُّ","kk","k","","b"],["أُتَّ","kk","k","","b"],["أُتِّ","kk","k","","b"],["أُتُّ","kk","k","","b"],["أَتًّا","kkk","k","","b"],
+    ["أَتٍّ","kk","k","","b"],["أَتٌّ","kk","k","","b"],["إِتًّا","kkk","k","","b"],["إِتٍّ","kk","k","","b"],["إِتٌّ","kk","k","","b"],["أُتًّا","kkk","k","","b"],["أُتٍّ","kk","k","","b"],
+    ["أُتٌّ","kk","k","","b"],["أَثَّ","kk","k","","b"],["أَثِّ","kk","k","","b"],["أَثُّ","kk","k","","b"],["إِثَّ","kk","k","","b"],["إِثِّ","kk","k","","b"],["إِثُّ","kk","k","","b"],
+    ["أُثَّ","kk","k","","b"],["أُثِّ","kk","k","","b"],["أُثُّ","kk","k","","b"],["أَثًّا","kkk","k","","b"],["أَثٍّ","kk","k","","b"],["أَثٌّ","kk","k","","b"],["إِثًّا","kkk","k","","b"],
+    ["إِثٍّ","kk","k","","b"],["إِثٌّ","kk","k","","b"],["أُثًّا","kkk","k","","b"],["أُثٍّ","kk","k","","b"],["أُثٌّ","kk","k","","b"],["أَجَّ","kk","k","","b"],["أَجِّ","kk","k","","b"],
+    ["أَجُّ","kk","k","","b"],["إِجَّ","kk","k","","b"],["إِجِّ","kk","k","","b"],["إِجُّ","kk","k","","b"],["أُجَّ","kk","k","","b"],["أُجِّ","kk","k","","b"],["أُجُّ","kk","k","","b"],
+    ["أَجًّا","kkk","k","","b"],["أَجٍّ","kk","k","","b"],["أَجٌّ","kk","k","","b"],["إِجًّا","kkk","k","","b"],["إِجٍّ","kk","k","","b"],["إِجٌّ","kk","k","","b"],["✣"]] }] },
+  13: { signe: "عَدَّدَ", blocs: [
+  { page: 23, cols: 5, lignes: true, cases: [["بُرِّزَ","kkk",""],["حُصِّلَ","nnn",""],["صَدَّقَ","kkk",""],["عَدَّدَ","nnn",""],["قَدَّرَ","kkk",""]] },
+  { page: 23, cols: 6, lignes: true, cases: [["كَذَّبَ","kkk",""],["نَعَّمَ","nnn",""],["يَظُنُّ","kkr",""],["يَحُضُّ","nnn",""],["جَنَّةٍ","krk",""],["ذَرَّةٍ","nnn",""]] },
+  { page: 24, cols: 5, lignes: true, cases: [["قُوَّةٍ","kkk",""],["كَرَّةٌ","nnn",""],["سُعِّرَتۡ","kkkk",""],["قَدَّمَتۡ","nnnn",""],["كَذَّبَتۡ","kkkk",""]] },
+  { page: 24, cols: 5, lignes: true, cases: [["زُوِّجَتۡ","kkkk",""],["سُجِّرَتۡ","nnnn",""],["فُجِّرَتۡ","kkkk",""],["سُيِّرَتۡ","nnnn",""],["عُطِّلَتۡ","kkkk",""]] },
+  { page: 24, cols: 5, lignes: true, cases: [["كُوِّرَتۡ","kkkk",""],["تَطَّلِعُ","nnnn",""],["تُحَدِّثُ","kkkk",""],["نُيَسِّرُ","nnnn",""],["هُمُ ٱلبَيِّنَةُ","kkkkkkkk",""]] },
+  { page: 24, cols: 5, lignes: true, cases: [["قَيِّمَةٌ","nnnn",""],["عَشِيَّةً","kkkk",""],["مُذَكِّرٌ","nnnn",""],["أَيَّانَ","kkkk",""],["إِيَّاكَ","nnnn",""]] },
+  { page: 24, cols: 6, lignes: true, cases: [["لِلّٰهِ","kkk",""],["تَجَلَّىٰ","nnnn",""],["تَصَدَّىٰ","kkkk",""],["تَزَكَّىٰ","nnnn",""],["تَوَلَّىٰ","kkkk",""],["تَوَّابًا","nnnnn",""]] },
+  { page: 24, cols: 5, lignes: true, cases: [["ثَجَّاجًا","kkkkk",""],["غَسَّاقًا","nnnnn",""],["فَعَّالٌ","kkkk",""],["كِذَّابًا","nnnnn",""],["وَهَّاجًا","kkkkk",""]] },
+  { page: 24, cols: 4, lignes: true, cases: [["مُمَدَّدَةٍ","kkkkk",""],["مُكَرَّمَةٍ","nnnnn",""],["مُطَهَّرَةٍ","kkkkk",""],["وَٱلسَّمَآءِ","nnnnnrn",""]] },
+  { page: 24, cols: 3, lignes: true, cases: [["وَٱلتَّرَآئِبِ","kkkkkrkk",""],["وَٱلنَّٰشِطَٰتِ","nnnrnnn",""],["وَٱلنَّٰزِعَٰتِ","kkkrkkk",""]] },
+  { page: 24, cols: 3, lignes: true, cases: [["وَٱلسَّٰبِحَٰتِ","kkkkkkk",""],["فَٱلسَّابِقَٰتِ","nnnnnnnn",""],["فَٱلمُدَبِّرَٰتِ","kkkkkkkk",""]] },
+  { page: 24, cols: 3, lignes: true, cases: [["تُبۡلَى ٱلسَّرَآئِرُ","kgkkkkkkrkk",""],["فَمَهِّلِ ٱلكَٰفِرِينَ","nnnnnnnnnnn",""],["بِٱلخُنَّسِ","kkkkrk",""]] },
+  { page: 25, cols: 2, lignes: true, cases: [["ٱلجَوَارِ ٱلكُنَّسِ","kkkkkkkkkrk",""],["ٱهۡدِنَا ٱلصِّرَٰطَ ٱلمُسۡتَقِيمَ","nnnnnnnnnnnnnnnnnn",""]] }] },
+  14: { signe: "تَبَّتۡ", blocs: [
+  { page: 25, cols: 6, lignes: true, cases: [["مُرُّوا","kkkk",""],["رَبِّى","nnn",""],["مُدَّتۡ","kkk",""],["حُقَّتۡ","nnn",""],["خَفَّتۡ","kkk",""],["تَبَّتۡ","nnn",""]] },
+  { page: 25, cols: 4, lignes: true, cases: [["تَخَلَّتۡ","kkkk",""],["قَدَّمَتۡ","nnnn",""],["وَٱلصُّبۡحِ","kkkkgk",""],["وَٱلشَّمۡسِ","nnnnnn",""]] },
+  { page: 25, cols: 4, lignes: true, cases: [["وَٱلشَّفۡعِ","kkkkkk",""],["بِٱلصَّبۡرِ","nnnngn",""],["وَٱلصَّيۡفِ","kkkkkk",""],["وَٱلَّيۡلِ","nnnnn",""]] },
+  { page: 25, cols: 4, lignes: true, cases: [["وَٱلتِّينِ","kkkkkk",""],["وَٱلزَّيۡتُونِ","kkkkkkkk",""],["سِجِّيلٍ","nnnn",""],["سِجِّينٌ","kkkk",""]] },
+  { page: 25, cols: 3, lignes: true, cases: [["مُنۡفَكِّينَ","krkkkk",""],["فَإِنَّ ٱلجَنَّةَ","nnrnnnrn",""],["لِحُبِّ ٱلخَيۡرِ","kkkkkkkk",""]] },
+  { page: 25, cols: 2, lignes: true, cases: [["إِذَا ٱلسَّمَآءُ ٱنۡشَقَّتۡ","kkkkkkkrkkrkkk",""],["مَا ٱلطَّارِقُ ٱلنَّجۡمُ","nnnnnnnnnnrgn",""]] },
+  { page: 25, cols: 2, lignes: true, cases: [["ٱلثَّاقِبُ","nnnnnn",""],["مِنۡ شَرِّ ٱلوَسۡوَاسِ ٱلخَنَّاسِ","krkkkkkkkkkkkkrkk",""]] }] },
+  15: { signe: "يَذَّكَّرُ", blocs: [
+  { page: 25, cols: 2, lignes: true, cases: [["يَزَّكَّىٰ","nnnn",""],["يَذَّكَّرُ","kkkk",""]] },
+  { page: 26, cols: 4, lignes: true, cases: [["ٱلمُدَّثِّرُ","nnnnnn",""],["ٱلمُزَّمِّلُ","kkkkrk",""],["عِلِّيِّينَ","nnnnn",""],["عِلِّيُّونَ","kkkkk",""]] },
+  { page: 26, cols: 3, lignes: true, cases: [["إِنَّ ٱلَّذِينَ","nrnnnnn",""],["إِلَّا ٱلَّذِينَ","kkkkkkkk",""],["مِنۡ","nr",""]] },
+  { page: 26, cols: 2, lignes: true, cases: [["شَرِّ ٱلنَّفَّٰثَٰتِ","nnnnrnnn",""],["فَعَّالٌ لِّمَا يُرِيدُ","kkkkkkkkkkk",""]] }] },
+  16: { signe: "دَآبَّةٍ", blocs: [
+  { page: 26, cols: 4, lignes: true, cases: [["ضَآلًّا","krkk",""],["دَآبَّةٍ","nrnn",""],["حَآجَّكَ","krkk",""],["حَآجُّوكَ","nrnnn",""]] },
+  { page: 26, cols: 3, lignes: true, cases: [["لَضَآلُّونَ","kkrkkk",""],["وَلَا ٱلضَّآلِّينَ","nnnnnnrnnn",""],["أَتُحَآجُّوٓنِّى","kkkrkrrk",""]] },
+  { page: 26, cols: 3, lignes: true, cases: [["وَلَا تَحَٰٓضُّونَ","nnnnnnnn",""],["وَٱلصَّٰٓفَّٰتِ","kkkkkk",""],["جَآءَتِ","nrnn",""]] },
+  { page: 26, cols: 2, lignes: true, cases: [["ٱلصَّآخَّةُ","nnnrnn",""],["فَإِذَا جَآءَتِ ٱلطَّآمَّةُ ٱلكُبۡرَىٰ","kkkkkrkkkkkrrkkkkgkk",""]] }] },
+  17: { signe: "إِنَّآ", blocs: [
+  { page: 26, cols: 4, lignes: true, cases: [["جَزَآءً","nnrn",""],["ٱلمَلَٰٓئِكَةُ","kkkkkkk",""],["إِنَّآ أَعۡطَيۡنَٰكَ","nrrnnnnnn",""],["إِلَيۡنَآ","kkkkr",""]] },
+  { page: 27, cols: 7, lignes: true, cases: [["إِيَابَهُمۡ","kkkkkk",""],["○","o",""],["خَيۡرًا يَرَهُۥ","nnnnnnn",""],["○","o",""],["شَرًّا يَرَهُۥ","kkkkkk",""],["○","o",""],["مِيقَٰتًا","nnnnn",""]] },
+  { page: 27, cols: 3, lignes: true, cases: [["يَوۡمَ","nnn",""],["فَمَن يَعۡمَلۡ","kkrkkkk",""],["يَوۡمَئِذٍ يَصۡدُرُ","nnnnnnnnn",""]] },
+  { page: 27, cols: 3, lignes: true, cases: [["ٱلنَّاسُ","nnrnn",""],["مِن رَّبِّكَ","kkkkk",""],["رَسُولٌ مِّنَ ٱللّٰهِ","nnnnnnnnnn",""]] },
+  { page: 27, cols: 2, lignes: true, cases: [["صُحُفًا مُّطَهَّرَةً","kkkkkkkkk",""],["صَفًّا لَّا يَتَكَلَّمُونَ","nnnnnnnnnnnn",""]] },
+  { page: 27, cols: 2, lignes: true, cases: [["قُلُوبٌ يَوۡمَئِذٍ وَاجِفَةٌ أَبۡصَٰرُهَا","kkkkkkkkkkkkkkkgkkkk",""],["سِرَاجًا","nnnnn",""]] },
+  { page: 27, cols: 6, lignes: true, cases: [["وَهَّاجًا","nnnnn",""],["○","o",""],["وَأَنزَلۡنَا","kkrkkkk",""],["أَكۡلًا لَّمًّا","nnnnnrn",""],["○","o",""],["وَتُحِبُّونَ","nnnnnn",""]] },
+  { page: 27, cols: 5, lignes: true, cases: [["ٱلمَالَ حُبًّا جَمًّا","nnnnnnnnnrn",""],["○","o",""],["غُثَآءً أَحۡوَىٰ","kkrkkkkk",""],["○","o",""],["مُعۡتَدٍ","nnnn",""]] },
+  { page: 27, cols: 3, lignes: true, cases: [["أَثِيمٍ","nnnn",""],["إِذَا تُتۡلَىٰ","nnnnnnn",""],["نَارًا حَامِيَةً تُسۡقَىٰ مِنۡ","kkkkkkkkkkkkkkk",""]] },
+  { page: 27, cols: 4, lignes: true, cases: [["عَيۡنٍ ءَانِيَةٍ","kkkkkkkk",""],["○","o",""],["مَنۢ بَخِلَ","nrnnn",""],["لَيُنۢبَذَنَّ","kkrkkr",""]] },
+  { page: 27, cols: 3, lignes: true, cases: [["مِنۢ بَعۡدِ","nrnnn",""],["مِنۢ بَيۡنِ ٱلصُّلۡبِ","krkkkkkkkk",""],["لَنَسۡفَعَۢا","nnnnnn",""]] },
+  { page: 28, cols: 3, lignes: true, cases: [["بِٱلنَّاصِيَةِ","nnnrnnnn",""],["بِذَنۢبِهِمۡ","kkrkkk",""],["مُطَهَّرَةِۭ بِأَيۡدِى","nnnnnnnnnn",""]] },
+  { page: 28, cols: 4, lignes: true, cases: [["سَفَرَةٍ كِرَامِۭ بَرَرَةٍ","nnnnnnnnnnnn",""],["○","o",""],["هُمۡ فِيهَا","kkkkkk",""],["لَكُمۡ دِينُكُمۡ","nnnnnnnn",""]] },
+  { page: 28, cols: 3, lignes: true, cases: [["وَلِيَ دِينِ","nnnnnn",""],["إِنَّ رَبَّهُم بِهِمۡ","krkkkrkkk",""],["تَرۡمِيهِم","nnnnnr",""]] },
+  { page: 28, cols: 4, lignes: true, cases: [["بِحِجَارَةٍ","nnnnnn",""],["لَهُم مَّا يَشَآءُونَ","kkrkkkkrkkk",""],["مِمَّ","nr",""],["ٱللّٰهُمَّ","kkkkr",""]] },
+  { page: 28, cols: 4, colonnes: "minmax(0, .5fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.5fr)", cases: [
+    ["رقم","nnn","","libre"],["طريقة الكتابة","rrrrrrrrrrrr","","libre"],["طريقة القراءة","gggggggggggg","","libre"],["رقم السورة ورقم الآية","rrrrrrrrnnnnnnnnnn","","libre"],["١","k","","libre"],["أَنَا۟","rrr","",""],["أَنَ","gg","",""],["في أي موضع","rrrrrrrr","","libre"],["٢","k","","libre"],["يَبۡصُۜطُ","rrrr","",""],["يَبۡسُطُ","gggg","",""],["٢ ، ٢٤٥","kkkkk","","libre"],["٣","k","","libre"],["أَفَإِي۟ن","rrrrr","",""],["أَفَئِن","gggg","",""],["٣ ، ١٤٤ / ٢١ ، ٣٤","kkkkkkkkkkk","","libre"],["٤","k","","libre"],["بَصۜۡطَةً","rrrr","",""],["بَسۡطَةً","gggg","",""],["٧ ، ٦٩","kkkk","","libre"],["٥","k","","libre"],["مَلَإِي۟هِ","rrrrr","",""],["مَلَئِهِ","gggg","",""],["في أي موضع","rrrrrrrr","","libre"],["٦","k","","libre"],["ثَمُودَا۟","rrrrr","",""],["ثَمُودَ","gggg","",""],["١١ ، ٦٨ / ٢٥ ، ٣٨ / ٢٩ ، ٣٨ / ٥٣ ، ٥١","kkkkkkkkkkkkkkkkkkkkkkk","","libre"],["٧","k","","libre"],["لِتَتۡلُوَا۟","rrrrrr","",""],["لِتَتۡلُوَ","ggggg","",""],["١٣ ، ٣٠","kkkkk","","libre"],["٨","k","","libre"],["لَن نَّدۡعُوَا۟","rrrrrrr","",""],["لَن نَّدۡعُوَ","gggggg","",""],["١٨ ، ١٤","kkkkk","","libre"],["٩","k","","libre"],["لِشَا۟يۡءٍ","rrrrr","",""],["لِشَيۡءٍ","gggg","",""],["١٨ ، ٢٣","kkkkk","","libre"],["١٠","kk","","libre"],["لَّٰكِنَّا۟","rrrr","",""],["لَٰكِنَّ","ggg","",""],["١٨ ، ٣٨","kkkkk","","libre"],["١١","kk","","libre"],["لَأَا۟ذۡبَحَنَّهُۥ","rrrrrrrr","",""],["لَأَذۡبَحَنَّهُۥ","ggggggg","",""],["٢٧ ، ٢١","kkkkk","","libre"],["١٢","kk","","libre"],["سَلَٰسِلَا۟","rrrrr","",""],["سَلَاسِلَ","ggggg","",""],["٧٦ ، ٤","kkkk","","libre"],["١٣","kk","","libre"],["قَوَارِيرَا۟","rrrrrrr","",""],["قَوَارِيرَ","gggggg","",""],["٧٦ ، ١٦","kkkkk","","libre"],["١٤","kk","","libre"],["وَمَلَإِي۟هِمۡ","rrrrrrr","",""],["وَمَلَئِهِمۡ","gggggg","",""],["١٠ ، ٨٣","kkkkk","","libre"],["١٥","kk","","libre"],["لِيَبۡلُوَا۟","rrrrrr","",""],["لِيَبۡلُوَ","ggggg","",""],["٤٧ ، ٤","kkkk","","libre"],["١٦","kk","","libre"],["لِيَرۡبُوَا۟","rrrrrr","",""],["لِيَرۡبُوَ","ggggg","",""],["٣٠ ، ٣٩","kkkkk","","libre"]] }] }
 };
 // Les trois familles de lettres du livre, d'où viennent les couleurs des voyelles : gorge (or), lèvres (bleu), langue (violet)
 const GR_FAMILLES = [["o", "الحُروفُ الحَلْقِيَّة", "أ ه ع ح غ خ"], ["b", "الحُروفُ الشَّفَوِيَّة", "ف و ب م"],
@@ -75,7 +257,8 @@ const GR_SANS_LIEN = "اأإآٱدذرزوؤةء ";
 // deux fois, l'un sur l'autre. Dessous, le mot entier dans la couleur des signes ; dessus, le même mot dans la couleur de chaque
 // lettre, écrit avec une copie d'Amiri Quran dont les signes sont vides (css/polices/amiri-quran-lettres.woff2). Avec ses signes,
 // Amiri Quran allonge parfois une lettre (sous un madd) : la couche du dessus garde donc les signes pour tomber exactement sur l'autre.
-function grMot([t, c, v, cl]) {
+function grMot([t, c, v, cl, a]) {
+  c = c || "k".repeat(grBases(t).length);
   const avant = t.startsWith("~") ? ZWJ : "", apres = t.endsWith("~") ? ZWJ : "";
   const groupes = [];   // chaque lettre suivie de ses signes
   for (const ch of t.replace(/~/g, "")) { if (groupes.length && GR_SIGNE.test(ch)) groupes[groupes.length - 1].s += ch; else groupes.push({ l: ch, s: "" }); }
@@ -86,8 +269,17 @@ function grMot([t, c, v, cl]) {
   const plein = avant + groupes.map((g, i) => g.l + g.s + lien(i)).join("") + apres;
   const signes = groupes.some(g => g.s);
   const couleur = v === "auto" ? grFamille(groupes[0].l) : v || "k";
-  return `<span class="gr-mot" lang="ar" dir="rtl" data-t="${plein}">${signes
-    ? `<span class="gr-v gr-${couleur}">${plein}</span><span class="gr-l">${avant}${lettres}${apres}</span>` : avant + lettres + apres}</span>`;
+  // Petit alif, petit wāw, petit yā', shadda d'une autre couleur (leçons 7 et 12) : une couche de plus entre les deux, écrite
+  // avec une copie qui ne garde que ces signes-là (css/polices/amiri-quran-petits.woff2)
+  const petits = a ? `<span class="gr-a gr-${a}">${plein}</span>` : "";
+  return `<span class="gr-mot" lang="ar" dir="rtl" data-t="${plein}">${signes && v
+    ? `<span class="gr-v gr-${couleur}">${plein}</span>${petits}<span class="gr-l">${avant}${lettres}${apres}</span>` : avant + lettres + apres}</span>`;
+}
+// Une case de texte qui passe à la ligne (en-têtes et références du tableau de la page 28) : chaque mot dans la couleur de sa
+// première lettre
+function grLibre([t, c]) {
+  let k = 0;
+  return t.split(" ").map(m => { const n = grBases(m).length, cl = (c || "k")[k] || "k"; k += n; return `<span class="gr-${cl}">${m}</span>`; }).join(" ");
 }
 // Les familles de lettres, chacune sur sa ligne : son nom, puis ses lettres dans sa couleur
 const grFamilles = fs => fs.map(([cl, nom, ls]) => `<p lang="ar">${nom} : <span class="gr-${cl}">${ls}</span></p>`).join("");
@@ -103,10 +295,17 @@ function viewGraphies() {
   const n = grNumero(), g = GRAPHIES[n], lecon = LECONS_LIVRE.find(l => l.n === n);
   if (!g || !lecon) { location.hash = "#lire"; return ""; }
   if (grLeconVue !== n) { grLeconVue = n; grChoisi = null; }
-  const tableaux = g.blocs.map((bl, b) => `<div class="gr-page" dir="rtl" style="grid-template-columns: repeat(${bl.cols}, minmax(0, 1fr))">${bl.cases.map((c, i) => { const id = b + "-" + i;
+  const morceaux = g.blocs.map((bl, b) => ({ lignes: bl.lignes, html: `<div class="gr-page${bl.lignes ? " gr-lignes" : ""}" dir="rtl" style="grid-template-columns: ${bl.colonnes || `repeat(${bl.cols}, minmax(0, 1fr))`}">${bl.cases.map((c, i) => { const id = b + "-" + i;
+      if ((c[3] || "").includes("libre")) return `<div class="gr-case libre" lang="ar" dir="rtl"><span>${grLibre(c)}</span></div>`;
+      if (!grBases(c[0]).some(l => /[\u0600-\u06FF]/.test(l))) return `<div class="gr-case gr-orne gr-${c[1] || "k"}" aria-hidden="true">${c[0]}</div>`;
       return `<button class="gr-case ${c[3] || ""} ${grChoisi === id ? "on" : ""}" data-act="g-pl-gr" data-id="${id}" aria-label="${esc(c[0].replace(/~/g, ""))}">${grMot(c)}</button>`; }).join("")}${grLegende(bl)}</div>
-    ${bl.legende ? `<div class="gr-legende" dir="rtl">${grFamilles(GR_FAMILLES.slice(bl.cases.length % bl.cols ? 2 : 0))}</div>` : ""}
-    ${(g.blocs[b + 1] || {}).page !== bl.page ? `<p class="gr-num">${AR(chiffresAr(bl.page))}</p>` : ""}`).join("");
+    ${bl.legende ? `<div class="gr-legende" dir="rtl">${grFamilles(GR_FAMILLES.slice(bl.cases.length % bl.cols ? 2 : 0))}</div>` : ""}`,
+    num: (g.blocs[b + 1] || {}).page !== bl.page ? `<p class="gr-num">${AR(chiffresAr(bl.page))}</p>` : "" }));
+  // Les lignes sans traits d'une même page se suivent sur une seule feuille, sans espace entre elles
+  let tableaux = "", feuille = "";
+  const fermer = () => { if (feuille) tableaux += `<div class="gr-feuille">${feuille}</div>`; feuille = ""; };
+  morceaux.forEach(m => { if (m.lignes) feuille += m.html; else { fermer(); tableaux += m.html; } if (m.num) { fermer(); tableaux += m.num; } });
+  fermer();
   const [b, i] = (grChoisi || "").split("-"), choix = grChoisi && g.blocs[+b].cases[+i];
   return `<div class="row between"><h2>${AR(lecon.ar)}</h2><a class="btn small ghost" href="#lire">‹ Leçons</a></div>
     <p class="muted">${esc(lecon.fr)}</p>${tableaux}
@@ -125,7 +324,7 @@ function grMesure(el, taille) {
 }
 // La valeur sous laquelle tombent 85 % des nombres de la liste
 const grQuantile = l => [...l].sort((x, y) => x - y)[Math.min(l.length - 1, Math.floor(l.length * 0.85))];
-function grPlacerTableau(cases) {
+function grPlacerTableau(cases, marge = 0.88) {
   const H = cases[0].clientHeight;
   if (!H) return;
   const e = cases.map(el => grMesure(el, 100));
@@ -133,7 +332,7 @@ function grPlacerTableau(cases) {
   const k = H * 0.8 / (A + D), base = (H - k * (A + D)) / 2 + k * A;   // taille (pour 100 px) et ligne de base du tableau
   cases.forEach((el, i) => {
     const m = e[i], W = el.clientWidth, mot = el.firstElementChild;
-    const kk = Math.min(k, W * 0.88 / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight),
+    const kk = Math.min(k, W * marge / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight),
       (base - H * 0.07) / m.actualBoundingBoxAscent, (H * 0.95 - base) / Math.max(m.actualBoundingBoxDescent, 1e-6));
     mot.style.fontSize = 100 * kk + "px";
     mot.style.top = base - kk * (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + "px";
@@ -141,11 +340,21 @@ function grPlacerTableau(cases) {
   });
 }
 // Les cases sont à peu près carrées, comme dans le livre : leur hauteur suit la largeur des colonnes, entre 56 et 112 px
+// Une ligne sans traits : comme dans le livre, chaque mot prend la place de sa largeur, avec le même blanc autour de chacun
+function grColonnes(page) {
+  const larg = [...page.children].map(el => el.classList.contains("gr-orne") ? 40
+    : (m => m.actualBoundingBoxLeft + m.actualBoundingBoxRight)(grMesure(el, 100)));
+  page.style.gridTemplateColumns = larg.map(w => `minmax(0, ${Math.round(w + 80)}fr)`).join(" ");
+}
 function grPlacerTout() {
   document.querySelectorAll(".gr-page").forEach(page => {
+    if (page.classList.contains("gr-lignes")) grColonnes(page);
     const cols = getComputedStyle(page).gridTemplateColumns.split(" ").length;
-    if (page.clientWidth) page.style.gridAutoRows = Math.round(Math.max(56, Math.min(112, page.clientWidth / cols * 1.05))) + "px";
-    grPlacerTableau([...page.querySelectorAll(".gr-case")]);
+    // Les lignes sans traits gardent toutes la même hauteur, quel que soit leur nombre de mots
+    const large = page.classList.contains("gr-lignes") ? page.clientWidth / 5 : page.clientWidth / cols * 1.05;
+    if (page.clientWidth) page.style.gridAutoRows = Math.round(Math.max(56, Math.min(page.classList.contains("gr-lignes") ? 96 : 112, large))) + "px";
+    // En ligne, les mots ne sont séparés que par le blanc de leur case : on en laisse davantage
+    grPlacerTableau([...page.querySelectorAll(".gr-case:not(.gr-orne):not(.libre)")], page.classList.contains("gr-lignes") ? 0.74 : 0.88);
   });
   document.querySelectorAll(".gr-grand").forEach(el => grPlacerTableau([el]));
 }
@@ -157,7 +366,7 @@ function graphiesPlacer() {
   if (typeof document === "undefined" || !document.fonts || !document.querySelectorAll) return;
   grCtx = grCtx || document.createElement("canvas").getContext("2d");
   if (!grCtx || !grCtx.measureText) return;
-  const placer = () => Promise.all(['"Mufrad Livre"', '"Mufrad Lettres"', '"Amiri Texte"'].map(p => document.fonts.load("10px " + p)))
+  const placer = () => Promise.all(['"Mufrad Livre"', '"Mufrad Lettres"', '"Mufrad Petits"', '"Amiri Texte"'].map(p => document.fonts.load("10px " + p)))
     .then(grPlacerTout);
   placer();
   if (document.readyState !== "complete") addEventListener("load", placer, { once: true });

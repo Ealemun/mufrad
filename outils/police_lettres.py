@@ -4,7 +4,9 @@
 # - css/polices/amiri-quran-lettres.woff2 (« Mufrad Lettres ») : la même, dont les signes (voyelles, madd, petits alifs… :
 #   la classe « mark » de la table GDEF) n'ont plus de dessin, sauf la hamza qui fait partie de la lettre (أ إ ؤ ئ).
 #   Chasses et règles de mise en forme identiques : un mot écrit avec cette copie tombe exactement sur le même mot écrit
-#   avec « Mufrad Livre », sans ses signes. Sert à colorier les signes à part (grMot).
+#   avec « Mufrad Livre », sans ses signes. Sert à colorier les signes à part (grMot). Les petits wāw et yā' (ۥ ۦ) sont vidés aussi ;
+# - css/polices/amiri-quran-petits.woff2 (« Mufrad Petits ») : la même, qui garde le petit alif, le petit wāw et le petit yā',
+#   et la shadda, pour les colorier autrement que la lettre et sa voyelle (leçons 7 et 12).
 # Usage : python outils/police_lettres.py   (demande fontTools et brotli : pip install fonttools brotli)
 from pathlib import Path
 from fontTools.ttLib import TTFont
@@ -64,26 +66,42 @@ renommer(f, "Mufrad Livre")
 f.flavor = "woff2"
 f.save(polices / "amiri-quran-livre.woff2")
 
-f = TTFont(polices / "amiri-quran-livre.woff2")
-glyf, hmtx = f["glyf"], f["hmtx"]
+def vider(nom, garder=(), en_plus=()):
+    # Copie de « Mufrad Livre » dont les signes (classe 3 de GDEF) n'ont plus de dessin, sauf ceux de « garder »,
+    # plus les glyphes de « en_plus ». Chasses et règles inchangées : le mot tombe exactement sur celui de « Mufrad Livre ».
+    f = TTFont(polices / "amiri-quran-livre.woff2")
+    glyf, hmtx = f["glyf"], f["hmtx"]
+    signes = [g for g, c in f["GDEF"].table.GlyphClassDef.classDefs.items() if c == 3 and g not in garder] + list(en_plus)
+    # Un glyphe composé (آ : alif + madda) perd une partie de son encre : son bord gauche bouge. Les navigateurs placent le dessin
+    # d'après ce bord et l'approche gauche (hmtx) : on décale l'approche d'autant, sinon le reste de la lettre se déplacerait.
+    avant = {}
+    for n in f.getGlyphOrder():
+        g = glyf[n]
+        g.recalcBounds(glyf)
+        avant[n] = getattr(g, "xMin", None)
+    for n in signes:
+        glyf[n] = TTGlyphPen(None).glyph()
+    for n in f.getGlyphOrder():
+        g = glyf[n]
+        g.recalcBounds(glyf)
+        x = getattr(g, "xMin", None)
+        if n not in signes and x is not None and avant[n] is not None and x != avant[n]:
+            largeur, approche = hmtx[n]
+            hmtx[n] = (largeur, approche + x - avant[n])
+    renommer(f, nom)
+    return f, len(signes)
+
+
+# La hamza fait partie de la lettre (أ إ ؤ ئ) : elle garde toujours son dessin
 hamzas = {"uni0654", "uni0655", "glyph01157"}
-signes = [g for g, c in f["GDEF"].table.GlyphClassDef.classDefs.items() if c == 3 and g not in hamzas]
-# Un glyphe composé (آ : alif + madda) perd une partie de son encre : son bord gauche bouge. Les navigateurs placent le dessin
-# d'après ce bord et l'approche gauche (hmtx) : on décale l'approche d'autant, sinon le reste de la lettre se déplacerait.
-avant = {}
-for n in f.getGlyphOrder():
-    g = glyf[n]
-    g.recalcBounds(glyf)
-    avant[n] = getattr(g, "xMin", None)
-for n in signes:
-    glyf[n] = TTGlyphPen(None).glyph()
-for n in f.getGlyphOrder():
-    g = glyf[n]
-    g.recalcBounds(glyf)
-    x = getattr(g, "xMin", None)
-    if n not in signes and x is not None and avant[n] is not None and x != avant[n]:
-        largeur, approche = hmtx[n]
-        hmtx[n] = (largeur, approche + x - avant[n])
-renommer(f, "Mufrad Lettres")
+# Petits alif (ٰ), wāw (ۥ) et yā' (ۦ), shadda (ّ) : les leçons 7 et 12 les colorent à part, dans « Mufrad Petits » ;
+# « Mufrad Lettres » les vide
+petits = {"uni0670", "glyph01153", "uni0651"}
+petites_lettres = ["uni06E5", "uni06E6"]
+
+f, n = vider("Mufrad Lettres", hamzas, petites_lettres)
 f.save(polices / "amiri-quran-lettres.woff2")
-print(len(signes), "signes vidés")
+print(n, "signes vidés")
+f, n = vider("Mufrad Petits", hamzas | petits)
+f.save(polices / "amiri-quran-petits.woff2")
+print(n, "signes vidés (petits gardés)")
