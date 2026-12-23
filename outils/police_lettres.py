@@ -10,8 +10,9 @@
 # - css/polices/mufrad-petits.woff2 (« Mufrad Petits ») : la même, qui garde le petit alif, le petit wāw et le petit yā',
 #   et la shadda, pour les colorier autrement que la lettre et sa voyelle (leçons 7 et 12).
 # - css/polices/mufrad-alif.woff2 (« Mufrad Alif ») : rien que l'alif de لا, pour le colorier autrement que le lam.
-# « Mufrad Livre » a aussi une forme que Scheherazade n'a pas : le mim de fin posé sur la ligne (réglage ss01), à côté de
-# celui dont la barre descend, car le livre et le Coran écrivent les deux.
+# « Mufrad Livre » a aussi une forme que Scheherazade n'a pas : le mim de fin posé sur la ligne (réglage ss01, ou un
+# anti-liant après lui), à côté de celui dont la barre descend, car le livre et le Coran écrivent les deux. Son dessin est
+# décalqué dans le livre (outils/decalque.py).
 # Les signes doubles de la police (shadda + fatha, hamza + damma…) sont faits de deux morceaux : vider un signe vide aussi
 # ce morceau-là dans les signes doubles, l'autre morceau reste.
 # Usage : python outils/police_lettres.py   (demande fontTools et brotli : pip install fonttools brotli)
@@ -141,58 +142,45 @@ def ajouter_forme(f, nom, modele, remplace, reglage):
                 ls.ReqFeatureIndex = place[ls.ReqFeatureIndex]
 
 
-def queue_mim(f, nom):
-    # Mim de fin posé sur la ligne, dessiné d'après le livre (يم, ثم page 7) : la boucle du mim du milieu de mot, dont le
-    # trait de liaison vers la gauche devient une queue fine qui part du bas de la boucle et descend en biais jusqu'à une
-    # pointe. Les courbes suivent la queue relevée dans le livre, à l'échelle de l'épaisseur du trait de liaison.
-    from fontTools.pens.ttGlyphPen import TTGlyphPen
-    from fontTools.cu2qu import curve_to_quadratic
+def decalque(f, nom, fichier, modele):
+    # Le dessin d'une lettre décalquée dans le livre (outils/decalque.py, outils/decalques/*.json) remplace celui de « nom ».
+    # Chasse : jusqu'au raccord avec la lettre d'avant. Les voyelles s'accrochent comme sur « modele », déplacées avec le
+    # trou de la boucle (pour le mim) : au-dessus et au-dessous de la boucle du livre.
+    import json
+    d = json.loads((racine / "outils" / "decalques" / fichier).read_text(encoding="utf-8"))
     glyf = f["glyf"]
-    c, fins, drap = glyf["uni0645.medi"].getCoordinates(glyf)
-    tour = [(tuple(c[i]), drap[i] & 1) for i in range(fins[0] + 1)]
-    trou = [(tuple(c[i]), drap[i] & 1) for i in range(fins[0] + 1, fins[1] + 1)]
-    bas, haut = tour.index(((660, -27), 1)), tour.index(((376, 437), 1))   # le bas de la boucle, le haut de son flanc gauche
-    pointe, creux = (-800, -480), (140, 70)
-    courbes = [((660, -27), (500, -27), (-330, -440), pointe),   # dessous de la queue, presque à plat vers la pointe
-               (pointe, (-420, -300), (-30, -20), creux),         # dessus, jusqu'au creux sous la boucle
-               (creux, (90, 210), (260, 400), (376, 437))]        # flanc gauche de la boucle, arrondi comme dans le livre
     stylo = TTGlyphPen(None)
-    def suivre(points):
+    for c in d["contours"]:
+        depart = next(i for i, p in enumerate(c) if p[2])
+        c = c[depart:] + c[:depart]
+        stylo.moveTo(tuple(c[0][:2]))
         attente = []
-        for p, sur in points:
+        for x, y, sur in c[1:]:
             if not sur:
-                attente.append(p)
+                attente.append((x, y))
                 continue
-            stylo.qCurveTo(*attente, p) if attente else stylo.lineTo(p)
+            stylo.qCurveTo(*attente, (x, y)) if attente else stylo.lineTo((x, y))
             attente = []
-        return attente
-    stylo.moveTo(tour[0][0])
-    suivre(tour[1:bas + 1])
-    for cb in courbes:
-        stylo.qCurveTo(*curve_to_quadratic(cb, 1.0)[1:])
-    reste = suivre(tour[haut + 1:])
-    stylo.qCurveTo(*reste, tour[0][0]) if reste else stylo.lineTo(tour[0][0])
-    stylo.closePath()
-    stylo.moveTo(trou[0][0])
-    reste = suivre(trou[1:])
-    stylo.qCurveTo(*reste, trou[0][0]) if reste else stylo.lineTo(trou[0][0])
-    stylo.closePath()
+        stylo.qCurveTo(*attente, tuple(c[0][:2])) if attente else stylo.lineTo(tuple(c[0][:2]))
+        stylo.closePath()
     g = stylo.glyph()
-    # La queue passe loin à gauche : la lettre s'élargit d'autant, tout glisse vers la droite (le raccord avec la lettre
-    # d'avant reste au même endroit par rapport à la chasse), avec les accroches des voyelles
-    g.recalcBounds(glyf)
-    d = 40 - g.xMin
-    g.coordinates.translate((d, 0))
     g.recalcBounds(glyf)
     glyf[nom] = g
-    f["hmtx"][nom] = (f["hmtx"]["uni0645.medi"][0] + d, g.xMin)
+    f["hmtx"][nom] = (d["chasse"], g.xMin)
+    co, fins, _ = glyf[modele].getCoordinates(glyf)
+    trou = co[fins[0] + 1:fins[1] + 1]
+    dx = d["trou"][0] - round(sum(p[0] for p in trou) / len(trou))
+    glyf[modele].recalcBounds(glyf)
+    dy = g.yMax - glyf[modele].yMax   # le haut de la boucle
     for L in f["GPOS"].table.LookupList.Lookup:
         for st in L.SubTable:
             st = st.ExtSubTable if L.LookupType == 9 else st
             if type(st).__name__ == "MarkBasePos" and nom in st.BaseCoverage.glyphs:
                 for a in st.BaseArray.BaseRecord[st.BaseCoverage.glyphs.index(nom)].BaseAnchor:
                     if a is not None:
-                        a.XCoordinate += d
+                        a.XCoordinate += dx
+                        if a.YCoordinate > 0:
+                            a.YCoordinate += dy
 
 
 def anti_liant(f, nom, remplace):
@@ -224,7 +212,7 @@ madd_long(f)
 # Mim de fin posé sur la ligne, sa queue en biais vers la gauche (يم, ثم, لم, تم dans le livre), avec le réglage ss01
 # ou un anti-liant après lui. Sans eux, le mim de fin garde sa barre qui descend (حم, م).
 ajouter_forme(f, "uni0645.fina.ligne", "uni0645.medi", "uni0645.fina", "ss01")
-queue_mim(f, "uni0645.fina.ligne")
+decalque(f, "uni0645.fina.ligne", "mim_ligne.json", "uni0645.medi")
 anti_liant(f, "uni0645.fina.ligne", "uni0645.fina")
 renommer(f, "Mufrad Livre")
 f.flavor = "woff2"
