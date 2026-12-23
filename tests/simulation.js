@@ -428,8 +428,12 @@ out.pageLire = { lecons: (pageLire.match(/class="glesson lire-lecon/g) || []).le
     liant: v5.includes('<span class="gr-k">مً\u200D</span><span class="gr-k">ا</span>'), legende: v5.includes("gr-legende") && !v4.includes("gr-legende"),
     // لا : par-dessus le mot, la couche de l'alif (police « Mufrad Alif ») où le lam prend la couleur de l'alif ; rien quand les deux
     // ont la même couleur
-    alif: v.includes('<span class="gr-la"><span class="gr-k">ل</span><span class="gr-k">ا</span></span>')
+    alif: grMot(["لا", "rk"]).includes('<span class="gr-la"><span class="gr-k">ل</span><span class="gr-k">ا</span></span>')
       && !grMot(["لا", "kk"]).includes("gr-la") && !grMot(["با", "gk"]).includes("gr-la"),
+    // Les cinq لا de la page 7 dessinés comme dans le livre : la case « laN » met le sélecteur de variante N après l'alif,
+    // dans le mot et dans sa couche
+    la: (v.match(/class="gr-case la[1-5] /g) || []).length
+      + (v.includes('<span class="gr-k">ا\uFE01</span><span class="gr-la"><span class="gr-k">ل</span><span class="gr-k">ا\uFE01</span></span>') ? 0 : 100),
     // Mim posé sur la ligne : seulement dans les cases où le livre l'écrit ainsi (يم ثم ـم لم تم de la leçon 2)
     mligne: (v.match(/class="gr-case [^"]*mligne/g) || []).length,
     inconnue };
@@ -887,7 +891,7 @@ assert.deepStrictEqual(r.graphies, { tableaux: "2=7:54,8:60,9:10,9:3 3=9:14 4=10
     + "12=22:21,23:49 13=23:5,23:6,24:5,24:5,24:5,24:5,24:6,24:5,24:4,24:3,24:3,24:3,25:2 14=25:6,25:4,25:4,25:4,25:3,25:2,25:2 15=25:2,26:4,26:3,26:2 "
     + "16=26:4,26:3,26:3,26:2 17=26:4,27:7,27:3,27:3,27:2,27:2,27:6,27:5,27:3,27:4,27:3,28:3,28:4,28:3,28:4,28:68",
   cases: "127,14,84,84,54,35,140,101,48,148,70,57,25,11,12,124", titres: true, couleurs: true,
-  grand: true, ferme: true, familles: true, liant: true, legende: true, alif: true, mligne: 5, inconnue: "#lire" },
+  grand: true, ferme: true, familles: true, liant: true, legende: true, alif: true, la: 5, mligne: 5, inconnue: "#lire" },
   "Pages du livre : leçons 2 à 17 avec leurs tableaux, une couleur par lettre, voyelles aux couleurs des familles, la case touchée en grand puis refermée");
 assert.ok(lire("sw.js").includes('"js/lecture/graphies.js"') && lire("index.html").includes('src="js/lecture/graphies.js"'), "Leçon 2 : le fichier est chargé par la page et gardé hors ligne");
 assert.deepStrictEqual(r.intro, { premier: true, troisieme: true, apresIntro: true, vue: true, sansIntro: true, rouverte: true, muet: true },

@@ -10,9 +10,10 @@
 # - css/polices/mufrad-petits.woff2 (« Mufrad Petits ») : la même, qui garde le petit alif, le petit wāw et le petit yā',
 #   et la shadda, pour les colorier autrement que la lettre et sa voyelle (leçons 7 et 12).
 # - css/polices/mufrad-alif.woff2 (« Mufrad Alif ») : rien que l'alif de لا, pour le colorier autrement que le lam.
-# « Mufrad Livre » a aussi une forme que Scheherazade n'a pas : le mim de fin posé sur la ligne (réglage ss01, ou un
-# anti-liant après lui), à côté de celui dont la barre descend, car le livre et le Coran écrivent les deux. Son dessin est
-# décalqué dans le livre (outils/decalque.py).
+# « Mufrad Livre » a aussi des formes que Scheherazade n'a pas, décalquées dans le livre (outils/decalque.py) : le mim de fin
+# posé sur la ligne (réglage ss01, ou un anti-liant après lui), à côté de celui dont la barre descend, car le livre et le Coran
+# écrivent les deux ; et les cinq لا de la page 7, chacun de son dessin, choisi par un sélecteur de variante après l'alif
+# (لا suivi de U+FE01 à U+FE05, voir variante_la).
 # Les signes doubles de la police (shadda + fatha, hamza + damma…) sont faits de deux morceaux : vider un signe vide aussi
 # ce morceau-là dans les signes doubles, l'autre morceau reste.
 # Usage : python outils/police_lettres.py   (demande fontTools et brotli : pip install fonttools brotli)
@@ -97,7 +98,7 @@ def madd_long(f, facteur=1.5):
     caler(f, avant)
 
 
-def ajouter_forme(f, nom, modele, remplace, reglage):
+def ajouter_forme(f, nom, modele, remplace=None, reglage=None):
     # Une forme de lettre que la police n'a pas, faite d'un dessin qu'elle a déjà (« modele »), avec sa chasse et ses points
     # d'accroche des voyelles. Elle prend la place de « remplace » quand le mot demande le réglage « reglage » (ss01…) :
     # le livre écrit la même lettre de plusieurs façons, comme dans le Coran, et chaque case choisit la sienne.
@@ -119,6 +120,8 @@ def ajouter_forme(f, nom, modele, remplace, reglage):
                 st.BaseCoverage.glyphs.append(nom)
                 st.BaseArray.BaseRecord.append(deepcopy(st.BaseArray.BaseRecord[i]))
                 st.BaseArray.BaseCount = len(st.BaseArray.BaseRecord)
+    if not reglage:   # la forme est choisie autrement (anti_liant)
+        return
     # Le réglage : une substitution simple, en dernier, après les formes de début, milieu et fin
     gsub = f["GSUB"].table
     gsub.LookupList.Lookup.append(buildLookup([buildSingleSubstSubtable({remplace: nom})]))
@@ -142,15 +145,10 @@ def ajouter_forme(f, nom, modele, remplace, reglage):
                 ls.ReqFeatureIndex = place[ls.ReqFeatureIndex]
 
 
-def decalque(f, nom, fichier, modele):
-    # Le dessin d'une lettre décalquée dans le livre (outils/decalque.py, outils/decalques/*.json) remplace celui de « nom ».
-    # Chasse : jusqu'au raccord avec la lettre d'avant. Les voyelles s'accrochent comme sur « modele », déplacées avec le
-    # trou de la boucle (pour le mim) : au-dessus et au-dessous de la boucle du livre.
-    import json
-    d = json.loads((racine / "outils" / "decalques" / fichier).read_text(encoding="utf-8"))
-    glyf = f["glyf"]
+def dessin(contours):
+    # Un glyphe fait des contours d'un décalque : points [x, y, sur la courbe], courbes du second degré
     stylo = TTGlyphPen(None)
-    for c in d["contours"]:
+    for c in contours:
         depart = next(i for i, p in enumerate(c) if p[2])
         c = c[depart:] + c[:depart]
         stylo.moveTo(tuple(c[0][:2]))
@@ -163,10 +161,22 @@ def decalque(f, nom, fichier, modele):
             attente = []
         stylo.qCurveTo(*attente, tuple(c[0][:2])) if attente else stylo.lineTo(tuple(c[0][:2]))
         stylo.closePath()
-    g = stylo.glyph()
+    return stylo.glyph()
+
+
+def decalque(f, nom, fichier, modele):
+    # Le dessin d'une lettre décalquée dans le livre (outils/decalque.py, outils/decalques/*.json) remplace celui de « nom ».
+    # Chasse : celle du décalque (jusqu'au raccord avec la lettre d'avant pour le mim). Les voyelles s'accrochent comme sur « modele », déplacées avec le
+    # trou de la boucle (pour le mim) : au-dessus et au-dessous de la boucle du livre.
+    import json
+    d = json.loads((racine / "outils" / "decalques" / fichier).read_text(encoding="utf-8"))
+    glyf = f["glyf"]
+    g = dessin(d["contours"])
     g.recalcBounds(glyf)
     glyf[nom] = g
     f["hmtx"][nom] = (d["chasse"], g.xMin)
+    if not d["trou"]:
+        return
     co, fins, _ = glyf[modele].getCoordinates(glyf)
     trou = co[fins[0] + 1:fins[1] + 1]
     dx = d["trou"][0] - round(sum(p[0] for p in trou) / len(trou))
@@ -207,6 +217,33 @@ def anti_liant(f, nom, remplace):
             r.Feature.LookupCount = len(r.Feature.LookupListIndex)
 
 
+def variante_la(f, la):
+    # Choisir un dessin de لا : « alif + sélecteur de variante n » (U+0627 U+FE00+n) donne un alif à part, uni0627.fina.la{n},
+    # par la table des suites à variante (cmap 14, que les navigateurs appliquent avant toute règle : une règle qui regarderait
+    # le sélecteur ne le verrait pas, il est sauté comme les autres caractères invisibles). Puis, dans « liga » après la
+    # règle qui assemble لا, le lam suivi de cet alif devient le dessin décalqué. « la » : n → (lam, dessin)
+    from fontTools.ttLib.tables._c_m_a_p import CmapSubtable
+    from fontTools.otlLib.builder import buildLigatureSubstSubtable, buildLookup
+    table = CmapSubtable.newSubtable(14)
+    table.platformID, table.platEncID, table.language, table.cmap = 0, 5, 0xFF, {}
+    table.uvsDict = {}
+    regles = {}
+    for n, (lam, nom) in la.items():
+        alif = f"uni0627.fina.la{n}"
+        ajouter_forme(f, alif, "uni0627.fina")
+        table.uvsDict[0xFE00 + n] = [(0x0627, alif)]
+        regles[(lam, alif)] = nom
+    f["cmap"].tables.append(table)
+    f["cmap"].tables.sort(key=lambda t: (t.platformID, t.platEncID))
+    gsub = f["GSUB"].table
+    gsub.LookupList.Lookup.append(buildLookup([buildLigatureSubstSubtable(regles)], flags=8))   # 8 : sauter les voyelles
+    gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
+    for r in gsub.FeatureList.FeatureRecord:
+        if r.FeatureTag == "liga":
+            r.Feature.LookupListIndex.append(gsub.LookupList.LookupCount - 1)
+            r.Feature.LookupCount = len(r.Feature.LookupListIndex)
+
+
 f = reduire(source)
 madd_long(f)
 # Mim de fin posé sur la ligne, sa queue en biais vers la gauche (يم, ثم, لم, تم dans le livre), avec le réglage ss01
@@ -214,6 +251,14 @@ madd_long(f)
 ajouter_forme(f, "uni0645.fina.ligne", "uni0645.medi", "uni0645.fina", "ss01")
 decalque(f, "uni0645.fina.ligne", "mim_ligne.json", "uni0645.medi")
 anti_liant(f, "uni0645.fina.ligne", "uni0645.fina")
+# Les cinq لا de la page 7 : لا suivi du sélecteur de variante n (U+FE00 + n) prend le dessin de la_n ; le 4e est attaché à la
+# lettre d'avant (ـلا)
+LA = {n: ("uni0644.medi" if n == 4 else "uni0644.init", f"uni06440627{'.fina' if n == 4 else ''}.la{n}") for n in range(1, 6)}
+for n, (lam, nom) in LA.items():
+    modele = "uni06440627.fina" if n == 4 else "uni06440627"
+    ajouter_forme(f, nom, modele)
+    decalque(f, nom, f"la_{n}.json", modele)
+variante_la(f, LA)
 renommer(f, "Mufrad Livre")
 f.flavor = "woff2"
 f.save(polices / "mufrad-livre.woff2")
@@ -257,8 +302,16 @@ def alif_seul():
     glyf = f["glyf"]
     ligatures = [n for n in f.getGlyphOrder() if n.startswith("uni06440627")]
     garder = set()
+    import json
     for n in ligatures:   # les morceaux de l'alif doivent garder leur dessin, les glyphes qui s'en servent ailleurs non
         g = glyf[n]
+        if not g.isComposite():   # un لا décalqué : son alif seul, décalqué à part
+            v = next(k for k, (_, nom) in LA.items() if nom == n)
+            d = json.loads((racine / "outils" / "decalques" / f"la_{v}.json").read_text(encoding="utf-8"))
+            glyf[n] = dessin(d["alif"])
+            glyf[n].recalcBounds(glyf)
+            f["hmtx"][n] = (f["hmtx"][n][0], glyf[n].xMin)   # même origine que le dessin entier
+            continue
         g.components = [c for c in g.components if not c.glyphName.startswith("_lamar")]
         garder |= {c.glyphName for c in g.components}
     avant = bords(f)
