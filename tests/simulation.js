@@ -891,7 +891,7 @@ assert.deepStrictEqual(r.graphies, { tableaux: "2=7:54,8:60,9:10,9:3 3=9:14 4=10
     + "12=22:21,23:49 13=23:5,23:6,24:5,24:5,24:5,24:5,24:6,24:5,24:4,24:3,24:3,24:3,25:2 14=25:6,25:4,25:4,25:4,25:3,25:2,25:2 15=25:2,26:4,26:3,26:2 "
     + "16=26:4,26:3,26:3,26:2 17=26:4,27:7,27:3,27:3,27:2,27:2,27:6,27:5,27:3,27:4,27:3,28:3,28:4,28:3,28:4,28:68",
   cases: "127,14,84,84,54,35,140,101,48,148,70,57,25,11,12,124", titres: true, couleurs: true,
-  grand: true, ferme: true, familles: true, liant: true, legende: true, alif: true, la: 5, mligne: 5, inconnue: "#lire" },
+  grand: true, ferme: true, familles: true, liant: true, legende: true, alif: true, la: 5, mligne: 1, inconnue: "#lire" },
   "Pages du livre : leçons 2 à 17 avec leurs tableaux, une couleur par lettre, voyelles aux couleurs des familles, la case touchée en grand puis refermée");
 assert.ok(lire("sw.js").includes('"js/lecture/graphies.js"') && lire("index.html").includes('src="js/lecture/graphies.js"'), "Leçon 2 : le fichier est chargé par la page et gardé hors ligne");
 assert.deepStrictEqual(r.intro, { premier: true, troisieme: true, apresIntro: true, vue: true, sansIntro: true, rouverte: true, muet: true },

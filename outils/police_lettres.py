@@ -217,6 +217,11 @@ def anti_liant(f, nom, remplace):
             r.Feature.LookupCount = len(r.Feature.LookupListIndex)
 
 
+def selecteur(n):
+    # Le sélecteur de variante n : U+FE00 à U+FE0F pour 0 à 15, puis U+E0100 et suivants (jusqu'à 255)
+    return 0xFE00 + n if n < 16 else 0xE0100 + n - 16
+
+
 def variante_la(f, la, autres=()):
     # Choisir un dessin de لا : « alif + sélecteur de variante n » (U+0627 U+FE00+n) donne un alif à part, uni0627.fina.la{n},
     # par la table des suites à variante (cmap 14, que les navigateurs appliquent avant toute règle : une règle qui regarderait
@@ -233,10 +238,10 @@ def variante_la(f, la, autres=()):
     for n, (lam, nom) in la.items():
         alif = f"uni0627.fina.la{n}"
         ajouter_forme(f, alif, "uni0627.fina")
-        table.uvsDict[0xFE00 + n] = [(0x0627, alif)]
+        table.uvsDict[selecteur(n)] = [(0x0627, alif)]
         regles[(lam, alif)] = nom
     for lettre, n, nom in autres:
-        table.uvsDict.setdefault(0xFE00 + n, []).append((lettre, nom))
+        table.uvsDict.setdefault(selecteur(n), []).append((lettre, nom))
     f["cmap"].tables.append(table)
     f["cmap"].tables.sort(key=lambda t: (t.platformID, t.platEncID))
     gsub = f["GSUB"].table
@@ -271,7 +276,7 @@ AUTRES = []
 for chemin in sorted((racine / "outils" / "decalques").glob("p*c*_*.json")):
     d = json.loads(chemin.read_text(encoding="utf-8"))
     if d.get("unicode"):
-        modele = f"uni{d['unicode']:04X}.{d['forme']}"
+        modele = f"uni{d['unicode']:04X}" + ("" if d["forme"] == "isol" else f".{d['forme']}")
         AUTRES.append((d["unicode"], d["n"], f"{modele}.v{d['n']}", modele, chemin.name))
 for lettre, n, nom, modele, fichier in AUTRES:
     ajouter_forme(f, nom, modele)

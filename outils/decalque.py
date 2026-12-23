@@ -13,6 +13,7 @@
 # Usage : python outils/decalque.py livre.pdf
 #   (demande PyMuPDF, numpy, scipy, fontTools : pip install pymupdf numpy scipy fonttools)
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -55,22 +56,94 @@ def case_p7(i):
 LA = {1: 1, 2: 2, 3: 4, 4: 6, 5: 8}
 ALIF_P7 = case_p7(0)
 
-# Les cases dont le livre dessine les lettres autrement que la police. Toutes les lettres d'une case sont décalquées
-# ensemble et coupées là où leur couleur change : posées côte à côte, elles redonnent la case du livre.
-# « lettres », de droite à gauche : (couleur, lettre, forme, n), le dessin n de la lettre, choisi par le sélecteur U+FE00 + n. Le sélecteur ne voit que la lettre, pas sa forme : deux formes d'une même lettre prennent des n différents.
-# « ligne » : « trait » quand le bas du trait au raccord donne la ligne, sinon celle de l'alif seul, comme pour لا.
-SUITES = {
-    7: {"lettres": [("rouge", 0x0644, "init", 1), ("vert", 0x062D, "fina", 1)], "ligne": "alif"},     # لح empilé
-    12: {"lettres": [("rouge", 0x0643, "init", 1), ("vert", 0x0628, "fina", 1)], "ligne": "trait"},   # كب
-    13: {"lettres": [("rouge", 0x0643, "init", 2), ("vert", 0x0628, "fina", 2)], "ligne": "trait"},
-    14: {"lettres": [("rouge", 0x0643, "init", 3), ("noir", 0x0627, "fina", 6)], "ligne": "trait"},   # كا (1 à 5 : لا)
-    15: {"lettres": [("rouge", 0x0643, "init", 4), ("noir", 0x0627, "fina", 7)], "ligne": "trait"},
-    28: {"lettres": [("bleu", 0x0628, "init", 3), ("vert", 0x0633, "fina", 1)], "ligne": "trait"},    # بس : sin sans dents (ب 1 et 2 : finales de كب)
-    29: {"lettres": [("bleu", 0x064A, "init", 1), ("vert", 0x0633, "fina", 2)], "ligne": "trait"},
-    30: {"lettres": [("rouge", 0x0646, "init", 1), ("vert", 0x0633, "fina", 3)], "ligne": "trait"},
-    31: {"lettres": [("bleu", 0x062A, "init", 1), ("vert", 0x0633, "fina", 4)], "ligne": "trait"},
-    32: {"lettres": [("bleu", 0x062B, "init", 1), ("vert", 0x0633, "fina", 5)], "ligne": "trait"},
-}
+# Les pages décalquées (la leçon 2) : chaque case de plusieurs lettres du tableau y est décalquée, lettre par lettre.
+PAGES = (7, 8, 9)
+GRAPHIES = racine / "js" / "lecture" / "graphies.js"
+COULEURS = {"r": "rouge", "g": "vert", "b": "bleu", "n": "bleu", "k": "noir"}
+SIGNES = set(chr(c) for c in list(range(0x064B, 0x0660)) + [0x0670] + list(range(0x06D6, 0x06EE)))
+SANS_LIEN = set("اأإآٱدذرزوؤةء")   # lettres qui ne s'attachent jamais à la suivante
+
+
+def traits(m, axe, mini):
+    # Les traits du tableau : les lignes (axe 0) ou colonnes (axe 1) dont la plus longue suite de points sombres dépasse mini
+    v = m if axe == 0 else m.T
+    long = np.zeros(len(v), int)
+    for i, l in enumerate(v):
+        d = np.diff(np.concatenate([[0], l.astype(int), [0]]))
+        long[i] = (np.nonzero(d == -1)[0] - np.nonzero(d == 1)[0]).max(initial=0)
+    lab, n = ndimage.label(long >= mini)
+    return [(int(np.nonzero(lab == j)[0].min()), int(np.nonzero(lab == j)[0].max())) for j in range(1, n + 1)]
+
+
+def cellules(pdf, page):
+    # Les cases des tableaux de la page, rangée après rangée, de droite à gauche, en points à 600 ppp (trouvées à 150 ppp :
+    # les traits du tableau sont sombres et sans couleur)
+    pix = fitz.open(pdf)[page].get_pixmap(dpi=150)
+    img = np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width, pix.n)[..., :3].astype(int)
+    sombre = (img.max(2) < 150) & (np.ptp(img, 2) < 60)
+    H, W = sombre.shape
+    hs = traits(ndimage.binary_dilation(sombre, np.ones((3, 1))), 0, W * 0.25)
+    rangs = []
+    for (a0, a1), (b0, b1) in zip(hs, hs[1:]):
+        if b0 - a1 < 40:
+            continue
+        vs = traits(ndimage.binary_dilation(sombre[a1 + 3:b0 - 2], np.ones((1, 3))), 1, (b0 - a1) * 0.85)
+        rangs.append(((a0 + a1) // 2, (b0 + b1) // 2, [(v0 + v1) // 2 for v0, v1 in vs]))
+    pleines = [xs for *_, xs in rangs if len(xs) >= 3]
+    gauche, droite = int(np.median([xs[0] for xs in pleines])), int(np.median([xs[-1] for xs in pleines]))
+    res = []
+    for y0, y1, xs in rangs:
+        if not xs:
+            continue
+        if xs[0] > gauche + 30:   # le trait du bord, caché par le cadre décoré
+            xs.insert(0, gauche)
+        if xs[-1] < droite - 30:
+            xs.append(droite)
+        if len(xs) == 2:   # un bandeau ou un texte, pas une rangée de cases
+            continue
+        res += [case(4 * a, 4 * y0, 4 * b, 4 * y1) for a, b in reversed(list(zip(xs, xs[1:])))]
+    return res
+
+
+def cases_js(page):
+    # Les cases des tableaux de la page dans js/lecture/graphies.js, dans l'ordre : (début, fin, [mot, couleurs, …]) ;
+    # les blocs en lignes de mots ne sont pas des cases du tableau
+    js = GRAPHIES.read_text(encoding="utf-8")
+    res = []
+    for m in re.finditer(r"\{ page: %d, cols: \d+, cases: \[" % page, js):
+        i, prof = m.end(), 1
+        while prof:
+            prof += {"[": 1, "]": -1}.get(js[i], 0)
+            i += 1
+        for c in re.finditer(r'\[("[^"]*"(?:,\s*"[^"]*")*)\]', js[m.end():i - 1]):
+            res.append((m.end() + c.start(), m.end() + c.end(), json.loads(c.group(0))))
+    return res
+
+
+def formes(ls):
+    # La forme de chaque lettre d'un mot : attachée à celle d'avant, à celle d'après, aux deux, ou seule
+    res = []
+    for i, l in enumerate(ls):
+        avant = i > 0 and ls[i - 1] not in SANS_LIEN
+        apres = i < len(ls) - 1 and l not in SANS_LIEN and ls[i + 1] != "ء"
+        res.append({(1, 1): "medi", (0, 1): "init", (1, 0): "fina"}.get((avant, apres), "isol"))
+    return res
+
+
+def a_decalquer(page):
+    # Les cases de plusieurs lettres, chaque lettre d'une autre couleur que sa voisine (la coupe se fait au changement de
+    # couleur) ; pas les لا, décalqués à part, ni les cases de texte
+    res = []
+    for numero, (_, _, c) in enumerate(cases_js(page)):
+        t = c[0].replace("~", "")
+        ls = [x for x in t if x not in SIGNES]
+        cs = c[1] if len(c) > 1 else ""
+        mots = (c[3] if len(c) > 3 else "").split()
+        if (len(ls) < 2 or " " in t or "لا" in t or len(cs) != len(ls) or any(x.startswith("la") or x == "texte" for x in mots)
+                or any(x not in COULEURS for x in cs) or any(cs[i] == cs[i + 1] for i in range(len(cs) - 1))):
+            continue
+        res.append((numero, ls, cs))
+    return res
 
 
 def teinte(img, couleur):
@@ -119,6 +192,12 @@ def lettres(img, couleurs):
     etiquettes = [ndimage.label(m) for m in masques]
     plus = max(np.bincount(l.ravel())[1:].max() for l, n in etiquettes if n)
     masques = [np.isin(l, np.nonzero(np.bincount(l.ravel())[1:] >= plus / 100)[0] + 1) for l, n in etiquettes]
+    # sans le trait en biais qui ferme les coins du tableau : une petite tache qui touche le bord de la case n'est pas une lettre
+    for i, m in enumerate(masques):
+        l, n = ndimage.label(m)
+        tailles = np.bincount(l.ravel())
+        bord = set(l[0]) | set(l[-1]) | set(l[:, 0]) | set(l[:, -1])
+        masques[i] = m & ~np.isin(l, [j for j in bord if j and tailles[j] < plus / 8])
     if len(masques) > 1:
         # Le livre laisse un mince filet blanc entre deux couleurs : il est rendu aux deux lettres, chacune jusqu'à son milieu
         R = 6 * GRILLE
@@ -132,7 +211,13 @@ def lettres(img, couleurs):
     return masques
 
 
-def echelle(pdf, page, alif):
+def echelle(pdf, page, alif, _memoire={}):
+    if (page, alif) not in _memoire:
+        _memoire[(page, alif)] = _echelle(pdf, page, alif)
+    return _memoire[(page, alif)]
+
+
+def _echelle(pdf, page, alif):
     # L'alif seul prend la hauteur de celui de la police : unités de police par pas de la grille, et la ligne (son bas)
     a = lettres(rendre(pdf, page, alif), ["noir"])[0]
     lab, _ = ndimage.label(a)
@@ -147,11 +232,11 @@ def bords(m):
     h, w = m.shape
     p = np.pad(m, 1)
     suivant = {}
-    for y, x in zip(*np.nonzero(p[1:-1, 1:-1] != p[:-2, 1:-1])):   # côtés horizontaux, haut du point (y, x)
+    for y, x in zip(*np.nonzero(p[1:, 1:-1] != p[:-1, 1:-1])):   # côtés horizontaux, haut du point (y, x), jusqu'au bas de la case
         dedans = p[y + 1, x + 1]
         a, b = ((x + 1, y), (x, y)) if dedans else ((x, y), (x + 1, y))
         suivant.setdefault(a, []).append(b)
-    for y, x in zip(*np.nonzero(p[1:-1, 1:-1] != p[1:-1, :-2])):   # côtés verticaux, gauche du point (y, x)
+    for y, x in zip(*np.nonzero(p[1:-1, 1:] != p[1:-1, :-1])):   # côtés verticaux, gauche du point (y, x), jusqu'au bord droit
         dedans = p[y + 1, x + 1]
         a, b = ((x, y), (x, y + 1)) if dedans else ((x, y + 1), (x, y))
         suivant.setdefault(a, []).append(b)
@@ -228,7 +313,16 @@ def courbes(pts, ferme):
 
 
 def tracer(m, vers_police):
-    # Les bords de la tache, lissés et simplifiés, en unités de police
+    # Les bords de la tache, lissés et simplifiés, en unités de police. Deux points qui ne se touchent que par un coin sont
+    # d'abord reliés : le bord passerait deux fois par ce coin
+    m = m.copy()
+    while True:
+        a, b, c, d = m[:-1, :-1], m[:-1, 1:], m[1:, :-1], m[1:, 1:]
+        un, deux = a & d & ~b & ~c, b & c & ~a & ~d
+        if not (un.any() or deux.any()):
+            break
+        m[:-1, 1:] |= un
+        m[:-1, :-1] |= deux
     res = []
     for c in bords(m):
         if len(c) < 40:
@@ -278,7 +372,11 @@ def ecrire_json(nom, res):
 
 def coupe(gauche, droite):
     # La colonne de la frontière entre deux lettres voisines : le milieu des points de l'une qui touchent l'autre
-    return float(np.median(np.nonzero(droite & ndimage.binary_dilation(gauche))[1]))
+    # (deux lettres qui ne se touchent pas : le milieu de l'espace entre elles)
+    xs = np.nonzero(droite & ndimage.binary_dilation(gauche, iterations=2))[1]
+    if len(xs):
+        return float(np.median(xs))
+    return (np.nonzero(gauche.any(0))[0].max() + np.nonzero(droite.any(0))[0].min()) / 2
 
 
 def decalquer_la(pdf, n, numero, page=7):
@@ -298,15 +396,37 @@ def decalquer_la(pdf, n, numero, page=7):
     ecrire_json(f"la_{n}", res)
 
 
-def decalquer_suite(pdf, numero, lettres_case, ligne, page=7, noms=None, trait=False):
+def separer(masques, cs):
+    # Une couleur revient deux fois dans le mot (تحت, bleu vert bleu) : ses taches vont à l'une ou l'autre lettre, du côté des
+    # lettres d'autre couleur qui les séparent (le milieu de celles-ci)
+    uniques = list(dict.fromkeys(cs))
+    centre = lambda m: np.nonzero(m.any(0))[0].mean()
+    res = [None] * len(cs)
+    for u, m in zip(uniques, masques):
+        ou = [i for i, c in enumerate(cs) if c == u]
+        if len(ou) == 1:
+            res[ou[0]] = m
+            continue
+        bornes = [np.mean([centre(masques[uniques.index(cs[j])]) for j in range(a + 1, b)]) for a, b in zip(ou, ou[1:])]
+        lab, n = ndimage.label(m)
+        xs = ndimage.center_of_mass(m, lab, range(1, n + 1))
+        rang = [sum(x < b for b in bornes) for _, x in xs]   # 0 : à droite de toutes les bornes, la première de ces lettres
+        for r, i in enumerate(ou):
+            res[i] = np.isin(lab, [j + 1 for j in range(n) if rang[j] == r])
+    return res
+
+
+def decalquer_suite(pdf, page, cellule, numero, lettres_case, noms=None, trait=False):
     # Toutes les lettres d'une case, coupées à leur changement de couleur. Chaque lettre a son origine à sa frontière gauche
     # (la dernière, à MARGE de son bord) et sa chasse va jusqu'à sa frontière droite (la première, à MARGE de son bord) :
     # posées côte à côte par la police, elles se touchent exactement là où le livre change de couleur.
-    # « trait » : l'échelle vient de l'épaisseur du trait de liaison de la première lettre (celle qui reste de la police)
-    masques = lettres(rendre(pdf, page, case_p7(numero)), [c for c, *_ in lettres_case])
+    # L'échelle et la ligne sont celles de l'alif seul de la page 7 : toutes les cases du livre ont la même taille, et le
+    # mot y est posé à la même hauteur.
+    # « trait » (le mim) : l'échelle vient de l'épaisseur du trait de liaison de la première lettre (celle qui reste de la police)
+    cs = [c for c, *_ in lettres_case]
+    masques = separer(lettres(rendre(pdf, page, cellule), list(dict.fromkeys(cs))), cs)
     coupes = [coupe(masques[i], masques[i + 1]) for i in range(len(masques) - 1)]
-    k, bas = echelle(pdf, page, ALIF_P7)
-    tout = np.logical_or.reduce(masques)
+    k, bas = echelle(pdf, 7, ALIF_P7)
     if trait:
         col = masques[0][:, int(coupes[0]) + 6 * GRILLE]   # un peu à droite du raccord, sans les points de la lettre
         y = int(np.median(np.nonzero(masques[0] & ndimage.binary_dilation(masques[1]))[0]))
@@ -316,9 +436,6 @@ def decalquer_suite(pdf, numero, lettres_case, ligne, page=7, noms=None, trait=F
         while col[bas + 1]:
             bas += 1
         k, bas = TRAIT / (bas - haut + 1), bas + 1
-    elif ligne == "trait":
-        x = int(coupes[0])
-        bas = np.nonzero(tout[:, x - 6:x + 7].any(1))[0][-1] + 1
     # la lettre de droite passe un peu sous celle de gauche, posée après elle : pas de fente entre les deux couleurs
     for i in range(len(masques) - 1):
         masques[i] = masques[i] | (ndimage.binary_dilation(masques[i], iterations=8) & masques[i + 1])
@@ -339,11 +456,42 @@ def decalquer_suite(pdf, numero, lettres_case, ligne, page=7, noms=None, trait=F
         ecrire_json(nom, res)
 
 
+def jetons(cl, ns):
+    # Les réglages d'une case dans graphies.js : « vI-N » pour chaque lettre décalquée, sans « pile » ni « mligne », que le
+    # décalque remplace
+    garde = [x for x in (cl or "").split() if x not in ("pile", "mligne") and not re.fullmatch(r"v[0-9]+-[0-9]+", x)]
+    return " ".join(garde + [f"v{i + 1}-{n}" for i, n in enumerate(ns)])
+
+
 if __name__ == "__main__":
     pdf = sys.argv[1]
     for n, numero in LA.items():
         decalquer_la(pdf, n, numero)
     # Mim de fin posé sur la ligne, à la longue queue en biais (يم, case 38) : il s'accroche au ي de la police
-    decalquer_suite(pdf, 38, [("noir",), ("rouge",)], "trait", noms=[None, "mim_ligne"], trait=True)
-    for numero, l in SUITES.items():
-        decalquer_suite(pdf, numero, l["lettres"], l["ligne"])
+    decalquer_suite(pdf, 7, case_p7(38), 38, [("noir",), ("rouge",)], noms=[None, "mim_ligne"], trait=True)
+    # Les cases de plusieurs lettres. Chaque lettre décalquée devient le dessin n de sa lettre, que la page choisit par le
+    # sélecteur de variante n après la lettre. Le sélecteur ne voit que la lettre, pas sa forme : chaque dessin d'une même
+    # lettre a son n, compté sur toutes les pages (l'alif commence à 6 : 1 à 5 sont les لا)
+    for vieux in sortie.glob("p*c*_*.json"):
+        vieux.unlink()
+    compte = {0x0627: 5}
+    js = GRAPHIES.read_text(encoding="utf-8")
+    remplacer = []
+    for page in PAGES:
+        cells, cases = cellules(pdf, page), cases_js(page)
+        assert len(cells) == len(cases), (page, len(cells), len(cases))
+        for numero, ls, cs in a_decalquer(page):
+            ns = []
+            for l in ls:
+                compte[ord(l)] = compte.get(ord(l), 0) + 1
+                ns.append(compte[ord(l)])
+            decalquer_suite(pdf, page, cells[numero], numero,
+                            [(COULEURS[c], ord(l), f, n) for c, l, f, n in zip(cs, ls, formes(ls), ns)])
+            debut, fin, c = cases[numero]
+            c = (c + ["", "", ""])[:max(len(c), 4)]
+            c[3] = jetons(c[3], ns)
+            remplacer.append((debut, fin, json.dumps(c, ensure_ascii=False).replace(", ", ",")))
+    for debut, fin, texte in sorted(remplacer, reverse=True):
+        js = js[:debut] + texte + js[fin:]
+    GRAPHIES.write_text(js, encoding="utf-8")
+    print("dessins par lettre :", {chr(l): n for l, n in compte.items()})
