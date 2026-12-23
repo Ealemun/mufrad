@@ -11,7 +11,7 @@
 # Le résultat va dans outils/decalques/<nom>.json : la fabrication des polices le lit sans avoir besoin du livre.
 # Les suites (SUITES) sont coupées entre leurs lettres, chacune devenant un glyphe à part : chacune garde sa couleur.
 # Usage : python outils/decalque.py livre.pdf
-#   (demande PyMuPDF, numpy, scipy, fontTools : pip install pymupdf numpy scipy fonttools)
+#   (demande PyMuPDF, numpy, scipy, fontTools, uharfbuzz, Pillow : pip install pymupdf numpy scipy fonttools uharfbuzz pillow)
 import json
 import re
 import sys
@@ -33,6 +33,7 @@ MARGE = 40         # approche gauche du glyphe
 LISSAGE = 10
 ECART = 0.5
 
+ESPACE = 0         # chasse de l'espace dans la police (lue dans la police source, plus bas)
 ALIF = 1418        # hauteur de l'alif seul (uni0627) dans la police
 BAS_ALIF = -8      # et son bas
 
@@ -416,7 +417,109 @@ def separer(masques, cs):
     return res
 
 
-def decalquer_suite(pdf, page, cellule, numero, lettres_case, noms=None, trait=False, sans=()):
+def decalquer_madd(pdf, cellule):
+    # Le madd rouge d'une lettre seule de la leçon 3 (صٓ) : plus fin et plus court que celui de la police. Origine au milieu de
+    # son bas : la police le pose à la place de son propre madd.
+    k, bas = echelle(pdf, 7, ALIF_P7)
+    rouge = lettres(rendre(pdf, 9, cellule), ["noir", "rouge"])[1]
+    lab, _ = ndimage.label(rouge)
+    rouge = lab == np.argmax(np.bincount(lab.ravel())[1:]) + 1
+    xs, ys = np.nonzero(rouge.any(0))[0], np.nonzero(rouge.any(1))[0]
+    x0, y0 = (xs[0] + xs[-1] + 1) / 2, ys[-1] + 1
+    vers = lambda pts: np.column_stack([(pts[:, 0] - x0) * k, (y0 - pts[:, 1]) * k])
+    g = tracer(rouge, vers)
+    ecrire_json("madd", glyphe_json(g, k, 0, "al-Qāʿida an-Nūrāniyya, page 9, madd rouge de صٓ"))
+
+
+def par_police(encre, mot, k, bas):
+    # Un mot d'une seule couleur (leçon 3) : pas de changement de couleur où couper. La police écrit le même mot, à l'échelle
+    # du livre, posé au mieux sur son encre ; chaque point d'encre va à la lettre de la police la plus proche. Rend un masque
+    # par lettre du mot, de droite à gauche.
+    import uharfbuzz as hb
+    from fontTools.ttLib import TTFont
+    from fontTools.pens.basePen import BasePen
+    from PIL import Image, ImageDraw, ImageChops
+
+    class Plat(BasePen):   # le contour en segments
+        def __init__(s, gs):
+            super().__init__(gs)
+            s.c, s.cur = [], []
+        def _moveTo(s, p):
+            s.cur = [p]
+        def _lineTo(s, p):
+            s.cur.append(p)
+        def _curveToOne(s, a, b, c):
+            p0 = s.cur[-1]
+            s.cur += [tuple((1 - t) ** 3 * np.array(p0) + 3 * (1 - t) ** 2 * t * np.array(a) + 3 * (1 - t) * t * t * np.array(b)
+                            + t ** 3 * np.array(c)) for t in np.linspace(0.1, 1, 10)]
+        def _qCurveToOne(s, a, c):
+            p0 = s.cur[-1]
+            s.cur += [tuple((1 - t) ** 2 * np.array(p0) + 2 * (1 - t) * t * np.array(a) + t * t * np.array(c))
+                      for t in np.linspace(0.1, 1, 10)]
+        def _closePath(s):
+            s.c.append(s.cur)
+            s.cur = []
+
+    chemin = racine / "outils" / "sources" / "ScheherazadeNew-Bold.ttf"
+    f = TTFont(chemin)
+    gs = f.getGlyphSet()
+    font = hb.Font(hb.Face(chemin.read_bytes()))
+    buf = hb.Buffer()
+    buf.add_str(mot)
+    buf.guess_segment_properties()
+    hb.shape(font, buf)
+    H, W = encre.shape
+    glyphes, x = {}, 0
+    for i, p in zip(buf.glyph_infos, buf.glyph_positions):
+        pen = Plat(gs)
+        gs[font.glyph_to_string(i.codepoint)].draw(pen)
+        glyphes.setdefault(i.cluster, []).extend(
+            [[(x + p.x_offset + a, p.y_offset + b) for a, b in c] for c in pen.c])
+        x += p.x_advance
+    # les lettres dans l'ordre du mot (la première, à droite, a le plus grand x)
+    ordre = sorted(glyphes)
+    ordre = [c for c in ordre if glyphes[c]]   # l'espace n'a pas de dessin
+    def masque(polys, dx, dy, e=1.0, r=1):
+        # « r » : le masque r fois plus petit (pour chercher vite)
+        w, h = -(-W // r), -(-H // r)
+        m = Image.new("1", (w, h), 0)
+        for P in polys:
+            t = Image.new("1", (w, h), 0)
+            ImageDraw.Draw(t).polygon([((dx + e * a / k) / r, (dy + bas - e * b / k) / r) for a, b in P], fill=1)
+            m = ImageChops.logical_xor(m, t)
+        return np.array(m)
+    e4 = encre[::4, ::4]
+    recouvre = lambda m: (m & e4).sum() / max((m | e4).sum(), 1)
+    # calage du mot entier : échelle (les lettres de la police sont plus grasses que celles du livre), puis place
+    tout = [P for c in ordre for P in glyphes[c]]
+    meilleur = (-1,)
+    for e in (0.8, 0.85, 0.9, 0.95, 1.0, 1.05):
+        droite = max(a for P in tout for a, _ in P) * e / k
+        dx0 = np.nonzero(encre.any(0))[0].max() - droite
+        for dy in range(-160, 161, 16):
+            for dx in range(-160, 161, 16):
+                s = recouvre(masque(tout, dx0 + dx, dy, e, 4))
+                if s > meilleur[0]:
+                    meilleur = (s, dx0 + dx, dy, e)
+    _, dx, dy, e = meilleur
+    # puis chaque lettre un peu déplacée, pour tomber sur la sienne
+    places = []
+    for c in ordre:
+        mieux = (-1e9, 0, 0)
+        for ddy in range(-64, 65, 8):
+            for ddx in range(-96, 97, 8):
+                m = masque(glyphes[c], dx + ddx, dy + ddy, e, 4)
+                s = (m & e4).sum() - 2 * (m & ~e4).sum()
+                if s > mieux[0]:
+                    mieux = (s, ddx, ddy)
+        places.append((dx + mieux[1], dy + mieux[2]))
+    distances = np.stack([ndimage.distance_transform_edt(~masque(glyphes[c], x, y, e)) for c, (x, y) in zip(ordre, places)])
+    plus_pres = np.argmin(distances, axis=0)
+    return [encre & (plus_pres == j) for j in range(len(ordre))]
+
+
+def decalquer_suite(pdf, page, cellule, numero, lettres_case, noms=None, trait=False, sans=(), masques=None, madds={},
+                    espace=()):
     # Toutes les lettres d'une case, coupées à leur changement de couleur. Chaque lettre a son origine à sa frontière gauche
     # (la dernière, à MARGE de son bord) et sa chasse va jusqu'à sa frontière droite (la première, à MARGE de son bord) :
     # posées côte à côte par la police, elles se touchent exactement là où le livre change de couleur.
@@ -425,8 +528,12 @@ def decalquer_suite(pdf, page, cellule, numero, lettres_case, noms=None, trait=F
     # « trait » (le mim) : l'échelle vient de l'épaisseur du trait de liaison de la première lettre (celle qui reste de la police)
     # « sans » : des couleurs de la case qui ne sont pas des lettres (le madd rouge de la leçon 3) ; séparées des lettres,
     # elles ne sont pas décalquées
+    # « masques » : les lettres déjà coupées (un mot d'une seule couleur, par_police)
+    # « madds » : lettre → le milieu du bas de son madd dans le livre (points de la case), que la police pose là
+    # « espace » : les lettres qui suivent une espace ; la police ajoute la sienne, que leur chasse ne compte donc pas
     cs = [c for c, *_ in lettres_case]
-    masques = separer(lettres(rendre(pdf, page, cellule), list(dict.fromkeys(cs)) + list(sans)), cs)
+    if masques is None:
+        masques = separer(lettres(rendre(pdf, page, cellule), list(dict.fromkeys(cs)) + list(sans)), cs)
     coupes = [coupe(masques[i], masques[i + 1]) for i in range(len(masques) - 1)]
     k, bas = echelle(pdf, 7, ALIF_P7)
     if trait:
@@ -452,6 +559,10 @@ def decalquer_suite(pdf, page, cellule, numero, lettres_case, noms=None, trait=F
         g = tracer(m, vers)
         chasse = (fin - origine) * k if fin is not None else max(u[:, 0].max() for u in g) + MARGE
         plus = dict(zip(("unicode", "forme", "n"), quoi)) if quoi and quoi[0] else {}
+        if i in espace:
+            chasse -= ESPACE
+        if i in madds:
+            plus["madd"] = [round((madds[i][0] - origine) * k), round((bas - madds[i][1]) * k)]
         res = glyphe_json(g, k, chasse, f"al-Qāʿida an-Nūrāniyya, page {page}, case {numero}, {couleur}", **plus)
         if not trait:   # seul le mim garde sa boucle, où s'accrochent les voyelles
             res["trou"] = None
@@ -467,6 +578,8 @@ def jetons(cl, ns):
 
 if __name__ == "__main__":
     pdf = sys.argv[1]
+    from fontTools.ttLib import TTFont
+    ESPACE = TTFont(racine / "outils" / "sources" / "ScheherazadeNew-Bold.ttf")["hmtx"]["space"][0]
     for n, numero in LA.items():
         decalquer_la(pdf, n, numero)
     # Mim de fin posé sur la ligne, à la longue queue en biais (يم, case 38) : il s'accroche au ي de la police
@@ -493,20 +606,46 @@ if __name__ == "__main__":
             c = (c + ["", "", ""])[:max(len(c), 4)]
             c[3] = jetons(c[3], ns)
             remplacer.append((debut, fin, json.dumps(c, ensure_ascii=False).replace(", ", ",")))
-    # Leçon 3 (bas de la page 9) : chaque mot est d'une seule couleur, sans changement de couleur où couper. Les lettres seules
-    # (صٓ, قٓ, نٓ) y sont décalquées entières, sans leur madd rouge. Les mots reprennent les dessins des pages 7 à 9 les plus
-    # proches du livre, choisis en comparant leur encre à celle du livre : leurs « vI-N » sont écrits à la main dans graphies.js
-    # et suivent la numérotation ci-dessus (elle ne change que si les cases de la leçon 2 changent)
+    # Leçon 3 (bas de la page 9) : chaque mot est d'une seule couleur, sans changement de couleur où couper. La police écrit
+    # le même mot posé sur celui du livre, et chaque point d'encre va à la lettre la plus proche (par_police) ; le madd rouge
+    # est mis à part, il devient celui de la police (decalquer_madd). Le mot remis bout à bout redonne celui du livre.
+    # La tatwil (ـ) a son dessin elle aussi.
     cells, cases = cellules(pdf, 9), cases_js(9)
+    k, bas = echelle(pdf, 7, ALIF_P7)
+    decalquer_madd(pdf, cells[22])
     for numero, (debut, fin, c) in enumerate(cases):
-        ls = [x for x in c[0] if x not in SIGNES]
-        if len(ls) == 1 and "\u0653" in c[0]:
-            compte[ord(ls[0])] = compte.get(ord(ls[0]), 0) + 1
-            n = compte[ord(ls[0])]
-            decalquer_suite(pdf, 9, cells[numero], numero, [("noir", ord(ls[0]), "isol", n)], sans=("rouge",))
-            c = (c + ["", "", ""])[:max(len(c), 4)]
-            c[3] = jetons(c[3], [n])
-            remplacer.append((debut, fin, json.dumps(c, ensure_ascii=False).replace(", ", ",")))
+        if numero < 13:
+            continue
+        madd = "\u0653" in c[0]
+        groupes = [x for x in c[0] if x not in SIGNES]           # une lettre, la tatwil ou l'espace : un groupe chacun
+        ls = [x for x in groupes if x != " "]
+        fs = [f for mot in "".join(ls if " " not in groupes else groupes).split(" ") for f in formes(list(mot))]
+        fs = ["isol" if l == "\u0640" else f for l, f in zip(ls, fs)]
+        ns = []
+        for l in ls:
+            compte[ord(l)] = compte.get(ord(l), 0) + 1
+            ns.append(compte[ord(l)])
+        couches = lettres(rendre(pdf, 9, cells[numero]), ["noir"] + (["rouge"] if madd else []))
+        encre = couches[0]
+        masques = [encre] if len(ls) == 1 else par_police(encre, "".join(groupes), k, bas)
+        # les madds du livre, de droite à gauche, vont aux lettres qui en ont un, dans l'ordre
+        avec = [j for j, x in enumerate([x for x in re.findall(r".[\u064B-\u065F\u0670]*", c[0]) if x[0] != " "])
+                if "\u0653" in x]
+        madds = {}
+        if madd:
+            lab, nb = ndimage.label(couches[1])
+            taches = [np.nonzero(lab == j) for j in range(1, nb + 1)]
+            taches = sorted([t for t in taches if len(t[0]) > 400], key=lambda t: -t[1].mean())
+            assert len(taches) == len(avec), (numero, len(taches), len(avec))
+            madds = {j: ((t[1].min() + t[1].max() + 1) / 2, t[0].max() + 1) for j, t in zip(avec, taches)}
+        espace = {sum(1 for x in groupes[:g] if x != " ") for g, x in enumerate(groupes) if x == " "}
+        decalquer_suite(pdf, 9, cells[numero], numero, [("noir", ord(l), f, n) for l, f, n in zip(ls, fs, ns)],
+                        masques=masques, madds=madds, espace=espace)
+        c = (c + ["", "", ""])[:max(len(c), 4)]
+        garde = jetons(c[3], []).split()
+        i = iter(ns)
+        c[3] = " ".join(garde + [f"v{j + 1}-{next(i)}" for j, x in enumerate(groupes) if x != " "])
+        remplacer.append((debut, fin, json.dumps(c, ensure_ascii=False).replace(", ", ",")))
     for debut, fin, texte in sorted(remplacer, reverse=True):
         js = js[:debut] + texte + js[fin:]
     GRAPHIES.write_text(js, encoding="utf-8")

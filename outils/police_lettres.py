@@ -84,17 +84,20 @@ def caler(f, avant, sauf=()):
             hmtx[n] = (largeur, approche + x - avant[n])
 
 
-def madd_long(f, facteur=1.5):
-    # Le madd (ٓ) du livre est une longue barre au-dessus de l'alif, qui s'étend vers la gauche, vers la lettre suivante.
-    # Celui de la police est court : on étire son dessin (« _madda », que reprennent ٓ et آ) vers la gauche, bord droit fixe.
+def madd_livre(f):
+    # Le madd (ٓ) du livre, décalqué (outils/decalques/madd.json) : plus fin et plus court que celui de la police. Il prend la
+    # place du dessin de la police (« _madda », que reprennent ٓ et آ), centré au même endroit et posé à la même hauteur.
+    import json
     glyf = f["glyf"]
     avant = bords(f)
-    g = glyf["_madda"]
+    vieux = glyf["_madda"]
+    vieux.recalcBounds(glyf)
+    d = json.loads((racine / "outils" / "decalques" / "madd.json").read_text(encoding="utf-8"))
+    g = dessin(d["contours"])
     g.recalcBounds(glyf)
-    droite = g.xMax
-    g.coordinates.scale((facteur, 1))
-    g.coordinates.translate((droite - droite * facteur, 0))
+    g.coordinates.translate((round((vieux.xMin + vieux.xMax) / 2), vieux.yMin - g.yMin))
     g.recalcBounds(glyf)
+    glyf["_madda"] = g
     caler(f, avant)
 
 
@@ -197,6 +200,19 @@ def decalque(f, nom, fichier, modele):
                             a.YCoordinate += max(0, extreme(g, a.XCoordinate, 1) - extreme(m, x, 1))
                         else:
                             a.YCoordinate -= max(0, extreme(m, x, -1) - extreme(g, a.XCoordinate, -1))
+        if d.get("madd"):
+            # Le madd tombe où le livre le pose : le milieu de son bas sur le point relevé au décalque
+            md = glyf["uni0653"]
+            md.recalcBounds(glyf)
+            for L in f["GPOS"].table.LookupList.Lookup:
+                for st in L.SubTable:
+                    st = st.ExtSubTable if L.LookupType == 9 else st
+                    if (type(st).__name__ == "MarkBasePos" and nom in st.BaseCoverage.glyphs
+                            and "uni0653" in st.MarkCoverage.glyphs):
+                        r = st.MarkArray.MarkRecord[st.MarkCoverage.glyphs.index("uni0653")]
+                        a = st.BaseArray.BaseRecord[st.BaseCoverage.glyphs.index(nom)].BaseAnchor[r.Class]
+                        a.XCoordinate = round(d["madd"][0] + r.MarkAnchor.XCoordinate - (md.xMin + md.xMax) / 2)
+                        a.YCoordinate = round(d["madd"][1] + r.MarkAnchor.YCoordinate - md.yMin)
         return
     co, fins, _ = glyf[modele].getCoordinates(glyf)
     trou = co[fins[0] + 1:fins[1] + 1]
@@ -275,7 +291,7 @@ def variante_la(f, la, autres=()):
 
 
 f = reduire(source)
-madd_long(f)
+madd_livre(f)
 # Mim de fin posé sur la ligne, sa queue en biais vers la gauche (يم, ثم, لم, تم dans le livre), avec le réglage ss01
 # ou un anti-liant après lui. Sans eux, le mim de fin garde sa barre qui descend (حم, م).
 ajouter_forme(f, "uni0645.fina.ligne", "uni0645.medi", "uni0645.fina", "ss01")
