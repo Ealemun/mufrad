@@ -1055,7 +1055,8 @@ function ficheRacine(id, r) {
   const liste = freres.length
     ? `<p class="muted">Mots de la même racine :</p>${freres.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}<br><span class="muted">${esc(lessonNum(w.l))}</span></span></div>`).join("")}`
     : `<p class="muted">Pas encore d'autre mot de cette racine dans le cours.</p>`;
-  return `<div class="racine-fiche">${sens ? `<p>${AR(r, "rac")} porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(sens) ? "d'" : "de "}<b>${esc(sens)}</b>.</p>` : ""}${liste}</div>`;
+  const modif = me ? `<button class="mini txt" data-act="rac-edit" data-r="${esc(r)}">${sens ? "Modifier l'idée" : "Donner l'idée"}</button>` : "";
+  return `<div class="racine-fiche">${sens ? `<p>${AR(r, "rac")} porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(sens) ? "d'" : "de "}<b>${esc(sens)}</b>.</p>` : ""}${modif}${liste}</div>`;
 }
 // La liste des mots. Avec une recherche : les résultats, toutes leçons confondues.
 // Sans recherche : les unités pliables comme dans le parcours, et dans chaque unité une ligne par leçon,
@@ -1938,6 +1939,10 @@ const CHAMPS = { arabe: "ar", translitteration: "tr", traduction: "fr", note: "n
 const CHAMP_FR = { arabe: "arabe", translitteration: "translittération", traduction: "traduction", note: "note" };
 // Valeurs d'origine des mots du manuel, pour pouvoir défaire une correction
 const ORIG = Object.fromEntries(WORDS.map(m => [m.id, { ar: m.ar, tr: m.tr, fr: m.fr, note: m.note }]));
+// L'idée portée par une racine se corrige aussi : élément « racine:ن ظ ر », champ « sens » (demande supabase/0011_sens_des_racines.sql)
+const RAC_PREF = "racine:";
+const ORIG_RAC = typeof RACINES !== "undefined" ? { ...RACINES } : {};
+const racineDeCorr = c => c.champ === "sens" && String(c.element).startsWith(RAC_PREF) ? c.element.slice(RAC_PREF.length) : "";
 let corrRows = [];        // corrections que j'ai le droit de voir
 let motRows = [];         // mots ajoutés que j'ai le droit de voir
 let motsOk = true;        // faux si la table des mots ajoutés n'existe pas encore dans la base
@@ -1960,6 +1965,12 @@ function applyContent(corrs, mots) {
   // 4. corrections, de la plus ancienne à la plus récente : la dernière publiée l'emporte
   corrs.filter(c => c.etat === "publie" && BY_ID[c.element] && BY_ID[c.element].type === "word" && CHAMPS[c.champ])
     .forEach(c => { BY_ID[c.element][CHAMPS[c.champ]] = c.valeur; });
+  // 5. idées des racines : on repart de celles du lexique, puis la dernière publiée l'emporte
+  if (typeof RACINES !== "undefined") {
+    Object.keys(RACINES).forEach(k => { if (!(k in ORIG_RAC)) delete RACINES[k]; });
+    Object.assign(RACINES, ORIG_RAC);
+    corrs.filter(c => c.etat === "publie" && racineDeCorr(c)).forEach(c => { RACINES[racineDeCorr(c)] = c.valeur; });
+  }
 }
 // Au démarrage : le contenu reçu la dernière fois, avant même d'avoir du réseau
 function applyCached() {
@@ -2006,6 +2017,16 @@ async function saveEdit(id) {
   editForm = null;
   await loadContent(); render();
 }
+// Corriger l'idée portée par une racine
+async function saveRacine(rac) {
+  const f = document.getElementById("vf-sens"), v = f ? f.value.trim() : "";
+  if (!v) { vocMsg = "Écrivez l'idée portée par cette racine."; render(); return; }
+  if (v === (RACINES[rac] || "")) { editForm = null; vocMsg = ""; render(); return; }
+  const r = await sb.from("corrections").insert({ element: RAC_PREF + rac, champ: "sens", valeur: v }).select("etat").single();
+  vocMsg = r.error ? "Non enregistré : la base n'a pas encore reçu le fichier supabase/0011_sens_des_racines.sql (" + r.error.message + ")." : sentMsg(r.data.etat);
+  editForm = null;
+  await loadContent(); render();
+}
 // Ajouter un mot à une leçon
 async function addWord(l) {
   const vals = readForm();
@@ -2027,6 +2048,7 @@ async function setContentState(table, rowId, etat) {
 // Formulaire de correction ou d'ajout, affiché par-dessus l'onglet Réviser
 function viewEditForm() {
   if (!editForm || !me) return "";
+  if (editForm.racine) return viewRacineForm(editForm.racine);
   const it = editForm.id ? BY_ID[editForm.id] : null;
   if (editForm.id && !it) return "";
   const val = k => it ? esc(it[k] || "") : "";
@@ -2049,23 +2071,42 @@ function viewEditForm() {
       ${hist ? `<p class="muted">Corrections publiées pour ce mot</p>${hist}` : ""}
       <button class="btn ghost" data-act="voc-close">Fermer</button></div>`;
 }
+// Formulaire de l'idée d'une racine, avec l'idée d'origine pour comparer et, pour un contributeur, les idées publiées à annuler
+function viewRacineForm(rac) {
+  const orig = ORIG_RAC[rac] || "";
+  const hist = isContributor() ? corrRows.filter(c => racineDeCorr(c) === rac && c.etat === "publie").map(c =>
+    `<div class="avoice"><span><bdi>${esc(c.valeur)}</bdi> · ${jour(c.cree_le)}</span><button class="mini txt" data-act="voc-undo" data-id="${c.id}">Annuler</button></div>`).join("") : "";
+  return `<button class="scrim" data-act="voc-close" aria-label="Fermer"></button>
+    <div class="sheet form" role="dialog" aria-label="Idée de la racine">
+      <h3>L'idée d'une racine</h3><p class="rac-titre">${AR(rac, "rac")}</p>
+      <p class="muted">${isContributor() ? "Vos modifications sont publiées tout de suite, pour tous les utilisateurs." : "Votre proposition est envoyée à un contributeur, qui la relit avant publication."}</p>
+      <label for="vf-sens">L'idée portée par cette racine</label><input type="text" id="vf-sens" class="field" value="${esc(RACINES[rac] || "")}">
+      <p class="muted">${orig ? "Idée d'origine : " + esc(orig) : "Pas d'idée d'origine pour cette racine."}</p>
+      ${vocMsg ? `<p role="status"><b>${esc(vocMsg)}</b></p>` : ""}
+      <button class="btn" data-act="voc-save">${isContributor() ? "Publier" : "Envoyer la proposition"}</button>
+      ${hist ? `<p class="muted">Idées publiées pour cette racine. Annuler la dernière fait revenir la précédente.</p>${hist}` : ""}
+      <button class="btn ghost" data-act="voc-close">Fermer</button></div>`;
+}
 // Encadré de l'onglet Réviser : propositions à relire (contributeurs), et mes propositions en attente
 function viewContentRecos() {
   if (!sb) return "";
   if (!me) return `<section class="panel"><h3>Vocabulaire</h3><p class="muted">Une erreur dans un mot, un mot qui manque ? Connectez-vous pour proposer une correction ou un ajout.</p><a class="btn ghost" href="#reglages">Se connecter</a></section>`;
   const msg = vocMsg && !editForm ? `<p role="status"><b>${esc(vocMsg)}</b></p>` : "";
-  const waitC = corrRows.filter(c => c.etat === "recommande" && BY_ID[c.element]), waitM = motRows.filter(m => m.etat === "recommande" && LESSON_TITLE[m.lecon]);
+  const waitC = corrRows.filter(c => c.etat === "recommande" && BY_ID[c.element]), waitR = corrRows.filter(c => c.etat === "recommande" && racineDeCorr(c)), waitM = motRows.filter(m => m.etat === "recommande" && LESSON_TITLE[m.lecon]);
   const btns = (table, id, mine) => isContributor()
     ? `<button class="mini txt" data-act="voc-ok" data-t="${table}" data-id="${id}">Accepter</button><button class="mini txt" data-act="voc-no" data-t="${table}" data-id="${id}">Refuser</button>`
     : mine ? `<button class="mini txt" data-act="voc-retire" data-t="${table}" data-id="${id}">Retirer</button>` : "";
   const rows = waitC.map(c => { const it = BY_ID[c.element], k = CHAMPS[c.champ];
       return `<div class="arow"><div class="ahead">${AR(it.ar)}<span class="pill">${lessonShort(it.l)} · ${CHAMP_FR[c.champ]}</span></div>
         <div class="avoice"><span><s><bdi>${esc(it[k] || "(vide)")}</bdi></s> → <b><bdi>${esc(c.valeur || "(vide)")}</bdi></b></span>${btns("corrections", c.id, c.auteur === me.id)}</div></div>`; }).join("") +
+    waitR.map(c => { const rac = racineDeCorr(c);
+      return `<div class="arow"><div class="ahead">${AR(rac, "rac")}<span class="pill">idée de la racine</span></div>
+        <div class="avoice"><span><s>${esc(RACINES[rac] || "(vide)")}</s> → <b>${esc(c.valeur)}</b></span>${btns("corrections", c.id, c.auteur === me.id)}</div></div>`; }).join("") +
     waitM.map(m => `<div class="arow"><div class="ahead">${AR(m.arabe)}<span class="pill">${lessonShort(m.lecon)} · nouveau mot</span></div>
         <div class="avoice"><span>${esc(m.traduction)}${m.translitteration ? " · " + esc(m.translitteration) : ""}${m.note ? " · " + esc(m.note) : ""}</span>${btns("mots", m.id, m.auteur === me.id)}</div></div>`).join("");
-  const n = waitC.length + waitM.length;
+  const n = waitC.length + waitR.length + waitM.length;
   return `<section class="panel"><h3>Vocabulaire${n ? " · " + n + (isContributor() ? " à relire" : " en attente") : ""}</h3>
-      <p class="muted">Plus bas, « Modifier » corrige un mot et « Ajouter un mot » en ajoute un à une leçon. ${isContributor() ? "Vos changements sont publiés tout de suite." : "Vos propositions sont relues par un contributeur."}</p>
+      <p class="muted">Plus bas, « Modifier » corrige un mot, « Ajouter un mot » en ajoute un à une leçon, et la fiche d'une racine permet de changer son idée. ${isContributor() ? "Vos changements sont publiés tout de suite." : "Vos propositions sont relues par un contributeur."}</p>
       ${motsOk ? "" : `<p class="muted">L'ajout de mots attend le fichier supabase/0003_ajout_de_mots.sql dans la base ; les corrections fonctionnent déjà.</p>`}
       ${msg}<div>${rows}</div></section>`;
 }
@@ -2375,12 +2416,13 @@ document.addEventListener("click", e => {
     // Vocabulaire : corriger, ajouter, relire les propositions
     case "voc-edit": editForm = { id: el.dataset.id }; vocMsg = ""; break;
     case "voc-add": editForm = { l: Number(el.dataset.l) }; vocMsg = ""; break;
+    case "rac-edit": editForm = { racine: el.dataset.r }; vocMsg = ""; break;
     case "voc-close": editForm = null; vocMsg = ""; break;
     case "racine": racineVue = racineVue === el.dataset.id ? "" : el.dataset.id; break;   // ouvrir ou fermer la racine d'un mot
     case "list-toggle": {                                  // plier ou déplier une leçon dans la liste des mots
       const l = Number(el.dataset.l); listOpen[l] = !(l in listOpen ? listOpen[l] : l === nextLesson()); break;
     }
-    case "voc-save": if (editForm.id) saveEdit(editForm.id); else addWord(editForm.l); return;
+    case "voc-save": if (editForm.racine) saveRacine(editForm.racine); else if (editForm.id) saveEdit(editForm.id); else addWord(editForm.l); return;
     case "voc-ok": setContentState(el.dataset.t, el.dataset.id, "publie"); return;
     case "voc-no": setContentState(el.dataset.t, el.dataset.id, "refuse"); return;
     case "voc-retire": setContentState(el.dataset.t, el.dataset.id, "retire"); return;

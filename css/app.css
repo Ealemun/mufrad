@@ -291,6 +291,9 @@ select.field { appearance: auto; }
 .intro-racine { margin-top: 14px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; text-align: start; font-size: 15px; }
 .intro-racine p { margin: 4px 0; }
 .intro-racine .ar.rac { font-size: 22px; display: inline-block; margin-inline: 6px; }
+/* Formulaire de l'idée d'une racine : la racine bien lisible sous le titre */
+.rac-titre { margin: 4px 0 8px; text-align: center; }
+.rac-titre .ar.rac { font-size: 32px; }
 /* Un verbe donné au passé et au présent, comme au dictionnaire */
 .intro-verbe { margin: 10px 0 0; font-size: 15px; }
 .ar.vdic { font-size: 24px; display: inline-block; margin-inline: 6px; word-spacing: 10px; }
