@@ -6,7 +6,7 @@ const lire = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter(f => f.endsWith(".js")).sort();
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
-const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"),
+const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"),
   lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
@@ -345,7 +345,7 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
 out.clavier = ["classique", "alpha"].map(l => G_KEYS.every(k => G_ROWS[l].flat().includes(k)));
 // « Je connais déjà ce bab » : tout entre en révision aujourd'hui, les termes sont connus
 const gardeCartes = S.cards, gardeConnus = S.connus; S.cards = {}; S.connus = {}; gMarkKnown(1);
-out.babConnu = [gLessons().every(gDone), gramDueQ().length, gramDueV().length, Boolean(S.connus.tanwin)]; S.cards = gardeCartes; S.connus = gardeConnus;
+out.babConnu = [GRAMMAIRE.find(c => c.n === 1).lecons.every(gDone), gramDueQ().length, gramDueV().length, Boolean(S.connus.tanwin)]; S.cards = gardeCartes; S.connus = gardeConnus;
 // Questions fabriquées : sur un grand nombre de tirages, chacune a un seul bon choix et des choix tous différents.
 // « Lequel de ces mots est un … ? » : un seul des mots proposés est de la sorte demandée.
 out.ambigues = [];
@@ -740,6 +740,47 @@ out.dieu = JSON.stringify(ITEMS).includes("Dieu");
 // Cohérence du contenu : identifiants uniques, champs remplis, chaque mot rattaché à une leçon de son unité
 out.doublons = ITEMS.length - new Set(ITEMS.map(i => i.id)).size;
 out.incomplets = WORDS.filter(m => !m.id || !m.ar || !m.fr || !m.tr || typeof m.l !== "number").map(m => m.id);
+// Lexique : chaque mot a sa fiche, aux valeurs permises, et chaque lien mène à un mot existant
+out.lexiqueVide = Object.keys(LEXIQUE).length === 0;
+out.lexique = [];
+if (!out.lexiqueVide) {
+  const ids = new Set(WORDS.map(m => m.id)), err = m => out.lexique.push(m);
+  const NATURES = ["nom", "adjectif", "verbe", "pronom", "particule", "interrogatif", "nombre", "ordinal", "adverbe", "nom propre", "expression"];
+  const THEMES = ["salutations", "personnes", "pays", "famille", "maison", "meubles", "ville", "jours", "heure", "nombres", "quotidien", "ménage",
+    "loisirs", "repas", "voyage", "prière", "études", "métiers", "questions", "liaison", "autre"];
+  const utilisees = new Set();
+  ids.forEach(id => { if (!LEXIQUE[id]) err(id + " : pas de fiche dans le lexique"); });
+  Object.entries(LEXIQUE).forEach(([id, f]) => {
+    if (!ids.has(id)) err(id + " : fiche pour un mot qui n'existe pas");
+    if (!NATURES.includes(f.nature)) err(id + " : nature absente ou inconnue (" + f.nature + ")");
+    if (!THEMES.includes(f.theme)) err(id + " : thème absent ou inconnu (" + f.theme + ")");
+    if (f.genre !== undefined && !["m", "f"].includes(f.genre)) err(id + " : genre inconnu (" + f.genre + ")");
+    if (f.nombre !== undefined && !["s", "d", "p"].includes(f.nombre)) err(id + " : nombre inconnu (" + f.nombre + ")");
+    if (f.temps !== undefined && !["accompli", "inaccompli", "impératif"].includes(f.temps)) err(id + " : temps inconnu (" + f.temps + ")");
+    if (f.forme !== undefined && !(Number.isInteger(f.forme) && f.forme >= 1 && f.forme <= 10)) err(id + " : forme verbale hors de 1 à 10 (" + f.forme + ")");
+    if (f.nature !== "expression" && !f.lemme) err(id + " : lemme absent");
+    // Un verbe se donne au passé et au présent, comme dans les dictionnaires : كَنَسَ يَكْنُسُ (balayer) n'est pas كَنَسَ يَكْنِسُ
+    if (f.nature === "verbe" && !/^[يتنأ][\u064B-\u0652]?[\u0621-\u0652\u0670]+$/.test(f.mudari || "")) err(id + " : verbe sans présent (mudari) ou présent mal écrit");
+    if (f.nature !== "verbe" && f.mudari !== undefined) err(id + " : mudari donné pour un mot qui n'est pas un verbe");
+    // Un verbe s'apprend en « passé / présent » traduit par l'infinitif, sauf une forme conjuguée relevée telle quelle (conjugue: true)
+    const mot = WORDS.find(w => w.id === id);
+    if (f.nature === "verbe" && !f.conjugue && mot) {
+      if (mot.ar !== f.lemme + " / " + f.mudari) err(id + " : un verbe s'écrit « passé / présent » (" + f.lemme + " / " + f.mudari + "), pas « " + mot.ar + " »");
+      if (/^(il|elle|je|j'|tu|nous|vous|ils|elles) /i.test(mot.fr) || !mot.tr.includes(" / ")) err(id + " : traduire un verbe par l'infinitif et translittérer les deux formes (" + mot.fr + ", " + mot.tr + ")");
+    }
+    if (f.conjugue !== undefined && (f.conjugue !== true || f.nature !== "verbe")) err(id + " : conjugue vaut true et seulement pour un verbe");
+    if (f.pluriel !== undefined && !["brisé", "sain"].includes(f.pluriel)) err(id + " : pluriel inconnu (" + f.pluriel + "), attendu brisé ou sain");
+    if (f.emprunt !== undefined && f.emprunt !== true) err(id + " : emprunt doit valoir true (" + f.emprunt + ")");
+    // Liens vers d'autres mots (« mot_pluriel » : id du pluriel de ce mot)
+    ["feminin", "masculin", "singulier", "contraire", "mot_pluriel"].forEach(k => {
+      if (f[k] === undefined) return;
+      if (!ids.has(f[k])) err(id + " : lien « " + k + " » vers un mot inexistant (" + f[k] + ")");
+    });
+    (f.mots || []).forEach(m => { if (m.id !== undefined && !ids.has(m.id)) err(id + " : mot de l'expression lié à un id inexistant (" + m.id + ")"); });
+    if (f.racine) { utilisees.add(f.racine); if (!RACINES[f.racine]) err(id + " : la racine « " + f.racine + " » n'a pas de sens dans RACINES"); }
+  });
+  Object.keys(RACINES).forEach(r => { if (!utilisees.has(r)) err("racine « " + r + " » : aucun mot ne l'utilise"); });
+}
 out.horsLecon = WORDS.filter(m => !UNITS.find(x => x.n === m.u).lessons.some(([l]) => l === m.l)).map(m => m.id);
 const nums = UNITS.flatMap(x => x.lessons.map(([l]) => l)); out.leconsDoubles = nums.length - new Set(nums).size;
 out.leconsVides = nums.filter(l => itemsOf(l).length < 3);
@@ -1004,6 +1045,8 @@ assert.deepStrictEqual(r.horsLecon, [], "mots rattachés à une leçon absente d
 assert.strictEqual(r.leconsDoubles, 0, "un numéro de leçon est utilisé deux fois");
 assert.deepStrictEqual(r.leconsVides, [], "une leçon doit compter au moins 3 éléments");
 assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la même traduction : préciser entre parenthèses");
+if (r.lexiqueVide) console.log("Lexique vide : contrôle des fiches sauté.");
+else assert.deepStrictEqual(r.lexique, [], "Lexique : fiches fautives\n  " + r.lexique.join("\n  "));
 assert.strictEqual(r.dieu, false);
 console.log("Simulation réussie :", JSON.stringify({ elements: r.items, dus: r.dus, dusApres: r.dusApres, acquis: r.acquis }));
 r.statsLent().then(x => {

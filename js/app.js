@@ -501,7 +501,7 @@ function speak(id, dep) {
   noter("ecoute", id, { src: AUDIO[id] ? (CLIPS[id] && AUDIO[id] === CLIPS[id].url ? "perso" : "partagee") : speakFn ? "synthese" : "aucune", dep: dep || "bouton" });
   if (AUDIO[id]) { jouerUrl(AUDIO[id]); return; }
   if (it.type === "syllabe") return;   // une syllabe isolée ne se lit qu'avec une voix enregistrée (js/lecture.js)
-  if (speakFn) speakFn(SAY[it.ar] || (it.type === "letter" ? NAME_AR[it.id] : it.ar).replace("؟", ""));
+  if (speakFn) speakFn(SAY[it.ar] || (it.type === "letter" ? NAME_AR[it.id] : it.ar).replace("؟", "").replace(/\s*\/\s*/g, "، "));   // passé / présent : petite pause entre les deux
 }
 
 
@@ -644,7 +644,8 @@ function sfx(name, force) {   // force : le réglage du volume joue sa note de c
 
 const $top = document.getElementById("top"), $view = document.getElementById("view"), $foot = document.getElementById("foot");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const AR = (txt, cls) => `<span class="ar ${cls || ""}" lang="ar" dir="rtl">${esc(txt)}</span>`;
+// Un verbe « passé / présent » reste sur une ligne (classe vpaire)
+const AR = (txt, cls) => `<span class="ar ${cls || ""}${String(txt).includes(" / ") ? " vpaire" : ""}" lang="ar" dir="rtl">${esc(txt)}</span>`;
 const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
 const ICON_FLAME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5.5c0-1.8.8-3.2 1.8-4.3.3 1.6 1 2.5 2 3C10.300 8.500 10.800 5 12 2z"/><path d="M6 20.500h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -925,6 +926,20 @@ function sessFoot() {
   return `<div class="act ${tone}">${verdict}${ecrire}${button}</div>`;
 }
 
+// Sur la fiche d'un mot nouveau : sa racine, ce qu'elle veut dire, et les mots de même racine déjà vus dans le cours
+// Une forme conjuguée relevée dans un dialogue (أُريدُ « je veux ») : on rappelle le verbe au dictionnaire, passé / présent
+function verbeDico(id) {
+  const f = typeof LEXIQUE !== "undefined" && LEXIQUE[id];
+  return f && f.nature === "verbe" && f.conjugue ? f.lemme + " / " + f.mudari : "";
+}
+function introRacine(it) {
+  const r = racineDe(it.id); if (!r) return "";
+  const sens = RACINES[r], deja = WORDS.filter(w => w.l < it.l && w.ar !== it.ar && racineDe(w.id) === r)
+    .filter((w, i, a) => a.findIndex(x => x.ar === w.ar) === i).slice(0, 3);
+  return `<div class="intro-racine"><p>Racine ${AR(r, "rac")}${sens ? ` : l'idée ${/^[aeiouyéèêàâîôœ]/i.test(sens) ? "d'" : "de "}${esc(sens)}` : ""}</p>
+    ${deja.length ? `<p class="muted">Déjà vu avec cette racine :</p>${deja.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}</span></div>`).join("")}` : ""}</div>`;
+}
+
 // Fiche de présentation d'un élément nouveau
 function viewIntro(it) {
   const body = it.type === "letter"
@@ -933,7 +948,7 @@ function viewIntro(it) {
        <div class="formes">${Object.entries({ "Seule": "isolee", "Début": "debut", "Milieu": "milieu", "Fin": "fin" }).map(([nom, k]) => `<div>${AR(formsOf(it)[k])}<span>${nom}</span></div>`).join("")}</div>
        ${it.join ? "" : `<p class="muted">Cette lettre ne s'attache jamais à la suivante.</p>`}
        <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`
-    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}`;
+    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}${verbeDico(it.id) ? `<p class="intro-verbe">Le verbe ${AR(verbeDico(it.id), "vdic")}</p>` : ""}${introRacine(it)}`;
   // Quand on refait une leçon ou qu'on revoit ses fiches, la fiche n'annonce pas une nouveauté : c'est un rappel
   const titre = sess && (sess.redo || sess.kind === "fiches") ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");
   return `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}</p>
@@ -981,7 +996,7 @@ function viewMatch(c, ro) {
     else if (c.sel && c.sel.side === side && c.sel.id === id) cls += " sel";
     else if (c.bad && c.bad.side === side && c.bad.id === id) cls += " wrong";
     const attrs = side === "L" ? ' lang="ar" dir="rtl"' : "";
-    return `<button class="${cls}"${attrs} data-act="match" data-side="${side}" data-id="${id}" ${c.done[id] || ro ? "disabled" : ""}>${esc(side === "L" ? it.ar : it.fr)}</button>`;
+    return `<button class="${cls}"${attrs} data-act="match" data-side="${side}" data-id="${id}" ${c.done[id] || ro ? "disabled" : ""}>${side === "L" ? esc(it.ar).replace(" / ", "<br>") : esc(it.fr)}</button>`;   // passé et présent l'un sous l'autre : la colonne est étroite
   }).join("");
   return `<p class="ask"><small>${esc(sess.title)}</small>Associez les paires</p>
     <div class="opts two"><div class="opts">${col(c.left, "L")}</div><div class="opts">${col(c.right, "R")}</div></div>`;
@@ -1017,9 +1032,30 @@ const plain = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f\u064
 // Une ligne de la liste : le mot, sa traduction, son état, et le bouton de correction pour qui est connecté
 function wordRow(it) {
   const [cls, label] = stateOf(it);
-  const txt = it.type === "letter" ? `<b>${esc(it.name)}</b>` : `${esc(it.fr)}${S.translit ? `<br><span class="tr">${esc(it.tr)}</span>` : ""}`;
+  const dico = it.type === "word" ? verbeDico(it.id) : "";
+  const txt = it.type === "letter" ? `<b>${esc(it.name)}</b>` : `${esc(it.fr)}${S.translit ? `<br><span class="tr">${esc(it.tr)}</span>` : ""}${dico ? `<br><span class="vdic-l">${AR(dico, "vdic")}</span>` : ""}`;
   const edit = me && it.type === "word" ? `<button class="mini txt" data-act="voc-edit" data-id="${it.id}">Modifier</button>` : "";
-  return `<div class="wrow">${AR(it.ar)}<div class="txt">${txt}</div><span class="pill ${cls}">${label}</span>${edit}</div>`;
+  // Un mot a sa racine ; une expression (صَلاةُ الجُمُعَة) montre celle de chacun de ses mots du cours
+  const racs = it.type !== "word" ? [] : racineDe(it.id) ? [[it.id, racineDe(it.id)]]
+    : ((LEXIQUE[it.id] || {}).mots || []).filter(m => m.id && racineDe(m.id)).map(m => [m.id, racineDe(m.id)]);
+  const cle = id => it.id + ":" + id;
+  const bouton = racs.map(([id, r]) => `<br><button class="racine-btn" data-act="racine" data-id="${cle(id)}" aria-expanded="${racineVue === cle(id)}">Racine ${AR(r, "rac")}</button>`).join("");
+  const ouverte = racs.find(([id]) => racineVue === cle(id));
+  return `<div class="wrow">${AR(it.ar)}<div class="txt">${txt}${bouton}</div><span class="pill ${cls}">${label}</span>${edit}</div>` +
+    (ouverte ? ficheRacine(it.id, ouverte[1]) : "");
+}
+// Racine d'un mot d'après sa fiche du lexique (js/lexique.js), ou "" s'il n'en a pas
+let racineVue = "";  // mot dont on a ouvert la racine dans le glossaire
+const racineDe = id => (typeof LEXIQUE !== "undefined" && LEXIQUE[id] && LEXIQUE[id].racine) || "";
+// Sous un mot : le sens général de sa racine et les autres mots du cours qui la partagent (une seule fois chaque écriture)
+function ficheRacine(id, r) {
+  const sens = typeof RACINES !== "undefined" ? RACINES[r] : "";
+  const moi = WORDS.find(w => w.id === id), vus = new Set([moi ? moi.ar : ""]);
+  const freres = WORDS.filter(w => racineDe(w.id) === r && !vus.has(w.ar) && vus.add(w.ar));
+  const liste = freres.length
+    ? `<p class="muted">Mots de la même racine :</p>${freres.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}<br><span class="muted">${esc(lessonNum(w.l))}</span></span></div>`).join("")}`
+    : `<p class="muted">Pas encore d'autre mot de cette racine dans le cours.</p>`;
+  return `<div class="racine-fiche">${sens ? `<p>${AR(r, "rac")} porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(sens) ? "d'" : "de "}<b>${esc(sens)}</b>.</p>` : ""}${liste}</div>`;
 }
 // La liste des mots. Avec une recherche : les résultats, toutes leçons confondues.
 // Sans recherche : les unités pliables comme dans le parcours, et dans chaque unité une ligne par leçon,
@@ -2340,6 +2376,7 @@ document.addEventListener("click", e => {
     case "voc-edit": editForm = { id: el.dataset.id }; vocMsg = ""; break;
     case "voc-add": editForm = { l: Number(el.dataset.l) }; vocMsg = ""; break;
     case "voc-close": editForm = null; vocMsg = ""; break;
+    case "racine": racineVue = racineVue === el.dataset.id ? "" : el.dataset.id; break;   // ouvrir ou fermer la racine d'un mot
     case "list-toggle": {                                  // plier ou déplier une leçon dans la liste des mots
       const l = Number(el.dataset.l); listOpen[l] = !(l in listOpen ? listOpen[l] : l === nextLesson()); break;
     }

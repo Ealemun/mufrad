@@ -166,6 +166,10 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .opt:disabled { cursor: default; color: var(--ink); }
 .fiche { align-items: center; text-align: center; }
 .fiche .ar { font-size: 56px; line-height: 1.8; }
+/* Un verbe au passé et au présent (كَنَسَ / يَكْنُسُ) : sur une seule ligne, un peu moins grand pour tenir sur un téléphone */
+.ar.vpaire { white-space: nowrap; }
+.prompt .ar.vpaire, .fiche .ar.vpaire { font-size: 46px; }
+.wrow .ar.vpaire { font-size: 24px; flex: 0 0 auto; }
 .fiche .glyph { font-size: 108px; line-height: 1.2; padding-bottom: .36em; }
 .fiche .fr { font-size: 26px; font-weight: 600; }
 .fiche p .ar { font-size: 30px; }
@@ -275,6 +279,22 @@ select.field { appearance: auto; }
 .field.ar { font-size: 28px; line-height: 1.6; }
 .wrow { flex-wrap: wrap; }
 .wrow .mini { margin-left: auto; }
+/* Glossaire : bouton « Racine » sous la traduction, et la fiche de la racine qui s'ouvre sous le mot */
+.racine-btn { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; padding: 6px 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.racine-btn .ar.rac, .racine-fiche .ar.rac { font-size: 22px; text-decoration: none; display: inline-block; margin-inline-start: 10px; }
+.racine-fiche { margin: 4px 0 10px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; font-size: 15px; }
+.racine-fiche p { margin: 4px 0; }
+.rfrere { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.rfrere .ar { font-size: 28px; flex: 0 0 40%; }
+.rfrere > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+/* Fiche d'un mot nouveau : sa racine et les mots déjà vus de même racine */
+.intro-racine { margin-top: 14px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; text-align: start; font-size: 15px; }
+.intro-racine p { margin: 4px 0; }
+.intro-racine .ar.rac { font-size: 22px; display: inline-block; margin-inline: 6px; }
+/* Un verbe donné au passé et au présent, comme au dictionnaire */
+.intro-verbe { margin: 10px 0 0; font-size: 15px; }
+.ar.vdic { font-size: 24px; display: inline-block; margin-inline: 6px; word-spacing: 10px; }
+.vdic-l .ar.vdic { font-size: 22px; margin-inline: 0; }
 /* Liste des mots : unités et leçons pliables */
 /* Liste des mots : 8 px entre deux leçons (et entre une unité et sa première leçon), 22 px avant une nouvelle unité, pour qu'on voie
    où l'une finit et où l'autre commence sans que rien ne soit collé. Le premier élément de la liste n'ajoute rien : le gap de l'écran suffit. */
