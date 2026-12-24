@@ -599,3 +599,36 @@ function gramClick(act, el) {
   }
   render();
 }
+
+// --- Arabe glissé dans du français : ses voyelles (au-dessus comme au-dessous) dépassent de la ligne et touchaient la ligne voisine.
+// Chaque mot arabe devient un bloc en ligne dont la hauteur couvre exactement son encre, mesurée avec la police réellement utilisée :
+// la ligne qui le contient s'agrandit juste ce qu'il faut, les autres ne bougent pas. Deux lignes ne peuvent donc plus se chevaucher,
+// quel que soit l'écran, la police ou le texte. Cela vaut pour tout l'arabe glissé dans une phrase, partout dans l'application.
+(function () {
+  if (typeof document === "undefined" || typeof MutationObserver !== "function") return;
+  const ctx = document.createElement("canvas").getContext("2d"), MARGE = 2;   // 2 px d'air au-dessus et au-dessous de l'encre
+  const CIBLES = ".gi, .ar";
+  // un mot arabe est « glissé dans une phrase » quand du texte l'entoure dans le même bloc
+  const dansPhrase = el => [...el.parentNode.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+  function espacer(el) {
+    const cs = getComputedStyle(el), cle = cs.fontSize + "|" + cs.fontFamily + "|" + el.textContent;
+    if (el.dataset.esp === cle) return;
+    // un mot posé à part (titre, case de tableau) n'est pas concerné ; un terme cliquable (souligné en pointillé) l'est
+    if (!el.dataset.esp && cs.display !== "inline" && !el.classList.contains("term")) return;
+    if (!el.dataset.esp && !el.classList.contains("gi") && !dansPhrase(el)) return;
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = ctx.measureText(el.textContent);
+    if (!m.actualBoundingBoxAscent && !m.actualBoundingBoxDescent) return;
+    // Avec un interligne nul, la boîte du mot est une ligne sans hauteur, placée à mi-chemin entre le haut et le bas de la police
+    const mi = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
+    el.style.display = "inline-block"; el.style.lineHeight = "0";
+    el.style.paddingTop = Math.max(0, m.actualBoundingBoxAscent - mi + MARGE) + "px";
+    el.style.paddingBottom = Math.max(0, m.actualBoundingBoxDescent + mi + MARGE) + "px";
+    el.dataset.esp = cle;
+  }
+  const passe = () => document.querySelectorAll(CIBLES).forEach(espacer);
+  // Les écrans sont redessinés en remplaçant leur contenu : on repasse aussitôt, avant que l'écran ne s'affiche
+  new MutationObserver(passe).observe(document.documentElement, { childList: true, subtree: true });
+  // Une police qui finit de charger change les mesures : on mesure de nouveau
+  if (document.fonts) document.fonts.addEventListener("loadingdone", () => { document.querySelectorAll("[data-esp]").forEach(e => { e.dataset.esp = "x"; }); passe(); });
+})();
