@@ -36,6 +36,8 @@
 .gex small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
 /* Partie d'un exemple dont parle l'explication : orange vif */
 .gmark { color: var(--vif-ex); }
+.gfixe { color: var(--mid); }   /* lettres fixes d'un schème (le مـ de مَفْعَل) */
+.slegende { font-size: 14px; font-weight: 600; margin: 4px 0 8px; text-align: center; }
 /* Voyelle seule en couleur : le texte entier en orange dessous, le même texte sans la voyelle par-dessus (voir gMark).
    Pas de passage à la ligne dans le mot, sinon les deux couches ne se recouvriraient plus. */
 .gvoy { position: relative; display: inline-block; white-space: nowrap; color: var(--vif-ex); }

@@ -7,15 +7,15 @@
    Dans les exemples, les lettres en couleur sont celles de la racine. */
 GLOSSAIRE.push(
   { id: "sarf", groupe: "sarf", ar: "صَرْف", fr: "morphologie", def: "La morphologie, la science qui étudie la forme des mots : de quelles lettres un mot est fait, et comment cette forme change. Elle s'occupe des noms et des verbes qui changent de forme." },
-  { id: "mizan", groupe: "sarf", ar: "مِيزان", fr: "balance des mots", def: "La méthode qui décrit la forme d'un mot : on met ف, ع et ل à la place des trois lettres de la racine, et l'on garde tout le reste. Ainsi كَتَبَ se pèse فَعَلَ, et مَكْتَبَة se pèse مَفْعَلَة." },
+  { id: "mizan", groupe: "sarf", ar: "مِيزان", fr: "balance des mots", def: "La méthode qui décrit la forme d'un mot : on met ف, ع et ل à la place des trois lettres de la racine, et l'on garde tout le reste. Ainsi كَتَبَ a pour wazn فَعَلَ, et مَكْتَبَة a pour wazn مَفْعَلَة." },
   { id: "jidhr", groupe: "sarf", ar: "جِذْر", pl: "جُذور", fr: "racine", def: "Les lettres de base d'un mot, le plus souvent trois, qui portent son idée générale. On l'écrit avec des espaces : د ر س porte l'idée d'étudier." },
   { id: "asli", groupe: "sarf", ar: "حَرْف أَصْلِيّ", pl: "حُروف أَصْلِيَّة", fr: "lettre de la racine", def: "Une lettre qui appartient à la racine du mot. Elle se retrouve dans tous les mots de la même famille : د، ر et س dans دَرَسَ, مَدْرَسَة, مُدَرِّس." },
   { id: "zaid", groupe: "sarf", ar: "حَرْف زائِد", pl: "حُروف زائِدَة", fr: "lettre ajoutée", def: "Une lettre ajoutée à la racine pour former un mot, comme le م et le ة de مَدْرَسَة. C'est toujours l'une des dix lettres du mot سَأَلْتُمونيها, ou une lettre de la racine écrite deux fois." },
-  { id: "wazn", groupe: "sarf", ar: "وَزْن", pl: "أَوْزان", fr: "schème", def: "Le moule d'un mot, écrit avec ف ع ل : مَفْعَلَة est le schème de مَدْرَسَة et de مَكْتَبَة. Le schème apporte son propre sens, qui s'ajoute à celui de la racine. Le mot veut d'abord dire « poids »." },
+  { id: "wazn", groupe: "sarf", ar: "وَزْن", pl: "أَوْزان", fr: "schème", def: "Le schème d'un mot, le moule sur lequel il est construit. On l'écrit avec ف ع ل : مَدْرَسَة et مَكْتَبَة sont construits sur le même schème, مَفْعَلَة. Le schème apporte son propre sens, qui s'ajoute à celui de la racine. Le mot veut d'abord dire « poids »." },
   { id: "mujarrad", groupe: "sarf", ar: "مُجَرَّد", fr: "sans lettre ajoutée", def: "Un verbe dont le passé n'a que les lettres de sa racine : دَرَسَ, sur le schème فَعَلَ." },
   { id: "mazid", groupe: "sarf", ar: "مَزيد", fr: "augmenté", def: "Un verbe dont le passé a une, deux ou trois lettres ajoutées à sa racine : دَرَّسَ (فَعَّلَ), اِنْتَظَرَ (اِفْتَعَلَ), اِسْتَيْقَظَ (اِسْتَفْعَلَ)." },
-  { id: "thulathi", groupe: "sarf", ar: "ثُلاثِيّ", fr: "à racine de trois lettres", def: "Un mot dont la racine a trois lettres, pesé avec ف ع ل. C'est le cas de loin le plus fréquent." },
-  { id: "rubai", groupe: "sarf", ar: "رُباعِيّ", fr: "à racine de quatre lettres", def: "Un mot dont la racine a quatre lettres. On le pèse avec un second ل : زَلْزَلَ se pèse فَعْلَلَ, مُهَنْدِس se pèse مُفَعْلِل." },
+  { id: "thulathi", groupe: "sarf", ar: "ثُلاثِيّ", fr: "à racine de trois lettres", def: "Un mot dont la racine a trois lettres. Son wazn s'écrit avec ف ع ل. C'est le cas de loin le plus fréquent." },
+  { id: "rubai", groupe: "sarf", ar: "رُباعِيّ", fr: "à racine de quatre lettres", def: "Un mot dont la racine a quatre lettres. Son wazn s'écrit avec un second ل : زَلْزَلَ a pour wazn فَعْلَلَ, مُهَنْدِس a pour wazn مُفَعْلِل." },
   { id: "sahih", groupe: "sarf", ar: "صَحيح", fr: "sain", def: "Une racine sans lettre faible (sans و ni ي). On en distingue trois sortes : la racine سالِم (كَتَبَ), la racine مَهْموز, qui contient une hamza (أَكَلَ), et la racine مُضَعَّف, dont deux lettres sont identiques (مَدَّ)." },
   { id: "mutall", groupe: "sarf", ar: "مُعْتَلّ", fr: "faible", def: "Une racine qui contient une lettre faible, و ou ي. Le mot arabe veut dire « malade ». Ses mots changent souvent de forme : la lettre faible devient un alif ou disparaît (قالَ, racine ق و ل)." },
   { id: "mahmuz", groupe: "sarf", ar: "مَهْموز", fr: "racine avec hamza", def: "Une racine qui contient une hamza, à la 1re, 2e ou 3e place : أَكَلَ (ء ك ل), سَأَلَ (س ء ل), بَدَأَ (ب د ء). Elle compte parmi les racines saines." },
@@ -35,7 +35,7 @@ GRAMMAIRE.push({
   relu: false,
   lecons: [
     {
-      id: "s1a", titre: "Lettres de la racine, lettres ajoutées", resume: "Ce que les mots d'une même famille ont en commun, et la balance qui les décrit",
+      id: "s1a", titre: "Lettres de la racine, lettres ajoutées", resume: "Ce que les mots d'une même famille ont en commun, et le schème sur lequel ils sont construits",
       vers: [],
       pages: [
         { titre: "Le {{sarf}} : la forme des mots", blocs: [
@@ -68,24 +68,24 @@ GRAMMAIRE.push({
           { p: "Attention, l'inverse est faux. Ces dix lettres peuvent aussi appartenir à la racine : le [[س]] de [[دَرَسَ]] et le [[ل]] de [[طَلَبَ]] sont des {{asli:pl}}." }
         ] },
         { titre: "Le {{mizan}}", blocs: [
-          { p: "Pour décrire la forme d'un mot, on le pèse sur une balance : le {{mizan}}. On prend le verbe [[فَعَلَ]], « il a fait ». Ses trois lettres [[ف]], [[ع]] et [[ل]] prennent la place des trois lettres de la racine." },
+          { p: "Pour décrire la forme d'un mot, on donne son {{wazn}} : le schème sur lequel il est construit. Pour l'écrire, on prend le verbe [[فَعَلَ]], « il a fait ». Ses trois lettres [[ف]], [[ع]] et [[ل]] prennent la place des trois lettres de la racine. Cette méthode s'appelle le {{mizan}}, la balance." },
           { p: "Tout le reste est recopié tel quel : les lettres ajoutées, chaque voyelle et chaque {{sukun}}. Chacun a sa place fixe." },
           { ex: [
-            ["*كَتَبَ*", "il a écrit", "se pèse [[فَعَلَ]]"],
-            ["*ك*ا*تِب*", "celui qui écrit", "se pèse [[فاعِل]]"],
-            ["مَ*كْتَبَ*ة", "bibliothèque", "se pèse [[مَفْعَلَة]]"],
-            ["يَ*كْتُبُ*", "il écrit", "se pèse [[يَفْعُلُ]]"]
+            ["*كَتَبَ*", "il a écrit", "a pour {{wazn}} [[فَعَلَ]]"],
+            ["*ك*ا*تِب*", "celui qui écrit", "a pour {{wazn}} [[فاعِل]]"],
+            ["مَ*كْتَبَ*ة", "bibliothèque", "a pour {{wazn}} [[مَفْعَلَة]]"],
+            ["يَ*كْتُبُ*", "il écrit", "a pour {{wazn}} [[يَفْعُلُ]]"]
           ] },
           { regle: "La 1re lettre de la racine devient [[ف]], la 2e devient [[ع]], la 3e devient [[ل]]. Les lettres ajoutées, les voyelles et les {{sukun}} ne bougent pas." },
-          { p: "On désigne d'ailleurs les lettres de la racine par leur place sur la balance : le [[ف]] d'un mot est sa 1re lettre de racine, son [[ع]] la 2e, son [[ل]] la 3e." }
+          { p: "On désigne d'ailleurs les lettres de la racine par la lettre qui les remplace : le [[ف]] d'un mot est sa 1re lettre de racine, son [[ع]] la 2e, son [[ل]] la 3e." }
         ] },
         { titre: "Trois ou quatre lettres", blocs: [
           { p: "Une racine de trois lettres est {{thulathi}}. C'est de loin le cas le plus fréquent." },
-          { p: "Quelques racines ont quatre lettres : elles sont {{rubai}}. Sur la balance, on ajoute alors un second [[ل]] : [[فَعْلَلَ]]." },
+          { p: "Quelques racines ont quatre lettres : elles sont {{rubai}}. Leur {{wazn}} prend alors un second [[ل]] : [[فَعْلَلَ]]." },
           { ex: [
-            ["*زَلْزَلَ*", "il a secoué", "se pèse [[فَعْلَلَ]] · racine [[ز ل ز ل]]"],
-            ["مُ*هَنْدِس*", "ingénieur", "se pèse [[مُفَعْلِل]] · racine [[ه ن د س]]"],
-            ["*هَنْدَسَ*ة", "ingénierie", "se pèse [[فَعْلَلَة]]"]
+            ["*زَلْزَلَ*", "il a secoué", "a pour {{wazn}} [[فَعْلَلَ]] · racine [[ز ل ز ل]]"],
+            ["مُ*هَنْدِس*", "ingénieur", "a pour {{wazn}} [[مُفَعْلِل]] · racine [[ه ن د س]]"],
+            ["*هَنْدَسَ*ة", "ingénierie", "a pour {{wazn}} [[فَعْلَلَة]]"]
           ] }
         ] }
       ],
@@ -95,15 +95,15 @@ GRAMMAIRE.push({
         { id: "s1a-2", q: "Dans ce mot, quelles lettres sont ajoutées ?", ar: "مَكْتَبَة", fr: "bibliothèque", choix: ["[[م]] et [[ة]]", "[[ك]] et [[ة]]", "[[م]] et [[ب]]", "[[م]] seulement"], bon: 0,
           pourquoi: "La racine est [[ك ت ب]], l'idée d'écrire. Restent le [[م]] du début et le [[ة]] de la fin : ce sont les {{zaid:pl}}." },
         { id: "s1a-3", q: "Quel mot réunit les lettres qui peuvent être ajoutées ?", arChoix: true, choix: ["سَأَلْتُمونيها", "يَكْتُبونَ", "فَعَلَ", "مِيزان"], bon: 0,
-          pourquoi: "[[سَأَلْتُمونيها]] contient les dix lettres qui peuvent être ajoutées. [[فَعَلَ]] sert à peser les mots, et [[يَكْتُبونَ]] n'en contient qu'une partie." },
-        { id: "s1a-4", q: "Comment ce mot se pèse-t-il sur le {{mizan}} ?", ar: "مَطْعَم", fr: "restaurant", arChoix: true, choix: ["مَفْعَل", "فَعَل", "مَفْعَلَة", "مُفْعِل"], bon: 0,
-          pourquoi: "La racine est [[ط ع م]], l'idée de manger. Le [[م]] du début est ajouté, le [[م]] de la fin appartient à la racine : [[مَطْعَم]] se pèse [[مَفْعَل]], avec la même {{fatha}} sur le [[م]]." },
+          pourquoi: "[[سَأَلْتُمونيها]] contient les dix lettres qui peuvent être ajoutées. [[فَعَلَ]] sert à écrire le {{wazn}} des mots, et [[يَكْتُبونَ]] n'en contient qu'une partie." },
+        { id: "s1a-4", q: "Quel est le {{wazn}} de ce mot ?", ar: "مَطْعَم", fr: "restaurant", arChoix: true, choix: ["مَفْعَل", "فَعَل", "مَفْعَلَة", "مُفْعِل"], bon: 0,
+          pourquoi: "La racine est [[ط ع م]], l'idée de manger. Le [[م]] du début est ajouté, le [[م]] de la fin appartient à la racine : [[مَطْعَم]] a pour {{wazn}} [[مَفْعَل]], avec la même {{fatha}} sur le [[م]]." },
         { id: "s1a-5", q: "Le [[س]] de [[دَرَسَ]] fait partie des lettres de [[سَأَلْتُمونيها]]. Est-il ajouté ?", choix: ["Non : il appartient à la racine [[د ر س]]", "Oui : toute lettre de [[سَأَلْتُمونيها]] est ajoutée", "Oui, parce qu'il est à la fin du mot", "Cela dépend de sa voyelle"], bon: 0,
           pourquoi: "Une lettre ajoutée vient toujours de [[سَأَلْتُمونيها]], mais l'inverse est faux. Le [[س]] se retrouve dans toute la famille ([[مَدْرَسَة]], [[دِراسَة]]) : c'est l'un des {{asli:pl}}." },
         { id: "s1a-6", q: "Sur le {{mizan}}, quelle lettre prend la place de la 2e lettre de la racine ?", choix: ["[[ع]]", "[[ف]]", "[[ل]]", "[[م]]"], bon: 0,
           pourquoi: "On suit l'ordre de [[فَعَلَ]] : [[ف]] pour la 1re lettre, [[ع]] pour la 2e, [[ل]] pour la 3e." },
         { id: "s1a-7", q: "Combien de lettres a la {{jidhr}} de ce mot ?", ar: "مُهَنْدِس", fr: "ingénieur", choix: ["Quatre : [[ه ن د س]]", "Trois : [[ه ن د]]", "Trois : [[ن د س]]", "Cinq : [[م ه ن د س]]"], bon: 0,
-          pourquoi: "Le [[مُـ]] du début est ajouté. Restent quatre lettres, [[ه ن د س]] : la racine est {{rubai}}, et le mot se pèse [[مُفَعْلِل]]." },
+          pourquoi: "Le [[مُـ]] du début est ajouté. Restent quatre lettres, [[ه ن د س]] : la racine est {{rubai}}, et le mot a pour {{wazn}} [[مُفَعْلِل]]." },
         { id: "s1a-8", q: "Lequel de ces mots n'a pas la racine [[د ر س]] ?", arChoix: true, choix: ["مَدينَة", "مُدَرِّس", "دِراسَة", "يَدْرُسُ"], bon: 0,
           pourquoi: "[[مَدينَة]] contient bien un [[د]], mais sa racine est [[م د ن]], l'idée de ville. Les trois autres portent l'idée d'étudier." }
       ]
@@ -113,8 +113,8 @@ GRAMMAIRE.push({
       vers: [],
       pages: [
         { titre: "Racine + {{wazn}}", blocs: [
-          { p: "Le résultat de la pesée s'appelle le {{wazn}} du mot, son schème. Ainsi [[مَفْعَلَة]] est le {{wazn}} de [[مَدْرَسَة]]." },
-          { p: "Le mot [[وَزْن]] veut dire « poids » : vous l'avez rencontré dans l'unité 5. Le {{wazn}}, c'est ce que le mot « pèse » sur la balance." },
+          { p: "Le {{wazn}} est le schème du mot, et beaucoup de mots sont construits sur le même. Ainsi [[مَفْعَلَة]] est le {{wazn}} de [[مَدْرَسَة]] et de [[مَكْتَبَة]]." },
+          { p: "Le mot [[وَزْن]] veut dire « poids » : vous l'avez rencontré dans l'unité 5. On parle de poids parce que le {{mizan}} est une balance." },
           { p: "Pour fabriquer un mot, on combine une racine et un {{wazn}}. Le mot obtenu porte le sens de la racine et celui du {{wazn}}." },
           { regle: "{{jidhr}} + {{wazn}} = mot. Le sens du mot réunit le sens de la racine et le sens du {{wazn}}." }
         ] },
@@ -144,7 +144,7 @@ GRAMMAIRE.push({
           { p: "Dans [[بائِع]], le [[ي]] de la racine [[ب ي ع]] s'écrit [[ئ]]. Là encore, c'est une lettre faible qui change de forme." }
         ] },
         { titre: "Les verbes : {{mujarrad}} et {{mazid}}", blocs: [
-          { p: "Les verbes aussi ont un {{wazn}}. On le lit au {{madi}}, à « il ». Si toutes ses lettres sont celles de la racine, le verbe est {{mujarrad}} : [[دَرَسَ]] se pèse [[فَعَلَ]]." },
+          { p: "Les verbes aussi ont un {{wazn}}. On le lit au {{madi}}, à « il ». Si toutes ses lettres sont celles de la racine, le verbe est {{mujarrad}} : [[دَرَسَ]] a pour {{wazn}} [[فَعَلَ]]." },
           { p: "S'il a des lettres ajoutées, il est {{mazid}}. On les classe d'après le nombre de lettres ajoutées : une lettre (trois moules), deux lettres (cinq moules) ou trois lettres (un seul moule)." },
           { ex: [
             ["*دَرَسَ*", "il a étudié", "{{mujarrad}} : [[فَعَلَ]]"],
@@ -162,17 +162,17 @@ GRAMMAIRE.push({
         { id: "s1b-2", q: "Quel est le {{wazn}} de ce mot ?", ar: "طالِب", fr: "étudiant", arChoix: true, choix: ["فاعِل", "فَعيل", "فَعّال", "مُفاعِل"], bon: 0,
           pourquoi: "La racine est [[ط ل ب]]. Le seul ajout est le [[ا]] après la 1re lettre : [[فاعِل]], celui qui fait l'action." },
         { id: "s1b-3", q: "Lequel de ces mots a le même {{wazn}} que [[مَطْبَخ]] ?", arChoix: true, choix: ["مَطْعَم", "مَدْرَسَة", "مُدَرِّس", "طَبيب"], bon: 0,
-          pourquoi: "[[مَطْبَخ]] et [[مَطْعَم]] se pèsent tous deux [[مَفْعَل]]. [[مَدْرَسَة]] a un [[ة]] en plus ([[مَفْعَلَة]]), [[مُدَرِّس]] commence par [[مُـ]], et [[طَبيب]] se pèse [[فَعيل]]." },
+          pourquoi: "[[مَطْبَخ]] et [[مَطْعَم]] ont tous deux pour {{wazn}} [[مَفْعَل]]. [[مَدْرَسَة]] a un [[ة]] en plus ([[مَفْعَلَة]]), [[مُدَرِّس]] commence par [[مُـ]], et [[طَبيب]] a pour {{wazn}} [[فَعيل]]." },
         { id: "s1b-4", q: "Qu'ont en commun [[مَطار]], [[مَطْبَخ]] et [[مَطْعَم]] ?", choix: ["Le même {{wazn}}, qui désigne un lieu", "La même {{jidhr}}", "Les mêmes {{asli:pl}}", "Ce sont des {{fil:pl}}"], bon: 0,
           pourquoi: "Leurs racines sont différentes ([[ط ي ر]], [[ط ب خ]], [[ط ع م]]), mais leur moule est le même : [[مَفْعَل]], le lieu de l'action." },
         { id: "s1b-5", q: "Qu'ont en commun [[مَدْرَسَة]], [[دِراسَة]] et [[مُدَرِّس]] ?", choix: ["La même {{jidhr}}, avec des {{wazn:pl}} différents", "Le même {{wazn}}, avec des {{jidhr}} différentes", "Le même {{wazn}} et la même {{jidhr}}", "Trois noms de lieu sur le même moule"], bon: 0,
           pourquoi: "Tous viennent de [[د ر س]], l'idée d'étudier. Leurs moules diffèrent : [[مَفْعَلَة]] (le lieu), [[فِعالَة]] (l'action), [[مُفَعِّل]] (la personne)." },
         { id: "s1b-6", q: "Ce verbe est-il {{mujarrad}} ou {{mazid}} ?", ar: "دَرَّسَ", fr: "il a enseigné", choix: ["{{mazid}} : la 2e lettre de la racine est redoublée", "{{mujarrad}} : on n'écrit que trois lettres", "{{mazid}} : le [[س]] est ajouté", "{{mujarrad}} : sa racine est [[د ر س]]"], bon: 0,
-          pourquoi: "On n'écrit que trois lettres, mais le [[ر]] porte le signe [[ـّ]] : il compte deux fois. Cette lettre redoublée est ajoutée, et le verbe se pèse [[فَعَّلَ]]." },
+          pourquoi: "On n'écrit que trois lettres, mais le [[ر]] porte le signe [[ـّ]] : il compte deux fois. Cette lettre redoublée est ajoutée, et le verbe a pour {{wazn}} [[فَعَّلَ]]." },
         { id: "s1b-7", q: "Que donne une racine combinée à un {{wazn}} ?", choix: ["Un mot qui porte le sens des deux", "Un mot qui garde seulement le sens de la racine", "Un mot qui garde seulement le sens du {{wazn}}", "Toujours un {{fil}}"], bon: 0,
           pourquoi: "Racine + {{wazn}} = mot. Dans [[مَدْرَسَة]], la racine apporte l'étude et le {{wazn}} [[مَفْعَلَة]] apporte l'idée de lieu." },
         { id: "s1b-8", q: "Quel mot obtient-on avec la racine [[ك ت ب]] dans le moule [[فاعِل]] ?", arChoix: true, choix: ["كاتِب", "كِتاب", "مَكْتَب", "كُتُب"], bon: 0,
-          pourquoi: "On remplace [[ف]], [[ع]] et [[ل]] par [[ك]], [[ت]] et [[ب]] : [[كاتِب]], celui qui écrit. [[كِتاب]] se pèse [[فِعال]], et [[مَكْتَب]] se pèse [[مَفْعَل]]." }
+          pourquoi: "On remplace [[ف]], [[ع]] et [[ل]] par [[ك]], [[ت]] et [[ب]] : [[كاتِب]], celui qui écrit. [[كِتاب]] a pour {{wazn}} [[فِعال]], et [[مَكْتَب]] a pour {{wazn}} [[مَفْعَل]]." }
       ]
     },
     {
@@ -181,7 +181,7 @@ GRAMMAIRE.push({
       pages: [
         { titre: "La méthode", blocs: [
           { p: "Pour trouver la racine d'un mot, il faut reconnaître son {{wazn}}. On sépare ainsi les lettres de la racine des lettres ajoutées. En pratique, on avance en quatre temps." },
-          { p: "*1. Enlever l'article.* [[ال]] ne fait pas partie du {{wazn}} : [[المَطار]] se pèse comme [[مَطار]]." },
+          { p: "*1. Enlever l'article.* [[ال]] ne fait pas partie du {{wazn}} : [[المَطار]] a le même {{wazn}} que [[مَطار]]." },
           { p: "*2. Repérer les lettres de [[سَأَلْتُمونيها]].* Une lettre qui n'en fait pas partie appartient forcément à la racine." },
           { p: "*3. Reconnaître un moule connu.* Si le mot ressemble à [[مَفْعَلَة]], [[فاعِل]] ou [[مُفَعِّل]], ses lettres ajoutées sont celles du moule." },
           { p: "*4. Vérifier par le sens.* Cherchez un autre mot de la même famille : la racine doit porter leur idée commune." },

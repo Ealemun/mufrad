@@ -47,7 +47,7 @@ function gTermHtml(id, pl, plain) {
   const t = gTermOf(id); if (!t) return esc(id);
   const ar = pl && t.pl ? t.pl : t.ar, gloss = gNeedsGloss(id) && !gSeen[id] ? ` <span class="gloss">(${esc(t.fr)})</span>` : "";
   gSeen[id] = true;
-  return (plain ? `<span class="ar gi" lang="ar" dir="rtl">${ar}</span>` : `<button class="term ar gi" lang="ar" dir="rtl" data-act="g-term" data-id="${id}">${ar}</button>`) + gloss;
+  return (plain ? `<span class="ar gi" lang="ar" dir="rtl">${ar}</span>` : `<button class="term ar gi" lang="ar" dir="rtl" data-act="g-term" data-id="${id}">${ar}</button>`) + "&lrm;" + gloss;   // &lrm; : un mot arabe qui suit (« a pour وَزْن فَعَلَ ») ne passe pas devant le terme
 }
 // Arabe laissé tel quel dans une phrase française (sans [[ ]]) : le navigateur fusionne les mots arabes voisins
 // et la ponctuation entre eux en un seul bloc de droite à gauche, ce qui brouille l'ordre de la phrase française
@@ -375,14 +375,15 @@ function gramRender(r) {
 const G_NON_LIANTES = "اأإآٱدذرزوؤةء";
 const gVoyelleSeule = p => /^[\u064B-\u0652\u0670]+$/.test(p);
 // Lettres en couleur : les parties impaires (entre * *) sont entourées d'une balise
-function gMarkLettres(parts) {
+// fixe : classe donnée aux parties non marquées (les lettres qui ne bougent pas d'un schème)
+function gMarkLettres(parts, fixe) {
   return parts.map((part, i, all) => {
     let t = part;
     const avant = [...(all[i - 1] || "").replace(/[\u064B-\u0652\u0670]/g, "")].pop();   // dernière lettre de la partie précédente
     const apres = [...t.replace(/[\u064B-\u0652\u0670]/g, "")].pop();                   // dernière lettre de cette partie
     if (i > 0 && t && avant && /[\u0621-\u064A]/.test(avant) && !G_NON_LIANTES.includes(avant) && /^[\u0621-\u064A]/.test(t)) t = "\u200D" + t;
     if (i < all.length - 1 && apres && /[\u0621-\u064A]/.test(apres) && !G_NON_LIANTES.includes(apres) && /^[\u0621-\u064A]/.test(all[i + 1] || "")) t += "\u200D";
-    return i % 2 && t ? `<span class="gmark">${esc(t)}</span>` : esc(t);
+    return i % 2 && t ? `<span class="gmark">${esc(t)}</span>` : fixe && t ? `<span class="${fixe}">${esc(t)}</span>` : esc(t);
   }).join("");
 }
 // Un navigateur ne sait pas colorer une voyelle sans sa lettre. On superpose donc deux fois l'exemple :
@@ -414,11 +415,12 @@ const sLex = id => (typeof LEXIQUE !== "undefined" && LEXIQUE[id]) || null;
 // Une lettre écrite et une lettre de la racine se correspondent-elles ? Les formes de la hamza comptent pour ء,
 // ى pour ي, et le alif d'un mot peut cacher le و ou le ي d'une racine faible (قال vient de ق و ل).
 const sNorm = l => ("أإآؤئٱء".includes(l) ? "ء" : l === "ى" ? "ي" : l);
-const sMeme = (l, r) => sNorm(l) === r || ("اىوي".includes(l) && "وي".includes(r));
+const sMeme = (l, r) => sNorm(l) === r || ("اىوي".includes(l) && "وي".includes(r)) || (l === "ئ" && r === "ي") || (l === "ؤ" && r === "و");
 // Le mot avec les lettres de sa racine en couleur. On part de la fin du mot : les ajouts y sont plus rares et plus
 // courts qu'au début (مَمْلَكَة : c'est le second م qui appartient à la racine). Une lettre avec shadda peut porter
 // deux lettres identiques de la racine (مَدّ, racine م د د). Si une lettre de la racine autre que و ou ي manque, le mot reste en une couleur.
-function sMotRacine(ar, racine) {
+// fixe : les autres lettres prennent aussi leur couleur, celle des lettres qui ne bougent pas du schème
+function sMotRacine(ar, racine, fixe) {
   const r = String(racine || "").split(" ").filter(Boolean);
   const grappes = [];
   for (const c of ar) { if (S_HAR.test(c) && grappes.length) grappes[grappes.length - 1] += c; else grappes.push(c); }
@@ -427,6 +429,8 @@ function sMotRacine(ar, racine) {
   for (let i = grappes.length - 1; i >= 0 && j >= 0; i--) {
     const l = grappes[i][0];
     if (!/[\u0621-\u064A]/.test(l)) continue;
+    // Une lettre longue juste après la lettre faible de la racine est ajoutée (وَاحِد, ضُيوف : le و du schème فُعول)
+    if ("اوي".includes(l) && "وي".includes(r[j]) && i > 0 && grappes[i - 1][0] === r[j]) continue;
     // Une lettre faible de la racine (و ou ي) peut disparaître du mot (أَخ, racine ء خ و) : on la saute
     if (!sMeme(l, r[j]) && "وي".includes(r[j]) && j > 0 && sMeme(l, r[j - 1])) j--;
     if (sMeme(l, r[j])) {
@@ -437,14 +441,21 @@ function sMotRacine(ar, racine) {
   if (r.slice(0, j + 1).some(x => !"وي".includes(x))) return esc(ar);
   let s = "", ouvert = false;
   grappes.forEach((g, i) => { if (dans[i] !== ouvert) { s += "*"; ouvert = dans[i]; } s += g; });
+  if (fixe) { const parts = (ouvert ? s + "*" : s).split("*"), art = (parts[0].match(/^ال[\u064B-\u0652]*/) || [""])[0];
+    // L'article n'appartient pas au schème : il reste sans couleur
+    // Le ا du tanwīn final (مُبَكِّراً) n'appartient pas au schème non plus
+    const fin = parts.length % 2 ? (parts[parts.length - 1].match(/ا?[\u064B-\u0652]*$/) || [""])[0] : "";
+    if (fin && fin.includes("ا")) parts[parts.length - 1] = parts[parts.length - 1].slice(0, -fin.length);
+    if (art) parts[0] = parts[0].slice(art.length);
+    return (art ? esc(art) + "\u200D" : "") + gMarkLettres(parts, "gfixe") + (fin && fin.includes("ا") ? "\u200D" + esc(fin) : ""); }
   return gMark(ouvert ? s + "*" : s);
 }
 // Une ligne d'exemple : le mot (racine en couleur), sa traduction, et en dessous une remarque
 // Le mot avec sa racine en couleur ; un verbe « passé / présent » est colorié des deux côtés et reste sur une ligne
-const sMotAr = w => { const f = sLex(w.id), r = f && f.racine;
-  return `<span class="ar${w.ar.includes(" / ") ? " vpaire" : ""}" lang="ar" dir="rtl">${w.ar.split(" / ").map(m => r ? sMotRacine(m, r) : esc(m)).join(" / ")}</span>`; };
-const sLigne = (w, note) => {
-  return `<div>${sMotAr(w)}<span>${esc(w.fr)}${note ? `<small>${note}</small>` : ""}</span></div>`; };
+const sMotAr = (w, fixe) => { const f = sLex(w.id), r = f && f.racine;
+  return `<span class="ar${w.ar.includes(" / ") ? " vpaire" : ""}" lang="ar" dir="rtl">${w.ar.split(" / ").map(m => r ? sMotRacine(m, r, fixe) : esc(m)).join(" / ")}</span>`; };
+const sLigne = (w, note, fixe) => {
+  return `<div>${sMotAr(w, fixe)}<span>${esc(w.fr)}${note ? `<small>${note}</small>` : ""}</span></div>`; };
 const sRacineAr = r => `<span class="ar rac" lang="ar" dir="rtl">${esc(r)}</span>`;
 // Les mots du cours, un seul par écriture, dans l'ordre des leçons
 const sUniques = ws => ws.filter((w, i, a) => a.findIndex(x => x.ar === w.ar) === i).sort((a, b) => a.l - b.l);
@@ -455,6 +466,8 @@ const S_FORMES = {
   5: ["تَفَعَّلَ", "يَتَفَعَّلُ", "l'action que l'on reçoit de la forme II"], 6: ["تَفاعَلَ", "يَتَفاعَلُ", "agir les uns avec les autres"],
   7: ["اِنْفَعَلَ", "يَنْفَعِلُ", "subir l'action"], 8: ["اِفْتَعَلَ", "يَفْتَعِلُ", "agir pour soi"],
   9: ["اِفْعَلَّ", "يَفْعَلُّ", "prendre une couleur ou un défaut"], 10: ["اِسْتَفْعَلَ", "يَسْتَفْعِلُ", "demander, chercher à obtenir"] };
+// Sous un schème : ce que veulent dire les deux couleurs
+const S_LEGENDE = `<p class="slegende"><span class="gmark">la racine</span> · <span class="gfixe">les lettres qui ne bougent pas</span></p>`;
 const S_ROMAIN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 function sBlock(b) {
   if (b.racine) return `<div class="gex sarf">${b.racine.map(id => BY_ID[id]).filter(Boolean).map(w => { const f = sLex(w.id) || {};
@@ -463,11 +476,11 @@ function sBlock(b) {
     return `<div class="sfam"><p>${sRacineAr(b.famille)}${RACINES[b.famille] ? ` porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(RACINES[b.famille]) ? "d'" : "de "}<b>${esc(RACINES[b.famille])}</b>.` : ""}</p>
       <div class="gex sarf">${ws.map(w => sLigne(w, esc(lessonNum(w.l)))).join("")}</div></div>`; }
   if (b.scheme) { const cle = sSansFin(b.scheme), ws = sUniques(WORDS.filter(w => sSansFin((sLex(w.id) || {}).schema) === cle));
-    return `<div class="sfam"><p class="sscheme"><span class="ar" lang="ar" dir="rtl">${esc(b.scheme)}</span></p>
-      ${ws.length ? `<div class="gex sarf">${ws.map(w => sLigne(w, "")).join("")}</div>` : `<p class="muted">Pas encore de mot du cours sur ce schème.</p>`}</div>`; }
-  if (b.formes) return `<div class="sformes">${b.formes.map(n => { const [p, m, sens] = S_FORMES[n] || [], v = sUniques(WORDS.filter(w => { const f = sLex(w.id); return f && f.nature === "verbe" && f.forme === n; }))[0];
-    return `<div class="sforme"><b>Forme ${S_ROMAIN[n]}</b><span class="ar" lang="ar" dir="rtl">${esc(p)} · ${esc(m)}</span><small>${esc(sens)}</small>
-      ${v ? `<span class="sex">${sMotAr(v)} ${esc(v.fr)}</span>` : ""}</div>`; }).join("")}</div>`;
+    return `<div class="sfam"><p class="sscheme"><span class="ar" lang="ar" dir="rtl">${sMotRacine(b.scheme, "ف ع ل", true)}</span></p>${S_LEGENDE}
+      ${ws.length ? `<div class="gex sarf">${ws.map(w => sLigne(w, "", true)).join("")}</div>` : `<p class="muted">Pas encore de mot du cours sur ce schème.</p>`}</div>`; }
+  if (b.formes) return S_LEGENDE + `<div class="sformes">${b.formes.map(n => { const [p, m, sens] = S_FORMES[n] || [], v = sUniques(WORDS.filter(w => { const f = sLex(w.id); return f && f.nature === "verbe" && f.forme === n; }))[0];
+    return `<div class="sforme"><b>Forme ${S_ROMAIN[n]}</b><span class="ar" lang="ar" dir="rtl">${sMotRacine(p, "ف ع ل", true)} · ${sMotRacine(m, "ف ع ل", true)}</span><small>${esc(sens)}</small>
+      ${v ? `<span class="sex">${sMotAr(v, true)} ${esc(v.fr)}</span>` : ""}</div>`; }).join("")}</div>`;
   return "";
 }
 
