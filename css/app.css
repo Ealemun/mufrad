@@ -166,6 +166,10 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .opt:disabled { cursor: default; color: var(--ink); }
 .fiche { align-items: center; text-align: center; }
 .fiche .ar { font-size: 56px; line-height: 1.8; }
+/* Un verbe au passé et au présent (كَنَسَ / يَكْنُسُ) : sur une seule ligne, un peu moins grand pour tenir sur un téléphone */
+.ar.vpaire { white-space: nowrap; }
+.prompt .ar.vpaire, .fiche .ar.vpaire { font-size: 46px; }
+.wrow .ar.vpaire { font-size: 24px; flex: 0 0 auto; }
 .fiche .glyph { font-size: 108px; line-height: 1.2; padding-bottom: .36em; }
 .fiche .fr { font-size: 26px; font-weight: 600; }
 .fiche p .ar { font-size: 30px; }

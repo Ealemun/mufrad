@@ -24,7 +24,7 @@ GRAMMAIRE.push({
       id: "s3a", titre: "{{madi}}, {{mudari}}, {{amr}}", resume: "Reconnaître le temps d'un verbe à sa forme",
       pages: [
         { titre: "Trois {{sigha:pl}} pour un verbe", blocs: [
-          { p: "Le livre présente chaque verbe dans un tableau à trois colonnes. Ce sont ses trois {{sigha:pl}} de base : le {{madi}}, le {{mudari}} et l'{{amr}}." },
+          { p: "On présente chaque verbe dans un tableau à trois colonnes. Ce sont ses trois {{sigha:pl}} de base : le {{madi}}, le {{mudari}} et l'{{amr}}." },
           { ex: [
             ["دَرَسَ", "Le {{madi}} : l'action est faite.", "« il a étudié »"],
             ["يَدْرُسُ", "Le {{mudari}} : l'action se fait ou se fera.", "« il étudie »"],
@@ -34,7 +34,7 @@ GRAMMAIRE.push({
           { regle: "Le {{madi}} avec « il » est la forme de dictionnaire du verbe : on part toujours de lui." }
         ] },
         { titre: "La lettre du {{mudari}}", blocs: [
-          { p: "Le {{mudari}} commence toujours par une lettre ajoutée devant le verbe. Le livre l'écrit en bleu. Elle indique *qui fait l'action*. Il n'y en a que quatre : [[أَ]], [[نَـ]], [[يَـ]] et [[تَـ]]." },
+          { p: "Le {{mudari}} commence toujours par une lettre ajoutée devant le verbe. Elle indique *qui fait l'action*. Il n'y en a que quatre : [[أَ]], [[نَـ]], [[يَـ]] et [[تَـ]]." },
           { ex: [
             ["*أَ*دْرُسُ", "« j'étudie »", "[[أَ]] : je"],
             ["*نَ*دْرُسُ", "« nous étudions »", "[[نَـ]] : nous"],
@@ -45,7 +45,7 @@ GRAMMAIRE.push({
           { p: "Attention : un {{madi}} peut aussi commencer par l'une de ces lettres. Dans [[أَكَلَ]] « il a mangé » ou [[نَظَرَ]] « il a regardé », le [[أ]] et le [[ن]] font partie de la {{jidhr}}. Regardez la fin : [[أَكَلَ]] finit par une {{fatha}}, [[يَأْكُلُ]] par une {{damma}}." }
         ] },
         { titre: "[[يَـ]] ou [[يُـ]] ?", blocs: [
-          { p: "La lettre du {{mudari}} porte le plus souvent une {{fatha}}. Mais le livre fait une remarque : quand le {{madi}} a *une seule lettre ajoutée*, le {{mudari}} commence par une {{damma}}." },
+          { p: "La lettre du {{mudari}} porte le plus souvent une {{fatha}}. Mais attention : quand le {{madi}} a *une seule lettre ajoutée*, le {{mudari}} commence par une {{damma}}." },
           { ex: [
             ["يَدْرُسُ", "de [[دَرَسَ]], sans lettre ajoutée", "{{fatha}}"],
             ["يُدَرِّسُ", "de [[دَرَّسَ]], « enseigner » : une lettre ajoutée", "{{damma}}"],
@@ -56,7 +56,7 @@ GRAMMAIRE.push({
           { regle: "Un {{mudari}} en [[يُـ]] vient d'un {{madi}} qui a une seule lettre ajoutée. Nous verrons lesquels dans la leçon suivante." }
         ] },
         { titre: "Fabriquer l'{{amr}}", blocs: [
-          { p: "Le livre donne une recette en trois étapes. On part du {{mudari}}." },
+          { p: "La recette tient en trois étapes. On part du {{mudari}}." },
           { ex: [
             ["يَدْخُلُ", "On part du {{mudari}}.", "« il entre »"],
             ["دْخُلُ", "1. On enlève la lettre du {{mudari}}.", ""],
@@ -88,7 +88,7 @@ GRAMMAIRE.push({
         { id: "s3a-6", q: "Quel est l'{{amr}} de [[يَجْلِسُ]] ?", arChoix: true, choix: ["اِجْلِسْ", "اُجْلُسْ", "جَلِسْ", "يَجْلِسْ"], bon: 0,
           pourquoi: "On enlève [[يَـ]], on met un {{sukun}} à la fin : [[جْلِسْ]]. Il commence par un {{sukun}}, on ajoute une hamza. Le [[ل]] porte une {{kasra}}, donc [[اِ]]." },
         { id: "s3a-7", q: "Pourquoi [[يُدَرِّسُ]] commence-t-il par [[يُـ]] et non par [[يَـ]] ?", choix: ["Son {{madi}} [[دَرَّسَ]] a une seule lettre ajoutée", "Son {{madi}} [[دَرَّسَ]] n'a aucune lettre ajoutée", "Son {{madi}} [[دَرَّسَ]] a deux lettres ajoutées", "Sa {{jidhr}} commence par la lettre [[د]]"], bon: 0,
-          pourquoi: "C'est la remarque du livre : quand le {{madi}} a une seule lettre ajoutée, le {{mudari}} commence par une {{damma}}." },
+          pourquoi: "C'est la règle : quand le {{madi}} a une seule lettre ajoutée, le {{mudari}} commence par une {{damma}}." },
         { id: "s3a-8", q: "Quel est l'{{amr}} de [[يَتَفَضَّلُ]] ?", arChoix: true, choix: ["تَفَضَّلْ", "اِتَفَضَّلْ", "تَفَضَّلَ", "يَتَفَضَّلْ"], bon: 0,
           pourquoi: "Sans [[يَـ]], le mot commence par [[تَ]], qui porte une voyelle : pas besoin de hamza. On met le {{sukun}} à la fin : [[تَفَضَّلْ]]." }
       ]
@@ -106,7 +106,7 @@ GRAMMAIRE.push({
           { regle: "Le verbe {{thulathi}} {{mujarrad}} a trois lettres. Le {{mazid}} en ajoute une, deux ou trois." }
         ] },
         { titre: "Dix {{wazn:pl}}", blocs: [
-          { p: "Le livre range les verbes {{thulathi}} en quatre groupes, selon le nombre de lettres ajoutées. Chaque groupe a ses {{wazn:pl}}, écrits avec ف ع ل." },
+          { p: "On range les verbes {{thulathi}} en quatre groupes, selon le nombre de lettres ajoutées. Chaque groupe a ses {{wazn:pl}}, écrits avec ف ع ل." },
           { ex: [
             ["فَعَلَ", "{{mujarrad}} : aucune lettre ajoutée", "1 {{wazn}}"],
             ["أَفْعَلَ · فَعَّلَ · فاعَلَ", "{{mazid}} d'une lettre", "3 {{wazn:pl}}"],
@@ -117,7 +117,7 @@ GRAMMAIRE.push({
           { formes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
         ] },
         { titre: "L'idée ajoutée", blocs: [
-          { p: "Selon le livre, chaque {{wazn}} {{mazid}} ajoute une idée au sens de la {{jidhr}}. La forme {{mujarrad}} n'en ajoute aucune." },
+          { p: "Chaque {{wazn}} {{mazid}} ajoute une idée au sens de la {{jidhr}}. La forme {{mujarrad}} n'en ajoute aucune." },
           { ex: [
             ["أَفْعَلَ", "Faire faire l'action.", "IV"],
             ["فَعَّلَ", "L'action faite avec intensité.", "II"],
@@ -132,7 +132,7 @@ GRAMMAIRE.push({
           { p: "C'est une *tendance*. Elle ne se voit pas dans tous les verbes, et il faut toujours apprendre le sens de chaque verbe. On la voit bien dans [[فَضَّلَ]] « préférer » et sa forme réfléchie [[تَفَضَّلَ]], qui sert à inviter : « je t'en prie »." }
         ] },
         { titre: "Du {{madi}} au {{mudari}}", blocs: [
-          { p: "Le tableau du livre donne le {{mudari}} de chaque forme. Deux remarques l'accompagnent." },
+          { p: "Voici le {{mudari}} de chaque forme, avec deux remarques." },
           { ex: [
             ["فَعَلَ ← يَفْعُلُ، يَفْعِلُ، يَفْعَلُ", "Forme {{mujarrad}} : la voyelle du [[ع]] change d'un verbe à l'autre.", "[[يَدْرُسُ]] · [[يَجْلِسُ]] · [[يَشْرَبُ]]"],
             ["أَفْعَلَ ← يُفْعِلُ", "Le [[أَ]] du {{madi}} disparaît.", "[[أَرادَ]] ← [[يُريدُ]]"],
@@ -151,9 +151,9 @@ GRAMMAIRE.push({
           pourquoi: "Le signe ـّ redouble le [[ر]]. Ce second [[ر]] est la lettre ajoutée : [[دَرَّسَ]] suit [[فَعَّلَ]]." },
         { id: "s3b-3", q: "Combien de lettres le {{wazn}} [[اِسْتَفْعَلَ]] ajoute-t-il ?", choix: ["Trois", "Deux", "Une", "Quatre"], bon: 0,
           pourquoi: "La hamza, le [[س]] et le [[ت]] s'ajoutent à ف ع ل. C'est la seule forme de son groupe." },
-        { id: "s3b-4", q: "Selon le livre, quelle idée ajoute le {{wazn}} [[اِسْتَفْعَلَ]] ?", choix: ["Une action liée à une demande", "Faire faire l'action", "L'action faite l'un envers l'autre", "Les couleurs et les défauts"], bon: 0,
-          pourquoi: "Le livre écrit : « action liée à une demande ». Faire faire est l'idée de [[أَفْعَلَ]]." },
-        { id: "s3b-5", q: "Quel {{wazn}} sert, selon le livre, pour les couleurs et les défauts ?", arChoix: true, choix: ["اِفْعَلَّ", "اِنْفَعَلَ", "اِفْتَعَلَ", "تَفَعَّلَ"], bon: 0,
+        { id: "s3b-4", q: "Quelle idée ajoute le {{wazn}} [[اِسْتَفْعَلَ]] ?", choix: ["Une action liée à une demande", "Faire faire l'action", "L'action faite l'un envers l'autre", "Les couleurs et les défauts"], bon: 0,
+          pourquoi: "[[اِسْتَفْعَلَ]] dit une « action liée à une demande ». Faire faire est l'idée de [[أَفْعَلَ]]." },
+        { id: "s3b-5", q: "Quel {{wazn}} sert pour les couleurs et les défauts ?", arChoix: true, choix: ["اِفْعَلَّ", "اِنْفَعَلَ", "اِفْتَعَلَ", "تَفَعَّلَ"], bon: 0,
           pourquoi: "C'est [[اِفْعَلَّ]], avec le dernier [[ل]] redoublé. [[اِنْفَعَلَ]] exprime l'action subie." },
         { id: "s3b-6", q: "[[تَفَعَّلَ]] est la forme réfléchie de quel {{wazn}} ?", arChoix: true, choix: ["فَعَّلَ", "فاعَلَ", "فَعَلَ", "أَفْعَلَ"], bon: 0,
           pourquoi: "On ajoute [[تَ]] devant [[فَعَّلَ]] : [[فَضَّلَ]] donne [[تَفَضَّلَ]]. La forme réfléchie de [[فاعَلَ]] est [[تَفاعَلَ]]." },
@@ -216,9 +216,9 @@ GRAMMAIRE.push({
           { ex: [
             ["نامَ الطّالِبُ", "« L'étudiant a dormi. »", "{{lazim}} : pas d'objet"],
             ["شَرِبَ الطّالِبُ *الماءَ*", "« L'étudiant a bu l'eau. »", "{{mutaaddi}} : un objet"],
-            ["أَكَلَ مُحَمَّدٌ *الطَّعامَ*", "« Mohammed a mangé la nourriture. »", "l'exemple du livre"]
+            ["أَكَلَ مُحَمَّدٌ *الطَّعامَ*", "« Mohammed a mangé la nourriture. »", ""]
           ] },
-          { p: "Le livre donne aussi des verbes à deux et trois objets, comme [[ظَنَّ]] « penser que ». Ils sont plus rares : nous les verrons en {{nahw}}." },
+          { p: "Il existe aussi des verbes à deux et trois objets, comme [[ظَنَّ]] « penser que ». Ils sont plus rares : nous les verrons en {{nahw}}." },
           { p: "Dans le cours, [[نامَ]], [[جَلَسَ]], [[ذَهَبَ]] et [[اِسْتَيْقَظَ]] sont {{lazim}}. [[أَكَلَ]], [[شَرِبَ]], [[كَتَبَ]], [[قَرَأَ]], [[غَسَلَ]] et [[اِنْتَظَرَ]] sont {{mutaaddi}}." }
         ] },
         { titre: "La voix passive", blocs: [
@@ -227,7 +227,7 @@ GRAMMAIRE.push({
             ["شَرِبَ الطّالِبُ الماءَ", "« L'étudiant a bu l'eau. »", "{{malum}}"],
             ["شُرِبَ الماءُ", "« L'eau a été bue. »", "{{majhul}}"]
           ] },
-          { p: "Le {{majhul}} se fait donc avec un verbe {{mutaaddi}}, qui a un objet. Seules les voyelles changent. Le livre donne une règle pour chaque temps." },
+          { p: "Le {{majhul}} se fait donc avec un verbe {{mutaaddi}}, qui a un objet. Seules les voyelles changent. Il y a une règle pour chaque temps." },
           { ex: [
             ["كَتَبَ ← *كُ*تِبَ", "Au {{madi}} : {{damma}} sur les lettres avant l'avant-dernière, {{kasra}} sur l'avant-dernière.", "« il a été écrit »"],
             ["يَكْتُبُ ← يُكْتَبُ", "Au {{mudari}} : {{damma}} sur la première lettre seulement, {{fatha}} sur l'avant-dernière.", "« il est écrit »"]
@@ -242,7 +242,7 @@ GRAMMAIRE.push({
             ["اِنْتَظَرَ ← اُنْتُظِرَ", "يَنْتَظِرُ ← يُنْتَظَرُ", "forme VIII"],
             ["أَكَلَ ← أُكِلَ", "يَأْكُلُ ← يُؤْكَلُ", "la hamza change de support"]
           ] },
-          { p: "Le livre note que les formes [[اِنْفَعَلَ]] et [[اِفْعَلَّ]] n'ont pas de {{majhul}}." }
+          { p: "Les formes [[اِنْفَعَلَ]] et [[اِفْعَلَّ]] n'ont pas de {{majhul}}." }
         ] }
       ],
       questions: [

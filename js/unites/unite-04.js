@@ -14,9 +14,9 @@ UNITES.push({
   lecons: [[28, "Le matin"], [29, "Les tâches de la maison"], [30, "Le jour de congé"], [31, "Premier, deuxième… cinquième"]],
   mots: [
     // Leçon 28 : page de vocabulaire illustré, puis les mots-outils du dialogue
-    { id: "u4-01", l: 28, ar: "يَنام", tr: "yanām", fr: "il dort", note: "" },
-    { id: "u4-02", l: 28, ar: "يَسْتَيْقِظ", tr: "yastayqiẓ", fr: "il se réveille", note: "" },
-    { id: "u4-03", l: 28, ar: "يَذْهَب", tr: "yadhhab", fr: "il va, il part", note: "" },
+    { id: "u4-01", l: 28, ar: "نامَ / يَنامُ", tr: "nāma / yanāmu", fr: "dormir", note: "" },
+    { id: "u4-02", l: 28, ar: "اِسْتَيْقَظَ / يَسْتَيْقِظُ", tr: "istayqaẓa / yastayqiẓu", fr: "se réveiller", note: "" },
+    { id: "u4-03", l: 28, ar: "ذَهَبَ / يَذْهَبُ", tr: "dhahaba / yadhhabu", fr: "aller, partir", note: "" },
     { id: "u4-04", l: 28, ar: "السّاعَة السّابِعَة", tr: "as-sāʿa as-sābiʿa", fr: "sept heures", note: "la page de vocabulaire imprime السَاعة السّابِعة et le dialogue السّاعَةَ السَابِعَةَ ; les deux réunis" },
     { id: "u4-05", l: 28, ar: "سَيّارَة", tr: "sayyāra", fr: "voiture", note: "" },
     { id: "u4-06", l: 28, ar: "حافِلَة", tr: "ḥāfila", fr: "autobus", note: "" },
@@ -29,16 +29,16 @@ UNITES.push({
     { id: "u4-20", l: 29, ar: "يَوْمُ العَمَل", tr: "yawmu l-ʿamal", fr: "jour de travail", note: "" },
     { id: "u4-21", l: 29, ar: "يَوْمُ العُطْلَة", tr: "yawmu l-ʿuṭla", fr: "jour de congé", note: "" },
     { id: "u4-22", l: 29, ar: "أَطْباق", tr: "aṭbāq", fr: "assiettes, vaisselle", note: "" },
-    { id: "u4-23", l: 29, ar: "يَكْنُس", tr: "yaknus", fr: "il balaie", note: "" },
+    { id: "u4-23", l: 29, ar: "كَنَسَ / يَكْنُسُ", tr: "kanasa / yaknusu", fr: "balayer", note: "" },
     { id: "u4-24", l: 29, ar: "مَلابِس", tr: "malābis", fr: "vêtements", note: "" },
-    { id: "u4-25", l: 29, ar: "يَغْسِل", tr: "yaghsil", fr: "il lave", note: "" },
-    { id: "u4-26", l: 29, ar: "يَكْوي", tr: "yakwī", fr: "il repasse (le linge)", note: "" },
+    { id: "u4-25", l: 29, ar: "غَسَلَ / يَغْسِلُ", tr: "ghasala / yaghsilu", fr: "laver", note: "" },
+    { id: "u4-26", l: 29, ar: "كَوَى / يَكْوي", tr: "kawā / yakwī", fr: "repasser (le linge)", note: "" },
     { id: "u4-27", l: 29, ar: "يا", tr: "yā", fr: "ô (pour appeler quelqu'un)", note: "relevé dans le dialogue" },
     // Leçon 30 : page de vocabulaire illustré, puis les mots-outils du dialogue
     { id: "u4-28", l: 30, ar: "كِتاب", tr: "kitāb", fr: "livre", note: "" },
     { id: "u4-29", l: 30, ar: "صَحيفَة", tr: "ṣaḥīfa", fr: "journal", note: "" },
     { id: "u4-30", l: 30, ar: "تِلْفاز", tr: "tilfāz", fr: "télévision", note: "" },
-    { id: "u4-31", l: 30, ar: "يُشاهِد", tr: "yushāhid", fr: "il regarde", note: "" },
+    { id: "u4-31", l: 30, ar: "شاهَدَ / يُشاهِدُ", tr: "shāhada / yushāhidu", fr: "regarder", note: "" },
     { id: "u4-32", l: 30, ar: "الصَّباح", tr: "aṣ-ṣabāḥ", fr: "le matin", note: "la page de vocabulaire imprime الصّباح, sans fatha ; fatha reprise du dialogue" },
     { id: "u4-33", l: 30, ar: "كَبير", tr: "kabīr", fr: "grand", note: "" },
     { id: "u4-34", l: 30, ar: "مُبَكِّراً", tr: "mubakkiran", fr: "tôt", note: "" },
@@ -53,6 +53,6 @@ UNITES.push({
     { id: "u4-42", l: 31, ar: "الخامِس", tr: "al-khāmis", fr: "le cinquième", note: "" },
     // Verbes : seule la forme de base (il …) est gardée ; la conjugaison fera l'objet de leçons dédiées.
     // Les identifiants u4-12 à u4-19 (formes conjuguées retirées avant publication) ne sont pas réutilisés.
-    { id: "u4-43", l: 28, ar: "يَفْعَل", tr: "yafʿal", fr: "il fait", note: "forme de base de تَفْعَلُ (dialogue), imprimée يَفْعَلُ dans l'exercice de la même leçon" }
+    { id: "u4-43", l: 28, ar: "فَعَلَ / يَفْعَلُ", tr: "faʿala / yafʿalu", fr: "faire", note: "forme de base de تَفْعَلُ (dialogue), imprimée يَفْعَلُ dans l'exercice de la même leçon" }
   ]
 });

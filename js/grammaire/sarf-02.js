@@ -40,14 +40,14 @@ GRAMMAIRE.push({
       termes: ["jamid", "mushtaqq", "masdar"],
       pages: [
         { titre: "Deux sortes de noms", blocs: [
-          { p: "Le livre range les noms en deux familles. Le {{jamid}} est un mot *figé* : il ne sort d'aucune racine par un schème. Le {{mushtaqq}} est un mot *dérivé* : on le fabrique avec les lettres d'une racine." },
+          { p: "Les noms se rangent en deux familles. Le {{jamid}} est un mot *figé* : il ne sort d'aucune racine par un schème. Le {{mushtaqq}} est un mot *dérivé* : on le fabrique avec les lettres d'une racine." },
           { p: "Certains {{jamid}} ne donnent aucun autre mot. C'est le cas des mots venus d'autres langues, qui n'ont pas de racine arabe." },
           { ex: [
             ["تِلْفاز", "télévision", "Un mot venu d'une autre langue : pas de racine."],
             ["شاي", "thé", "Pas de racine : aucun mot de la même famille."],
             ["أَرُزّ", "riz", "Même chose."]
           ] },
-          { p: "Un autre {{jamid}} est très important : le {{masdar}}, le nom de l'action. Il ne vient pas d'un schème plus ancien, mais tous les dérivés sortent de lui. Le livre le place à la racine de son grand schéma." }
+          { p: "Un autre {{jamid}} est très important : le {{masdar}}, le nom de l'action. Il ne vient pas d'un schème plus ancien, mais tous les dérivés sortent de lui." }
         ] },
         { titre: "Le {{mushtaqq}} : une racine dans un schème", blocs: [
           { p: "Pour fabriquer un {{mushtaqq}}, on prend les lettres du {{jidhr}} et on les pose dans un {{wazn}}. Le mot obtenu garde *le sens de la racine* et reçoit *le sens du schème*." },
@@ -62,16 +62,16 @@ GRAMMAIRE.push({
         ] },
         { titre: "Le {{masdar}} d'un verbe de trois lettres", blocs: [
           { p: "Le {{masdar}} désigne l'action seule, sans dire qui la fait ni quand : « le fait d'étudier », « le travail »." },
-          { p: "Pour un verbe {{thulathi}} {{mujarrad}}, le livre est clair : il n'y a *pas de schème fixe*. Il faut apprendre chaque {{masdar}} par cœur, avec son verbe." },
+          { p: "Pour un verbe {{thulathi}} {{mujarrad}}, il n'y a *pas de schème fixe*. Il faut apprendre chaque {{masdar}} par cœur, avec son verbe." },
           { ex: [
             ["دَرَسَ ← دِراسَة", "étudier → les études", "Schème فِعالَة"],
             ["عَمِلَ ← عَمَل", "travailler → le travail", "Schème فَعَل"],
-            ["كَتَبَ ← كِتابَة", "écrire → l'écriture", "Exemple du livre, schème فِعالَة"]
+            ["كَتَبَ ← كِتابَة", "écrire → l'écriture", "Schème فِعالَة"]
           ] },
           { regle: "Verbe de trois lettres : le {{masdar}} s'apprend par cœur. Verbe de quatre lettres ou plus : il suit un schème fixe." }
         ] },
         { titre: "Le {{masdar}} des verbes {{mazid}}", blocs: [
-          { p: "Dès que le verbe a des lettres ajoutées, son {{masdar}} se fabrique toujours de la même façon. Le livre en donne le tableau ; voici les principales." },
+          { p: "Dès que le verbe a des lettres ajoutées, son {{masdar}} se fabrique toujours de la même façon. Voici les principales formes." },
           { ex: [
             ["فَعَّلَ ← تَفْعيل", "فَضَّلَ « préférer » → تَفْضيل", "Aussi [[تَمْريض]], « les soins infirmiers »."],
             ["فاعَلَ ← مُفاعَلَة", "شاهَدَ « regarder » → مُشاهَدَة", "On trouve aussi le schème فِعال."],
@@ -80,7 +80,7 @@ GRAMMAIRE.push({
             ["اِسْتَفْعَلَ ← اِسْتِفْعال", "اِسْتَراحَ « se reposer » → اِسْتِراحَة", "Racine faible ici aussi : ة à la fin."]
           ] },
           { p: "Les autres formes suivent le même principe : [[تَفاعَلَ]] donne [[تَفاعُل]], [[تَفَعَّلَ]] donne [[تَفَعُّل]], [[اِنْفَعَلَ]] donne [[اِنْفِعال]]." },
-          { p: "Le livre signale aussi d'autres sortes de {{masdar}}. Par exemple, celui qui commence par un م, comme [[مَوْعِد]] « rendez-vous », ou celui qui dit l'action faite une fois, comme [[سَجْدَة]] « une prosternation »." }
+          { p: "Il existe aussi d'autres sortes de {{masdar}}. Par exemple, celui qui commence par un م, comme [[مَوْعِد]] « rendez-vous », ou celui qui dit l'action faite une fois, comme [[سَجْدَة]] « une prosternation »." }
         ] }
       ],
       questions: [
@@ -89,11 +89,11 @@ GRAMMAIRE.push({
         { id: "s2a-2", q: "Quelle est la racine de ce mot ?", ar: "مَدْرَسَة", fr: "école", arChoix: true, choix: ["د ر س", "م د ر", "ر س ة", "م د س"], bon: 0,
           pourquoi: "Le م du début et le ة de la fin viennent du schème مَفْعَلَة. Il reste د ر س, l'idée d'étudier." },
         { id: "s2a-3", q: "Que contient le sens d'un {{mushtaqq}} ?", choix: ["Le sens de sa racine et celui de son schème", "Le sens de sa racine seulement", "Le sens de son schème seulement", "Un sens sans lien avec sa racine"], bon: 0,
-          pourquoi: "C'est la règle du livre : racine + schème = sens de la racine + sens du schème. [[مَدْرَسَة]] dit « étudier » et « lieu »." },
+          pourquoi: "C'est la règle : racine + schème = sens de la racine + sens du schème. [[مَدْرَسَة]] dit « étudier » et « lieu »." },
         { id: "s2a-4", q: "Quel est le {{masdar}} de ce verbe ?", ar: "دَرَسَ", fr: "il a étudié", arChoix: true, choix: ["دِراسَة", "مَدْرَسَة", "مُدَرِّس", "مَدْروس"], bon: 0,
           pourquoi: "[[دِراسَة]] désigne l'action d'étudier. [[مَدْرَسَة]] est le lieu, [[مُدَرِّس]] la personne qui enseigne, [[مَدْروس]] ce qui est étudié." },
         { id: "s2a-5", q: "Pourquoi faut-il apprendre par cœur le {{masdar}} de [[دَرَسَ]] ?", choix: ["Les verbes {{thulathi}} {{mujarrad}} n'ont pas de schème fixe pour le {{masdar}}", "Parce que c'est un verbe {{mazid}}", "Parce que sa racine a une lettre faible", "Parce que ce verbe n'a pas de {{masdar}}"], bon: 0,
-          pourquoi: "Pour un verbe de trois lettres sans ajout, le livre dit qu'il n'y a pas de schème défini : chaque {{masdar}} s'apprend avec son verbe." },
+          pourquoi: "Pour un verbe de trois lettres sans ajout, il n'y a pas de schème défini : chaque {{masdar}} s'apprend avec son verbe." },
         { id: "s2a-6", q: "Quel est le {{masdar}} de ce verbe ?", ar: "اِنْتَظَرَ", fr: "il a attendu", arChoix: true, choix: ["اِنْتِظار", "مُنْتَظِر", "تَنْظير", "نَظْرَة"], bon: 0,
           pourquoi: "[[اِنْتَظَرَ]] suit le schème اِفْتَعَلَ, dont le {{masdar}} est اِفْتِعال : [[اِنْتِظار]]. [[مُنْتَظِر]] est celui qui attend." },
         { id: "s2a-7", q: "Quel est le {{masdar}} de ce verbe ?", ar: "فَضَّلَ", fr: "il a préféré", arChoix: true, choix: ["تَفْضيل", "تَفَضُّل", "مُفَضِّل", "فَضْل"], bon: 0,
@@ -121,7 +121,7 @@ GRAMMAIRE.push({
           { scheme: "فاعِل" }
         ] },
         { titre: "Les verbes {{mazid}} : la recette en trois étapes", blocs: [
-          { p: "Pour un verbe qui a des lettres ajoutées, le livre donne une recette. On part de son {{mudari}}." },
+          { p: "Pour un verbe qui a des lettres ajoutées, il y a une recette. On part de son {{mudari}}." },
           { ex: [
             ["*يُ*دَرِّسُ", "1. Le {{mudari}} : « il enseigne »", ""],
             ["*مُ*دَرِّس", "2. On remplace la lettre du début par [[مُ]]", ""],
@@ -141,7 +141,7 @@ GRAMMAIRE.push({
           { p: "Le {{ism-maful}} est le nom de celui ou de ce qui *subit l'action*. Il n'existe que pour un verbe {{mutaaddi}}, qui a un complément d'objet." },
           { p: "Pour un verbe {{thulathi}}, le schème est مَفْعول. Le cours n'en a pas encore ; en voici deux, faits avec des verbes connus." },
           { ex: [
-            ["كَتَبَ ← مَكْتوب", "écrire → écrit", "Exemple du livre"],
+            ["كَتَبَ ← مَكْتوب", "écrire → écrit", ""],
             ["طَلَبَ ← مَطْلوب", "demander → demandé", ""]
           ] },
           { p: "Pour un verbe {{mazid}}, c'est la même recette, avec une seule différence : une {{fatha}} sur l'avant-dernière lettre." },
@@ -162,7 +162,7 @@ GRAMMAIRE.push({
         ] },
         { titre: "La {{sifa-mushabbaha}} : une qualité qui dure", blocs: [
           { p: "Certains verbes n'ont pas d'objet : être grand, être proche. Pour dire la qualité de quelqu'un, on emploie la {{sifa-mushabbaha}}. Son nom veut dire « qui ressemble au {{ism-fail}} »." },
-          { p: "Le livre donne une dizaine de schèmes. Le plus courant est فَعيل (exemple du livre : [[كَريم]], « généreux »). Le cours en est plein." },
+          { p: "Elle a une dizaine de schèmes. Le plus courant est فَعيل, comme [[كَريم]], « généreux ». Le cours en est plein." },
           { scheme: "فَعيل" },
           { p: "Un autre schème sert pour la faim, la soif, la paresse : فَعْلان." },
           { scheme: "فَعْلان" },
@@ -185,7 +185,7 @@ GRAMMAIRE.push({
           pourquoi: "Verbe de trois lettres : schème فاعِل, donc [[ذاهِب]], « qui s'en va »." },
         { id: "s2b-2", q: "Quel est le {{ism-fail}} de ce verbe ?", ar: "يُدَرِّسُ", fr: "il enseigne", arChoix: true, choix: ["مُدَرِّس", "مُدَرَّس", "مَدْرَسَة", "دارِس"], bon: 0,
           pourquoi: "On remplace يُ par مُ et on met une {{kasra}} sur l'avant-dernière lettre : [[مُدَرِّس]]. Avec une {{fatha}}, [[مُدَرَّس]] serait ce qui est enseigné." },
-        { id: "s2b-3", q: "Dans la recette du livre, par quoi remplace-t-on la lettre du début du {{mudari}} ?", choix: ["Par [[مُ]]", "Par [[مَ]]", "Par [[مِ]]", "Par [[مُسْ]]"], bon: 0,
+        { id: "s2b-3", q: "Dans la recette, par quoi remplace-t-on la lettre du début du {{mudari}} ?", choix: ["Par [[مُ]]", "Par [[مَ]]", "Par [[مِ]]", "Par [[مُسْ]]"], bon: 0,
           pourquoi: "C'est toujours [[مُ]], avec une {{damma}} : [[مُدَرِّس]], [[مُسافِر]], [[مُسْتَأْجِر]]." },
         { id: "s2b-4", q: "Quel est le {{ism-fail}} de ce verbe ?", ar: "يُسافِرُ", fr: "il voyage", arChoix: true, choix: ["مُسافِر", "مُسافَر", "سافِر", "مُسَفِّر"], bon: 0,
           pourquoi: "يُ devient مُ, et l'avant-dernière lettre garde sa {{kasra}} : [[مُسافِر]], « voyageur »." },
@@ -216,29 +216,29 @@ GRAMMAIRE.push({
           { p: "Trois mots très courants ont perdu leur alif : [[خَيْر]] « meilleur », [[شَرّ]] « pire », et [[حَبّ]], pour [[أَحَبّ]] « plus aimé »." },
           { p: "Dans la phrase, le {{tafdil}} se place entre ce qu'on compare et la préposition [[مِنْ]]." },
           { ex: [
-            ["البَيْتُ *أَكْبَرُ* مِنَ الشَّقَّةِ", "La maison est plus grande que l'appartement.", "Sur le modèle du livre : [[مُحَمَّدٌ أَكْبَرُ مِنْ زَيْدٍ]]."]
+            ["البَيْتُ *أَكْبَرُ* مِنَ الشَّقَّةِ", "La maison est plus grande que l'appartement.", "Même modèle : [[مُحَمَّدٌ أَكْبَرُ مِنْ زَيْدٍ]]."]
           ] },
-          { p: "Le livre donne huit conditions pour former un {{tafdil}}. Retenez les plus simples : le verbe a trois lettres, il ne désigne ni une couleur ni un défaut, et l'action peut être plus ou moins forte. On ne dit pas « plus mort »." }
+          { p: "Il y a huit conditions pour former un {{tafdil}}. Retenez les plus simples : le verbe a trois lettres, il ne désigne ni une couleur ni un défaut, et l'action peut être plus ou moins forte. On ne dit pas « plus mort »." }
         ] },
         { titre: "Le lieu et le moment de l'action", blocs: [
-          { p: "Le {{ism-makan}} désigne le lieu où se fait l'action. Pour un verbe {{thulathi}}, le livre donne trois schèmes. Le choix dépend du verbe : apprenez chaque mot." },
+          { p: "Le {{ism-makan}} désigne le lieu où se fait l'action. Pour un verbe {{thulathi}}, il a trois schèmes. Le choix dépend du verbe : apprenez chaque mot." },
           { scheme: "مَفْعَل" },
           { scheme: "مَفْعِل" },
           { scheme: "مَفْعَلَة" },
-          { p: "Le {{ism-zaman}} désigne le *moment* de l'action, avec les mêmes schèmes. L'exemple du livre est un mot du cours : [[مَغْرِب]], le moment où le soleil se couche." },
+          { p: "Le {{ism-zaman}} désigne le *moment* de l'action, avec les mêmes schèmes. Un mot du cours en est l'exemple : [[مَغْرِب]], le moment où le soleil se couche." },
           { racine: ["u6-03", "x19", "u3-23", "u5-06"] }
         ] },
         { titre: "Lieu et temps d'un verbe {{mazid}}", blocs: [
-          { p: "Quand le verbe a des lettres ajoutées, le nom de lieu ou de temps prend *le schème du {{ism-maful}}*. L'exemple du livre est dans le cours." },
+          { p: "Quand le verbe a des lettres ajoutées, le nom de lieu ou de temps prend *le schème du {{ism-maful}}*. Le cours en donne un exemple." },
           { ex: [
-            ["اِسْتَشْفى ← مُسْتَشْفى", "se faire soigner → hôpital", "Exemple du livre"],
+            ["اِسْتَشْفى ← مُسْتَشْفى", "se faire soigner → hôpital", ""],
             ["اِخْتَبَرَ ← مُخْتَبَر", "tester → laboratoire", ""],
             ["صَلّى ← مُصَلّى", "prier → salle de prière", ""]
           ] },
-          { p: "Le livre en tire une remarque : un même mot peut avoir quatre lectures. [[مُسْتَخْرَج]] peut être un {{ism-makan}}, un {{ism-zaman}}, un {{ism-maful}}, ou un {{masdar}} qui commence par م. C'est la phrase qui décide." }
+          { p: "D'où une remarque : un même mot peut avoir quatre lectures. [[مُسْتَخْرَج]] peut être un {{ism-makan}}, un {{ism-zaman}}, un {{ism-maful}}, ou un {{masdar}} qui commence par م. C'est la phrase qui décide." }
         ] },
         { titre: "Le {{ism-ala}} : l'outil", blocs: [
-          { p: "Le {{ism-ala}} désigne l'outil qui sert à faire l'action. Le livre donne d'abord les schèmes anciens, qui commencent par مِ." },
+          { p: "Le {{ism-ala}} désigne l'outil qui sert à faire l'action. Voici d'abord les schèmes anciens, qui commencent par مِ." },
           { ex: [
             ["مِصْعَد", "ascenseur", "Schème مِفْعَل"],
             ["مِفْتاح", "clé", "Schème مِفْعال"],
@@ -264,9 +264,9 @@ GRAMMAIRE.push({
           pourquoi: "Le féminin du {{tafdil}} suit فُعْلى : [[كُبْرى]], comme [[الأُولى]] pour [[أَوَّل]]." },
         { id: "s2c-4", q: "Que désigne ce mot ?", ar: "مَطْعَم", fr: "", choix: ["Le lieu où l'on mange", "Celui qui donne à manger", "La nourriture", "L'outil pour manger"], bon: 0,
           pourquoi: "مَفْعَل est un schème du {{ism-makan}} : [[مَطْعَم]] est le restaurant, le lieu où l'on mange." },
-        { id: "s2c-5", q: "Ce mot est l'exemple du livre pour le {{ism-zaman}}. Que veut-il dire ?", ar: "مَغْرِب", fr: "", choix: ["Le moment où le soleil se couche", "Le lieu où l'on se prosterne", "Celui qui va vers l'ouest", "L'outil pour mesurer le temps"], bon: 0,
+        { id: "s2c-5", q: "Ce mot est un {{ism-zaman}}. Que veut-il dire ?", ar: "مَغْرِب", fr: "", choix: ["Le moment où le soleil se couche", "Le lieu où l'on se prosterne", "Celui qui va vers l'ouest", "L'outil pour mesurer le temps"], bon: 0,
           pourquoi: "[[مَغْرِب]], sur le schème مَفْعِل, désigne le moment du coucher du soleil, et la prière de ce moment." },
-        { id: "s2c-6", q: "Le livre range ce mot parmi les noms de lieu d'un verbe {{mazid}}. Sur quel schème est-il fait ?", ar: "مُسْتَشْفى", fr: "hôpital", choix: ["Celui du {{ism-maful}}", "Celui du {{ism-fail}}", "Celui du {{masdar}}", "Celui du {{tafdil}}"], bon: 0,
+        { id: "s2c-6", q: "Ce mot est un nom de lieu d'un verbe {{mazid}}. Sur quel schème est-il fait ?", ar: "مُسْتَشْفى", fr: "hôpital", choix: ["Celui du {{ism-maful}}", "Celui du {{ism-fail}}", "Celui du {{masdar}}", "Celui du {{tafdil}}"], bon: 0,
           pourquoi: "Pour un verbe {{mazid}}, le nom de lieu prend le schème du {{ism-maful}} : مُسْتَفْعَل." },
         { id: "s2c-7", q: "Lequel de ces mots est un {{ism-ala}} ?", arChoix: true, choix: ["ثَلّاجَة", "مَطْبَخ", "طالِب", "مُسافِر"], bon: 0,
           pourquoi: "[[ثَلّاجَة]], sur le schème فَعّالَة, est l'outil qui refroidit. [[مَطْبَخ]] est un lieu, [[طالِب]] et [[مُسافِر]] des personnes." },
@@ -292,7 +292,7 @@ GRAMMAIRE.push({
           { p: "Le nombre deux lui-même est un {{muthanna}} : [[اِثْنانِ]]. Le jour de [[الإِثْنَيْن]], « lundi », est son autre forme." }
         ] },
         { titre: "Le {{jam}} sain : on ajoute une fin", blocs: [
-          { p: "Le livre appelle *sain* le {{jam}} où le singulier reste entier : on ajoute seulement une fin." },
+          { p: "On appelle *sain* le {{jam}} où le singulier reste entier : on ajoute seulement une fin." },
           { ex: [
             ["مُدَرِّس*ونَ* · مُدَرِّس*ينَ*", "des enseignants", "Masculin : ـونَ ou ـينَ"],
             ["مُسافِر*ونَ*", "des voyageurs", ""]
@@ -305,20 +305,20 @@ GRAMMAIRE.push({
           ] }
         ] },
         { titre: "Le {{jam-taksir}} : le mot change de l'intérieur", blocs: [
-          { p: "Dans le {{jam-taksir}}, le singulier est « cassé » : ses voyelles changent, et parfois des lettres s'ajoutent. Pour le livre, il n'y a *pas de règle* : on apprend le pluriel avec le mot. Les lettres de la racine, elles, restent." },
+          { p: "Dans le {{jam-taksir}}, le singulier est « cassé » : ses voyelles changent, et parfois des lettres s'ajoutent. Il n'y a *pas de règle* : on apprend le pluriel avec le mot. Les lettres de la racine, elles, restent." },
           { ex: [
-            ["رَجُل ← رِجال", "un homme → des hommes", "Exemple du livre"],
+            ["رَجُل ← رِجال", "un homme → des hommes", ""],
             ["غُرْفَة ← غُرَف", "une pièce → des pièces", ""],
             ["حِصَّة ← حِصَص", "un cours → des cours", ""],
             ["مَلْبَس ← مَلابِس", "un vêtement → des vêtements", ""]
           ] },
-          { p: "Le livre distingue les pluriels de *petit nombre*, de trois à dix, et ceux de *grand nombre*. Le petit nombre a quatre schèmes, dont أَفْعال et أَفْعُل." },
+          { p: "On distingue les pluriels de *petit nombre*, de trois à dix, et ceux de *grand nombre*. Le petit nombre a quatre schèmes, dont أَفْعال et أَفْعُل." },
           { scheme: "أَفْعال" },
           { ex: [
-            ["شَهْر ← أَشْهُر", "un mois → quelques mois", "Petit nombre, exemple du livre"],
-            ["شَهْر ← شُهور", "un mois → de nombreux mois", "Grand nombre, exemple du livre"]
+            ["شَهْر ← أَشْهُر", "un mois → quelques mois", "Petit nombre"],
+            ["شَهْر ← شُهور", "un mois → de nombreux mois", "Grand nombre"]
           ] },
-          { p: "Le grand nombre a vingt-trois schèmes. Le livre n'en montre qu'un, فُعول, que l'on trouve dans le cours." },
+          { p: "Le grand nombre a vingt-trois schèmes. Retenez فُعول, que l'on trouve dans le cours." },
           { scheme: "فُعول" }
         ] },
         { titre: "Masculin et féminin", blocs: [
@@ -328,7 +328,7 @@ GRAMMAIRE.push({
             ["طَبيب ← طَبيب*َة*", "médecin → médecin (femme)", ""],
             ["مُدَرِّس ← مُدَرِّس*َة*", "enseignant → enseignante", ""]
           ] },
-          { p: "Le livre montre aussi que la forme et le sens ne vont pas toujours ensemble." },
+          { p: "La forme et le sens ne vont pas toujours ensemble." },
           { ex: [
             ["شَمْس", "soleil", "Féminin par le sens, sans ة."],
             ["أُمّ", "mère", "Féminin par le sens, sans ة : un mot du cours."],
@@ -348,7 +348,7 @@ GRAMMAIRE.push({
           pourquoi: "[[غُرْفَة]] devient [[غُرَف]] : les voyelles changent et rien n'est ajouté à la fin. C'est un {{jam-taksir}}." },
         { id: "s2d-5", q: "Quel est le singulier de ce pluriel ?", ar: "أَيّام", fr: "jours", arChoix: true, choix: ["يَوْم", "أَيّ", "إِمام", "يَمّ"], bon: 0,
           pourquoi: "[[أَيّام]] est le {{jam-taksir}} de [[يَوْم]], sur le schème أَفْعال, comme [[أَوْلاد]] et [[أَطْفال]]." },
-        { id: "s2d-6", q: "Le livre oppose ces deux pluriels de [[شَهْر]]. Lequel est celui du petit nombre ?", arChoix: true, choix: ["أَشْهُر", "شُهور", "شَهْرانِ", "شَهْرات"], bon: 0,
+        { id: "s2d-6", q: "Voici deux pluriels de [[شَهْر]]. Lequel est celui du petit nombre ?", arChoix: true, choix: ["أَشْهُر", "شُهور", "شَهْرانِ", "شَهْرات"], bon: 0,
           pourquoi: "أَفْعُل est un schème de petit nombre : [[أَشْهُر]], « quelques mois ». [[شُهور]] est le grand nombre." },
         { id: "s2d-7", q: "Lequel de ces noms est féminin sans porter de ة ?", arChoix: true, choix: ["أُمّ", "حَمْزَة", "أَب", "صَديق"], bon: 0,
           pourquoi: "[[أُمّ]] est féminin par le sens. [[حَمْزَة]] a un ة mais désigne un homme ; [[أَب]] et [[صَديق]] sont masculins." }
@@ -364,15 +364,15 @@ GRAMMAIRE.push({
         { titre: "Le {{tasghir}} : rendre petit", blocs: [
           { p: "Le {{tasghir}} rend un nom « petit » en le posant dans un schème. Pour un nom de trois lettres, c'est فُعَيْل : une {{damma}} sur la 1re lettre, une {{fatha}} sur la 2e, puis un ي." },
           { ex: [
-            ["أَخ ← أُخَ*يّ*", "frère → petit frère", "Exemple du livre, avec un mot du cours"],
-            ["اِبْن ← بُنَ*يّ*", "fils → mon petit garçon", "Exemple du livre"],
+            ["أَخ ← أُخَ*يّ*", "frère → petit frère", "Avec un mot du cours"],
+            ["اِبْن ← بُنَ*يّ*", "fils → mon petit garçon", ""],
             ["دِرْهَم ← دُرَ*يْ*هِم", "dirham → quelques sous", "Pour quatre lettres : فُعَيْعِل"]
           ] },
-          { p: "Le livre donne cinq raisons de l'employer. Il dit l'*affection* ([[بُنَيّ]]), le *mépris*, la *petite quantité* ([[دُرَيْهِم]]), la *proximité* ([[قُبَيْل]], « juste avant ») et la *petite taille* ([[جُبَيْل]], « une colline »)." },
+          { p: "On l'emploie pour cinq raisons. Il dit l'*affection* ([[بُنَيّ]]), le *mépris*, la *petite quantité* ([[دُرَيْهِم]]), la *proximité* ([[قُبَيْل]], « juste avant ») et la *petite taille* ([[جُبَيْل]], « une colline »)." },
           { p: "Le cours n'a pas encore de mot au {{tasghir}}. Vous le rencontrerez surtout dans le Coran et les textes anciens." }
         ] },
         { titre: "La {{nisba}} : dire d'où l'on vient", blocs: [
-          { p: "Le livre ne traite pas la {{nisba}}, mais le cours l'emploie dès le début. On ajoute ـِيّ à un nom pour dire « qui vient de » ou « qui appartient à »." },
+          { p: "Le cours emploie la {{nisba}} dès le début. On ajoute ـِيّ à un nom pour dire « qui vient de » ou « qui appartient à »." },
           { ex: [
             ["مِصْر ← مِصْرِ*يّ*", "Égypte → égyptien", ""],
             ["سورِيا ← سورِ*يّ*", "Syrie → syrien", "La fin ـا du nom tombe."],
@@ -389,7 +389,7 @@ GRAMMAIRE.push({
         { id: "s2e-2", q: "Quel est le schème du {{tasghir}} pour un nom de trois lettres ?", arChoix: true, choix: ["فُعَيْل", "فَعيل", "فاعِل", "فُعول"], bon: 0,
           pourquoi: "فُعَيْل : {{damma}}, puis {{fatha}}, puis ي avec {{sukun}}. فَعيل, avec un ي long, est le schème de [[كَبير]]." },
         { id: "s2e-3", q: "Quand un père dit [[يا بُنَيَّ]] à son fils, que dit ce {{tasghir}} ?", choix: ["L'affection", "Le mépris", "La petite quantité", "La proximité dans le temps"], bon: 0,
-          pourquoi: "C'est l'exemple du livre pour l'affection : « mon petit garçon », dit avec tendresse." },
+          pourquoi: "C'est l'affection : « mon petit garçon », dit avec tendresse." },
         { id: "s2e-4", q: "Quelle est la {{nisba}} de ce nom ?", ar: "مِصْر", fr: "Égypte", arChoix: true, choix: ["مِصْرِيّ", "مَصْري", "مِصْرِيَّة", "أَمْصار"], bon: 0,
           pourquoi: "On ajoute ـِيّ : [[مِصْرِيّ]], « égyptien ». [[مِصْرِيَّة]] est son féminin." },
         { id: "s2e-5", q: "Comment dit-on « une Syrienne » ?", arChoix: true, choix: ["سورِيَّة", "سورِيّ", "سورِيا", "سورِيّات"], bon: 0,

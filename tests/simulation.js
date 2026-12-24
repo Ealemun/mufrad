@@ -762,6 +762,13 @@ if (!out.lexiqueVide) {
     // Un verbe se donne au passé et au présent, comme dans les dictionnaires : كَنَسَ يَكْنُسُ (balayer) n'est pas كَنَسَ يَكْنِسُ
     if (f.nature === "verbe" && !/^[يتنأ][\u064B-\u0652]?[\u0621-\u0652\u0670]+$/.test(f.mudari || "")) err(id + " : verbe sans présent (mudari) ou présent mal écrit");
     if (f.nature !== "verbe" && f.mudari !== undefined) err(id + " : mudari donné pour un mot qui n'est pas un verbe");
+    // Un verbe s'apprend en « passé / présent » traduit par l'infinitif, sauf une forme conjuguée relevée telle quelle (conjugue: true)
+    const mot = WORDS.find(w => w.id === id);
+    if (f.nature === "verbe" && !f.conjugue && mot) {
+      if (mot.ar !== f.lemme + " / " + f.mudari) err(id + " : un verbe s'écrit « passé / présent » (" + f.lemme + " / " + f.mudari + "), pas « " + mot.ar + " »");
+      if (/^(il|elle|je|j'|tu|nous|vous|ils|elles) /i.test(mot.fr) || !mot.tr.includes(" / ")) err(id + " : traduire un verbe par l'infinitif et translittérer les deux formes (" + mot.fr + ", " + mot.tr + ")");
+    }
+    if (f.conjugue !== undefined && (f.conjugue !== true || f.nature !== "verbe")) err(id + " : conjugue vaut true et seulement pour un verbe");
     if (f.pluriel !== undefined && !["brisé", "sain"].includes(f.pluriel)) err(id + " : pluriel inconnu (" + f.pluriel + "), attendu brisé ou sain");
     if (f.emprunt !== undefined && f.emprunt !== true) err(id + " : emprunt doit valoir true (" + f.emprunt + ")");
     // Liens vers d'autres mots (« mot_pluriel » : id du pluriel de ce mot)

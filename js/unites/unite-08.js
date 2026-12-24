@@ -17,7 +17,7 @@ UNITES.push({
     // Leçon 64 : page de vocabulaire illustré (طَبيب y figure aussi, déjà dans l'unité 1), puis les mots du dialogue
     { id: "u8-01", l: 64, ar: "مُسْتَشْفى", tr: "mustashfā", fr: "hôpital", note: "" },
     { id: "u8-02", l: 64, ar: "شَرِكَة", tr: "sharika", fr: "entreprise, société", note: "" },
-    { id: "u8-03", l: 64, ar: "يُحِبُّ", tr: "yuḥibbu", fr: "il aime", note: "kasra du ح reprise du dialogue (تُحِبُّ)" },
+    { id: "u8-03", l: 64, ar: "أَحَبَّ / يُحِبُّ", tr: "aḥabba / yuḥibbu", fr: "aimer", note: "kasra du ح reprise du dialogue (تُحِبُّ)" },
     { id: "u8-04", l: 64, ar: "ساعَة", tr: "sāʿa", fr: "montre, horloge ; heure", note: "imprimé sans voyelle sur la page de vocabulaire ; fatha reprise du dialogue" },
     { id: "u8-05", l: 64, ar: "ساعات", tr: "sāʿāt", fr: "heures (pluriel)", note: "relevé dans le dialogue ; pluriel de ساعَة" },
     { id: "u8-06", l: 64, ar: "عَمَل", tr: "ʿamal", fr: "travail", note: "relevé dans le dialogue" },
@@ -29,7 +29,7 @@ UNITES.push({
     { id: "u8-11", l: 65, ar: "صَيْدَلِيّ", tr: "ṣaydalī", fr: "pharmacien", note: "" },
     { id: "u8-12", l: 65, ar: "مُمَرِّض", tr: "mumarriḍ", fr: "infirmier", note: "" },
     { id: "u8-13", l: 65, ar: "طَيّار", tr: "ṭayyār", fr: "pilote (d'avion)", note: "" },
-    { id: "u8-14", l: 65, ar: "يُدَرِّسُ", tr: "yudarrisu", fr: "il enseigne", note: "" },
+    { id: "u8-14", l: 65, ar: "دَرَّسَ / يُدَرِّسُ", tr: "darrasa / yudarrisu", fr: "enseigner", note: "" },
     { id: "u8-15", l: 65, ar: "الطِّبّ", tr: "aṭ-ṭibb", fr: "la médecine", note: "relevé dans le dialogue" },
     { id: "u8-16", l: 65, ar: "كُلِّيَّة", tr: "kulliyya", fr: "faculté", note: "relevé dans le dialogue" },
     // Leçon 66 : page de vocabulaire illustré, puis les mots du dialogue

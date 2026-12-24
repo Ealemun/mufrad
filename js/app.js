@@ -501,7 +501,7 @@ function speak(id, dep) {
   noter("ecoute", id, { src: AUDIO[id] ? (CLIPS[id] && AUDIO[id] === CLIPS[id].url ? "perso" : "partagee") : speakFn ? "synthese" : "aucune", dep: dep || "bouton" });
   if (AUDIO[id]) { jouerUrl(AUDIO[id]); return; }
   if (it.type === "syllabe") return;   // une syllabe isolée ne se lit qu'avec une voix enregistrée (js/lecture.js)
-  if (speakFn) speakFn(SAY[it.ar] || (it.type === "letter" ? NAME_AR[it.id] : it.ar).replace("؟", ""));
+  if (speakFn) speakFn(SAY[it.ar] || (it.type === "letter" ? NAME_AR[it.id] : it.ar).replace("؟", "").replace(/\s*\/\s*/g, "، "));   // passé / présent : petite pause entre les deux
 }
 
 
@@ -644,7 +644,8 @@ function sfx(name, force) {   // force : le réglage du volume joue sa note de c
 
 const $top = document.getElementById("top"), $view = document.getElementById("view"), $foot = document.getElementById("foot");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const AR = (txt, cls) => `<span class="ar ${cls || ""}" lang="ar" dir="rtl">${esc(txt)}</span>`;
+// Un verbe « passé / présent » reste sur une ligne (classe vpaire)
+const AR = (txt, cls) => `<span class="ar ${cls || ""}${String(txt).includes(" / ") ? " vpaire" : ""}" lang="ar" dir="rtl">${esc(txt)}</span>`;
 const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
 const ICON_FLAME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5.5c0-1.8.8-3.2 1.8-4.3.3 1.6 1 2.5 2 3C10.300 8.500 10.800 5 12 2z"/><path d="M6 20.500h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -926,10 +927,10 @@ function sessFoot() {
 }
 
 // Sur la fiche d'un mot nouveau : sa racine, ce qu'elle veut dire, et les mots de même racine déjà vus dans le cours
-// Un verbe au dictionnaire : son passé puis son présent (دَرَسَ يَدْرُسُ), car deux verbes peuvent partager le même passé
+// Une forme conjuguée relevée dans un dialogue (أُريدُ « je veux ») : on rappelle le verbe au dictionnaire, passé / présent
 function verbeDico(id) {
   const f = typeof LEXIQUE !== "undefined" && LEXIQUE[id];
-  return f && f.nature === "verbe" && f.mudari ? f.lemme + " " + f.mudari : "";
+  return f && f.nature === "verbe" && f.conjugue ? f.lemme + " / " + f.mudari : "";
 }
 function introRacine(it) {
   const r = racineDe(it.id); if (!r) return "";
@@ -947,7 +948,7 @@ function viewIntro(it) {
        <div class="formes">${Object.entries({ "Seule": "isolee", "Début": "debut", "Milieu": "milieu", "Fin": "fin" }).map(([nom, k]) => `<div>${AR(formsOf(it)[k])}<span>${nom}</span></div>`).join("")}</div>
        ${it.join ? "" : `<p class="muted">Cette lettre ne s'attache jamais à la suivante.</p>`}
        <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`
-    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}${verbeDico(it.id) ? `<p class="intro-verbe">Au dictionnaire ${AR(verbeDico(it.id), "vdic")}</p>` : ""}${introRacine(it)}`;
+    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}${verbeDico(it.id) ? `<p class="intro-verbe">Le verbe ${AR(verbeDico(it.id), "vdic")}</p>` : ""}${introRacine(it)}`;
   // Quand on refait une leçon ou qu'on revoit ses fiches, la fiche n'annonce pas une nouveauté : c'est un rappel
   const titre = sess && (sess.redo || sess.kind === "fiches") ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");
   return `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}</p>
@@ -995,7 +996,7 @@ function viewMatch(c, ro) {
     else if (c.sel && c.sel.side === side && c.sel.id === id) cls += " sel";
     else if (c.bad && c.bad.side === side && c.bad.id === id) cls += " wrong";
     const attrs = side === "L" ? ' lang="ar" dir="rtl"' : "";
-    return `<button class="${cls}"${attrs} data-act="match" data-side="${side}" data-id="${id}" ${c.done[id] || ro ? "disabled" : ""}>${esc(side === "L" ? it.ar : it.fr)}</button>`;
+    return `<button class="${cls}"${attrs} data-act="match" data-side="${side}" data-id="${id}" ${c.done[id] || ro ? "disabled" : ""}>${side === "L" ? esc(it.ar).replace(" / ", "<br>") : esc(it.fr)}</button>`;   // passé et présent l'un sous l'autre : la colonne est étroite
   }).join("");
   return `<p class="ask"><small>${esc(sess.title)}</small>Associez les paires</p>
     <div class="opts two"><div class="opts">${col(c.left, "L")}</div><div class="opts">${col(c.right, "R")}</div></div>`;
