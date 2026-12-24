@@ -926,6 +926,11 @@ function sessFoot() {
 }
 
 // Sur la fiche d'un mot nouveau : sa racine, ce qu'elle veut dire, et les mots de même racine déjà vus dans le cours
+// Un verbe au dictionnaire : son passé puis son présent (دَرَسَ يَدْرُسُ), car deux verbes peuvent partager le même passé
+function verbeDico(id) {
+  const f = typeof LEXIQUE !== "undefined" && LEXIQUE[id];
+  return f && f.nature === "verbe" && f.mudari ? f.lemme + " " + f.mudari : "";
+}
 function introRacine(it) {
   const r = racineDe(it.id); if (!r) return "";
   const sens = RACINES[r], deja = WORDS.filter(w => w.l < it.l && w.ar !== it.ar && racineDe(w.id) === r)
@@ -942,7 +947,7 @@ function viewIntro(it) {
        <div class="formes">${Object.entries({ "Seule": "isolee", "Début": "debut", "Milieu": "milieu", "Fin": "fin" }).map(([nom, k]) => `<div>${AR(formsOf(it)[k])}<span>${nom}</span></div>`).join("")}</div>
        ${it.join ? "" : `<p class="muted">Cette lettre ne s'attache jamais à la suivante.</p>`}
        <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`
-    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}${introRacine(it)}`;
+    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}${verbeDico(it.id) ? `<p class="intro-verbe">Au dictionnaire ${AR(verbeDico(it.id), "vdic")}</p>` : ""}${introRacine(it)}`;
   // Quand on refait une leçon ou qu'on revoit ses fiches, la fiche n'annonce pas une nouveauté : c'est un rappel
   const titre = sess && (sess.redo || sess.kind === "fiches") ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");
   return `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}</p>
@@ -1026,7 +1031,8 @@ const plain = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f\u064
 // Une ligne de la liste : le mot, sa traduction, son état, et le bouton de correction pour qui est connecté
 function wordRow(it) {
   const [cls, label] = stateOf(it);
-  const txt = it.type === "letter" ? `<b>${esc(it.name)}</b>` : `${esc(it.fr)}${S.translit ? `<br><span class="tr">${esc(it.tr)}</span>` : ""}`;
+  const dico = it.type === "word" ? verbeDico(it.id) : "";
+  const txt = it.type === "letter" ? `<b>${esc(it.name)}</b>` : `${esc(it.fr)}${S.translit ? `<br><span class="tr">${esc(it.tr)}</span>` : ""}${dico ? `<br><span class="vdic-l">${AR(dico, "vdic")}</span>` : ""}`;
   const edit = me && it.type === "word" ? `<button class="mini txt" data-act="voc-edit" data-id="${it.id}">Modifier</button>` : "";
   // Un mot a sa racine ; une expression (صَلاةُ الجُمُعَة) montre celle de chacun de ses mots du cours
   const racs = it.type !== "word" ? [] : racineDe(it.id) ? [[it.id, racineDe(it.id)]]

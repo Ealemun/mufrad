@@ -759,6 +759,9 @@ if (!out.lexiqueVide) {
     if (f.temps !== undefined && !["accompli", "inaccompli", "impératif"].includes(f.temps)) err(id + " : temps inconnu (" + f.temps + ")");
     if (f.forme !== undefined && !(Number.isInteger(f.forme) && f.forme >= 1 && f.forme <= 10)) err(id + " : forme verbale hors de 1 à 10 (" + f.forme + ")");
     if (f.nature !== "expression" && !f.lemme) err(id + " : lemme absent");
+    // Un verbe se donne au passé et au présent, comme dans les dictionnaires : كَنَسَ يَكْنُسُ (balayer) n'est pas كَنَسَ يَكْنِسُ
+    if (f.nature === "verbe" && !/^[يتنأ][\u064B-\u0652]?[\u0621-\u0652\u0670]+$/.test(f.mudari || "")) err(id + " : verbe sans présent (mudari) ou présent mal écrit");
+    if (f.nature !== "verbe" && f.mudari !== undefined) err(id + " : mudari donné pour un mot qui n'est pas un verbe");
     if (f.pluriel !== undefined && !["brisé", "sain"].includes(f.pluriel)) err(id + " : pluriel inconnu (" + f.pluriel + "), attendu brisé ou sain");
     if (f.emprunt !== undefined && f.emprunt !== true) err(id + " : emprunt doit valoir true (" + f.emprunt + ")");
     // Liens vers d'autres mots (« mot_pluriel » : id du pluriel de ce mot)

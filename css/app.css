@@ -287,6 +287,10 @@ select.field { appearance: auto; }
 .intro-racine { margin-top: 14px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; text-align: start; font-size: 15px; }
 .intro-racine p { margin: 4px 0; }
 .intro-racine .ar.rac { font-size: 22px; display: inline-block; margin-inline: 6px; }
+/* Un verbe donné au passé et au présent, comme au dictionnaire */
+.intro-verbe { margin: 10px 0 0; font-size: 15px; }
+.ar.vdic { font-size: 24px; display: inline-block; margin-inline: 6px; word-spacing: 10px; }
+.vdic-l .ar.vdic { font-size: 22px; margin-inline: 0; }
 /* Liste des mots : unités et leçons pliables */
 /* Liste des mots : 8 px entre deux leçons (et entre une unité et sa première leçon), 22 px avant une nouvelle unité, pour qu'on voie
    où l'une finit et où l'autre commence sans que rien ne soit collé. Le premier élément de la liste n'ajoute rien : le gap de l'écran suffit. */
