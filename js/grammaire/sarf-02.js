@@ -10,7 +10,7 @@ GLOSSAIRE.push(
   { id: "jamid-dhati", groupe: "sarf", ar: "جامِد ذاتِيّ", genre: "m", fr: "figé en soi", def: "Un {{jamid}} qui ne sort d'aucun mot et n'en donne aucun : les noms propres, comme [[مَكَّة]], et les mots venus d'autres langues, comme [[شاي]].", contraire: ["jamid-manawi"] },
   { id: "jamid-manawi", groupe: "sarf", ar: "جامِد مَعْنَوِيّ", genre: "m", fr: "figé dans le sens", def: "Un {{jamid}} qui ne sort d'aucun mot, mais d'où sortent tous les dérivés : c'est le {{masdar}}, comme [[كِتابَة]]." },
   { id: "mushtaqq", groupe: "sarf", ar: "مُشْتَقّ", pl: "مُشْتَقّات", genre: "m", fr: "mot dérivé", frPl: "mots dérivés", def: "Un mot fait avec les lettres d'un {{jidhr}} posées dans un {{wazn}}. Il porte le sens des deux. Le {{jidhr}} formé par [[د ر س]] donne [[مَدْرَسَة]], le lieu où l'on étudie. Le {{wazn}} de ce mot est [[مَفْعَلَة]]." },
-  { id: "masdar", groupe: "sarf", ar: "مَصْدَر", pl: "مَصادِر", genre: "m", fr: "nom d'action", frPl: "noms d'action", def: "Le nom qui désigne l'action elle-même, sans personne et sans temps : [[دِراسَة]], « les études, le fait d'étudier ». Pour un verbe {{thulathi}} et {{mujarrad}}, il s'apprend par cœur. Pour un verbe {{mazid}}, il suit un {{wazn}} fixe." },
+  { id: "masdar", groupe: "sarf", ar: "مَصْدَر", pl: "مَصادِر", genre: "m", fr: "nom d'action", frPl: "noms d'action", def: "Le nom qui désigne l'action elle-même, sans personne et sans temps : [[دِراسَة]], « les études, le fait d'étudier ». Pour un verbe {{thulathi}} et {{mujarrad}}, il s'apprend par cœur. Pour un verbe {{mazid}}, il suit un {{wazn}} fixe. Un verbe {{thulathi}} et {{mujarrad}} peut en avoir plusieurs, comme [[غَفَرَ]] : [[مَغْفِرَة]] et [[غُفْران]]. Un verbe {{mazid}} en a en général un seul, sauf [[فاعَلَ]], qui en a deux." },
   { id: "ism-fail", groupe: "sarf", ar: "اِسْمُ الفاعِل", genre: "m", fr: "nom de celui qui agit", def: "Le nom de celui qui fait l'action. Pour un verbe {{thulathi}} et {{mujarrad}}, son {{wazn}} est [[فاعِل]] ([[طالِب]]). Pour les autres, on part du {{mudari}}, on met [[مُ]] au début et une {{kasra}} sous l'avant-dernière lettre ([[مُدَرِّس]])." },
   { id: "ism-maful", groupe: "sarf", ar: "اِسْمُ المَفْعول", genre: "m", fr: "nom de celui qui subit l'action", def: "Le nom de celui ou de ce qui subit l'action. Pour un verbe {{thulathi}} et {{mujarrad}}, son {{wazn}} est [[مَفْعول]] ([[مَكْتوب]]). Pour les autres, on suit la recette du {{ism-fail}}, avec une {{fatha}} sur l'avant-dernière lettre ([[مُدَرَّس]])." },
   { id: "sifa-mushabbaha", groupe: "sarf", ar: "الصِّفَةُ المُشَبَّهَة", genre: "f", fr: "qualité durable", def: "Un adjectif qui décrit une qualité qui dure, comme être grand ou être proche. Son {{wazn}} le plus courant est [[فَعيل]] ([[كَبير]], [[قَريب]]). Son nom veut dire « qui ressemble au {{ism-fail}} »." },
@@ -83,11 +83,17 @@ GRAMMAIRE.push({
             ["عَمِلَ ← عَمَل", "travailler → le travail", "{{wazn}} du mot : [[فَعَل]]"],
             ["كَتَبَ ← كِتابَة", "écrire → l'écriture", "{{wazn}} du mot : [[فِعالَة]]"]
           ] },
+          { p: "Un même verbe peut avoir plusieurs {{masdar:pl}}. Le plus souvent, ils veulent dire la même chose, et on les apprend ensemble." },
+          { ex: [
+            ["غَفَرَ ← مَغْفِرَة · غُفْران", "pardonner → le pardon", "Deux {{masdar:pl}} pour un seul verbe."],
+            ["شَكَرَ ← شُكْر · شُكور", "remercier → la gratitude", "[[شُكور]] se lit dans le Coran, à la sourate 76."],
+            ["قَرَأَ ← قِراءَة · قُرْآن", "lire, réciter → la lecture", "[[قُرْآن]] est d'abord un {{masdar}}, « la lecture, la récitation »."]
+          ] },
           { regle: "Verbe {{thulathi}} et {{mujarrad}} : le {{masdar}} s'apprend par cœur. On le dit [[سَماعِيّ]], « transmis ».\nVerbe {{mazid}} : le {{masdar}} suit un {{wazn}} fixe. On le dit [[قِياسِيّ]], « fait par analogie »." }
         ] },
         { titre: "Le {{masdar}} des verbes de quatre lettres", blocs: [
           { p: "Dès que le verbe a des lettres ajoutées, son {{masdar}} suit un {{wazn}} fixe. On range ces verbes d'après le nombre de lettres de leur {{madi}} : quatre, cinq ou six, lettres ajoutées comprises. En arabe, on les appelle [[الرُّباعِيّ]], [[الخُماسِيّ]] et [[السُّداسِيّ]]." },
-          { p: "Les verbes de quatre lettres ont une seule lettre ajoutée." },
+          { p: "Les verbes de quatre lettres ont une seule lettre ajoutée. Chaque {{wazn}} de verbe a en général un seul {{wazn}} de {{masdar}}, sauf [[فاعَلَ]], qui en a deux." },
           { ex: [
             ["أَفْعَلَ ← إِفْعال", "[[أَرْسَلَ]] « envoyer » → [[إِرْسال]]", "[[أَرادَ]], « vouloir », donne [[إِرادَة]] : la lettre faible du milieu amène un [[ة]] final."],
             ["فَعَّلَ ← تَفْعيل", "[[فَضَّلَ]] « préférer » → [[تَفْضيل]]", "Aussi [[تَمْريض]], « les soins infirmiers »."],
@@ -163,7 +169,11 @@ GRAMMAIRE.push({
         { id: "s2a-20", q: "Quel {{masdar}} vaut [[أَنْ يَبْتَسِمَ]], « qu'il sourie » ?", arChoix: true, choix: ["اِبْتِسام", "تَبْسيم", "مُبْتَسِم", "مُبْتَسَم"], bon: 0,
           pourquoi: "[[يَبْتَسِمُ]] vient de [[اِبْتَسَمَ]], sur [[اِفْتَعَلَ]], dont le {{masdar}} est [[اِفْتِعال]]. [[أَنْ يَبْتَسِمَ]] vaut donc [[اِبْتِسام]]." },
         { id: "s2a-21", q: "Que veut dire [[جِلْسَة]], avec une {{kasra}} sous le [[ج]] ?", choix: ["Une façon de s'asseoir", "Le fait de s'asseoir une fois", "Le lieu où l'on s'assoit", "Celui qui s'assoit"], bon: 0,
-          pourquoi: "Le {{wazn}} du mot est [[فِعْلَة]] : avec une {{kasra}}, il dit la manière : c'est un [[مَصْدَرُ الهَيْئَة]]. Avec une {{fatha}}, [[جَلْسَة]] dirait une fois." }
+          pourquoi: "Le {{wazn}} du mot est [[فِعْلَة]] : avec une {{kasra}}, il dit la manière : c'est un [[مَصْدَرُ الهَيْئَة]]. Avec une {{fatha}}, [[جَلْسَة]] dirait une fois." },
+        { id: "s2a-22", q: "Un verbe {{thulathi}} et {{mujarrad}} a-t-il un seul {{masdar}} ?", choix: ["Pas toujours : [[غَفَرَ]] donne [[مَغْفِرَة]] et [[غُفْران]]", "Oui, toujours un seul", "Non, toujours deux", "Il n'en a aucun"], bon: 0,
+          pourquoi: "Le {{masdar}} d'un verbe {{mujarrad}} s'apprend par cœur, et certains verbes en ont plusieurs. On les apprend ensemble, avec le verbe." },
+        { id: "s2a-23", q: "Quel verbe {{mazid}} a deux {{wazn:pl}} de {{masdar}} ?", arChoix: true, choix: ["فاعَلَ", "أَفْعَلَ", "فَعَّلَ", "اِسْتَفْعَلَ"], bon: 0,
+          pourquoi: "[[فاعَلَ]] donne [[مُفاعَلَة]] ou [[فِعال]]. Les autres n'ont en général qu'un seul {{wazn}} de {{masdar}}." }
       ]
     },
 
