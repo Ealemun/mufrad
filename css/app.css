@@ -283,6 +283,10 @@ select.field { appearance: auto; }
 .rfrere { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
 .rfrere .ar { font-size: 28px; flex: 0 0 40%; }
 .rfrere > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
+/* Fiche d'un mot nouveau : sa racine et les mots déjà vus de même racine */
+.intro-racine { margin-top: 14px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; text-align: start; font-size: 15px; }
+.intro-racine p { margin: 4px 0; }
+.intro-racine .ar.rac { font-size: 22px; display: inline-block; margin-inline: 6px; }
 /* Liste des mots : unités et leçons pliables */
 /* Liste des mots : 8 px entre deux leçons (et entre une unité et sa première leçon), 22 px avant une nouvelle unité, pour qu'on voie
    où l'une finit et où l'autre commence sans que rien ne soit collé. Le premier élément de la liste n'ajoute rien : le gap de l'écran suffit. */

@@ -18,6 +18,19 @@
 .gex { display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
 .gex > div { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; border-bottom: 2px solid var(--line); background: var(--surface); }
 .gex > div:last-child { border-bottom: 0; }
+/* Ṣarf : choix de la partie, familles de racines, schèmes et formes du verbe */
+.seg.gpart { margin: 6px 0 12px; }
+.seg.gpart .ar { font-size: 20px; margin-inline-start: 6px; }
+.gex .ar.rac, .sfam .ar.rac { font-size: 22px; display: inline-block; margin-inline: 4px; }
+.sfam > p { margin: 0 0 8px; }
+.sscheme { text-align: center; }
+.sscheme .ar { font-size: 40px; line-height: 1.6; color: var(--primary); }
+.sformes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sforme { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
+.sforme > .ar { font-size: 24px; line-height: 1.6; }
+.sforme small { color: var(--muted); font-size: 14px; }
+.sforme .sex { font-size: 14px; }
+.sforme .sex .ar { font-size: 24px; }
 .gex > div > .ar { font-size: 28px; line-height: 1.6; flex: 0 0 auto; max-width: 48%; text-align: right; }
 .gex > div > span:last-child { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; }
 .gex small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }

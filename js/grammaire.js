@@ -21,7 +21,8 @@ let gSeen = {};         // termes déjà traduits dans l'écran en cours (on ne 
 const NATURES = [["ism", "اِسْم", "nom"], ["fil", "فِعْل", "verbe"], ["harf", "حَرْف", "particule"]];
 const gLessons = () => GRAMMAIRE.slice().sort((a, b) => a.n - b.n).flatMap(c => c.lecons.map(l => ({ ...l, chap: c })));
 const gVerse = id => NAZM.find(v => v.id === id);
-const gNazmOn = () => S.nazm !== false;                              // mémoriser le poème : oui par défaut, réglable dans l'onglet
+const gNazmOn = () => S.nazm !== false;
+const gPart = () => (S.gpart === "sarf" ? "sarf" : "nahw");          // partie ouverte dans l'onglet : la phrase (naḥw) ou le mot (ṣarf)                              // mémoriser le poème : oui par défaut, réglable dans l'onglet
 const gCard = id => S.cards[id];
 const gIsDue = id => Boolean(gCard(id)) && gCard(id).due <= today();
 const gIsKnown = id => Boolean(gCard(id)) && gCard(id).s >= 7 && gCard(id).due > today();
@@ -404,16 +405,78 @@ function gBlock(b) {
   if (b.ex) return `<div class="gex">${b.ex.map(([ar, fr, note]) => `<div><span class="ar" lang="ar" dir="rtl">${gMark(ar)}</span><span>${gText(fr)}${note ? `<small>${gText(note)}</small>` : ""}</span></div>`).join("")}</div>`;
   // Une règle nouvelle : cadre rouge vif et étiquette « Nouveau · Règle » posée dessus, pour la distinguer d'un paragraphe
   if (b.regle) return `<div class="regle"><span class="regle-tag">★ Nouveau · Règle</span><p>${gText(b.regle)}</p></div>`;
+  return sBlock(b);
+}
+
+// --- Ṣarf : blocs qui lisent le lexique (js/lexique.js) pour montrer racines, familles, schèmes et formes du verbe
+const S_HAR = /[\u064B-\u0652\u0670]/;
+const sLex = id => (typeof LEXIQUE !== "undefined" && LEXIQUE[id]) || null;
+// Une lettre écrite et une lettre de la racine se correspondent-elles ? Les formes de la hamza comptent pour ء,
+// ى pour ي, et le alif d'un mot peut cacher le و ou le ي d'une racine faible (قال vient de ق و ل).
+const sNorm = l => ("أإآؤئٱء".includes(l) ? "ء" : l === "ى" ? "ي" : l);
+const sMeme = (l, r) => sNorm(l) === r || ("اىوي".includes(l) && "وي".includes(r));
+// Le mot avec les lettres de sa racine en couleur. On part de la fin du mot : les ajouts y sont plus rares et plus
+// courts qu'au début (مَمْلَكَة : c'est le second م qui appartient à la racine). Une lettre avec shadda peut porter
+// deux lettres identiques de la racine (مَدّ, racine م د د). Si une lettre de la racine autre que و ou ي manque, le mot reste en une couleur.
+function sMotRacine(ar, racine) {
+  const r = String(racine || "").split(" ").filter(Boolean);
+  const grappes = [];
+  for (const c of ar) { if (S_HAR.test(c) && grappes.length) grappes[grappes.length - 1] += c; else grappes.push(c); }
+  const dans = new Array(grappes.length).fill(false);
+  let j = r.length - 1;
+  for (let i = grappes.length - 1; i >= 0 && j >= 0; i--) {
+    const l = grappes[i][0];
+    if (!/[\u0621-\u064A]/.test(l)) continue;
+    // Une lettre faible de la racine (و ou ي) peut disparaître du mot (أَخ, racine ء خ و) : on la saute
+    if (!sMeme(l, r[j]) && "وي".includes(r[j]) && j > 0 && sMeme(l, r[j - 1])) j--;
+    if (sMeme(l, r[j])) {
+      dans[i] = true; j--;
+      if (grappes[i].includes("\u0651") && j >= 0 && r[j] === r[j + 1]) j--;
+    }
+  }
+  if (r.slice(0, j + 1).some(x => !"وي".includes(x))) return esc(ar);
+  let s = "", ouvert = false;
+  grappes.forEach((g, i) => { if (dans[i] !== ouvert) { s += "*"; ouvert = dans[i]; } s += g; });
+  return gMark(ouvert ? s + "*" : s);
+}
+// Une ligne d'exemple : le mot (racine en couleur), sa traduction, et en dessous une remarque
+const sLigne = (w, note) => { const f = sLex(w.id);
+  return `<div><span class="ar" lang="ar" dir="rtl">${f && f.racine ? sMotRacine(w.ar, f.racine) : esc(w.ar)}</span><span>${esc(w.fr)}${note ? `<small>${note}</small>` : ""}</span></div>`; };
+const sRacineAr = r => `<span class="ar rac" lang="ar" dir="rtl">${esc(r)}</span>`;
+// Les mots du cours, un seul par écriture, dans l'ordre des leçons
+const sUniques = ws => ws.filter((w, i, a) => a.findIndex(x => x.ar === w.ar) === i).sort((a, b) => a.l - b.l);
+const sSansFin = t => String(t || "").replace(/[\u064B-\u0652]+$/, "");
+const S_FORMES = {
+  1: ["فَعَلَ", "يَفْعُلُ", "le sens de base de la racine"], 2: ["فَعَّلَ", "يُفَعِّلُ", "faire faire, renforcer l'action"],
+  3: ["فاعَلَ", "يُفاعِلُ", "agir avec quelqu'un ou envers lui"], 4: ["أَفْعَلَ", "يُفْعِلُ", "faire faire, rendre"],
+  5: ["تَفَعَّلَ", "يَتَفَعَّلُ", "l'action que l'on reçoit de la forme II"], 6: ["تَفاعَلَ", "يَتَفاعَلُ", "agir les uns avec les autres"],
+  7: ["اِنْفَعَلَ", "يَنْفَعِلُ", "subir l'action"], 8: ["اِفْتَعَلَ", "يَفْتَعِلُ", "agir pour soi"],
+  9: ["اِفْعَلَّ", "يَفْعَلُّ", "prendre une couleur ou un défaut"], 10: ["اِسْتَفْعَلَ", "يَسْتَفْعِلُ", "demander, chercher à obtenir"] };
+const S_ROMAIN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+function sBlock(b) {
+  if (b.racine) return `<div class="gex sarf">${b.racine.map(id => BY_ID[id]).filter(Boolean).map(w => { const f = sLex(w.id) || {};
+    return sLigne(w, f.racine ? `Racine ${sRacineAr(f.racine)}${RACINES[f.racine] ? " · " + esc(RACINES[f.racine]) : ""}` : ""); }).join("")}</div>`;
+  if (b.famille) { const ws = sUniques(WORDS.filter(w => (sLex(w.id) || {}).racine === b.famille));
+    return `<div class="sfam"><p>${sRacineAr(b.famille)}${RACINES[b.famille] ? ` porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(RACINES[b.famille]) ? "d'" : "de "}<b>${esc(RACINES[b.famille])}</b>.` : ""}</p>
+      <div class="gex sarf">${ws.map(w => sLigne(w, esc(lessonNum(w.l)))).join("")}</div></div>`; }
+  if (b.scheme) { const cle = sSansFin(b.scheme), ws = sUniques(WORDS.filter(w => sSansFin((sLex(w.id) || {}).schema) === cle));
+    return `<div class="sfam"><p class="sscheme"><span class="ar" lang="ar" dir="rtl">${esc(b.scheme)}</span></p>
+      ${ws.length ? `<div class="gex sarf">${ws.map(w => sLigne(w, "")).join("")}</div>` : `<p class="muted">Pas encore de mot du cours sur ce schème.</p>`}</div>`; }
+  if (b.formes) return `<div class="sformes">${b.formes.map(n => { const [p, m, sens] = S_FORMES[n] || [], v = sUniques(WORDS.filter(w => { const f = sLex(w.id); return f && f.nature === "verbe" && f.forme === n; }))[0];
+    return `<div class="sforme"><b>Forme ${S_ROMAIN[n]}</b><span class="ar" lang="ar" dir="rtl">${esc(p)} · ${esc(m)}</span><small>${esc(sens)}</small>
+      ${v ? `<span class="sex"><span class="ar" lang="ar" dir="rtl">${sMotRacine(v.ar, sLex(v.id).racine)}</span> ${esc(v.fr)}</span>` : ""}</div>`; }).join("")}</div>`;
   return "";
 }
 
 // --- Onglet Grammaire : où j'en suis, les chapitres et leurs leçons, le poème, les sources
 function viewGrammar() {
   gSeen = {};
-  const lessons = gLessons(), done = lessons.filter(gDone).length, due = gramDueQ().length, dueV = gramDueV().length;
+  // Deux parties dans l'onglet : la phrase (naḥw) et le mot (ṣarf). Les révisions mélangent les deux.
+  const part = gPart(), dePart = c => (c.domaine || "nahw") === part;
+  const lessons = gLessons().filter(l => dePart(l.chap)), done = lessons.filter(gDone).length, due = gramDueQ().length, dueV = gramDueV().length;
   const next = lessons.find(l => !gDone(l));
   const learned = NAZM.filter(v => gCard(v.id)).length;
-  const chapters = GRAMMAIRE.slice().sort((a, b) => a.n - b.n).map(c => `<section class="panel"><h3>${gText("{{bab}}", true)} ${c.n} · ${gText(c.titre, true)}</h3>
+  const chapters = GRAMMAIRE.filter(dePart).sort((a, b) => a.n - b.n).map(c => `<section class="panel"><h3>${gText("{{bab}}", true)} ${c.domaine === "sarf" ? c.n - 100 : c.n} · ${gText(c.titre, true)}</h3>
       <div class="row between"><span class="muted">${esc(c.conseil || "")}</span><span class="ar gbabname" lang="ar" dir="rtl">${esc(c.ar)}</span></div>
       ${c.lecons.map(l => { const qs = gQuestions(l), ok = qs.filter(q => gIsKnown(q.id)).length, d = gDone(l);
         return `<button class="glesson ${d ? "done" : ""}" data-act="g-lesson" data-id="${l.id}"><span><b>${gText(l.titre, true)}</b><small>${gText(l.resume, true)}</small></span>
@@ -443,13 +506,15 @@ function viewGrammar() {
   const glossary = `<section class="panel"><button class="lhead" data-act="g-fold" data-k="glo" aria-expanded="${showGlo}"><span>Glossaire · ${GLOSSAIRE.length} termes</span><span class="muted">${showGlo ? "▾" : "▸"}</span></button>
       <p class="muted">Les termes de grammaire sont donnés en arabe. Chacun est traduit à sa première rencontre, puis reste seul : un appui dessus rouvre sa définition.</p>
       <div class="seg"><button data-act="g-mode" data-m="auto" aria-pressed="${mode === "auto"}">Progressif</button><button data-act="g-mode" data-m="fr" aria-pressed="${mode === "fr"}">Toujours traduit</button><button data-act="g-mode" data-m="ar" aria-pressed="${mode === "ar"}">Arabe seul</button></div>
-      ${showGlo ? `<p class="muted">Les mots des livres et des poèmes</p>${terms("texte")}<p class="muted">Les mots de la grammaire</p>${terms("grammaire")}` : ""}</section>`;
-  return `<section class="card"><h3>Grammaire</h3>
-      <div class="tiles"><div><b>${done} / ${lessons.length}</b>leçons faites</div><div><b>${due + dueV}</b>à revoir</div><div><b>${learned}</b>${gText("{{bayt:pl}}", true)} appris</div></div>
+      ${showGlo ? `<p class="muted">Les mots des livres et des poèmes</p>${terms("texte")}<p class="muted">Les mots de la phrase</p>${terms("grammaire")}${terms("sarf") ? `<p class="muted">Les mots du ṣarf</p>${terms("sarf")}` : ""}` : ""}</section>`;
+  const partSeg = `<div class="seg gpart"><button data-act="g-part" data-p="nahw" aria-pressed="${part === "nahw"}">La phrase <span class="ar" lang="ar" dir="rtl">نَحْو</span></button><button data-act="g-part" data-p="sarf" aria-pressed="${part === "sarf"}">Le mot <span class="ar" lang="ar" dir="rtl">صَرْف</span></button></div>`;
+  const troisieme = part === "sarf" ? `<div><b>${Object.keys(typeof RACINES !== "undefined" ? RACINES : {}).length}</b>racines dans le cours</div>` : `<div><b>${learned}</b>${gText("{{bayt:pl}}", true)} appris</div>`;
+  return `<section class="card"><h3>Grammaire</h3>${partSeg}
+      <div class="tiles"><div><b>${done} / ${lessons.length}</b>leçons faites</div><div><b>${due + dueV}</b>à revoir</div>${troisieme}</div>
       ${due ? `<button class="btn gold" data-act="g-review" data-w="q">Réviser ${due > 15 ? "15 questions sur " + due : plural(due, "question")}</button>` : ""}
       ${done ? `<button class="btn ghost" data-act="g-train" data-w="q">S'entraîner : dix questions</button>` : ""}
-      ${next ? `<button class="btn ${due ? "ghost" : ""}" data-act="g-lesson" data-id="${next.id}">${done ? "Leçon suivante" : "Commencer"} : ${gText(next.titre, true)}</button>` : `<p class="muted">Toutes les leçons disponibles sont faites. La suite arrive.</p>`}</section>
-    ${chapters}${poem}${glossary}${sources}${gTermSheet()}${gSourceView()}`;
+      ${next ? `<button class="btn ${due ? "ghost" : ""}" data-act="g-lesson" data-id="${next.id}">${done ? "Leçon suivante" : "Commencer"} : ${gText(next.titre, true)}</button>` : lessons.length ? `<p class="muted">Toutes les leçons disponibles sont faites. La suite arrive.</p>` : ""}</section>
+    ${chapters || `<p class="muted">Les leçons de cette partie arrivent.</p>`}${part === "nahw" ? poem : ""}${glossary}${part === "nahw" ? sources : ""}${gTermSheet()}${gSourceView()}`;
 }
 
 // --- Clics de l'onglet et des séances de grammaire (appelé par l'application pour les actions « g-… »)
@@ -482,6 +547,7 @@ function gramClick(act, el) {
     case "g-son": if (AUDIO[el.dataset.id]) speak(el.dataset.id, "definition"); break;          // seulement un enregistrement
     case "g-sons-rec": gTerm = null; startGuide(el.dataset.ids.split(","), "#grammaire"); return;   // mode guidé sur ces sons, retour à la grammaire
     case "g-mode": S.termes = el.dataset.m; saveState(); break;
+    case "g-part": S.gpart = el.dataset.p; saveState(); break;
   }
   render();
 }

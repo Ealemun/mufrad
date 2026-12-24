@@ -925,6 +925,15 @@ function sessFoot() {
   return `<div class="act ${tone}">${verdict}${ecrire}${button}</div>`;
 }
 
+// Sur la fiche d'un mot nouveau : sa racine, ce qu'elle veut dire, et les mots de même racine déjà vus dans le cours
+function introRacine(it) {
+  const r = racineDe(it.id); if (!r) return "";
+  const sens = RACINES[r], deja = WORDS.filter(w => w.l < it.l && w.ar !== it.ar && racineDe(w.id) === r)
+    .filter((w, i, a) => a.findIndex(x => x.ar === w.ar) === i).slice(0, 3);
+  return `<div class="intro-racine"><p>Racine ${AR(r, "rac")}${sens ? ` : l'idée ${/^[aeiouyéèêàâîôœ]/i.test(sens) ? "d'" : "de "}${esc(sens)}` : ""}</p>
+    ${deja.length ? `<p class="muted">Déjà vu avec cette racine :</p>${deja.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}</span></div>`).join("")}` : ""}</div>`;
+}
+
 // Fiche de présentation d'un élément nouveau
 function viewIntro(it) {
   const body = it.type === "letter"
@@ -933,7 +942,7 @@ function viewIntro(it) {
        <div class="formes">${Object.entries({ "Seule": "isolee", "Début": "debut", "Milieu": "milieu", "Fin": "fin" }).map(([nom, k]) => `<div>${AR(formsOf(it)[k])}<span>${nom}</span></div>`).join("")}</div>
        ${it.join ? "" : `<p class="muted">Cette lettre ne s'attache jamais à la suivante.</p>`}
        <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`
-    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}`;
+    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}${introRacine(it)}`;
   // Quand on refait une leçon ou qu'on revoit ses fiches, la fiche n'annonce pas une nouveauté : c'est un rappel
   const titre = sess && (sess.redo || sess.kind === "fiches") ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");
   return `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}</p>
@@ -1019,10 +1028,14 @@ function wordRow(it) {
   const [cls, label] = stateOf(it);
   const txt = it.type === "letter" ? `<b>${esc(it.name)}</b>` : `${esc(it.fr)}${S.translit ? `<br><span class="tr">${esc(it.tr)}</span>` : ""}`;
   const edit = me && it.type === "word" ? `<button class="mini txt" data-act="voc-edit" data-id="${it.id}">Modifier</button>` : "";
-  const r = it.type === "word" ? racineDe(it.id) : "";
-  const bouton = r ? `<br><button class="racine-btn" data-act="racine" data-id="${it.id}" aria-expanded="${racineVue === it.id}">Racine ${AR(r, "rac")}</button>` : "";
+  // Un mot a sa racine ; une expression (صَلاةُ الجُمُعَة) montre celle de chacun de ses mots du cours
+  const racs = it.type !== "word" ? [] : racineDe(it.id) ? [[it.id, racineDe(it.id)]]
+    : ((LEXIQUE[it.id] || {}).mots || []).filter(m => m.id && racineDe(m.id)).map(m => [m.id, racineDe(m.id)]);
+  const cle = id => it.id + ":" + id;
+  const bouton = racs.map(([id, r]) => `<br><button class="racine-btn" data-act="racine" data-id="${cle(id)}" aria-expanded="${racineVue === cle(id)}">Racine ${AR(r, "rac")}</button>`).join("");
+  const ouverte = racs.find(([id]) => racineVue === cle(id));
   return `<div class="wrow">${AR(it.ar)}<div class="txt">${txt}${bouton}</div><span class="pill ${cls}">${label}</span>${edit}</div>` +
-    (r && racineVue === it.id ? ficheRacine(it.id, r) : "");
+    (ouverte ? ficheRacine(it.id, ouverte[1]) : "");
 }
 // Racine d'un mot d'après sa fiche du lexique (js/lexique.js), ou "" s'il n'en a pas
 let racineVue = "";  // mot dont on a ouvert la racine dans le glossaire

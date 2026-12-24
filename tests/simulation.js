@@ -345,7 +345,7 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
 out.clavier = ["classique", "alpha"].map(l => G_KEYS.every(k => G_ROWS[l].flat().includes(k)));
 // « Je connais déjà ce bab » : tout entre en révision aujourd'hui, les termes sont connus
 const gardeCartes = S.cards, gardeConnus = S.connus; S.cards = {}; S.connus = {}; gMarkKnown(1);
-out.babConnu = [gLessons().every(gDone), gramDueQ().length, gramDueV().length, Boolean(S.connus.tanwin)]; S.cards = gardeCartes; S.connus = gardeConnus;
+out.babConnu = [GRAMMAIRE.find(c => c.n === 1).lecons.every(gDone), gramDueQ().length, gramDueV().length, Boolean(S.connus.tanwin)]; S.cards = gardeCartes; S.connus = gardeConnus;
 // Questions fabriquées : sur un grand nombre de tirages, chacune a un seul bon choix et des choix tous différents.
 // « Lequel de ces mots est un … ? » : un seul des mots proposés est de la sorte demandée.
 out.ambigues = [];
