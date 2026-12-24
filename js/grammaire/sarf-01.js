@@ -259,7 +259,9 @@ GRAMMAIRE.push({
         { id: "s1c-9", q: "Quel est le {{jidhr}} de ce mot ?", ar: "كُفُوًا", fr: "un égal", arChoix: true, choix: ["ك ف ء", "ك ف و", "ك ف ي", "ك و ف"], bon: 0,
           pourquoi: "Le [[و]] tient la place d'une hamza : on lit aussi [[كُفُؤًا]]. Le {{jidhr}} est donc formé par [[ك ف ء]], comme dans [[كَفاءَة]], « la compétence »." },
         { id: "s1c-10", q: "Dans [[نَبِيّ]], « prophète », que remplace le second [[ي]] ?", choix: ["La hamza de son {{jidhr}}", "Le [[و]] de son {{jidhr}}", "Le [[ت]] ajouté par le {{wazn}}", "Le [[ن]] ajouté par le {{wazn}}"], bon: 0,
-          pourquoi: "[[نَبِيّ]] s'écrit aussi [[نَبِيء]]. Le second [[ي]] a pris la place de la hamza, et le {{jidhr}} est formé par [[ن ب ء]]." }
+          pourquoi: "[[نَبِيّ]] s'écrit aussi [[نَبِيء]]. Le second [[ي]] a pris la place de la hamza, et le {{jidhr}} est formé par [[ن ب ء]]." },
+        { id: "s1c-11", q: "Dans ce mot, quelle lettre tient la place d'une hamza ?", ar: "كُفُوًا", fr: "un égal", arChoix: true, choix: ["و", "ك", "ف", "ا"], bon: 0,
+          pourquoi: "On lit aussi [[كُفُؤًا]] : le [[و]] remplace la hamza du {{jidhr}} formé par [[ك ف ء]]." }
       ]
     },
     {
