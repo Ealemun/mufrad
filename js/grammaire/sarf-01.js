@@ -180,7 +180,7 @@ GRAMMAIRE.push({
       vers: [],
       pages: [
         { titre: "La méthode", blocs: [
-          { p: "Pour trouver le {{jidhr}} d'un mot, il faut reconnaître son {{wazn}}. On sépare ainsi les lettres du {{jidhr}} des lettres ajoutées. En pratique, on avance en quatre temps." },
+          { p: "Pour trouver le {{jidhr}} d'un mot, reconnaître son {{wazn}} aide beaucoup : on sépare ainsi les lettres du {{jidhr}} des lettres ajoutées. Voici une méthode en quatre temps." },
           { p: "*1. Enlever l'article.* [[ال]] ne fait pas partie du {{wazn}} : [[المَطار]] a le même {{wazn}} que [[مَطار]]." },
           { p: "*2. Repérer les lettres de [[سَأَلْتُمونيها]].* Une lettre qui n'en fait pas partie appartient forcément au {{jidhr}}." },
           { p: "*3. Reconnaître un moule connu.* Si le mot ressemble à [[مَفْعَلَة]], [[فاعِل]] ou [[مُفَعِّل]], ses lettres ajoutées sont celles du moule." },
@@ -192,7 +192,7 @@ GRAMMAIRE.push({
             ["مَ*كْتَبَ*ة", "3. Le moule est [[مَفْعَلَة]] : le [[م]] et le [[ة]] sont ajoutés, le [[ت]] est du {{jidhr}}.", "{{jidhr}} du mot : [[ك ت ب]]"],
             ["*كَتَبَ*", "4. [[كَتَبَ]], « il a écrit », confirme l'idée commune.", ""]
           ] },
-          { regle: "Pour trouver le {{jidhr}}, on reconnaît d'abord le {{wazn}}." }
+          { regle: "Reconnaître le {{wazn}} d'un mot aide souvent à trouver son {{jidhr}}." }
         ] },
         { titre: "Piège 1 : [[اِنْفَعَلَ]] ou [[اِفْتَعَلَ]] ?", blocs: [
           { p: "Deux moules de verbes se ressemblent : [[اِنْفَعَلَ]] et [[اِفْتَعَلَ]]. Devant [[اِنْتَبَهَ]], « il a fait attention », on hésite : est-ce le [[ن]] qui est ajouté, ou le [[ت]] ?" },
