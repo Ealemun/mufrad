@@ -718,7 +718,7 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
   const h = gText("au خَفْض : مِنْ، إِلى، بِـ. Ou bien عَنْ، في. Puis [[قامَ زَيْدٌ، وَجَلَسَ]].");
   out.bidi = { liste: h.includes('<span class="ar gliste" lang="ar" dir="rtl">مِنْ، إِلى، بِـ</span>'),
     colle: h.includes('au&nbsp;<span class="ar gi" lang="ar" dir="rtl">خَفْض</span>&nbsp;:'),
-    deux: h.includes('عَنْ</span>,&nbsp;<span class="ar gi" lang="ar" dir="rtl">في</span>'),
+    deux: h.includes('<span class="nobr"><span class="ar gi" lang="ar" dir="rtl">عَنْ</span>,</span>&nbsp;<span class="nobr"><span class="ar gi" lang="ar" dir="rtl">في</span>.</span>'),   // la virgule reste collée au mot arabe
     balise: h.includes(">قامَ زَيْدٌ، وَجَلَسَ</span>"), francais: gText("Un texte sans arabe.") === "Un texte sans arabe." };
 }
 // Sons du tanwīn : trois grands boutons dans la définition, grisés sans enregistrement (jamais de synthèse) ;
