@@ -52,6 +52,7 @@ function blankState() {
     mesure: true,    // statistiques anonymes d'utilisation (refusables dans les réglages)
     reprise: {},
     lu: {},          // leçons de « Lire l'arabe » faites : identifiant -> true (voir js/lecture.js)
+    theme: "auto",   // couleurs de l'appli : "auto" (celles de l'appareil), "light" (clair) ou "dark" (sombre)
     ambiance: "sable", // ambiance des séances : couleurs de la découverte et de l'exercice (voir AMBIANCES)     // leçons quittées en cours de route : numéro -> où l'on s'était arrêté (voir gardeSeance)
     offset: 0        // décalage de test, en jours
   };
@@ -67,6 +68,18 @@ function loadState() {
 }
 function saveState() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 let S = loadState();
+// Thème clair ou sombre choisi dans les réglages : data-theme sur <html> (css/app.css et css/lecture.css le lisent).
+// Sans choix, rien n'est posé et les couleurs suivent l'appareil. La barre du navigateur prend la couleur du fond.
+function poseTheme() {
+  const t = S.theme === "light" || S.theme === "dark" ? S.theme : "";
+  const racine = document.documentElement;
+  if (racine && racine.dataset) { if (t) racine.dataset.theme = t; else delete racine.dataset.theme; }
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
+    const sombre = t ? t === "dark" : /dark/.test(m.media);
+    m.content = sombre ? "#0b1230" : "#f3eee2";
+  }
+}
+poseTheme();
 if ((S.v || 1) < 2) { S.translit = false; S.v = 2; } // passage à la version 2 du prototype
 
 function dayRec(k) { return S.days[k] || (S.days[k] = { done: false, answers: 0, newIds: [] }); }
@@ -1406,6 +1419,8 @@ function viewSettings() {
       <p class="muted">Fixe le nombre maximal d'éléments dans la révision du jour (${GOALS[S.goal]}).</p></section>
     <section class="panel"><h3>Affichage</h3>
       <div class="seg"><button data-act="translit" data-on="1" aria-pressed="${S.translit}">Avec translittération</button><button data-act="translit" data-on="0" aria-pressed="${!S.translit}">Arabe seul</button></div></section>
+    <section class="panel"><h3>Thème</h3>
+      <div class="seg">${[["auto", "Comme l'appareil"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, nom]) => `<button data-act="theme" data-t="${k}" aria-pressed="${(S.theme || "auto") === k}">${nom}</button>`).join("")}</div></section>
     <section class="panel"><h3>Ambiance des séances</h3>
       <p class="muted">Couleurs de l'écran quand on découvre (on lit et on écoute) et quand on s'exerce (on répond).</p>
       <div class="ambiances">${AMBIANCES.map(([k, nom, dc, ds, ec, es]) => `<button data-act="ambiance" data-a="${k}" aria-pressed="${(S.ambiance || "sable") === k}">
@@ -2339,6 +2354,7 @@ document.addEventListener("click", e => {
     // Réglages
     case "mesure": choisirMesure(el.dataset.on === "1"); break;
     case "traces": S.traces = el.dataset.on === "1"; saveState(); break;   // tableau d'écriture : garder ou non ce qu'on y écrit
+    case "theme": S.theme = el.dataset.t; saveState(); poseTheme(); break;   // thème clair, sombre ou celui de l'appareil (réglages)
     case "ambiance": S.ambiance = el.dataset.a; saveState(); break;   // ambiance des séances (réglages)
     case "sfx": S.sfx = el.dataset.on === "1"; saveState(); if (S.sfx) sfx("ok"); break;
     case "s-opts": sessOpts = !sessOpts; break;                                          // engrenage de la séance : ouvre ou ferme
