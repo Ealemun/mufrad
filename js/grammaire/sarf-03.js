@@ -1,8 +1,8 @@
 "use strict";
 /* Mufrad — ṣarf, chapitre 3 : le verbe et ses formes (ṣarf al-fiʿl).
    Source : Shifaa, « Les cours de Shifaa » (Sarf), pages du PDF 27 à 35 (livre 25 à 33) et la synthèse p. 36 à 41
-   (fiches par forme, règle du أمر p. 38). La conjugaison complète viendra plus tard : ici, seulement de quoi
-   reconnaître un verbe, son temps et sa forme.
+   (fiches par forme, règle du أمر p. 38), puis les pronoms collés p. 46 (PDF 48) et la conjugaison complète
+   du verbe sain p. 47 (PDF 49), leçons s3e à s3g.
    Explications rédigées pour Mufrad, exemples pris dans le vocabulaire du cours. À relire par un enseignant. */
 GLOSSAIRE.push(
   { id: "sigha", groupe: "sarf", ar: "صيغَة", pl: "صِيَغ", genre: "f", fr: "forme du verbe", frPl: "formes du verbe", def: "La forme que prend un verbe selon ce qu'il exprime. Le verbe a trois {{sigha:pl}} de base : le {{madi}}, le {{mudari}} et l'{{amr}}." },
@@ -10,7 +10,9 @@ GLOSSAIRE.push(
   { id: "lazim", groupe: "sarf", ar: "لازِم", genre: "m", fr: "intransitif", def: "Le verbe qui n'a pas de complément d'objet : نامَ, « il a dormi »." },
   { id: "mutaaddi", groupe: "sarf", ar: "مُتَعَدٍّ", genre: "m", fr: "transitif", def: "Le verbe qui a un complément d'objet, parfois plus : أَكَلَ الطَّعامَ, « il a mangé la nourriture »." },
   { id: "malum", groupe: "sarf", ar: "مَعْلوم", genre: "m", fr: "voix active", def: "Le verbe dont celui qui agit est nommé : كَتَبَ, « il a écrit ». Son nom complet est المَبْنِيُّ لِلْمَعْلومِ." },
-  { id: "majhul", groupe: "sarf", ar: "مَجْهول", genre: "m", fr: "voix passive", def: "Le verbe dont celui qui agit n'est pas nommé : كُتِبَ, « il a été écrit ». Son nom complet est المَبْنِيُّ لِلْمَجْهولِ." }
+  { id: "majhul", groupe: "sarf", ar: "مَجْهول", genre: "m", fr: "voix passive", def: "Le verbe dont celui qui agit n'est pas nommé : كُتِبَ, « il a été écrit ». Son nom complet est المَبْنِيُّ لِلْمَجْهولِ." },
+  { id: "damir", groupe: "sarf", ar: "ضَمير", pl: "ضَمائِر", genre: "m", fr: "pronom", frPl: "pronoms", def: "Un mot qui remplace un nom : هُوَ « il ». Beaucoup de pronoms sont des lettres collées au mot, comme le ي de كِتابي « mon livre »." },
+  { id: "salim", groupe: "sarf", ar: "سالِم", pl: "سالِمَة", genre: "m", fr: "intact", frPl: "intacts", frF: "intacte", frFPl: "intactes", def: "Un {{jidhr}} {{sahih}} sans hamza ni lettre redoublée, comme كَتَبَ ou دَرَسَ. Ses trois lettres restent en place à toutes les personnes." }
 );
 GRAMMAIRE.push({
   n: 103,
@@ -360,6 +362,268 @@ GRAMMAIRE.push({
           pourquoi: "[[مُحَمَّدٌ]] est celui qui fait savoir, il garde sa {{damma}}. Les trois autres mots sont les objets." },
         { id: "s3d-17", q: "Que veut dire cette phrase ?", ar: "ظَنَّ مُحَمَّدٌ الطَّعامَ لَذيذًا", choix: ["Mohammed a pensé que la nourriture était bonne.", "Mohammed a mangé une bonne nourriture.", "Mohammed a appris que la nourriture était bonne.", "On a pensé que la nourriture était bonne."], bon: 0,
           pourquoi: "[[ظَنَّ]] veut dire « penser ». Ses deux objets forment la phrase [[الطَّعامُ لَذيذٌ]], ce que Mohammed pense." }
+      ]
+    },
+    // --- Leçon 5 : livre p. 46 (PDF 48), les pronoms collés (أَسْماءُ الضَّمائِرِ)
+    {
+      id: "s3e", titre: "Les {{damir:pl}} collés au mot", resume: "Les petites fins qui disent qui agit, ou à qui est la chose",
+      pages: [
+        { titre: "Collés au verbe", blocs: [
+          { p: "Un {{damir}} remplace un nom. Vous connaissez déjà [[هُوَ]] « il » et [[أَنا]] « je ». Beaucoup de {{damir:pl}} n'ont pas de mot à eux et se collent à la fin d'un verbe ou d'un nom." },
+          { p: "Chacun porte un nom arabe qui dit sa lettre et son rôle. On les voit ici sur [[دَرَسَ]] « étudier », au {{madi}}." },
+          { ex: [
+            ["دَرَسَ*تْ*", "[[تاءُ التَّأْنيثِ]] : le [[تْ]] de « elle »", "« elle a étudié »"],
+            ["دَرَسْ*تُ*", "[[تاءُ الفاعِلِ]] : le [[ت]] de « je » et de « tu »", "« j'ai étudié », et [[دَرَسْتَ]] « tu as étudié »"],
+            ["دَرَسَ*ا*", "[[أَلِفُ الاثْنَيْنِ]] : le [[ا]] de deux personnes", "« ils ont étudié, eux deux »"],
+            ["دَرَسُ*وا*", "[[واوُ الجَماعَةِ]] : le [[و]] d'un groupe d'hommes", "« ils ont étudié »"],
+            ["دَرَسْ*نا*", "[[نا الفاعِلينَ]] : [[نا]] quand « nous » agissons", "« nous avons étudié »"]
+          ] },
+          { regle: "La lettre collée à la fin du verbe dit qui fait l'action." }
+        ] },
+        { titre: "[[نا]] qui agit, [[نا]] qui subit", blocs: [
+          { p: "[[نا]] peut aussi désigner ceux qui subissent l'action. Pour savoir lequel, regardez la lettre juste avant lui." },
+          { ex: [
+            ["دَرَّسْ*نا*", "[[نا الفاعِلينَ]] : un {{sukun}} avant [[نا]], « nous » agissons", "« nous avons enseigné »"],
+            ["دَرَّسَ*نا*", "[[نا المَفْعولينَ]] : une {{fatha}} avant [[نا]], « nous » subissons", "« il nous a enseigné »"]
+          ] },
+          { regle: "{{sukun}} avant [[نا]] : « nous » agissons.\nVoyelle avant [[نا]] : « nous » subissons." }
+        ] },
+        { titre: "Trois autres lettres du verbe", blocs: [
+          { ex: [
+            ["دَرَسْ*نَ*", "[[نونُ النِّسْوَةِ]] : le [[نَ]] d'un groupe de femmes", "« elles ont étudié »"],
+            ["تَدْرُس*ي*نَ", "[[ياءُ المُخاطَبَةِ]] : le [[ي]] de « tu » pour une femme", "« tu étudies »"],
+            ["يَدْرُسو*نَ*", "[[نونُ الرَّفْعِ]] : un [[نَ]] qui ne désigne personne", "« ils étudient »"]
+          ] },
+          { p: "La [[نونُ الرَّفْعِ]] n'est pas un {{damir}}. Elle marque l'état ordinaire du verbe au {{mudari}}, le [[رَفْع]]. Dans certaines phrases elle tombe, et le {{nahw}} vous dira lesquelles." }
+        ] },
+        { titre: "Collés au nom", blocs: [
+          { p: "Un nom peut aussi porter un {{damir}} collé. Il dit alors à qui est la chose." },
+          { ex: [
+            ["كِتاب*ي*", "[[ياءُ المُتَكَلِّمِ]] : le [[ي]] de celui qui parle", "« mon livre »"],
+            ["كِتابُ*كَ*", "[[كافُ المُخاطَبِ]] : le [[كَ]] de l'homme à qui l'on parle", "« ton livre »"],
+            ["كِتابُ*كِ*", "[[كافُ المُخاطَبَةِ]] : le [[كِ]] de la femme à qui l'on parle", "« ton livre »"],
+            ["كِتابُ*هُ*", "[[هاءُ الغائِبِ]] : le [[هُ]] de l'homme dont on parle", "« son livre », à lui"],
+            ["كِتابُ*ها*", "[[هاءُ الغائِبَةِ]] : le [[ها]] de la femme dont on parle", "« son livre », à elle"]
+          ] },
+          { p: "Seule la voyelle sépare [[كِتابُكَ]] de [[كِتابُكِ]]. Lisez bien la fin du mot." }
+        ] },
+        { titre: "Le [[م]] du pluriel", blocs: [
+          { p: "Ajoutez [[مْ]] après le [[كُـ]] ou le [[هُـ]], et le {{damir}} passe au pluriel. Ce [[م]] s'appelle la [[ميمُ الجَمْعِ]]." },
+          { ex: [
+            ["كِتابُكُ*مْ*", "plusieurs personnes à qui l'on parle", "« votre livre »"],
+            ["كِتابُهُ*مْ*", "plusieurs personnes dont on parle", "« leur livre »"],
+            ["دَرَسْتُ*مْ*", "On la trouve aussi sur le verbe.", "« vous avez étudié »"]
+          ] },
+          { regle: "Sur un verbe, la lettre collée dit qui fait l'action.\nSur un nom, elle dit à qui est la chose." }
+        ] }
+      ],
+      questions: [
+        { id: "s3e-1", q: "Quelle lettre collée porte ce verbe ?", ar: "دَرَسوا", fr: "ils ont étudié", arChoix: true, choix: ["واوُ الجَماعَةِ", "أَلِفُ الاثْنَيْنِ", "نونُ النِّسْوَةِ", "تاءُ الفاعِلِ"], bon: 0,
+          pourquoi: "Le [[و]] final désigne un groupe d'hommes : « ils ont étudié »." },
+        { id: "s3e-2", q: "Quelle lettre collée porte ce verbe ?", ar: "دَرَسْنَ", fr: "elles ont étudié", arChoix: true, choix: ["نونُ النِّسْوَةِ", "نا الفاعِلينَ", "واوُ الجَماعَةِ", "نونُ الرَّفْعِ"], bon: 0,
+          pourquoi: "Le [[نَ]] désigne un groupe de femmes. Aucun [[ا]] ne le suit, donc ce n'est pas [[نا]]." },
+        { id: "s3e-3", q: "Quelle lettre collée porte ce verbe ?", ar: "دَرَسا", fr: "ils ont étudié, eux deux", arChoix: true, choix: ["أَلِفُ الاثْنَيْنِ", "تاءُ التَّأْنيثِ", "واوُ الجَماعَةِ", "ياءُ المُخاطَبَةِ"], bon: 0,
+          pourquoi: "Le [[ا]] final désigne deux personnes." },
+        { id: "s3e-4", q: "Quelle lettre collée porte ce verbe ?", ar: "دَرَسَتْ", fr: "elle a étudié", arChoix: true, choix: ["تاءُ التَّأْنيثِ", "تاءُ الفاعِلِ", "نا الفاعِلينَ", "ياءُ المُخاطَبَةِ"], bon: 0,
+          pourquoi: "Ce [[تْ]] porte un {{sukun}} et vient après une {{fatha}} : c'est celui de « elle ». Le [[ت]] de [[دَرَسْتُ]] porte une voyelle." },
+        { id: "s3e-5", q: "Qui fait l'action ?", ar: "دَرَّسَنا", choix: ["Lui : « il nous a enseigné »", "Nous : « nous avons enseigné »", "Elles : « elles ont enseigné »", "Toi : « tu as enseigné »"], bon: 0,
+          pourquoi: "Le [[س]] porte une {{fatha}} avant [[نا]]. C'est la [[نا المَفْعولينَ]] : « nous » subissons, et c'est « il » qui agit." },
+        { id: "s3e-6", q: "Quel est le rôle de [[نا]] dans ce verbe ?", ar: "دَرَّسْنا", choix: ["« Nous » faisons l'action", "« Nous » subissons l'action", "Il marque le pluriel d'un nom", "Il marque le féminin"], bon: 0,
+          pourquoi: "Un {{sukun}} avant [[نا]] : c'est la [[نا الفاعِلينَ]], « nous avons enseigné »." },
+        { id: "s3e-7", q: "Dans ce verbe, quelle lettre collée montre qu'on parle à une femme ?", ar: "تَدْرُسينَ", fr: "tu étudies", arChoix: true, choix: ["ياءُ المُخاطَبَةِ", "نونُ الرَّفْعِ", "تاءُ التَّأْنيثِ", "نونُ النِّسْوَةِ"], bon: 0,
+          pourquoi: "Le [[ي]] est la [[ياءُ المُخاطَبَةِ]]. Le [[نَ]] qui le suit est la [[نونُ الرَّفْعِ]]." },
+        { id: "s3e-8", q: "Que montre le [[ن]] final de [[يَدْرُسونَ]] ?", choix: ["L'état ordinaire du verbe, le [[رَفْع]]", "Un groupe de femmes", "« Nous » qui agissons", "Une femme à qui l'on parle"], bon: 0,
+          pourquoi: "C'est la [[نونُ الرَّفْعِ]]. Le groupe d'hommes, lui, est dit par le [[و]]." },
+        { id: "s3e-9", q: "Comment dit-on « son livre », en parlant d'une femme ?", arChoix: true, choix: ["كِتابُها", "كِتابُهُ", "كِتابُكِ", "كِتابي"], bon: 0,
+          pourquoi: "[[ها]] est la [[هاءُ الغائِبَةِ]], pour la femme dont on parle." },
+        { id: "s3e-10", q: "Comment dit-on « ton livre » à une femme ?", arChoix: true, choix: ["كِتابُكِ", "كِتابُكَ", "كِتابُها", "كِتابُكُمْ"], bon: 0,
+          pourquoi: "La [[كافُ المُخاطَبَةِ]] porte une {{kasra}}. Avec une {{fatha}}, [[كِتابُكَ]] s'adresse à un homme." },
+        { id: "s3e-11", q: "À qui est ce livre ?", ar: "كِتابي", choix: ["À moi", "À toi", "À lui", "À nous"], bon: 0,
+          pourquoi: "Le [[ي]] final est la [[ياءُ المُتَكَلِّمِ]], celui qui parle : « mon livre »." },
+        { id: "s3e-12", q: "Que marque le [[مْ]] de [[كِتابُكُمْ]] ?", choix: ["Le pluriel", "Le féminin", "Celui qui parle", "Une seule personne"], bon: 0,
+          pourquoi: "C'est la [[ميمُ الجَمْعِ]]. [[كِتابُكَ]] « ton livre » devient [[كِتابُكُمْ]] « votre livre »." },
+        { id: "s3e-13", q: "Comment appelle-t-on un pronom en arabe ?", arChoix: true, choix: ["ضَمير", "حَرْف", "جِذْر", "فِعْل"], bon: 0,
+          pourquoi: "Un {{damir}} remplace un nom, comme [[هُوَ]] ou le [[ي]] de [[كِتابي]]." },
+        { id: "s3e-14", q: "Que désigne la [[ياءُ المُخاطَبَةِ]] ?", choix: ["La femme à qui l'on parle", "Celui qui parle", "Un groupe de femmes", "L'homme dont on parle"], bon: 0,
+          pourquoi: "[[المُخاطَبَة]], c'est la femme à qui l'on s'adresse : [[تَدْرُسينَ]] « tu étudies »." },
+        { id: "s3e-15", q: "Comment s'appelle le [[هُ]] de [[كِتابُهُ]] ?", arChoix: true, choix: ["هاءُ الغائِبِ", "هاءُ الغائِبَةِ", "كافُ المُخاطَبِ", "ياءُ المُتَكَلِّمِ"], bon: 0,
+          pourquoi: "[[هُ]] désigne l'homme dont on parle, [[الغائِب]] : « son livre », à lui." }
+      ]
+    },
+    // --- Leçon 6 : livre p. 47 (PDF 49), الفِعْلُ الصَّحيحُ السّالِمُ, colonne du ماضي
+    {
+      id: "s3f", titre: "Le {{madi}} à toutes les personnes", resume: "Conjuguer un verbe {{salim}} au passé",
+      pages: [
+        { titre: "Quinze personnes", blocs: [
+          { p: "Au {{madi}}, la fin du verbe change selon qui fait l'action. On compte cinq personnes au {{mufrad}}, cinq au {{muthanna}} et cinq au {{jam}}." },
+          { p: "Le modèle est [[دَرَسَ]] « étudier ». Il est {{salim}} : ses trois lettres restent en place à toutes les personnes, et seule la fin bouge. Tous les verbes {{salim:pl}} suivent ce modèle, [[فَعَلَ]] donne [[فَعَلْتُ]] comme [[كَتَبَ]] donne [[كَتَبْتُ]]." },
+          { regle: "On cite le verbe avec [[هُوَ]].\nLes autres personnes ajoutent une fin." }
+        ] },
+        { titre: "Au {{mufrad}}", blocs: [
+          { ex: [
+            ["دَرَسَ", "« il a étudié »", "[[هُوَ]]"],
+            ["دَرَسَ*تْ*", "« elle a étudié »", "[[هِيَ]]"],
+            ["دَرَسْ*تَ*", "« tu as étudié », à un homme", "[[أَنْتَ]]"],
+            ["دَرَسْ*تِ*", "« tu as étudié », à une femme", "[[أَنْتِ]]"],
+            ["دَرَسْ*تُ*", "« j'ai étudié »", "[[أَنا]]"]
+          ] },
+          { p: "Pour « tu » et « je », le [[س]] prend un {{sukun}}. Ensuite, seule la voyelle du [[ت]] change : {{fatha}} pour un homme, {{kasra}} pour une femme, {{damma}} pour « je »." }
+        ] },
+        { titre: "Au {{muthanna}}", blocs: [
+          { ex: [
+            ["دَرَسَ*ا*", "« ils ont étudié », eux deux", "[[هُما]] au masculin"],
+            ["دَرَسَ*تا*", "« elles ont étudié », elles deux", "[[هُما]] au féminin"],
+            ["دَرَسْ*تُما*", "« vous avez étudié », deux hommes", "[[أَنْتُما]] au masculin"],
+            ["دَرَسْ*تُما*", "« vous avez étudié », deux femmes", "[[أَنْتُما]] au féminin"],
+            ["دَرَسْ*نا*", "« nous avons étudié », nous deux", "[[نَحْنُ]]"]
+          ] },
+          { p: "[[دَرَسْتُما]] sert pour deux hommes comme pour deux femmes. [[نَحْنُ]] aussi sert pour deux comme pour plusieurs." }
+        ] },
+        { titre: "Au {{jam}}", blocs: [
+          { ex: [
+            ["دَرَسُ*وا*", "« ils ont étudié »", "[[هُمْ]]"],
+            ["دَرَسْ*نَ*", "« elles ont étudié »", "[[هُنَّ]]"],
+            ["دَرَسْ*تُمْ*", "« vous avez étudié », des hommes", "[[أَنْتُمْ]]"],
+            ["دَرَسْ*تُنَّ*", "« vous avez étudié », des femmes", "[[أَنْتُنَّ]]"],
+            ["دَرَسْ*نا*", "« nous avons étudié »", "[[نَحْنُ]]"]
+          ] },
+          { p: "Le [[ا]] écrit après le [[و]] de [[دَرَسوا]] ne se prononce pas. Il montre que ce [[و]] est la [[واوُ الجَماعَةِ]]." }
+        ] },
+        { titre: "Un autre verbe : [[شَرِبَ]]", blocs: [
+          { p: "Avec [[شَرِبَ]] « boire », le [[ر]] garde sa {{kasra}} partout où il n'a pas de {{sukun}}. La fin suit le même modèle." },
+          { ex: [
+            ["شَرِبْ*تُ*", "« j'ai bu »", "[[أَنا]]"],
+            ["شَرِبَ*تْ*", "« elle a bu »", "[[هِيَ]]"],
+            ["شَرِبُ*وا*", "« ils ont bu »", "[[هُمْ]]"],
+            ["شَرِبْ*نا*", "« nous avons bu »", "[[نَحْنُ]]"]
+          ] },
+          { regle: "La voyelle du milieu appartient au verbe.\nLa fin dit la personne." }
+        ] }
+      ],
+      questions: [
+        { id: "s3f-1", q: "À quelle personne est ce verbe ?", ar: "دَرَسْتُمْ", arChoix: true, choix: ["أَنْتُمْ", "أَنْتُما", "أَنْتُنَّ", "هُمْ"], bon: 0,
+          pourquoi: "La fin [[ـتُمْ]] va avec [[أَنْتُمْ]] : « vous avez étudié », à des hommes." },
+        { id: "s3f-2", q: "À quelle personne est ce verbe ?", ar: "دَرَسَتا", arChoix: true, choix: ["هُما", "هِيَ", "أَنْتُما", "هُنَّ"], bon: 0,
+          pourquoi: "[[ـتا]], c'est la [[تاءُ التَّأْنيثِ]] suivie de l'[[ا]] des deux : « elles ont étudié, elles deux »." },
+        { id: "s3f-3", q: "À quelle personne est ce verbe ?", ar: "دَرَسْتِ", arChoix: true, choix: ["أَنْتِ", "أَنْتَ", "أَنا", "هِيَ"], bon: 0,
+          pourquoi: "Le [[ت]] porte une {{kasra}} : « tu as étudié », à une femme." },
+        { id: "s3f-4", q: "À quelle personne est ce verbe ?", ar: "كَتَبْنا", arChoix: true, choix: ["نَحْنُ", "هُنَّ", "هُما", "أَنا"], bon: 0,
+          pourquoi: "[[ـنا]] après un {{sukun}} : « nous avons écrit »." },
+        { id: "s3f-5", q: "À quelle personne est ce verbe ?", ar: "كَتَبْنَ", arChoix: true, choix: ["هُنَّ", "نَحْنُ", "أَنْتُنَّ", "هُمْ"], bon: 0,
+          pourquoi: "[[ـنَ]] seul : « elles ont écrit ». Pour [[أَنْتُنَّ]], on dirait [[كَتَبْتُنَّ]]." },
+        { id: "s3f-6", q: "Comment dit-on « elles ont étudié », pour plus de deux femmes ?", arChoix: true, choix: ["دَرَسْنَ", "دَرَسْنا", "دَرَسَتْ", "دَرَسوا"], bon: 0,
+          pourquoi: "La [[نونُ النِّسْوَةِ]] après un {{sukun}} : [[دَرَسْنَ]]." },
+        { id: "s3f-7", q: "Comment dit-on « tu as étudié », à un homme ?", arChoix: true, choix: ["دَرَسْتَ", "دَرَسْتُ", "دَرَسْتِ", "دَرَسَتْ"], bon: 0,
+          pourquoi: "Le [[ت]] porte une {{fatha}} pour un homme. Avec une {{damma}}, [[دَرَسْتُ]] veut dire « j'ai étudié »." },
+        { id: "s3f-8", q: "Comment dit-on « vous avez écrit », à des femmes ?", arChoix: true, choix: ["كَتَبْتُنَّ", "كَتَبْتُمْ", "كَتَبْنَ", "كَتَبْتُما"], bon: 0,
+          pourquoi: "La fin [[ـتُنَّ]] va avec [[أَنْتُنَّ]]." },
+        { id: "s3f-9", q: "Comment dit-on « ils ont bu », eux deux ?", arChoix: true, choix: ["شَرِبا", "شَرِبوا", "شَرِبَتا", "شَرِبْنا"], bon: 0,
+          pourquoi: "L'[[ا]] des deux s'ajoute au verbe : [[شَرِبا]]. [[شَرِبَتا]] se dit de deux femmes." },
+        { id: "s3f-10", q: "Comment dit-on « j'ai bu » ?", arChoix: true, choix: ["شَرِبْتُ", "شَرَبْتُ", "شَرِبَتْ", "شَرِبْتَ"], bon: 0,
+          pourquoi: "Le [[ر]] garde sa {{kasra}}, et le [[ت]] de « je » porte une {{damma}}." },
+        { id: "s3f-11", q: "Pourquoi écrit-on un [[ا]] à la fin de [[دَرَسوا]] ?", choix: ["Il signale la [[واوُ الجَماعَةِ]] et ne se prononce pas", "Il marque le {{muthanna}}", "Il marque le féminin", "Il allonge le son [[و]]"], bon: 0,
+          pourquoi: "Cet [[ا]] s'écrit sans se dire. Il accompagne la [[واوُ الجَماعَةِ]]." },
+        { id: "s3f-12", q: "Quelle forme sert aussi bien pour deux hommes que pour deux femmes ?", arChoix: true, choix: ["دَرَسْتُما", "دَرَسا", "دَرَسَتا", "دَرَسْتُمْ"], bon: 0,
+          pourquoi: "[[دَرَسْتُما]] ne change pas. Pour « eux deux » et « elles deux », le [[ت]] fait la différence : [[دَرَسا]], [[دَرَسَتا]]." },
+        { id: "s3f-13", q: "Qu'est-ce qu'un verbe {{salim}} ?", choix: ["Son {{jidhr}} n'a ni hamza, ni lettre redoublée, ni lettre faible", "Il n'a pas de {{madi}}", "Il a quatre lettres", "Il ne prend aucun {{damir}}"], bon: 0,
+          pourquoi: "[[دَرَسَ]] et [[كَتَبَ]] sont {{salim}} : leurs trois lettres restent en place quand on les conjugue." },
+        { id: "s3f-14", q: "À quel nombre est ce verbe ?", ar: "دَرَسا", choix: ["Au {{muthanna}}", "Au {{mufrad}}", "Au {{jam}}", "Au féminin seulement"], bon: 0,
+          pourquoi: "L'[[ا]] des deux personnes : « ils ont étudié, eux deux »." },
+        { id: "s3f-15", q: "Comment appelle-t-on le [[و]] de [[دَرَسوا]] ?", arChoix: true, choix: ["واوُ الجَماعَةِ", "أَلِفُ الاثْنَيْنِ", "نونُ النِّسْوَةِ", "تاءُ الفاعِلِ"], bon: 0,
+          pourquoi: "[[الجَماعَة]], c'est le groupe : « ils ont étudié »." }
+      ]
+    },
+    // --- Leçon 7 : livre p. 47 (PDF 49), colonnes du مضارع et du أمر
+    {
+      id: "s3g", titre: "Le {{mudari}} et l'{{amr}} à toutes les personnes", resume: "Conjuguer un verbe {{salim}} au présent, puis donner un ordre",
+      pages: [
+        { titre: "Devant et derrière", blocs: [
+          { p: "Au {{mudari}}, le verbe change à ses deux bouts. Devant, il y a toujours la lettre du {{mudari}} : [[أَ]], [[نَـ]], [[يَـ]] ou [[تَـ]]. Derrière, certaines personnes ajoutent une fin." },
+          { p: "La voyelle du milieu dépend du verbe : [[دَرَسَ]] donne [[يَدْرُسُ]] avec une {{damma}}, [[جَلَسَ]] donne [[يَجْلِسُ]] avec une {{kasra}}. Elle reste la même à toutes les personnes." }
+        ] },
+        { titre: "Au {{mufrad}}", blocs: [
+          { ex: [
+            ["*يَ*دْرُسُ", "« il étudie »", "[[هُوَ]]"],
+            ["*تَ*دْرُسُ", "« elle étudie »", "[[هِيَ]]"],
+            ["*تَ*دْرُسُ", "« tu étudies », à un homme", "[[أَنْتَ]]"],
+            ["*تَ*دْرُس*ي*نَ", "« tu étudies », à une femme", "[[أَنْتِ]]"],
+            ["*أَ*دْرُسُ", "« j'étudie »", "[[أَنا]]"]
+          ] },
+          { p: "[[تَدْرُسُ]] veut dire « elle étudie » ou « tu étudies ». C'est la phrase qui dit de qui on parle." }
+        ] },
+        { titre: "Au {{muthanna}}", blocs: [
+          { ex: [
+            ["*يَ*دْرُس*ا*نِ", "« ils étudient », eux deux", "[[هُما]] au masculin"],
+            ["*تَ*دْرُس*ا*نِ", "« elles étudient », elles deux", "[[هُما]] au féminin"],
+            ["*تَ*دْرُس*ا*نِ", "« vous étudiez », deux hommes", "[[أَنْتُما]] au masculin"],
+            ["*تَ*دْرُس*ا*نِ", "« vous étudiez », deux femmes", "[[أَنْتُما]] au féminin"],
+            ["*نَ*دْرُسُ", "« nous étudions », nous deux", "[[نَحْنُ]]"]
+          ] },
+          { p: "Seul [[يَدْرُسانِ]] commence par [[يَـ]]. Les trois autres s'écrivent pareil : [[تَدْرُسانِ]]." }
+        ] },
+        { titre: "Au {{jam}}", blocs: [
+          { ex: [
+            ["*يَ*دْرُس*و*نَ", "« ils étudient »", "[[هُمْ]]"],
+            ["*يَ*دْرُسْ*نَ*", "« elles étudient »", "[[هُنَّ]]"],
+            ["*تَ*دْرُس*و*نَ", "« vous étudiez », des hommes", "[[أَنْتُمْ]]"],
+            ["*تَ*دْرُسْ*نَ*", "« vous étudiez », des femmes", "[[أَنْتُنَّ]]"],
+            ["*نَ*دْرُسُ", "« nous étudions »", "[[نَحْنُ]]"]
+          ] },
+          { p: "Le [[نَ]] de [[يَدْرُسْنَ]] est la [[نونُ النِّسْوَةِ]]. Il vient après un {{sukun}} et désigne les femmes. Celui de [[يَدْرُسونَ]] est la [[نونُ الرَّفْعِ]], qui suit le [[و]], le [[ا]] ou le [[ي]] des personnes." },
+          { regle: "Le [[ن]] qui suit [[ـا]], [[ـو]] ou [[ـي]] est la [[نونُ الرَّفْعِ]].\nLe [[نَ]] des femmes suit un {{sukun}}." }
+        ] },
+        { titre: "L'{{amr}} à toutes les personnes", blocs: [
+          { p: "L'{{amr}} existe seulement pour ceux à qui l'on parle, « tu » et « vous ». On le fabrique avec le {{mudari}} de la même personne. On enlève le [[تَـ]] et la [[نونُ الرَّفْعِ]], puis on ajoute la hamza devant." },
+          { ex: [
+            ["*اُ*دْرُسْ", "« étudie ! », à un homme", "[[أَنْتَ]]"],
+            ["*اُ*دْرُس*ي*", "« étudie ! », à une femme", "[[أَنْتِ]]"],
+            ["*اُ*دْرُس*ا*", "« étudiez ! », à deux personnes", "[[أَنْتُما]]"],
+            ["*اُ*دْرُس*وا*", "« étudiez ! », à des hommes", "[[أَنْتُمْ]]"],
+            ["*اُ*دْرُسْ*نَ*", "« étudiez ! », à des femmes", "[[أَنْتُنَّ]]"]
+          ] },
+          { p: "La [[نونُ النِّسْوَةِ]] reste dans [[اُدْرُسْنَ]], puisque c'est un {{damir}}. La [[نونُ الرَّفْعِ]] tombe : [[تَدْرُسونَ]] donne [[اُدْرُسوا]], avec un [[ا]] qu'on n'entend pas." },
+          { regle: "{{amr}} = {{mudari}} de « tu » ou « vous », sans [[تَـ]] ni [[نونُ الرَّفْعِ]], avec une hamza devant." }
+        ] },
+        { titre: "Avec [[جَلَسَ]]", blocs: [
+          { ex: [
+            ["تَجْلِسينَ ← اِجْلِسي", "« assieds-toi ! », à une femme", "[[أَنْتِ]]"],
+            ["تَجْلِسونَ ← اِجْلِسوا", "« asseyez-vous ! », à des hommes", "[[أَنْتُمْ]]"],
+            ["تَجْلِسْنَ ← اِجْلِسْنَ", "« asseyez-vous ! », à des femmes", "[[أَنْتُنَّ]]"]
+          ] },
+          { p: "Le [[ل]] porte une {{kasra}}, alors la hamza en prend une aussi : [[اِ]]." }
+        ] }
+      ],
+      questions: [
+        { id: "s3g-1", q: "À quelle personne est ce verbe ?", ar: "يَدْرُسْنَ", arChoix: true, choix: ["هُنَّ", "هُمْ", "أَنْتُنَّ", "نَحْنُ"], bon: 0,
+          pourquoi: "[[يَـ]] devant et [[ـنَ]] après un {{sukun}} : « elles étudient ». Pour [[أَنْتُنَّ]], le verbe commencerait par [[تَـ]]." },
+        { id: "s3g-2", q: "À quelle personne est ce verbe ?", ar: "تَدْرُسينَ", arChoix: true, choix: ["أَنْتِ", "أَنْتَ", "هِيَ", "أَنْتُنَّ"], bon: 0,
+          pourquoi: "La [[ياءُ المُخاطَبَةِ]] montre qu'on parle à une femme : « tu étudies »." },
+        { id: "s3g-3", q: "À quelle personne est ce verbe ?", ar: "نَدْرُسُ", arChoix: true, choix: ["نَحْنُ", "أَنا", "هُمْ", "أَنْتُمْ"], bon: 0,
+          pourquoi: "La lettre du {{mudari}} [[نَـ]] dit « nous », pour deux comme pour plusieurs." },
+        { id: "s3g-4", q: "Qui peut faire l'action ?", ar: "تَدْرُسُ", choix: ["« Elle », ou « tu » pour un homme", "« Je », seulement", "« Il », seulement", "« Vous », pour des hommes"], bon: 0,
+          pourquoi: "[[تَدْرُسُ]] veut dire « elle étudie » ou « tu étudies ». La phrase dit de qui on parle." },
+        { id: "s3g-5", q: "À quelle personne est ce verbe ?", ar: "يَكْتُبانِ", arChoix: true, choix: ["هُما", "هُمْ", "أَنْتُما", "هُنَّ"], bon: 0,
+          pourquoi: "[[يَـ]] devant et [[ـانِ]] derrière : « ils écrivent », eux deux. Avec [[أَنْتُما]], le verbe commencerait par [[تَـ]]." },
+        { id: "s3g-6", q: "Comment dit-on « ils étudient » ?", arChoix: true, choix: ["يَدْرُسونَ", "تَدْرُسونَ", "يَدْرُسْنَ", "يَدْرُسانِ"], bon: 0,
+          pourquoi: "[[يَـ]] pour « ils », la [[واوُ الجَماعَةِ]] pour le groupe d'hommes, puis la [[نونُ الرَّفْعِ]]." },
+        { id: "s3g-7", q: "Comment dit-on « vous écrivez », à des femmes ?", arChoix: true, choix: ["تَكْتُبْنَ", "يَكْتُبْنَ", "تَكْتُبونَ", "تَكْتُبينَ"], bon: 0,
+          pourquoi: "[[تَـ]] pour « vous » et la [[نونُ النِّسْوَةِ]] pour les femmes. [[يَكْتُبْنَ]] veut dire « elles écrivent »." },
+        { id: "s3g-8", q: "Comment dit-on « je bois » ?", arChoix: true, choix: ["أَشْرَبُ", "نَشْرَبُ", "يَشْرَبُ", "أَشْرِبُ"], bon: 0,
+          pourquoi: "[[أَ]] pour « je ». Le {{mudari}} de [[شَرِبَ]] a une {{fatha}} au milieu : [[يَشْرَبُ]]." },
+        { id: "s3g-9", q: "Dans [[يَدْرُسونَ]], quel est le rôle du [[ن]] final ?", choix: ["C'est la [[نونُ الرَّفْعِ]]", "C'est la [[نونُ النِّسْوَةِ]]", "C'est la [[نا الفاعِلينَ]]", "Il fait partie du {{jidhr}}"], bon: 0,
+          pourquoi: "Il suit la [[واوُ الجَماعَةِ]] : c'est la [[نونُ الرَّفْعِ]]. La [[نونُ النِّسْوَةِ]] suit un {{sukun}}." },
+        { id: "s3g-10", q: "Comment dit-on « étudie ! » à une femme ?", arChoix: true, choix: ["اُدْرُسي", "اُدْرُسْ", "اُدْرُسْنَ", "تَدْرُسينَ"], bon: 0,
+          pourquoi: "On part de [[تَدْرُسينَ]]. Sans [[تَـ]] ni [[نونُ الرَّفْعِ]], avec la hamza devant, on obtient [[اُدْرُسي]]." },
+        { id: "s3g-11", q: "Comment dit-on « écrivez ! » à des hommes ?", arChoix: true, choix: ["اُكْتُبوا", "اُكْتُبونَ", "تَكْتُبوا", "اُكْتُبْنَ"], bon: 0,
+          pourquoi: "On part de [[تَكْتُبونَ]], on enlève [[تَـ]] et la [[نونُ الرَّفْعِ]], puis on ajoute la hamza. L'[[ا]] final ne se prononce pas." },
+        { id: "s3g-12", q: "Comment dit-on « asseyez-vous ! » à des femmes ?", arChoix: true, choix: ["اِجْلِسْنَ", "اِجْلِسوا", "اُجْلُسْنَ", "تَجْلِسْنَ"], bon: 0,
+          pourquoi: "La [[نونُ النِّسْوَةِ]] reste, car c'est un {{damir}}. Le [[ل]] porte une {{kasra}}, donc la hamza aussi : [[اِ]]." },
+        { id: "s3g-13", q: "Quel nom arabe désigne la forme « étudie ! » ?", arChoix: true, choix: ["أَمْر", "ماضٍ", "مُضارِع", "مَصْدَر"], bon: 0,
+          pourquoi: "L'{{amr}} sert à donner un ordre : [[اُدْرُسْ]]." },
+        { id: "s3g-14", q: "À quel nombre est ce verbe ?", ar: "يَدْرُسونَ", choix: ["Au {{jam}}", "Au {{muthanna}}", "Au {{mufrad}}", "À l'{{amr}}"], bon: 0,
+          pourquoi: "La [[واوُ الجَماعَةِ]] désigne un groupe : « ils étudient »." },
+        { id: "s3g-15", q: "Comment s'appelle le [[نَ]] de [[يَدْرُسْنَ]] ?", arChoix: true, choix: ["نونُ النِّسْوَةِ", "نونُ الرَّفْعِ", "نا الفاعِلينَ", "نا المَفْعولينَ"], bon: 0,
+          pourquoi: "Il suit un {{sukun}} et désigne des femmes : « elles étudient »." }
       ]
     }
   ]

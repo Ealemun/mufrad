@@ -729,7 +729,7 @@ function render() {
     accueilSiPremier();   // tout premier lancement : l'accueil guidé (js/accueil.js)
     const known = ITEMS.filter(isKnown).length;
     $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>${enLigneHtml()}
-      <span class="alpha">${ESSAI ? "essai · " + esc(ESSAI) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
+      <span class="alpha">${ESSAI ? esc(etiquetteEssai()) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
     const sh = document.querySelector ? document.querySelector(".sheet") : null, shTop = sh ? sh.scrollTop : 0;
     $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : viewHome();
     const sh2 = document.querySelector ? document.querySelector(".sheet") : null;
@@ -2197,11 +2197,15 @@ function noterOuverture() {
   // À la toute première visite, la copie hors ligne n'existe pas encore : on relit un peu plus tard
   if (typeof setTimeout !== "undefined") setTimeout(lireVersion, 8000);
 }
+// Étiquette des versions d'essai, en haut de l'accueil : « Essai : lexique · v140 »
+function etiquetteEssai() { return "Essai : " + ESSAI + (versionApp ? " · v" + versionApp : ""); }
 function lireVersion() {
   try {
     if (typeof caches !== "undefined" && caches.keys) caches.keys().then(ks => {
       const nums = ks.map(k => (k.match(/^mufrad-(?:essai-.+-)?v(\d+)$/) || [])[1]).filter(Boolean).map(Number);
       if (nums.length) versionApp = String(Math.max(...nums));
+      // Version d'essai : le numéro s'affiche en haut dès qu'on le connaît
+      if (ESSAI && document.querySelectorAll) document.querySelectorAll(".top .alpha").forEach(e => { e.textContent = etiquetteEssai(); });
     }).catch(() => {});
   } catch (e) {}
 }
