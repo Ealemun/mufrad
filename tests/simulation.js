@@ -213,6 +213,10 @@ S.connus = {}; S.termes = "auto"; gSeen = {}; out.termeAvant = gText("{{ism}}").
 S.connus = { ism: true }; gSeen = {}; out.termeApres = !gText("{{ism}}").includes("gloss");
 S.termes = "fr"; gSeen = {}; out.termeFr = gText("{{ism}}").includes("gloss"); S.termes = "ar"; S.connus = {}; gSeen = {}; out.termeAr = !gText("{{ism}}").includes("gloss");
 S.termes = "auto"; gTerm = "bayt"; out.termeFiche = gTermSheet().includes("أَبْيات"); gTerm = null;
+// Contraires : chaque id nommé existe, et la fiche des deux termes montre l'autre, cliquable
+out.contrairesFaux = GLOSSAIRE.flatMap(t => (t.contraire || []).filter(id => !gTermOf(id) || id === t.id).map(id => t.id + " -> " + id));
+gTerm = "madi"; const ficheMadi = gTermSheet(); gTerm = "mudari"; const ficheMudari = gTermSheet(); gTerm = null;
+out.contraireFiche = ficheMadi.includes("Par opposition à") && ficheMadi.includes('data-id="mudari"') && ficheMudari.includes('data-id="madi"') && !gContraires(gTermOf("ism"));
 S.cards = {}; S.days = {}; location.hash = "#grammaire"; viewGrammar(); gOpen = { poem: true, src: true }; viewGrammar();
 const gJoue = rate => { let n = 0; while (gs && !gs.over && n < 500) { n++; render(); const st = gs.steps[gs.i];
   if (st.t === "q") { if (st.q.type === "ecrit") gs.typed = rate && n % 3 === 0 ? "خطا" : gBare(st.q.answer); else gs.picked = rate && n % 3 === 0 ? (st.q.bon + 1) % st.q.opts.length : st.q.bon; gCheck(); render(); } gNext(); } render(); return gs.asked; };
@@ -943,6 +947,8 @@ assert.deepStrictEqual(r.phase, { ambDefaut: "sable", reglages: true, phCours: "
 assert.deepStrictEqual(r.gramDoubles, [],"grammaire : identifiant en double");
 assert.deepStrictEqual(r.gramFautes, [], "grammaire : question, vers ou renvoi incomplet");
 assert.deepStrictEqual(r.gramTermes, [], "grammaire : terme absent du glossaire");
+assert.deepStrictEqual(r.contrairesFaux, [], "glossaire : contraire qui ne nomme pas un autre terme");
+assert.ok(r.contraireFiche, "la fiche d'un terme donne son contraire, cliquable, dans les deux sens");
 assert.ok(r.termeAvant && r.termeApres && r.termeFr && r.termeAr && r.termeFiche, "un terme est traduit à la première rencontre, puis reste seul, selon le réglage");
 assert.ok(r.termesAppris, "les termes d'une leçon terminée sont tenus pour connus, pas ceux des leçons suivantes");
 assert.ok(/^p+vq+$/.test(r.gramEtapes), "une leçon enchaîne les pages, les vers, puis les questions");
