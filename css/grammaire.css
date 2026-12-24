@@ -18,6 +18,8 @@
 .gex { display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
 .gex > div { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; border-bottom: 2px solid var(--line); background: var(--surface); }
 .gex > div:last-child { border-bottom: 0; }
+.gex > div.pile { flex-direction: column; align-items: stretch; gap: 2px; }   /* arabe trop long pour sa colonne : au-dessus du français */
+.gex > div.pile > .ar { max-width: 100%; white-space: normal; }   /* sur toute la largeur, une longue suite de formes peut passer à la ligne */
 /* Ṣarf : choix de la partie, familles de racines, schèmes et formes du verbe */
 .seg.gpart { margin: 6px 0 12px; }
 .seg.gpart .ar { font-size: 20px; margin-inline-start: 6px; }
@@ -31,6 +33,7 @@
 .sforme small { color: var(--muted); font-size: 14px; }
 .sforme .sex { font-size: 14px; }
 .sforme .sex .ar { font-size: 24px; }
+.sforme .sex .ar.vpaire { white-space: normal; }   /* paire trop longue pour la carte : elle passe à la ligne après la barre */
 .gex > div > .ar { font-size: 28px; line-height: 1.6; flex: 0 0 auto; max-width: 48%; text-align: right; }
 .gex > div > span:last-child { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; }
 .gex small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }

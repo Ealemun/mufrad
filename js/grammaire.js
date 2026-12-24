@@ -656,7 +656,18 @@ function gramClick(act, el) {
     el.style.paddingBottom = Math.max(0, m.actualBoundingBoxDescent + mi + MARGE) + "px";
     el.dataset.esp = cle;
   }
-  const passe = () => document.querySelectorAll(CIBLES).forEach(espacer);
+  // Ligne d'exemple (.gex) : quand l'arabe ne tient pas dans sa colonne, l'arabe passe au-dessus et le français en dessous,
+  // chacun sur toute la largeur. Rien ne déborde ni ne se coupe, quelle que soit la longueur du mot ou la largeur de l'écran.
+  const deborde = col => col.scrollWidth > col.clientWidth + 1 || [...col.querySelectorAll(CIBLES)].some(a => {
+    const r = a.getBoundingClientRect(), c = col.getBoundingClientRect();
+    return r.width && (r.right > c.right + 1 || r.left < c.left - 1);
+  });
+  function empiler(ligne) {
+    ligne.classList.remove("pile");
+    if ([...ligne.children].some(deborde)) ligne.classList.add("pile");
+  }
+  const passe = () => { document.querySelectorAll(CIBLES).forEach(espacer); document.querySelectorAll(".gex > div").forEach(empiler); };
+  addEventListener("resize", passe);
   // Les écrans sont redessinés en remplaçant leur contenu : on repasse aussitôt, avant que l'écran ne s'affiche
   new MutationObserver(passe).observe(document.documentElement, { childList: true, subtree: true });
   // Une police qui finit de charger change les mesures : on mesure de nouveau
