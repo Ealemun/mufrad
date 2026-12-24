@@ -45,7 +45,7 @@ const gNeedsGloss = id => gTermMode() === "fr" || (gTermMode() === "auto" && !(S
 // Affiche un terme. « plain » : à l'intérieur d'un bouton, où l'on ne peut pas mettre un autre bouton.
 function gTermHtml(id, pl, plain) {
   const t = gTermOf(id); if (!t) return esc(id);
-  const ar = pl && t.pl ? t.pl : t.ar, gloss = gNeedsGloss(id) && !gSeen[id] ? ` <span class="gloss">(${esc(t.fr)})</span>` : "";
+  const ar = pl && t.pl ? t.pl : t.ar, gloss = gNeedsGloss(id) && !gSeen[id] ? ` <span class="gloss">(${esc(pl && t.frPl ? t.frPl : t.fr)})</span>` : "";
   gSeen[id] = true;
   return (plain ? `<span class="ar gi" lang="ar" dir="rtl">${ar}</span>` : `<button class="term ar gi" lang="ar" dir="rtl" data-act="g-term" data-id="${id}">${ar}</button>`) + "&lrm;" + gloss;   // &lrm; : un mot arabe qui suit (« a pour وَزْن فَعَلَ ») ne passe pas devant le terme
 }
@@ -79,11 +79,13 @@ function gTermsOf(l) {
   return [...found].filter(gTermOf);
 }
 // Définition d'un terme, ouverte par un appui sur lui
+// Genre du terme en arabe : c'est lui qui décide de « le » ou « la » devant le mot arabe, pas le genre de sa traduction
+const gGenre = t => t.genre ? ` <span class="ggenre">· ${t.genre === "f" ? "féminin" : "masculin"} en arabe</span>` : "";
 function gTermSheet() {
   const t = gTerm && gTermOf(gTerm); if (!t) return "";
   return `<button class="scrim" data-act="g-term-close" aria-label="Fermer"></button>
     <div class="sheet" role="dialog" aria-label="Définition"><div class="prompt"><span class="ar" lang="ar" dir="rtl">${t.ar}</span>${t.pl ? `<span class="tr">pluriel : <span class="ar" lang="ar" dir="rtl">${t.pl}</span></span>` : ""}</div>
-      <p><b>${esc(t.fr)}</b></p><p>${gText(t.def, true)}</p>${gSons(t)}<button class="btn ghost" data-act="g-term-close">Fermer</button></div>`;
+      <p><b>${esc(t.fr)}</b>${gGenre(t)}</p><p>${gText(t.def, true)}</p>${gSons(t)}<button class="btn ghost" data-act="g-term-close">Fermer</button></div>`;
 }
 // Sons d'une définition (champ « sons ») : chacun en grand, côte à côte, avec ce qu'on entend en dessous.
 // Un appui fait entendre l'enregistrement ; sans enregistrement, le bouton est grisé (jamais de voix de synthèse).
@@ -530,7 +532,7 @@ function viewGrammar() {
         ${SOURCES.map(x => `<button class="glesson" data-act="g-src" data-id="${x.id}" data-p="${x.debut}"><span><b>${esc(x.titre)} ${AR(x.ar)}</b><small>${esc(x.auteur)} — ${esc(x.edition)}</small></span><span class="pill learn">ouvrir</span></button>`).join("")}` : ""}</section>`;
   // Glossaire : les termes arabes, leur définition, et le réglage de leur traduction
   const showGlo = gOpen.glo === true, mode = gTermMode();
-  const terms = grp => GLOSSAIRE.filter(t => t.groupe === grp).map(t => `<div class="gterm"><span class="ar" lang="ar" dir="rtl">${t.ar}</span><span><b>${esc(t.fr)}</b><small>${gText(t.def, true)}</small></span></div>`).join("");
+  const terms = grp => GLOSSAIRE.filter(t => t.groupe === grp).map(t => `<div class="gterm"><span class="ar" lang="ar" dir="rtl">${t.ar}</span><span><b>${esc(t.fr)}</b>${gGenre(t)}<small>${gText(t.def, true)}</small></span></div>`).join("");
   const glossary = `<section class="panel"><button class="lhead" data-act="g-fold" data-k="glo" aria-expanded="${showGlo}"><span>Glossaire · ${GLOSSAIRE.length} termes</span><span class="muted">${showGlo ? "▾" : "▸"}</span></button>
       <p class="muted">Les termes de grammaire sont donnés en arabe. Chacun est traduit à sa première rencontre, puis reste seul : un appui dessus rouvre sa définition.</p>
       <div class="seg"><button data-act="g-mode" data-m="auto" aria-pressed="${mode === "auto"}">Progressif</button><button data-act="g-mode" data-m="fr" aria-pressed="${mode === "fr"}">Toujours traduit</button><button data-act="g-mode" data-m="ar" aria-pressed="${mode === "ar"}">Arabe seul</button></div>

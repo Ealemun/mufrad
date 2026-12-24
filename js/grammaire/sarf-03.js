@@ -5,8 +5,8 @@
    reconnaître un verbe, son temps et sa forme.
    Explications rédigées pour Mufrad, exemples pris dans le vocabulaire du cours. À relire par un enseignant. */
 GLOSSAIRE.push(
-  { id: "sigha", groupe: "sarf", ar: "صيغَة", pl: "صِيَغ", fr: "forme du verbe", def: "La forme que prend un verbe selon ce qu'il exprime. Le verbe a trois صِيَغ de base : le ماضٍ, le مُضارِع et le أَمْر." },
-  { id: "amr", groupe: "sarf", ar: "أَمْر", fr: "impératif", def: "Le verbe qui donne un ordre : اُدْخُلْ, « entre ! ». On le fabrique à partir du مُضارِع." },
+  { id: "sigha", groupe: "sarf", ar: "صيغَة", pl: "صِيَغ", genre: "f", fr: "forme du verbe", frPl: "formes du verbe", def: "La forme que prend un verbe selon ce qu'il exprime. Le verbe a trois صِيَغ de base : le ماضٍ, le مُضارِع et le أَمْر." },
+  { id: "amr", groupe: "sarf", ar: "أَمْر", genre: "m", fr: "impératif", def: "Le verbe qui donne un ordre : اُدْخُلْ, « entre ! ». On le fabrique à partir du مُضارِع." },
   { id: "lazim", groupe: "sarf", ar: "لازِم", fr: "intransitif", def: "Le verbe qui n'a pas de complément d'objet : نامَ, « il a dormi »." },
   { id: "mutaaddi", groupe: "sarf", ar: "مُتَعَدٍّ", fr: "transitif", def: "Le verbe qui a un complément d'objet, parfois deux ou trois : أَكَلَ الطَّعامَ, « il a mangé la nourriture »." },
   { id: "malum", groupe: "sarf", ar: "مَعْلوم", fr: "voix active", def: "Le verbe dont celui qui agit est nommé : كَتَبَ, « il a écrit ». En entier, on dit المَبْنِيُّ لِلْمَعْلومِ." },

@@ -132,13 +132,13 @@ GRAMMAIRE.push({
       vers: ["n011", "n012"],
       pages: [
         { titre: "Les signes du {{fil}}", blocs: [
-          { matn: "وَالفِعْلُ يُعْرَفُ بِقَدْ وَالسّينِ وَسَوْفَ وَتاءِ التَّأْنيثِ السّاكِنَةِ", fr: "Le {{fil}} se reconnaît à [[قَدْ]], au [[سَـ]], à [[سَوْفَ]] et au {{ta-tanith}} portant un {{sukun}}." },
+          { matn: "وَالفِعْلُ يُعْرَفُ بِقَدْ وَالسّينِ وَسَوْفَ وَتاءِ التَّأْنيثِ السّاكِنَةِ", fr: "Le {{fil}} se reconnaît à [[قَدْ]], au [[سَـ]], à [[سَوْفَ]] et à la {{ta-tanith}} portant un {{sukun}}." },
           { p: "Trois de ces signes se placent *avant* le {{fil}}, le quatrième s'accroche *à la fin*. Ils dépendent de son temps : le {{madi}} ou le {{mudari}}." },
           { ex: [
             ["قَدْ وَضَعَ", "[[قَدْ]] devant le {{madi}} : l'action a bien eu lieu.", "« il a bel et bien posé »"],
             ["سَيَذْهَبُ", "[[سَـ]] collé au {{mudari}} : futur proche.", "« il va partir »"],
             ["سَوْفَ يَذْهَبُ", "[[سَوْفَ]] devant le {{mudari}} : futur plus lointain.", "« il partira »"],
-            ["وَضَعَتْ", "Le {{ta-tanith}} à la fin du {{madi}} : celle qui agit est féminine.", "« elle a posé »"]
+            ["وَضَعَتْ", "La {{ta-tanith}} à la fin du {{madi}} : celle qui agit est féminine.", "« elle a posé »"]
           ] },
           { regle: "[[سَـ]] et [[سَوْفَ]] ne se mettent que devant le {{mudari}}, et en font un futur." }
         ] },
@@ -156,7 +156,7 @@ GRAMMAIRE.push({
       questions: [
         { id: "g1c-01", q: "À quel signe reconnaît-on un {{fil}} ici ?", ar: "سَيَقْرَأُ", fr: "il va lire", choix: ["Le [[سَـ]] placé devant", "Le {{tanwin}}", "L'article [[ال]]"], bon: 0,
           pourquoi: "Le [[سَـ]] collé au début annonce le futur, et il ne se met que devant un {{fil}}." },
-        { id: "g1c-02", q: "À quel signe reconnaît-on un {{fil}} ici ?", ar: "وَضَعَتْ", fr: "elle a posé", choix: ["Le {{ta-tanith}}, avec un {{sukun}}", "Le mot [[قَدْ]]", "Le mot [[سَوْفَ]]"], bon: 0,
+        { id: "g1c-02", q: "À quel signe reconnaît-on un {{fil}} ici ?", ar: "وَضَعَتْ", fr: "elle a posé", choix: ["La {{ta-tanith}}, avec un {{sukun}}", "Le mot [[قَدْ]]", "Le mot [[سَوْفَ]]"], bon: 0,
           pourquoi: "Le [[تْ]] final indique que celle qui agit est féminine. Il ne s'accroche qu'au {{madi}}." },
         { id: "g1c-03", q: "Que veut dire cette expression ?", ar: "سَوْفَ يَذْهَبُ", choix: ["Il partira (plus tard)", "Il est parti", "Il ne part pas"], bon: 0,
           pourquoi: "[[سَوْفَ]] devant le {{mudari}} en fait un futur, plus lointain qu'avec [[سَـ]]." },
