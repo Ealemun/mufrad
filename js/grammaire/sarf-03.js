@@ -2,7 +2,8 @@
 /* Mufrad — ṣarf, chapitre 3 : le verbe et ses formes (ṣarf al-fiʿl).
    Source : Shifaa, « Les cours de Shifaa » (Sarf), pages du PDF 27 à 35 (livre 25 à 33) et la synthèse p. 36 à 41
    (fiches par forme, règle du أمر p. 38), puis les pronoms collés p. 46 (PDF 48) et la conjugaison complète
-   du verbe sain p. 47 (PDF 49), leçons s3e à s3g.
+   du verbe sain p. 47 (PDF 49), leçons s3e à s3g, puis les formes à une lettre ajoutée
+   p. 62 à 64 (PDF 64 à 66), leçons s3h à s3j.
    Explications rédigées pour Mufrad, exemples pris dans le vocabulaire du cours. À relire par un enseignant. */
 GLOSSAIRE.push(
   { id: "sigha", groupe: "sarf", ar: "صيغَة", pl: "صِيَغ", genre: "f", fr: "forme du verbe", frPl: "formes du verbe", def: "La forme que prend un verbe selon ce qu'il exprime. Le verbe a trois {{sigha:pl}} de base : le {{madi}}, le {{mudari}} et l'{{amr}}." },
@@ -13,6 +14,7 @@ GLOSSAIRE.push(
   { id: "majhul", groupe: "sarf", ar: "مَجْهول", genre: "m", fr: "voix passive", def: "Le verbe dont celui qui agit n'est pas nommé : كُتِبَ, « il a été écrit ». Son nom complet est المَبْنِيُّ لِلْمَجْهولِ." },
   { id: "damir", groupe: "sarf", ar: "ضَمير", pl: "ضَمائِر", genre: "m", fr: "pronom", frPl: "pronoms", def: "Un mot qui remplace un nom : هُوَ « il ». Beaucoup de pronoms sont des lettres collées au mot, comme le ي de كِتابي « mon livre »." },
   { id: "salim", groupe: "sarf", ar: "سالِم", pl: "سالِمَة", genre: "m", fr: "intact", frPl: "intacts", frF: "intacte", frFPl: "intactes", def: "Un {{jidhr}} qui est {{sahih}}, sans hamza ni lettre redoublée, comme كَتَبَ ou دَرَسَ. Ses trois lettres restent en place à toutes les personnes." },
+  { id: "shadda", groupe: "sarf", ar: "شَدَّة", genre: "f", fr: "redoublement", def: "Le signe ـّ posé sur une lettre qu'on dit deux fois : دَرَّسَ « enseigner ». Il compte pour une lettre." },
   { id: "ta-fail", groupe: "sarf", ar: "تاءُ الفاعِلِ", genre: "f", fr: "le ت de celui qui agit", def: "Le [[ت]] collé au {{madi}} pour « je » et « tu » : [[دَرَسْتُ]] « j'ai étudié », [[دَرَسْتَ]] « tu as étudié ». C'est un {{damir}}." },
   { id: "alif-ithnayn", groupe: "sarf", ar: "أَلِفُ الاثْنَيْنِ", genre: "f", fr: "l'alif des deux", def: "Le [[ا]] collé au verbe quand deux personnes agissent : [[دَرَسا]] « ils ont étudié, eux deux », [[يَدْرُسانِ]] « ils étudient, eux deux ». C'est un {{damir}}." },
   { id: "waw-jamaa", groupe: "sarf", ar: "واوُ الجَماعَةِ", genre: "f", fr: "le و du groupe", def: "Le [[و]] collé au verbe pour un groupe d'hommes : [[دَرَسوا]] « ils ont étudié ». Au {{madi}}, on écrit après lui un [[ا]] qui ne se prononce pas. C'est un {{damir}}." },
@@ -474,7 +476,7 @@ GRAMMAIRE.push({
           { regle: "On cite le verbe avec [[هُوَ]].\nLes autres personnes ajoutent une fin." }
         ] },
         { titre: "Au {{mufrad}}", blocs: [
-          { ex: [
+          { coeur: true, ex: [
             ["دَرَسَ", "« il a étudié »", "[[هُوَ]]"],
             ["دَرَسَ*تْ*", "« elle a étudié »", "[[هِيَ]]"],
             ["دَرَسْ*تَ*", "« tu as étudié », à un homme", "[[أَنْتَ]]"],
@@ -484,7 +486,7 @@ GRAMMAIRE.push({
           { p: "Pour « tu » et « je », le [[س]] prend un {{sukun}}. Ensuite, seule la voyelle du [[ت]] change : {{fatha}} pour un homme, {{kasra}} pour une femme, {{damma}} pour « je »." }
         ] },
         { titre: "Au {{muthanna}}", blocs: [
-          { ex: [
+          { coeur: true, ex: [
             ["دَرَسَ*ا*", "« ils ont étudié », eux deux", "[[هُما]] au masculin"],
             ["دَرَسَ*تا*", "« elles ont étudié », elles deux", "[[هُما]] au féminin"],
             ["دَرَسْ*تُما*", "« vous avez étudié », deux hommes", "[[أَنْتُما]] au masculin"],
@@ -494,7 +496,7 @@ GRAMMAIRE.push({
           { p: "[[دَرَسْتُما]] sert pour deux hommes comme pour deux femmes. [[نَحْنُ]] aussi sert pour deux comme pour plusieurs." }
         ] },
         { titre: "Au {{jam}}", blocs: [
-          { ex: [
+          { coeur: true, ex: [
             ["دَرَسُ*وا*", "« ils ont étudié »", "[[هُمْ]]"],
             ["دَرَسْ*نَ*", "« elles ont étudié »", "[[هُنَّ]]"],
             ["دَرَسْ*تُمْ*", "« vous avez étudié », des hommes", "[[أَنْتُمْ]]"],
@@ -556,7 +558,7 @@ GRAMMAIRE.push({
           { p: "La voyelle du milieu dépend du verbe : [[دَرَسَ]] donne [[يَدْرُسُ]] avec une {{damma}}, [[جَلَسَ]] donne [[يَجْلِسُ]] avec une {{kasra}}. Elle reste la même à toutes les personnes." }
         ] },
         { titre: "Au {{mufrad}}", blocs: [
-          { ex: [
+          { coeur: true, ex: [
             ["*يَ*دْرُسُ", "« il étudie »", "[[هُوَ]]"],
             ["*تَ*دْرُسُ", "« elle étudie »", "[[هِيَ]]"],
             ["*تَ*دْرُسُ", "« tu étudies », à un homme", "[[أَنْتَ]]"],
@@ -566,7 +568,7 @@ GRAMMAIRE.push({
           { p: "[[تَدْرُسُ]] veut dire « elle étudie » ou « tu étudies ». C'est la phrase qui dit de qui on parle." }
         ] },
         { titre: "Au {{muthanna}}", blocs: [
-          { ex: [
+          { coeur: true, ex: [
             ["*يَ*دْرُس*ا*نِ", "« ils étudient », eux deux", "[[هُما]] au masculin"],
             ["*تَ*دْرُس*ا*نِ", "« elles étudient », elles deux", "[[هُما]] au féminin"],
             ["*تَ*دْرُس*ا*نِ", "« vous étudiez », deux hommes", "[[أَنْتُما]] au masculin"],
@@ -576,7 +578,7 @@ GRAMMAIRE.push({
           { p: "Seul [[يَدْرُسانِ]] commence par [[يَـ]]. Les trois autres s'écrivent pareil : [[تَدْرُسانِ]]." }
         ] },
         { titre: "Au {{jam}}", blocs: [
-          { ex: [
+          { coeur: true, ex: [
             ["*يَ*دْرُس*و*نَ", "« ils étudient »", "[[هُمْ]]"],
             ["*يَ*دْرُسْ*نَ*", "« elles étudient »", "[[هُنَّ]]"],
             ["*تَ*دْرُس*و*نَ", "« vous étudiez », des hommes", "[[أَنْتُمْ]]"],
@@ -588,7 +590,7 @@ GRAMMAIRE.push({
         ] },
         { titre: "L'{{amr}} à toutes les personnes", blocs: [
           { p: "L'{{amr}} existe seulement pour ceux à qui l'on parle, « tu » et « vous ». On le fabrique avec le {{mudari}} de la même personne. On enlève le [[تَـ]] et la {{nun-rafa}}, puis on ajoute la hamza devant." },
-          { ex: [
+          { coeur: true, ex: [
             ["*اُ*دْرُسْ", "« étudie ! », à un homme", "[[أَنْتَ]]"],
             ["*اُ*دْرُس*ي*", "« étudie ! », à une femme", "[[أَنْتِ]]"],
             ["*اُ*دْرُس*ا*", "« étudiez ! », à deux personnes", "[[أَنْتُما]]"],
@@ -638,6 +640,316 @@ GRAMMAIRE.push({
           pourquoi: "La {{waw-jamaa}} désigne un groupe : « ils étudient »." },
         { id: "s3g-15", q: "Comment s'appelle le [[نَ]] de [[يَدْرُسْنَ]] ?", arChoix: true, choix: ["نونُ النِّسْوَةِ", "نونُ الرَّفْعِ", "نا الفاعِلينَ", "نا المَفْعولينَ"], bon: 0,
           pourquoi: "Il suit un {{sukun}} et désigne des femmes : « elles étudient »." }
+      ]
+    },
+    // --- Leçon 8 : livre p. 62 (PDF 64), le verbe أَفْعَلَ à toutes les personnes
+    {
+      id: "s3h", titre: "Le verbe [[أَفْعَلَ]] à toutes les personnes", resume: "Conjuguer « envoyer », un verbe à une lettre ajoutée",
+      pages: [
+        { titre: "Une hamza ajoutée", blocs: [
+          { p: "[[أَرْسَلَ]] « envoyer » a quatre lettres. Son {{jidhr}} est formé par [[ر س ل]], et la hamza du début est ajoutée. Le verbe est donc {{mazid}}, et son {{wazn}} est [[أَفْعَلَ]]." },
+          { ex: [
+            ["أَرْسَلَ", "« il a envoyé »", "{{madi}}"],
+            ["يُرْسِلُ", "« il envoie »", "{{mudari}}"],
+            ["أَرْسِلْ", "« envoie ! »", "{{amr}}"]
+          ] },
+          { p: "Au {{madi}}, les fins sont celles de [[دَرَسَ]]. Au {{mudari}}, la hamza ajoutée disparaît, la lettre du {{mudari}} prend une {{damma}} et la lettre avant la dernière prend une {{kasra}}." },
+          { regle: "Au {{mudari}}, la lettre du début porte une {{damma}} : [[يُرْسِلُ]].\nAvant la dernière lettre, une {{kasra}}." }
+        ] },
+        { titre: "Au {{madi}}", blocs: [
+          { coeur: true, ex: [
+            ["أَرْسَلَ", "« il a envoyé »", "[[هُوَ]]"],
+            ["أَرْسَلَ*تْ*", "« elle a envoyé »", "[[هِيَ]]"],
+            ["أَرْسَلْ*تَ*", "« tu as envoyé », à un homme", "[[أَنْتَ]]"],
+            ["أَرْسَلْ*تِ*", "« tu as envoyé », à une femme", "[[أَنْتِ]]"],
+            ["أَرْسَلْ*تُ*", "« j'ai envoyé »", "[[أَنا]]"],
+            ["أَرْسَلَ*ا*", "« ils ont envoyé », eux deux", "[[هُما]] au masculin"],
+            ["أَرْسَلَ*تا*", "« elles ont envoyé », elles deux", "[[هُما]] au féminin"],
+            ["أَرْسَلْ*تُما*", "« vous avez envoyé », deux hommes", "[[أَنْتُما]] au masculin"],
+            ["أَرْسَلْ*تُما*", "« vous avez envoyé », deux femmes", "[[أَنْتُما]] au féminin"],
+            ["أَرْسَلْ*نا*", "« nous avons envoyé », nous deux", "[[نَحْنُ]]"],
+            ["أَرْسَلُ*وا*", "« ils ont envoyé »", "[[هُمْ]]"],
+            ["أَرْسَلْ*نَ*", "« elles ont envoyé »", "[[هُنَّ]]"],
+            ["أَرْسَلْ*تُمْ*", "« vous avez envoyé », des hommes", "[[أَنْتُمْ]]"],
+            ["أَرْسَلْ*تُنَّ*", "« vous avez envoyé », des femmes", "[[أَنْتُنَّ]]"],
+            ["أَرْسَلْ*نا*", "« nous avons envoyé »", "[[نَحْنُ]]"]
+          ] },
+          { p: "Seule la fin change, comme pour [[دَرَسَ]]. La hamza et le {{sukun}} du [[ر]] restent à toutes les personnes." }
+        ] },
+        { titre: "Au {{mudari}}", blocs: [
+          { coeur: true, ex: [
+            ["*يُ*رْسِلُ", "« il envoie »", "[[هُوَ]]"],
+            ["*تُ*رْسِلُ", "« elle envoie »", "[[هِيَ]]"],
+            ["*تُ*رْسِلُ", "« tu envoies », à un homme", "[[أَنْتَ]]"],
+            ["*تُ*رْسِل*ي*نَ", "« tu envoies », à une femme", "[[أَنْتِ]]"],
+            ["*أُ*رْسِلُ", "« j'envoie »", "[[أَنا]]"],
+            ["*يُ*رْسِل*ا*نِ", "« ils envoient », eux deux", "[[هُما]] au masculin"],
+            ["*تُ*رْسِل*ا*نِ", "« elles envoient », elles deux", "[[هُما]] au féminin"],
+            ["*تُ*رْسِل*ا*نِ", "« vous envoyez », deux hommes", "[[أَنْتُما]] au masculin"],
+            ["*تُ*رْسِل*ا*نِ", "« vous envoyez », deux femmes", "[[أَنْتُما]] au féminin"],
+            ["*نُ*رْسِلُ", "« nous envoyons », nous deux", "[[نَحْنُ]]"],
+            ["*يُ*رْسِل*و*نَ", "« ils envoient »", "[[هُمْ]]"],
+            ["*يُ*رْسِلْ*نَ*", "« elles envoient »", "[[هُنَّ]]"],
+            ["*تُ*رْسِل*و*نَ", "« vous envoyez », des hommes", "[[أَنْتُمْ]]"],
+            ["*تُ*رْسِلْ*نَ*", "« vous envoyez », des femmes", "[[أَنْتُنَّ]]"],
+            ["*نُ*رْسِلُ", "« nous envoyons »", "[[نَحْنُ]]"]
+          ] },
+          { p: "Toutes les personnes gardent la {{damma}} au début : [[أُرْسِلُ]], [[نُرْسِلُ]], [[يُرْسِلونَ]]. Avec une {{fatha}}, on reconnaît plutôt un verbe {{mujarrad}}, comme [[يَدْرُسُ]]." }
+        ] },
+        { titre: "L'{{amr}}", blocs: [
+          { p: "On part du {{mudari}} de « tu » : [[تُرْسِلُ]]. Sans [[تُـ]], il reste [[رْسِلُ]], qui commence par un {{sukun}}. On remet donc la hamza du {{madi}}, avec sa {{fatha}}, et on finit par un {{sukun}}." },
+          { coeur: true, ex: [
+            ["*أَ*رْسِلْ", "« envoie ! », à un homme", "[[أَنْتَ]]"],
+            ["*أَ*رْسِل*ي*", "« envoie ! », à une femme", "[[أَنْتِ]]"],
+            ["*أَ*رْسِل*ا*", "« envoyez ! », à deux personnes", "[[أَنْتُما]]"],
+            ["*أَ*رْسِل*وا*", "« envoyez ! », à des hommes", "[[أَنْتُمْ]]"],
+            ["*أَ*رْسِلْ*نَ*", "« envoyez ! », à des femmes", "[[أَنْتُنَّ]]"]
+          ] },
+          { regle: "L'{{amr}} de ce {{wazn}} commence par [[أَ]], avec une {{fatha}}." }
+        ] },
+        { titre: "Le modèle avec [[ف ع ل]]", blocs: [
+          { p: "On écrit le même tableau avec les lettres [[ف ع ل]]. Tous les verbes de ce {{wazn}} se conjuguent ainsi." },
+          { ex: [
+            ["أَفْعَلَ · أَفْعَلْتُ · أَفْعَلوا", "{{madi}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
+            ["يُفْعِلُ · أُفْعِلُ · يُفْعِلونَ", "{{mudari}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
+            ["أَفْعِلْ · أَفْعِلي · أَفْعِلوا", "{{amr}}", "[[أَنْتَ]] · [[أَنْتِ]] · [[أَنْتُمْ]]"]
+          ] },
+          { p: "Avec [[خَرَجَ]] « sortir », on forme [[أَخْرَجَ]] « faire sortir ». Il se conjugue comme [[أَرْسَلَ]] : [[يُخْرِجُ]], [[أَخْرِجْ]]." }
+        ] }
+      ],
+      questions: [
+        { id: "s3h-1", q: "À quelle personne est ce verbe ?", ar: "أَرْسَلْتُمْ", arChoix: true, choix: ["أَنْتُمْ", "أَنْتُما", "أَنْتُنَّ", "هُمْ"], bon: 0,
+          pourquoi: "La fin [[ـتُمْ]] va avec [[أَنْتُمْ]] : « vous avez envoyé », à des hommes." },
+        { id: "s3h-2", q: "À quelle personne est ce verbe ?", ar: "تُرْسِلينَ", arChoix: true, choix: ["أَنْتِ", "أَنْتَ", "هِيَ", "أَنْتُنَّ"], bon: 0,
+          pourquoi: "La {{ya-mukhataba}} montre qu'on parle à une femme : « tu envoies »." },
+        { id: "s3h-3", q: "À quelle personne est ce verbe ?", ar: "أُرْسِلُ", arChoix: true, choix: ["أَنا", "نَحْنُ", "هُوَ", "أَنْتَ"], bon: 0,
+          pourquoi: "La lettre [[أُ]] du {{mudari}} dit « je ». Comme les autres lettres du {{mudari}} de ce {{wazn}}, elle porte une {{damma}}." },
+        { id: "s3h-4", q: "Comment dit-on « il envoie » ?", arChoix: true, choix: ["يُرْسِلُ", "يَرْسِلُ", "يُرْسَلُ", "يَرْسُلُ"], bon: 0,
+          pourquoi: "Une {{damma}} sur [[يُـ]] et une {{kasra}} sous le [[س]]. Avec une {{fatha}} sur le [[س]], [[يُرْسَلُ]] veut dire « il est envoyé » : c'est le {{majhul}}." },
+        { id: "s3h-5", q: "Comment dit-on « elles envoient » ?", arChoix: true, choix: ["يُرْسِلْنَ", "يُرْسِلونَ", "تُرْسِلْنَ", "أَرْسَلْنَ"], bon: 0,
+          pourquoi: "[[يُـ]] pour « elles », puis la {{nun-niswa}}. [[أَرْسَلْنَ]] veut dire « elles ont envoyé »." },
+        { id: "s3h-6", q: "Comment dit-on « envoie ! » à un homme ?", arChoix: true, choix: ["أَرْسِلْ", "اِرْسِلْ", "أَرْسَلَ", "تُرْسِلْ"], bon: 0,
+          pourquoi: "L'{{amr}} de ce {{wazn}} reprend la hamza du {{madi}}, avec sa {{fatha}}. [[أَرْسَلَ]] est le {{madi}} : « il a envoyé »." },
+        { id: "s3h-7", q: "Comment dit-on « envoyez ! » à des hommes ?", arChoix: true, choix: ["أَرْسِلوا", "أَرْسِلونَ", "أَرْسَلوا", "تُرْسِلوا"], bon: 0,
+          pourquoi: "On part de [[تُرْسِلونَ]]. Le [[تُـ]] et la {{nun-rafa}} tombent, la hamza revient. Avec une {{fatha}} sur le [[س]], [[أَرْسَلوا]] veut dire « ils ont envoyé »." },
+        { id: "s3h-8", q: "Quel est le {{wazn}} de [[أَرْسَلَ]] ?", arChoix: true, choix: ["أَفْعَلَ", "فَعَّلَ", "فاعَلَ", "اِفْتَعَلَ"], bon: 0,
+          pourquoi: "La hamza ajoutée est devant [[ر س ل]], comme devant [[ف ع ل]] dans [[أَفْعَلَ]]." },
+        { id: "s3h-9", q: "Combien de lettres sont ajoutées au {{jidhr}} dans ce verbe ?", ar: "أَرْسَلَ", choix: ["Une : le verbe est {{mazid}} d'une lettre", "Aucune : le verbe est {{mujarrad}}", "Deux", "Trois"], bon: 0,
+          pourquoi: "Seule la hamza du début est ajoutée à [[ر س ل]]." },
+        { id: "s3h-10", q: "Au {{mudari}} de [[أَرْسَلَ]], quelle voyelle porte la lettre du début ?", choix: ["Une {{damma}}", "Une {{fatha}}", "Une {{kasra}}", "Un {{sukun}}"], bon: 0,
+          pourquoi: "[[يُرْسِلُ]], [[تُرْسِلُ]], [[أُرْسِلُ]], [[نُرْسِلُ]] : la {{damma}} est partout." },
+        { id: "s3h-11", q: "Comment dit-on « nous avons envoyé » ?", arChoix: true, choix: ["أَرْسَلْنا", "نُرْسِلُ", "أَرْسَلْنَ", "أَرْسَلَنا"], bon: 0,
+          pourquoi: "Le [[ل]] porte un {{sukun}} avant la {{na-failin}}. Avec une {{fatha}}, [[أَرْسَلَنا]] veut dire « il nous a envoyés »." },
+        { id: "s3h-12", q: "Quel verbe veut dire « faire sortir », sur le {{wazn}} de [[أَرْسَلَ]] ?", arChoix: true, choix: ["أَخْرَجَ", "خَرَجَ", "اِسْتَخْرَجَ", "تَخارَجَ"], bon: 0,
+          pourquoi: "La hamza ajoutée donne l'idée de faire faire l'action : [[خَرَجَ]] « sortir » devient [[أَخْرَجَ]] « faire sortir »." },
+        { id: "s3h-13", q: "À quel nombre est ce verbe ?", ar: "يُرْسِلانِ", choix: ["Au {{muthanna}}", "Au {{mufrad}}", "Au {{jam}}", "À l'{{amr}}"], bon: 0,
+          pourquoi: "L'{{alif-ithnayn}} montre deux personnes : « ils envoient, eux deux »." }
+      ]
+    },
+    // --- Leçon 9 : livre p. 63 (PDF 65), le verbe فَعَّلَ à toutes les personnes
+    {
+      id: "s3i", titre: "Le verbe [[فَعَّلَ]] à toutes les personnes", resume: "Conjuguer « enseigner », un verbe à la lettre redoublée",
+      pages: [
+        { titre: "Une lettre redoublée", blocs: [
+          { p: "[[دَرَّسَ]] « enseigner » vient de [[دَرَسَ]] « étudier ». Son [[ر]] porte une {{shadda}}, qui compte pour une lettre ajoutée. Le verbe est donc {{mazid}}, et son {{wazn}} est [[فَعَّلَ]]." },
+          { racine: ["u8-14"] },
+          { ex: [
+            ["دَرَّسَ", "« il a enseigné »", "{{madi}}"],
+            ["يُدَرِّسُ", "« il enseigne »", "{{mudari}}"],
+            ["دَرِّسْ", "« enseigne ! »", "{{amr}}"]
+          ] },
+          { p: "La {{shadda}} reste à toutes les personnes. Au {{mudari}}, on retrouve ce qu'on a vu avec [[أَرْسَلَ]] : la lettre du début porte une {{damma}}, et le [[ر]], avant la dernière lettre, une {{kasra}}." },
+          { regle: "La {{shadda}} ne quitte jamais le verbe.\nAu {{mudari}}, [[يُـ]] porte une {{damma}}." }
+        ] },
+        { titre: "Au {{madi}}", blocs: [
+          { coeur: true, ex: [
+            ["دَرَّسَ", "« il a enseigné »", "[[هُوَ]]"],
+            ["دَرَّسَ*تْ*", "« elle a enseigné »", "[[هِيَ]]"],
+            ["دَرَّسْ*تَ*", "« tu as enseigné », à un homme", "[[أَنْتَ]]"],
+            ["دَرَّسْ*تِ*", "« tu as enseigné », à une femme", "[[أَنْتِ]]"],
+            ["دَرَّسْ*تُ*", "« j'ai enseigné »", "[[أَنا]]"],
+            ["دَرَّسَ*ا*", "« ils ont enseigné », eux deux", "[[هُما]] au masculin"],
+            ["دَرَّسَ*تا*", "« elles ont enseigné », elles deux", "[[هُما]] au féminin"],
+            ["دَرَّسْ*تُما*", "« vous avez enseigné », deux hommes", "[[أَنْتُما]] au masculin"],
+            ["دَرَّسْ*تُما*", "« vous avez enseigné », deux femmes", "[[أَنْتُما]] au féminin"],
+            ["دَرَّسْ*نا*", "« nous avons enseigné », nous deux", "[[نَحْنُ]]"],
+            ["دَرَّسُ*وا*", "« ils ont enseigné »", "[[هُمْ]]"],
+            ["دَرَّسْ*نَ*", "« elles ont enseigné »", "[[هُنَّ]]"],
+            ["دَرَّسْ*تُمْ*", "« vous avez enseigné », des hommes", "[[أَنْتُمْ]]"],
+            ["دَرَّسْ*تُنَّ*", "« vous avez enseigné », des femmes", "[[أَنْتُنَّ]]"],
+            ["دَرَّسْ*نا*", "« nous avons enseigné »", "[[نَحْنُ]]"]
+          ] },
+          { p: "Avec « nous », on garde la {{shadda}} : [[دَرَّسْنا]]. Sans elle, [[دَرَسْنا]] veut dire « nous avons étudié »." }
+        ] },
+        { titre: "Au {{mudari}}", blocs: [
+          { coeur: true, ex: [
+            ["*يُ*دَرِّسُ", "« il enseigne »", "[[هُوَ]]"],
+            ["*تُ*دَرِّسُ", "« elle enseigne »", "[[هِيَ]]"],
+            ["*تُ*دَرِّسُ", "« tu enseignes », à un homme", "[[أَنْتَ]]"],
+            ["*تُ*دَرِّس*ي*نَ", "« tu enseignes », à une femme", "[[أَنْتِ]]"],
+            ["*أُ*دَرِّسُ", "« j'enseigne »", "[[أَنا]]"],
+            ["*يُ*دَرِّس*ا*نِ", "« ils enseignent », eux deux", "[[هُما]] au masculin"],
+            ["*تُ*دَرِّس*ا*نِ", "« elles enseignent », elles deux", "[[هُما]] au féminin"],
+            ["*تُ*دَرِّس*ا*نِ", "« vous enseignez », deux hommes", "[[أَنْتُما]] au masculin"],
+            ["*تُ*دَرِّس*ا*نِ", "« vous enseignez », deux femmes", "[[أَنْتُما]] au féminin"],
+            ["*نُ*دَرِّسُ", "« nous enseignons », nous deux", "[[نَحْنُ]]"],
+            ["*يُ*دَرِّس*و*نَ", "« ils enseignent »", "[[هُمْ]]"],
+            ["*يُ*دَرِّسْ*نَ*", "« elles enseignent »", "[[هُنَّ]]"],
+            ["*تُ*دَرِّس*و*نَ", "« vous enseignez », des hommes", "[[أَنْتُمْ]]"],
+            ["*تُ*دَرِّسْ*نَ*", "« vous enseignez », des femmes", "[[أَنْتُنَّ]]"],
+            ["*نُ*دَرِّسُ", "« nous enseignons »", "[[نَحْنُ]]"]
+          ] },
+          { p: "« Je » se dit [[أُدَرِّسُ]], avec une {{damma}} sur la hamza, comme les autres lettres du {{mudari}}." }
+        ] },
+        { titre: "L'{{amr}}", blocs: [
+          { p: "On enlève le [[تُـ]] de [[تُدَرِّسُ]]. Il reste [[دَرِّسُ]], qui commence par une voyelle. On n'ajoute donc pas de hamza, et on finit par un {{sukun}}." },
+          { coeur: true, ex: [
+            ["دَرِّسْ", "« enseigne ! », à un homme", "[[أَنْتَ]]"],
+            ["دَرِّس*ي*", "« enseigne ! », à une femme", "[[أَنْتِ]]"],
+            ["دَرِّس*ا*", "« enseignez ! », à deux personnes", "[[أَنْتُما]]"],
+            ["دَرِّس*وا*", "« enseignez ! », à des hommes", "[[أَنْتُمْ]]"],
+            ["دَرِّسْ*نَ*", "« enseignez ! », à des femmes", "[[أَنْتُنَّ]]"]
+          ] },
+          { regle: "L'{{amr}} de ce {{wazn}} commence sans hamza : [[دَرِّسْ]]." }
+        ] },
+        { titre: "Le modèle avec [[ف ع ل]]", blocs: [
+          { p: "On écrit le même tableau avec les lettres [[ف ع ل]]. Tous les verbes de ce {{wazn}} se conjuguent ainsi." },
+          { ex: [
+            ["فَعَّلَ · فَعَّلْتُ · فَعَّلوا", "{{madi}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
+            ["يُفَعِّلُ · أُفَعِّلُ · يُفَعِّلونَ", "{{mudari}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
+            ["فَعِّلْ · فَعِّلي · فَعِّلوا", "{{amr}}", "[[أَنْتَ]] · [[أَنْتِ]] · [[أَنْتُمْ]]"]
+          ] },
+          { p: "[[فَضَّلَ]] « préférer », vu dans le cours, suit ce modèle : [[يُفَضِّلُ]], [[فَضِّلْ]]." }
+        ] }
+      ],
+      questions: [
+        { id: "s3i-1", q: "À quelle personne est ce verbe ?", ar: "دَرَّسْتِ", arChoix: true, choix: ["أَنْتِ", "أَنْتَ", "أَنا", "هِيَ"], bon: 0,
+          pourquoi: "Le [[ت]] porte une {{kasra}} : « tu as enseigné », à une femme." },
+        { id: "s3i-2", q: "À quelle personne est ce verbe ?", ar: "يُدَرِّسْنَ", arChoix: true, choix: ["هُنَّ", "هُمْ", "أَنْتُنَّ", "نَحْنُ"], bon: 0,
+          pourquoi: "[[يُـ]] devant et la {{nun-niswa}} derrière : « elles enseignent ». Pour [[أَنْتُنَّ]], le verbe commencerait par [[تُـ]]." },
+        { id: "s3i-3", q: "À quelle personne est ce verbe ?", ar: "نُدَرِّسُ", arChoix: true, choix: ["نَحْنُ", "أَنا", "هُمْ", "أَنْتُمْ"], bon: 0,
+          pourquoi: "La lettre [[نُـ]] du {{mudari}} dit « nous », pour deux comme pour plusieurs." },
+        { id: "s3i-4", q: "Comment dit-on « j'enseigne » ?", arChoix: true, choix: ["أُدَرِّسُ", "أَدَرِّسُ", "أَدْرُسُ", "يُدَرِّسُ"], bon: 0,
+          pourquoi: "Comme les autres lettres du {{mudari}} de ce {{wazn}}, la hamza de « je » porte une {{damma}}. [[أَدْرُسُ]] veut dire « j'étudie »." },
+        { id: "s3i-5", q: "Comment dit-on « nous avons enseigné » ?", arChoix: true, choix: ["دَرَّسْنا", "دَرَسْنا", "دَرَّسَنا", "نُدَرِّسُ"], bon: 0,
+          pourquoi: "La {{shadda}} reste : [[دَرَّسْنا]]. Sans elle, [[دَرَسْنا]] veut dire « nous avons étudié ». Avec une {{fatha}} sur le [[س]], [[دَرَّسَنا]] veut dire « il nous a enseigné »." },
+        { id: "s3i-6", q: "Comment dit-on « enseigne ! » à une femme ?", arChoix: true, choix: ["دَرِّسي", "دَرِّسْ", "اُدْرُسي", "تُدَرِّسينَ"], bon: 0,
+          pourquoi: "On part de [[تُدَرِّسينَ]]. Sans [[تُـ]] ni {{nun-rafa}}, il reste [[دَرِّسي]], qui commence par une voyelle : pas de hamza." },
+        { id: "s3i-7", q: "Comment dit-on « enseignez ! » à des femmes ?", arChoix: true, choix: ["دَرِّسْنَ", "دَرِّسوا", "دَرَّسْنَ", "تُدَرِّسْنَ"], bon: 0,
+          pourquoi: "La {{nun-niswa}} reste, car c'est un {{damir}}. [[دَرَّسْنَ]], avec une {{fatha}} sur le [[ر]], veut dire « elles ont enseigné »." },
+        { id: "s3i-8", q: "Quel est le {{wazn}} de [[دَرَّسَ]] ?", arChoix: true, choix: ["فَعَّلَ", "فَعَلَ", "فاعَلَ", "تَفَعَّلَ"], bon: 0,
+          pourquoi: "La {{shadda}} est sur la deuxième lettre, comme sur le [[ع]] de [[فَعَّلَ]]." },
+        { id: "s3i-9", q: "Pourquoi [[دَرَّسَ]] est-il {{mazid}} ?", choix: ["Sa {{shadda}} redouble le [[ر]], ce qui compte pour une lettre", "Il commence par une hamza", "Il a un [[ا]] après la première lettre", "Il a seulement trois lettres"], bon: 0,
+          pourquoi: "Le [[ر]] est écrit une fois mais se dit deux fois. Cette lettre en plus est ajoutée à [[د ر س]]." },
+        { id: "s3i-10", q: "Comment s'appelle le signe [[ـّ]] ?", arChoix: true, choix: ["شَدَّة", "سُكون", "فَتْحَة", "تَنْوين"], bon: 0,
+          pourquoi: "La {{shadda}} fait dire la lettre deux fois : [[دَرَّسَ]]." },
+        { id: "s3i-11", q: "Qui peut faire l'action ?", ar: "تُدَرِّسانِ", choix: ["« Elles deux », ou « vous deux »", "« Eux deux », seulement", "« Elle », seulement", "« Nous »"], bon: 0,
+          pourquoi: "[[تُـ]] devant et [[ـانِ]] derrière : « elles enseignent, elles deux » ou « vous enseignez, vous deux ». Pour « eux deux », on dirait [[يُدَرِّسانِ]]." },
+        { id: "s3i-12", q: "Comment dit-on « ils ont enseigné » ?", arChoix: true, choix: ["دَرَّسوا", "دَرَسوا", "يُدَرِّسونَ", "دَرَّسا"], bon: 0,
+          pourquoi: "La {{shadda}} reste et la {{waw-jamaa}} marque le groupe. [[دَرَّسا]] se dit de deux personnes." }
+      ]
+    },
+    // --- Leçon 10 : livre p. 64 (PDF 66), le verbe فاعَلَ à toutes les personnes
+    {
+      id: "s3j", titre: "Le verbe [[فاعَلَ]] à toutes les personnes", resume: "Conjuguer « regarder », un verbe allongé par un alif",
+      pages: [
+        { titre: "Un [[ا]] ajouté", blocs: [
+          { p: "[[شاهَدَ]] « regarder » a un [[ا]] après sa première lettre. Son {{jidhr}} est formé par [[ش ه د]], et ce [[ا]] est ajouté. Le verbe est donc {{mazid}}, et son {{wazn}} est [[فاعَلَ]]." },
+          { racine: ["u4-31"] },
+          { ex: [
+            ["شاهَدَ", "« il a regardé »", "{{madi}}"],
+            ["يُشاهِدُ", "« il regarde »", "{{mudari}}"],
+            ["شاهِدْ", "« regarde ! »", "{{amr}}"]
+          ] },
+          { p: "Le [[ا]] reste à toutes les personnes. Au {{mudari}}, la lettre du début porte une {{damma}}, comme pour [[أَرْسَلَ]] et [[دَرَّسَ]]. Le [[ه]], avant la dernière lettre, prend une {{kasra}}." },
+          { regle: "Au {{madi}}, une {{fatha}} sur le [[ه]].\nAu {{mudari}} et à l'{{amr}}, une {{kasra}}." }
+        ] },
+        { titre: "Au {{madi}}", blocs: [
+          { coeur: true, ex: [
+            ["شاهَدَ", "« il a regardé »", "[[هُوَ]]"],
+            ["شاهَدَ*تْ*", "« elle a regardé »", "[[هِيَ]]"],
+            ["شاهَدْ*تَ*", "« tu as regardé », à un homme", "[[أَنْتَ]]"],
+            ["شاهَدْ*تِ*", "« tu as regardé », à une femme", "[[أَنْتِ]]"],
+            ["شاهَدْ*تُ*", "« j'ai regardé »", "[[أَنا]]"],
+            ["شاهَدَ*ا*", "« ils ont regardé », eux deux", "[[هُما]] au masculin"],
+            ["شاهَدَ*تا*", "« elles ont regardé », elles deux", "[[هُما]] au féminin"],
+            ["شاهَدْ*تُما*", "« vous avez regardé », deux hommes", "[[أَنْتُما]] au masculin"],
+            ["شاهَدْ*تُما*", "« vous avez regardé », deux femmes", "[[أَنْتُما]] au féminin"],
+            ["شاهَدْ*نا*", "« nous avons regardé », nous deux", "[[نَحْنُ]]"],
+            ["شاهَدُ*وا*", "« ils ont regardé »", "[[هُمْ]]"],
+            ["شاهَدْ*نَ*", "« elles ont regardé »", "[[هُنَّ]]"],
+            ["شاهَدْ*تُمْ*", "« vous avez regardé », des hommes", "[[أَنْتُمْ]]"],
+            ["شاهَدْ*تُنَّ*", "« vous avez regardé », des femmes", "[[أَنْتُنَّ]]"],
+            ["شاهَدْ*نا*", "« nous avons regardé »", "[[نَحْنُ]]"]
+          ] },
+          { p: "Seule la fin change, comme pour [[دَرَسَ]]. Le [[ه]] garde sa {{fatha}} quand il n'a pas de {{sukun}}." }
+        ] },
+        { titre: "Au {{mudari}}", blocs: [
+          { coeur: true, ex: [
+            ["*يُ*شاهِدُ", "« il regarde »", "[[هُوَ]]"],
+            ["*تُ*شاهِدُ", "« elle regarde »", "[[هِيَ]]"],
+            ["*تُ*شاهِدُ", "« tu regardes », à un homme", "[[أَنْتَ]]"],
+            ["*تُ*شاهِد*ي*نَ", "« tu regardes », à une femme", "[[أَنْتِ]]"],
+            ["*أُ*شاهِدُ", "« je regarde »", "[[أَنا]]"],
+            ["*يُ*شاهِد*ا*نِ", "« ils regardent », eux deux", "[[هُما]] au masculin"],
+            ["*تُ*شاهِد*ا*نِ", "« elles regardent », elles deux", "[[هُما]] au féminin"],
+            ["*تُ*شاهِد*ا*نِ", "« vous regardez », deux hommes", "[[أَنْتُما]] au masculin"],
+            ["*تُ*شاهِد*ا*نِ", "« vous regardez », deux femmes", "[[أَنْتُما]] au féminin"],
+            ["*نُ*شاهِدُ", "« nous regardons », nous deux", "[[نَحْنُ]]"],
+            ["*يُ*شاهِد*و*نَ", "« ils regardent »", "[[هُمْ]]"],
+            ["*يُ*شاهِدْ*نَ*", "« elles regardent »", "[[هُنَّ]]"],
+            ["*تُ*شاهِد*و*نَ", "« vous regardez », des hommes", "[[أَنْتُمْ]]"],
+            ["*تُ*شاهِدْ*نَ*", "« vous regardez », des femmes", "[[أَنْتُنَّ]]"],
+            ["*نُ*شاهِدُ", "« nous regardons »", "[[نَحْنُ]]"]
+          ] },
+          { p: "La {{kasra}} reste sous le [[ه]] à toutes les personnes, au {{muthanna}} aussi : [[يُشاهِدانِ]]. Avec une {{fatha}}, [[يُشاهَدانِ]] voudrait dire « ils sont regardés »." }
+        ] },
+        { titre: "L'{{amr}}", blocs: [
+          { p: "On enlève le [[تُـ]] de [[تُشاهِدُ]]. Il reste [[شاهِدُ]], qui commence par une voyelle. On n'ajoute donc pas de hamza, et on finit par un {{sukun}}." },
+          { coeur: true, ex: [
+            ["شاهِدْ", "« regarde ! », à un homme", "[[أَنْتَ]]"],
+            ["شاهِد*ي*", "« regarde ! », à une femme", "[[أَنْتِ]]"],
+            ["شاهِد*ا*", "« regardez ! », à deux personnes", "[[أَنْتُما]]"],
+            ["شاهِد*وا*", "« regardez ! », à des hommes", "[[أَنْتُمْ]]"],
+            ["شاهِدْ*نَ*", "« regardez ! », à des femmes", "[[أَنْتُنَّ]]"]
+          ] },
+          { regle: "L'{{amr}} de ce {{wazn}} commence sans hamza : [[شاهِدْ]]." }
+        ] },
+        { titre: "Le modèle avec [[ف ع ل]]", blocs: [
+          { p: "On écrit le même tableau avec les lettres [[ف ع ل]]. Tous les verbes de ce {{wazn}} se conjuguent ainsi." },
+          { ex: [
+            ["فاعَلَ · فاعَلْتُ · فاعَلوا", "{{madi}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
+            ["يُفاعِلُ · أُفاعِلُ · يُفاعِلونَ", "{{mudari}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
+            ["فاعِلْ · فاعِلي · فاعِلوا", "{{amr}}", "[[أَنْتَ]] · [[أَنْتِ]] · [[أَنْتُمْ]]"]
+          ] },
+          { p: "[[سافَرَ]] « voyager » suit ce modèle : [[يُسافِرُ]], [[سافِرْ]]." }
+        ] }
+      ],
+      questions: [
+        { id: "s3j-1", q: "À quelle personne est ce verbe ?", ar: "شاهَدَتا", arChoix: true, choix: ["هُما", "هِيَ", "أَنْتُما", "هُنَّ"], bon: 0,
+          pourquoi: "[[ـتا]], c'est la {{ta-tanith}} suivie de l'[[ا]] des deux : « elles ont regardé, elles deux »." },
+        { id: "s3j-2", q: "À quelle personne est ce verbe ?", ar: "تُشاهِدونَ", arChoix: true, choix: ["أَنْتُمْ", "هُمْ", "أَنْتُما", "أَنْتُنَّ"], bon: 0,
+          pourquoi: "[[تُـ]] devant et la {{waw-jamaa}} derrière : « vous regardez », à des hommes. Avec [[يُـ]], ce serait « ils regardent »." },
+        { id: "s3j-3", q: "À quelle personne est ce verbe ?", ar: "شاهَدْتُنَّ", arChoix: true, choix: ["أَنْتُنَّ", "هُنَّ", "أَنْتُمْ", "أَنْتِ"], bon: 0,
+          pourquoi: "La fin [[ـتُنَّ]] va avec [[أَنْتُنَّ]] : « vous avez regardé », à des femmes." },
+        { id: "s3j-4", q: "Comment dit-on « ils regardent », eux deux ?", arChoix: true, choix: ["يُشاهِدانِ", "يُشاهَدانِ", "تُشاهِدانِ", "شاهَدا"], bon: 0,
+          pourquoi: "La {{kasra}} reste sous le [[ه]] au {{muthanna}}. Avec une {{fatha}}, [[يُشاهَدانِ]] veut dire « ils sont regardés »." },
+        { id: "s3j-5", q: "Comment dit-on « je regarde » ?", arChoix: true, choix: ["أُشاهِدُ", "أَشاهِدُ", "أُشاهَدُ", "نُشاهِدُ"], bon: 0,
+          pourquoi: "Une {{damma}} sur la hamza de « je » et une {{kasra}} sous le [[ه]]." },
+        { id: "s3j-6", q: "Comment dit-on « regarde ! » à un homme ?", arChoix: true, choix: ["شاهِدْ", "شاهَدْ", "أَشاهِدْ", "شاهِدوا"], bon: 0,
+          pourquoi: "Le mot commence par une voyelle, donc pas de hamza. La {{kasra}} du {{mudari}} reste sous le [[ه]]." },
+        { id: "s3j-7", q: "Comment dit-on « regardez ! » à deux personnes ?", arChoix: true, choix: ["شاهِدا", "شاهَدا", "شاهِدوا", "تُشاهِدانِ"], bon: 0,
+          pourquoi: "On part de [[تُشاهِدانِ]] et on enlève le [[تُـ]] et la {{nun-rafa}}. [[شاهَدا]], avec une {{fatha}}, veut dire « ils ont regardé, eux deux »." },
+        { id: "s3j-8", q: "Quel est le {{wazn}} de [[شاهَدَ]] ?", arChoix: true, choix: ["فاعَلَ", "فَعَّلَ", "تَفاعَلَ", "أَفْعَلَ"], bon: 0,
+          pourquoi: "Le [[ا]] ajouté suit la première lettre, comme dans [[فاعَلَ]]." },
+        { id: "s3j-9", q: "Dans [[شاهَدَ]], quelle lettre est ajoutée au {{jidhr}} ?", arChoix: true, choix: ["ا", "ش", "ه", "د"], bon: 0,
+          pourquoi: "Le {{jidhr}} est formé par [[ش ه د]]. Le [[ا]] s'y ajoute." },
+        { id: "s3j-10", q: "Quelle voyelle porte le [[ه]] de [[يُشاهِدُ]] ?", choix: ["Une {{kasra}}", "Une {{fatha}}", "Une {{damma}}", "Un {{sukun}}"], bon: 0,
+          pourquoi: "Au {{mudari}}, la lettre avant la dernière porte une {{kasra}}. Au {{madi}}, le [[ه]] de [[شاهَدَ]] porte une {{fatha}}." },
+        { id: "s3j-11", q: "Parmi ces verbes, lequel vient d'un verbe {{mujarrad}} ?", arChoix: true, choix: ["يَدْرُسُ", "يُشاهِدُ", "يُدَرِّسُ", "يُرْسِلُ"], bon: 0,
+          pourquoi: "[[يَدْرُسُ]] vient de [[دَرَسَ]], et sa lettre du début porte une {{fatha}}. Les trois autres commencent par [[يُـ]] : ils sont {{mazid}} d'une lettre." },
+        { id: "s3j-12", q: "Comment dit-on « vous avez regardé », à deux personnes ?", arChoix: true, choix: ["شاهَدْتُما", "شاهَدْتُمْ", "تُشاهِدانِ", "شاهَدا"], bon: 0,
+          pourquoi: "La fin [[ـتُما]] va avec [[أَنْتُما]], pour deux hommes comme pour deux femmes." }
       ]
     }
   ]

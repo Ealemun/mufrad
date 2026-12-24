@@ -458,7 +458,10 @@ function gBlock(b) {
       const rac = (m[1].match(/ل/g) || []).length > 1 ? "ف ع ل ل" : "ف ع ل", [avant, apres] = [note.slice(0, m.index), note.slice(m.index + m[0].length)];
       return `<div><span class="ar" lang="ar" dir="rtl">${gMarkLettres(ar.split("*"), "gfixe")}</span><span>${gText(fr)}<small>${gText(avant)}${gTermHtml("wazn")} du mot : <span class="ar gi" lang="ar" dir="rtl">${sMotRacine(m[1], rac, true)}</span>${note2(apres)}</small></span></div>`;
     };
-    return `<div class="gex">${b.ex.map(ligne).join("")}</div>${avecWazn ? S_LEGENDE : ""}`;
+    const tab = `<div class="gex">${b.ex.map(ligne).join("")}</div>`;
+    // Tableau complet à retenir (conjugaison…) : cadre d'une autre couleur et étiquette, pour le distinguer d'un tableau d'exemples
+    if (b.coeur) return `<div class="gcoeur"><span class="gcoeur-tag">À apprendre par cœur</span>${tab}</div>`;
+    return `${tab}${avecWazn ? S_LEGENDE : ""}`;
   }
   // Une règle nouvelle : cadre rouge vif et étiquette « Nouveau · Règle » posée dessus, pour la distinguer d'un paragraphe
   // une règle peut tenir sur plusieurs lignes : « \n » dans le texte commence une nouvelle ligne
