@@ -225,7 +225,11 @@ GRAMMAIRE.push({
         ] },
         { titre: "Pièges 3 et 4 : la hamza, les lettres assimilées", blocs: [
           { p: "La hamza du {{jidhr}} s'écrit de plusieurs façons. Dans le {{jidhr}}, on la note toujours [[ء]]. [[أَكَلَ]] vient du {{jidhr}} formé par [[ء ك ل]], et [[المُسْتَأْجِر]], « le locataire », du {{jidhr}} formé par [[ء ج ر]]." },
-          { p: "Elle peut même être remplacée par une autre lettre. Dans [[نَبِيّ]], « prophète », le [[ي]] doublé tient la place d'une hamza." },
+          { p: "Elle peut même être remplacée par une autre lettre. On écrit [[نَبِيّ]], « prophète », pour [[نَبِيء]] : le second [[ي]] tient la place de la hamza. De même, [[كُفُؤًا]], « un égal », se lit aussi [[كُفُوًا]], avec un [[و]] à la place de la hamza." },
+          { ex: [
+            ["*نَبِ*ي*ء* ← *نَبِ*يّ", "prophète", "la hamza devient [[ي]] · {{jidhr}} formé par [[ن ب ء]]"],
+            ["*كُفُؤً*ا ← *كُفُوً*ا", "un égal", "la hamza devient [[و]] · {{jidhr}} formé par [[ك ف ء]]"]
+          ] },
           { p: "Le dernier piège est plus rare. Une lettre peut se fondre dans sa voisine et changer de forme. Dans [[اِصْطَبَرَ]], « il a patienté », le {{wazn}} est [[اِفْتَعَلَ]]. Le [[ت]] ajouté est devenu [[ط]] au contact du [[ص]], et le {{jidhr}} reste formé par [[ص ب ر]]." },
           { ex: [
             ["اِ*صْ*طَ*بَرَ*", "il a patienté", "le [[ت]] ajouté devient [[ط]] · {{jidhr}} formé par [[ص ب ر]]"],
@@ -251,7 +255,11 @@ GRAMMAIRE.push({
         { id: "s1c-7", q: "Pourquoi le [[ن]] de [[اِنْتَظَرَ]] appartient-il au {{jidhr}} ?", choix: ["On le retrouve dans [[نَظَرَ]], qui n'a pas de lettre ajoutée", "Parce que le verbe suit [[اِنْفَعَلَ]]", "Parce que [[ن]] ne fait pas partie de [[سَأَلْتُمونيها]]", "Parce qu'il porte un {{sukun}}"], bon: 0,
           pourquoi: "[[ن]] fait bien partie de [[سَأَلْتُمونيها]] : il pourrait être ajouté. C'est le mot de la famille [[نَظَرَ]] qui montre qu'il est du {{jidhr}}. Le verbe suit donc [[اِفْتَعَلَ]]." },
         { id: "s1c-8", q: "Dans [[اِصْطَبَرَ]], « il a patienté », d'où vient le [[ط]] ?", choix: ["Du [[ت]] ajouté par le {{wazn}}, changé en [[ط]]", "Du {{jidhr}} du verbe, formé par [[ص ط ب ر]]", "Du [[ص]] du {{jidhr}}, écrit deux fois", "Du [[ء]] du {{wazn}}, changé en [[ط]]"], bon: 0,
-          pourquoi: "Le {{jidhr}} est formé par [[ص ب ر]]. Le {{wazn}} [[اِفْتَعَلَ]] ajoute un [[ت]], qui devient [[ط]] au contact du [[ص]]." }
+          pourquoi: "Le {{jidhr}} est formé par [[ص ب ر]]. Le {{wazn}} [[اِفْتَعَلَ]] ajoute un [[ت]], qui devient [[ط]] au contact du [[ص]]." },
+        { id: "s1c-9", q: "Quel est le {{jidhr}} de ce mot ?", ar: "كُفُوًا", fr: "un égal", arChoix: true, choix: ["ك ف ء", "ك ف و", "ك ف ي", "ك و ف"], bon: 0,
+          pourquoi: "Le [[و]] tient la place d'une hamza : on lit aussi [[كُفُؤًا]]. Le {{jidhr}} est donc formé par [[ك ف ء]], comme dans [[كَفاءَة]], « la compétence »." },
+        { id: "s1c-10", q: "Dans [[نَبِيّ]], « prophète », que remplace le second [[ي]] ?", choix: ["La hamza de son {{jidhr}}", "Le [[و]] de son {{jidhr}}", "Le [[ت]] ajouté par le {{wazn}}", "Le [[ن]] ajouté par le {{wazn}}"], bon: 0,
+          pourquoi: "[[نَبِيّ]] s'écrit aussi [[نَبِيء]]. Le second [[ي]] a pris la place de la hamza, et le {{jidhr}} est formé par [[ن ب ء]]." }
       ]
     },
     {
