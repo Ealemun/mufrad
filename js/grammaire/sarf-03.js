@@ -222,7 +222,7 @@ GRAMMAIRE.push({
           pourquoi: "Les lettres [[ص ب ر]] forment le {{jidhr}}. Après le [[ص]], le [[ت]] devient [[ط]] : [[اِصْطَبَرَ]] au lieu de [[اِصْتَبَرَ]]." },
         { id: "s3b-13", q: "Quelles lettres forment le {{jidhr}} de [[اِتَّصَلَ]] ?", arChoix: true, choix: ["و ص ل", "ت ص ل", "ت ت ص", "ا ص ل"], bon: 0,
           pourquoi: "Le verbe vient de [[وَصَلَ]] « arriver ». Le [[و]] devient [[ت]] et se fond avec le [[ت]] ajouté : [[اِتَّصَلَ]]." },
-        { id: "s3b-14", q: "Quel verbe donne le {{jidhr}} formé par [[ذ ك ر]] sur le {{wazn}} [[اِفْتَعَلَ]] ?", arChoix: true, choix: ["اِدَّكَرَ", "اِتَّكَرَ", "اِطَّكَرَ", "اِذْتَكَرَ"], bon: 0,
+        { id: "s3b-14", q: "Le {{jidhr}} est formé par [[ذ ك ر]] et le {{wazn}} est [[اِفْتَعَلَ]]. Quel est le verbe ?", arChoix: true, choix: ["اِدَّكَرَ", "اِتَّكَرَ", "اِطَّكَرَ", "اِذْتَكَرَ"], bon: 0,
           pourquoi: "Le [[ت]] devient [[د]], puis le [[ذ]] se fond dans ce [[د]]. On écrit [[اِدَّكَرَ]], « se souvenir »." }
       ]
     },

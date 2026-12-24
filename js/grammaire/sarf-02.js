@@ -7,13 +7,13 @@
    quand le cours n'a pas d'exemple, on prend celui du livre. À relire par un enseignant. */
 GLOSSAIRE.push(
   { id: "jamid", groupe: "sarf", ar: "جامِد", genre: "m", fr: "mot figé", def: "Un nom qui ne sort d'aucun {{jidhr}} par un {{wazn}}. Certains ne donnent aucun dérivé, comme les mots venus d'autres langues. Le {{masdar}} est aussi un {{jamid}}, et c'est de lui que sortent les dérivés." },
-  { id: "mushtaqq", groupe: "sarf", ar: "مُشْتَقّ", pl: "مُشْتَقّات", genre: "m", fr: "mot dérivé", frPl: "mots dérivés", def: "Un mot fait avec les lettres d'un {{jidhr}} posées dans un {{wazn}}. Il porte le sens des deux. Le {{jidhr}} formé par [[د ر س]], sur le {{wazn}} [[مَفْعَلَة]], donne [[مَدْرَسَة]], le lieu où l'on étudie." },
+  { id: "mushtaqq", groupe: "sarf", ar: "مُشْتَقّ", pl: "مُشْتَقّات", genre: "m", fr: "mot dérivé", frPl: "mots dérivés", def: "Un mot fait avec les lettres d'un {{jidhr}} posées dans un {{wazn}}. Il porte le sens des deux. Le {{jidhr}} formé par [[د ر س]] donne [[مَدْرَسَة]], le lieu où l'on étudie. Le {{wazn}} de ce mot est [[مَفْعَلَة]]." },
   { id: "masdar", groupe: "sarf", ar: "مَصْدَر", pl: "مَصادِر", genre: "m", fr: "nom d'action", frPl: "noms d'action", def: "Le nom qui désigne l'action elle-même, sans personne et sans temps : [[دِراسَة]], « les études, le fait d'étudier ». Pour un verbe {{thulathi}} {{mujarrad}}, il s'apprend par cœur. Pour un verbe {{mazid}}, il suit un {{wazn}} fixe." },
   { id: "ism-fail", groupe: "sarf", ar: "اِسْمُ الفاعِل", genre: "m", fr: "nom de celui qui agit", def: "Le nom de celui qui fait l'action. Pour un verbe {{thulathi}} {{mujarrad}}, son {{wazn}} est [[فاعِل]] ([[طالِب]]). Pour les autres, on part du {{mudari}}, on met [[مُ]] au début et une {{kasra}} sous l'avant-dernière lettre ([[مُدَرِّس]])." },
   { id: "ism-maful", groupe: "sarf", ar: "اِسْمُ المَفْعول", genre: "m", fr: "nom de celui qui subit l'action", def: "Le nom de celui ou de ce qui subit l'action. Pour un verbe {{thulathi}} {{mujarrad}}, son {{wazn}} est [[مَفْعول]] ([[مَكْتوب]]). Pour les autres, on suit la recette du {{ism-fail}}, avec une {{fatha}} sur l'avant-dernière lettre ([[مُدَرَّس]])." },
   { id: "sifa-mushabbaha", groupe: "sarf", ar: "الصِّفَةُ المُشَبَّهَة", genre: "f", fr: "qualité durable", def: "Un adjectif qui décrit une qualité qui dure, comme être grand ou être proche. Son {{wazn}} le plus courant est [[فَعيل]] ([[كَبير]], [[قَريب]]). Son nom veut dire « qui ressemble au {{ism-fail}} »." },
   { id: "mubalagha", groupe: "sarf", ar: "صيغَةُ المُبالَغَة", genre: "f", fr: "forme d'intensité", def: "Le nom de celui qui fait l'action beaucoup, ou très bien. Ses {{wazn:pl}} les plus courants sont [[فَعّال]] ([[وَهّاب]]) et [[فَعول]] ([[غَفور]])." },
-  { id: "tafdil", groupe: "sarf", ar: "اِسْمُ التَّفْضيل", genre: "m", fr: "nom de comparaison", def: "Le nom qui dit « plus… que » ou « le plus… ». Il suit le {{wazn}} [[أَفْعَل]] au masculin ([[أَكْبَر]]) et [[فُعْلى]] au féminin ([[كُبْرى]])." },
+  { id: "tafdil", groupe: "sarf", ar: "اِسْمُ التَّفْضيل", genre: "m", fr: "nom de comparaison", def: "Le nom qui dit « plus… que » ou « le plus… ». Au masculin, son {{wazn}} est [[أَفْعَل]] ([[أَكْبَر]]). Au féminin, c'est [[فُعْلى]] ([[كُبْرى]])." },
   { id: "ism-makan", groupe: "sarf", ar: "اِسْمُ المَكان", genre: "m", fr: "nom de lieu", def: "Le nom du lieu où se fait l'action : [[مَدْرَسَة]], le lieu où l'on étudie. Pour un verbe {{thulathi}} {{mujarrad}}, ses {{wazn:pl}} sont [[مَفْعَل]], [[مَفْعِل]] et [[مَفْعَلَة]]." },
   { id: "ism-zaman", groupe: "sarf", ar: "اِسْمُ الزَّمان", genre: "m", fr: "nom de temps", def: "Le nom du moment où se fait l'action. Il a les mêmes {{wazn:pl}} que le {{ism-makan}} : [[مَغْرِب]], le moment où le soleil se couche." },
   { id: "ism-ala", groupe: "sarf", ar: "اِسْمُ الآلَة", genre: "m", fr: "nom d'outil", def: "Le nom de l'outil qui sert à faire l'action. Ses {{wazn:pl}} anciens sont [[مِفْعَل]], [[مِفْعال]] ([[مِفْتاح]]) et [[مِفْعَلَة]]. D'autres, plus récents, comme [[فَعّالَة]] ([[ثَلّاجَة]]) ou [[فَعّال]] ([[سَخّان]]), servent aussi." },
@@ -123,7 +123,7 @@ GRAMMAIRE.push({
         { id: "s2a-1", q: "Lequel de ces mots est un {{jamid}} qui ne donne aucun dérivé ?", arChoix: true, choix: ["تِلْفاز", "مَدْرَسَة", "مُدَرِّس", "دِراسَة"], bon: 0,
           pourquoi: "[[تِلْفاز]] vient d'une autre langue et n'a pas de {{jidhr}} arabe. Les trois autres sortent du {{jidhr}} formé par [[د ر س]]." },
         { id: "s2a-2", q: "Quel est le {{jidhr}} de ce mot ?", ar: "مَدْرَسَة", fr: "école", arChoix: true, choix: ["د ر س", "م د ر", "ر س ة", "م د س"], bon: 0,
-          pourquoi: "Le [[م]] du début et le [[ة]] de la fin viennent du {{wazn}} [[مَفْعَلَة]]. Il reste [[د ر س]], l'idée d'étudier." },
+          pourquoi: "Le {{wazn}} du mot est [[مَفْعَلَة]] : le [[م]] du début et le [[ة]] de la fin viennent de lui. Il reste [[د ر س]], l'idée d'étudier." },
         { id: "s2a-3", q: "Que contient le sens d'un {{mushtaqq}} ?", choix: ["Le sens de son {{jidhr}} et celui de son {{wazn}}", "Le sens de son {{jidhr}} seulement", "Le sens de son {{wazn}} seulement", "Un sens sans lien avec son {{jidhr}}"], bon: 0,
           pourquoi: "{{jidhr}} + {{wazn}} = sens du {{jidhr}} + sens du {{wazn}}. [[مَدْرَسَة]] dit « étudier » et « lieu »." },
         { id: "s2a-4", q: "Quel est le {{masdar}} de ce verbe ?", ar: "دَرَسَ", fr: "il a étudié", arChoix: true, choix: ["دِراسَة", "مَدْرَسَة", "مُدَرِّس", "مَدْروس"], bon: 0,
@@ -161,7 +161,7 @@ GRAMMAIRE.push({
         { id: "s2a-20", q: "Quel {{masdar}} vaut [[أَنْ يَبْتَسِمَ]], « qu'il sourie » ?", arChoix: true, choix: ["اِبْتِسام", "تَبْسيم", "مُبْتَسِم", "مُبْتَسَم"], bon: 0,
           pourquoi: "[[يَبْتَسِمُ]] vient de [[اِبْتَسَمَ]], sur [[اِفْتَعَلَ]], dont le {{masdar}} est [[اِفْتِعال]]. [[أَنْ يَبْتَسِمَ]] vaut donc [[اِبْتِسام]]." },
         { id: "s2a-21", q: "Que veut dire [[جِلْسَة]], avec une {{kasra}} sous le [[ج]] ?", choix: ["Une façon de s'asseoir", "Le fait de s'asseoir une fois", "Le lieu où l'on s'assoit", "Celui qui s'assoit"], bon: 0,
-          pourquoi: "Le {{wazn}} [[فِعْلَة]], avec une {{kasra}}, dit la manière : c'est un [[مَصْدَرُ الهَيْئَة]]. Avec une {{fatha}}, [[جَلْسَة]] dirait une fois." }
+          pourquoi: "Le {{wazn}} du mot est [[فِعْلَة]] : avec une {{kasra}}, il dit la manière : c'est un [[مَصْدَرُ الهَيْئَة]]. Avec une {{fatha}}, [[جَلْسَة]] dirait une fois." }
       ]
     },
 
@@ -172,14 +172,14 @@ GRAMMAIRE.push({
       termes: ["ism-fail", "ism-maful", "sifa-mushabbaha", "mubalagha"],
       pages: [
         { titre: "Le {{ism-fail}} d'un verbe {{mujarrad}}", blocs: [
-          { p: "Le {{ism-fail}} est le nom de *celui qui fait l'action*. Pour un verbe {{thulathi}} {{mujarrad}}, il suit toujours le {{wazn}} [[فاعِل]], avec un alif après la 1re lettre et une {{kasra}} sous la 2e." },
+          { p: "Le {{ism-fail}} est le nom de *celui qui fait l'action*. Pour un verbe {{thulathi}} {{mujarrad}}, son {{wazn}} est toujours [[فاعِل]], avec un alif après la 1re lettre et une {{kasra}} sous la 2e." },
           { ex: [
             ["طَلَبَ ← طالِب", "demander → celui qui demande le savoir, l'étudiant", ""],
             ["ذَهَبَ ← ذاهِب", "partir → celui qui s'en va", ""],
             ["باعَ ← بائِع", "vendre → celui qui vend, le vendeur", "La lettre faible du milieu devient [[ئ]]."]
           ] },
           { racine: ["u5-31", "x07", "u4-03", "u6-37"] },
-          { p: "Le {{wazn}} [[فاعِل]] revient souvent dans le cours. Les nombres ordinaux le suivent aussi : [[ثالِث]], « troisième », et [[رابِع]], « quatrième »." },
+          { p: "Les mots dont le {{wazn}} est [[فاعِل]] reviennent souvent dans le cours. Les nombres ordinaux en font partie : [[ثالِث]], « troisième », et [[رابِع]], « quatrième »." },
           { scheme: "فاعِل" }
         ] },
         { titre: "Le {{ism-fail}} des verbes {{mazid}}", blocs: [
@@ -354,7 +354,7 @@ GRAMMAIRE.push({
           pourquoi: "[[سَهْل]] a une {{fatha}} sur la 1re lettre et un {{sukun}} sur la 2e, d'où [[فَعْل]]. [[حُرّ]], « libre », suit [[فُعْل]]." },
         { id: "s2b-20", q: "Sur quel {{wazn}} est ce mot ?", ar: "غَفور", fr: "Celui qui pardonne beaucoup", arChoix: true, choix: ["فَعول", "فاعول", "فُعّول", "مَفْعول"], bon: 0,
           pourquoi: "Une {{fatha}} sur la 1re lettre, puis un [[و]] après la 2e : [[فَعول]], l'un des cinq {{wazn:pl}} réguliers de la {{mubalagha}}." },
-        { id: "s2b-21", q: "Lequel de ces mots est sur le {{wazn}} [[مِفْعال]] ?", arChoix: true, choix: ["مِقْدام", "مِسْكين", "مُقَدَّم", "قادِم"], bon: 0,
+        { id: "s2b-21", q: "Pour lequel de ces mots le {{wazn}} est-il [[مِفْعال]] ?", arChoix: true, choix: ["مِقْدام", "مِسْكين", "مُقَدَّم", "قادِم"], bon: 0,
           pourquoi: "[[مِقْدام]], « très audacieux », a un [[مِ]] au début et un alif avant la dernière lettre. [[مِسْكين]] suit [[مِفْعيل]]." },
         { id: "s2b-22", q: "Lequel de ces {{wazn:pl}} de la {{mubalagha}} est [[سَماعِيّ]], à apprendre mot par mot ?", arChoix: true, choix: ["فُعّول", "فَعّال", "فَعول", "فَعيل"], bon: 0,
           pourquoi: "[[فُعّول]], celui de [[قُدّوس]], fait partie des huit {{wazn:pl}} à apprendre. Les trois autres sont réguliers." },
@@ -370,11 +370,11 @@ GRAMMAIRE.push({
       termes: ["tafdil", "ism-makan", "ism-zaman", "ism-ala"],
       pages: [
         { titre: "Le {{tafdil}}, plus grand, le plus grand", blocs: [
-          { p: "Le {{tafdil}} sert à comparer. Au masculin, il suit le {{wazn}} [[أَفْعَل]], au féminin [[فُعْلى]]." },
+          { p: "Le {{tafdil}} sert à comparer. Au masculin, son {{wazn}} est [[أَفْعَل]]. Au féminin, c'est [[فُعْلى]]." },
           { ex: [
             ["كَبير ← *أَ*كْبَر", "grand → plus grand", "féminin : [[كُبْرى]]"],
             ["فَضْل ← *أَ*فْضَل", "mérite → meilleur", "un mot du cours"],
-            ["الأُولى", "la première", "Féminin de [[أَوَّل]], sur le {{wazn}} [[فُعْلى]]."]
+            ["الأُولى", "la première", "Féminin de [[أَوَّل]]. Son {{wazn}} est [[فُعْلى]]."]
           ] },
           { p: "Trois mots ont perdu le [[أَ]] du début. Ils gardent le sens d'un {{tafdil}}." },
           { ex: [
@@ -442,7 +442,7 @@ GRAMMAIRE.push({
             ["سَخّ*ا*ن", "chauffe-eau", "8. {{wazn}} du mot : [[فَعّال]]. Son {{jidhr}} est formé par [[س خ ن]], chauffer."]
           ] },
           { racine: ["u3-31", "u3-32", "u7-05"] },
-          { p: "Le {{wazn}} [[فَعّالَة]] donne d'autres mots du cours. Il met sur la piste, et c'est le sens qui dit si le mot est vraiment un outil." },
+          { p: "D'autres mots du cours ont pour {{wazn}} : [[فَعّالَة]]. Il met sur la piste, et c'est le sens qui dit si le mot est vraiment un outil." },
           { scheme: "فَعّالَة" }
         ] },
         { titre: "Pour aller plus loin : les huit conditions du {{tafdil}}", blocs: [
@@ -462,21 +462,21 @@ GRAMMAIRE.push({
       ],
       questions: [
         { id: "s2c-1", q: "Quel est le {{tafdil}} de ce mot ?", ar: "كَبير", fr: "grand", arChoix: true, choix: ["أَكْبَر", "كُبْرى", "كِبار", "مُكَبَّر"], bon: 0,
-          pourquoi: "Le {{wazn}} [[أَفْعَل]] donne [[أَكْبَر]], « plus grand ». [[كُبْرى]] est son féminin, et [[كِبار]] le pluriel de [[كَبير]]." },
+          pourquoi: "Le {{wazn}} de [[أَكْبَر]], « plus grand », est [[أَفْعَل]]. [[كُبْرى]] est son féminin, et [[كِبار]] le pluriel de [[كَبير]]." },
         { id: "s2c-2", q: "Dans cette phrase, quel mot est le {{tafdil}} ?", ar: "البَيْتُ أَكْبَرُ مِنَ الشَّقَّةِ", fr: "La maison est plus grande que l'appartement.", arChoix: true, choix: ["أَكْبَرُ", "البَيْتُ", "الشَّقَّةِ", "مِنَ"], bon: 0,
           pourquoi: "[[أَكْبَرُ]] suit [[أَفْعَل]]. [[البَيْتُ]] est ce qu'on compare, [[الشَّقَّةِ]] ce à quoi on le compare." },
         { id: "s2c-3", q: "Quel est le féminin de ce mot ?", ar: "أَكْبَر", fr: "plus grand", arChoix: true, choix: ["كُبْرى", "أَكْبَرَة", "كَبيرَة", "كِبْرَة"], bon: 0,
-          pourquoi: "Le féminin du {{tafdil}} est sur le {{wazn}} [[فُعْلى]] : [[كُبْرى]], comme [[الأُولى]] pour [[أَوَّل]]." },
+          pourquoi: "Le {{wazn}} du {{tafdil}} au féminin est [[فُعْلى]] : [[كُبْرى]], comme [[الأُولى]] pour [[أَوَّل]]." },
         { id: "s2c-4", q: "Que désigne ce mot ?", ar: "مَطْعَم", fr: "", choix: ["Le lieu où l'on mange", "Celui qui donne à manger", "La nourriture", "L'outil pour manger"], bon: 0,
-          pourquoi: "Le {{wazn}} [[مَفْعَل]] sert au {{ism-makan}}. [[مَطْعَم]] est le restaurant, le lieu où l'on mange." },
+          pourquoi: "Un mot dont le {{wazn}} est [[مَفْعَل]] peut être un {{ism-makan}}. [[مَطْعَم]] est le restaurant, le lieu où l'on mange." },
         { id: "s2c-5", q: "Ce mot est un {{ism-zaman}}. Que veut-il dire ?", ar: "مَغْرِب", fr: "", choix: ["Le moment où le soleil se couche", "Le lieu où l'on se prosterne", "Celui qui va vers l'ouest", "L'outil pour mesurer le temps"], bon: 0,
-          pourquoi: "[[مَغْرِب]], sur le {{wazn}} [[مَفْعِل]], désigne le moment du coucher du soleil, et la prière de ce moment." },
+          pourquoi: "Le {{wazn}} de [[مَغْرِب]] est [[مَفْعِل]]. Ce mot désigne le moment du coucher du soleil, et la prière de ce moment." },
         { id: "s2c-6", q: "Ce mot est le {{ism-makan}} d'un verbe {{mazid}}. Sur quel {{wazn}} est-il fait ?", ar: "مُسْتَشْفى", fr: "hôpital", choix: ["Celui du {{ism-maful}}", "Celui du {{ism-fail}}", "Celui du {{masdar}}", "Celui du {{tafdil}}"], bon: 0,
           pourquoi: "Pour un verbe {{mazid}}, le {{ism-makan}} prend le {{wazn}} du {{ism-maful}}, ici [[مُسْتَفْعَل]]." },
         { id: "s2c-7", q: "Lequel de ces mots est un {{ism-ala}} ?", arChoix: true, choix: ["ثَلّاجَة", "مَطْبَخ", "طالِب", "مُسافِر"], bon: 0,
-          pourquoi: "[[ثَلّاجَة]], sur le {{wazn}} [[فَعّالَة]], est l'outil qui refroidit. [[مَطْبَخ]] est un lieu, [[طالِب]] et [[مُسافِر]] des personnes." },
+          pourquoi: "Le {{wazn}} de [[ثَلّاجَة]] est [[فَعّالَة]] : c'est l'outil qui refroidit. [[مَطْبَخ]] est un lieu, [[طالِب]] et [[مُسافِر]] des personnes." },
         { id: "s2c-8", q: "Quel est le {{jidhr}} de ce mot ?", ar: "مَطْبَخ", fr: "cuisine", arChoix: true, choix: ["ط ب خ", "م ط ب", "ط ب ق", "م ب خ"], bon: 0,
-          pourquoi: "Le [[م]] du début vient du {{wazn}} [[مَفْعَل]]. Il reste [[ط ب خ]], l'idée de cuisiner." },
+          pourquoi: "Le {{wazn}} du mot est [[مَفْعَل]] : le [[م]] du début vient de lui. Il reste [[ط ب خ]], l'idée de cuisiner." },
         { id: "s2c-9", q: "Quel mot veut dire « meilleur » ?", arChoix: true, choix: ["خَيْر", "شَرّ", "حَبّ", "كُبْرى"], bon: 0,
           pourquoi: "[[خَيْر]] tient la place de [[أَخْيَر]]. [[شَرّ]] veut dire « pire », [[حَبّ]] « plus aimé », et [[كُبْرى]] est le féminin de [[أَكْبَر]]." },
         { id: "s2c-10", q: "Que veut dire ce {{tafdil}} ?", ar: "شَرّ", fr: "", choix: ["Pire", "Meilleur", "Plus aimé", "Plus grand"], bon: 0,
@@ -505,10 +505,10 @@ GRAMMAIRE.push({
           pourquoi: "[[حِزام]] a une {{kasra}} sur la 1re lettre et un [[ا]] avant la dernière, sans [[مِ]] au début : [[فِعال]]." },
         { id: "s2c-22", q: "Sur quel {{wazn}} est ce mot ?", ar: "ناقور", fr: "cor, trompe", arChoix: true, choix: ["فاعول", "فَعول", "فاعِل", "مِفْعال"], bon: 0,
           pourquoi: "[[ناقور]] a un [[ا]] après la 1re lettre et un [[و]] avant la dernière, comme [[حاسوب]] : [[فاعول]]." },
-        { id: "s2c-23", q: "Quel outil est sur le {{wazn}} [[مِفْعال]] ?", arChoix: true, choix: ["مِفْتاح", "مِصْعَد", "مِلْعَقَة", "ناقور"], bon: 0,
+        { id: "s2c-23", q: "Pour quel outil le {{wazn}} est-il [[مِفْعال]] ?", arChoix: true, choix: ["مِفْتاح", "مِصْعَد", "مِلْعَقَة", "ناقور"], bon: 0,
           pourquoi: "[[مِفْتاح]], « clé », a le [[مِ]] du début et un [[ا]] avant la dernière lettre. [[مِصْعَد]] est sur [[مِفْعَل]], [[مِلْعَقَة]] sur [[مِفْعَلَة]]." },
         { id: "s2c-24", q: "Comment dit-on « calculatrice » ?", arChoix: true, choix: ["حاسِبَة", "حاسوب", "مُحاسِب", "حِساب"], bon: 0,
-          pourquoi: "[[حاسِبَة]], sur le {{wazn}} [[فاعِلَة]], est la calculatrice. [[حاسوب]] est l'ordinateur, [[مُحاسِب]] le comptable et [[حِساب]] le calcul." }
+          pourquoi: "Le {{wazn}} de [[حاسِبَة]] est [[فاعِلَة]] : c'est la calculatrice. [[حاسوب]] est l'ordinateur, [[مُحاسِب]] le comptable et [[حِساب]] le calcul." }
       ]
     },
 
@@ -684,7 +684,7 @@ GRAMMAIRE.push({
         { id: "s2d-4", q: "Ce pluriel est-il sain ou brisé ?", ar: "غُرَف", fr: "pièces, chambres", choix: ["Brisé : le mot change à l'intérieur", "Sain : on a ajouté une fin", "Aucun des deux : c'est un {{muthanna}}", "Sain, car il vient d'un féminin"], bon: 0,
           pourquoi: "[[غُرْفَة]] devient [[غُرَف]] : les voyelles changent et rien n'est ajouté à la fin. C'est un {{jam-taksir}}." },
         { id: "s2d-5", q: "Quel est le singulier de ce pluriel ?", ar: "أَيّام", fr: "jours", arChoix: true, choix: ["يَوْم", "أَيّ", "إِمام", "يَمّ"], bon: 0,
-          pourquoi: "[[أَيّام]] est le {{jam-taksir}} de [[يَوْم]], sur le {{wazn}} [[أَفْعال]], comme [[أَوْلاد]] et [[أَطْفال]]." },
+          pourquoi: "[[أَيّام]] est le {{jam-taksir}} de [[يَوْم]]. Son {{wazn}} est [[أَفْعال]], comme pour [[أَوْلاد]] et [[أَطْفال]]." },
         { id: "s2d-6", q: "[[شَهْر]] a deux pluriels. Lequel est celui du petit nombre ?", arChoix: true, choix: ["أَشْهُر", "شُهور", "شَهْرانِ", "شَهْرات"], bon: 0,
           pourquoi: "[[أَفْعُل]] est un {{wazn}} de petit nombre : [[أَشْهُر]], « quelques mois ». [[شُهور]] est le grand nombre." },
         { id: "s2d-7", q: "Lequel de ces noms est féminin sans porter de [[ة]] ?", arChoix: true, choix: ["أُمّ", "حَمْزَة", "أَب", "صَديق"], bon: 0,
@@ -705,7 +705,7 @@ GRAMMAIRE.push({
           pourquoi: "Deux {{damma}} : [[كُتُب]] est sur [[فُعُل]]. [[حُمْر]] est sur [[فُعْل]], [[غُرَف]] sur [[فُعَل]]." },
         { id: "s2d-15", q: "Sur quel {{wazn}} est ce pluriel ?", ar: "رَسائِل", fr: "des lettres", arChoix: true, choix: ["فَعائِل", "فَواعِل", "فَعالِل", "مَفاعِل"], bon: 0,
           pourquoi: "Après le [[ا]] vient une hamza ([[ئ]]) : [[رَسائِل]] est sur [[فَعائِل]]. [[شَوارِع]] est sur [[فَواعِل]]." },
-        { id: "s2d-16", q: "Lequel de ces pluriels est sur le {{wazn}} [[فَعالِل]] ?", arChoix: true, choix: ["دَراهِم", "رَسائِل", "شَوارِع", "كَراسِيّ"], bon: 0,
+        { id: "s2d-16", q: "Pour lequel de ces pluriels le {{wazn}} est-il [[فَعالِل]] ?", arChoix: true, choix: ["دَراهِم", "رَسائِل", "شَوارِع", "كَراسِيّ"], bon: 0,
           pourquoi: "[[دِرْهَم]] a quatre lettres de {{jidhr}}, et son pluriel [[دَراهِم]] les garde toutes : c'est [[فَعالِل]]." },
         { id: "s2d-17", q: "Quels sont les deux pluriels de [[طالِب]] ?", arChoix: true, choix: ["طَلَبَة · طُلّاب", "طالِبانِ · طُلّاب", "طَلَبَة · طالِبَة", "طالِبانِ · طالِبَة"], bon: 0,
           pourquoi: "[[طَلَبَة]] est sur [[فَعَلَة]], [[طُلّاب]] sur [[فُعّال]]. [[طالِبانِ]] est un {{muthanna}}, [[طالِبَة]] un féminin." },
@@ -839,7 +839,7 @@ GRAMMAIRE.push({
           pourquoi: "[[دُرَيْهِم]] dit qu'il y a peu d'argent : c'est la petite quantité, [[تَقْليل]]." },
         { id: "s2e-16", q: "Dans quelle branche se range le {{masdar}} ?", choix: ["Le {{jamid}} qui désigne une idée", "Le {{jamid}} qui désigne une chose", "Le {{mushtaqq}} qui désigne une idée", "Le {{mushtaqq}} qui désigne une chose"], bon: 0,
           pourquoi: "Le {{masdar}}, comme [[كِتابَة]], est un {{jamid}} [[مَعْنَوِيّ]] : il désigne une idée, l'action elle-même." },
-        { id: "s2e-17", q: "Quelle sorte de nom suit le {{wazn}} [[مِفْعال]] ?", choix: ["Le {{ism-ala}}", "Le {{ism-makan}}", "Le {{tafdil}}", "La {{mubalagha}}"], bon: 0,
+        { id: "s2e-17", q: "Quelle sorte de nom a pour {{wazn}} : [[مِفْعال]] ?", choix: ["Le {{ism-ala}}", "Le {{ism-makan}}", "Le {{tafdil}}", "La {{mubalagha}}"], bon: 0,
           pourquoi: "[[مِفْعال]] donne [[مِفْتاح]], la clé : un {{ism-ala}}. Le {{ism-makan}} commence par [[مَ]], avec une {{fatha}}." },
         { id: "s2e-18", q: "Lequel de ces mots est un {{jamid}} ?", arChoix: true, choix: ["مَكَّة", "كاتِب", "مَكْتوب", "مَكْتَب"], bon: 0,
           pourquoi: "[[مَكَّة]] ne sort d'aucun {{wazn}}. [[كاتِب]], [[مَكْتوب]] et [[مَكْتَب]] viennent du {{jidhr}} formé par [[ك ت ب]]." }
