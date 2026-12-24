@@ -77,12 +77,21 @@ function gTermsOf(l) {
   if (l.questions.some(q => q.nature)) ["ism", "fil", "harf"].forEach(id => found.add(id));
   return [...found].filter(gTermOf);
 }
+// Termes qui s'opposent à celui-ci (champ « contraire » du glossaire), dans les deux sens :
+// il suffit qu'un des deux termes nomme l'autre. Chacun est cliquable et ouvre sa propre fiche.
+// « balise » : "small" dans les listes du glossaire, un paragraphe dans la fiche.
+function gContraires(t, balise) {
+  const ids = [...new Set([...(t.contraire || []), ...GLOSSAIRE.filter(x => (x.contraire || []).includes(t.id)).map(x => x.id)])].filter(id => id !== t.id && gTermOf(id));
+  if (!ids.length) return "";
+  const b = balise || "p";
+  return `<${b} class="gcontraire">Par opposition à : ${ids.map(id => gText(`{{${id}}}`)).join(", ")}</${b}>`;
+}
 // Définition d'un terme, ouverte par un appui sur lui
 function gTermSheet() {
   const t = gTerm && gTermOf(gTerm); if (!t) return "";
   return `<button class="scrim" data-act="g-term-close" aria-label="Fermer"></button>
     <div class="sheet" role="dialog" aria-label="Définition"><div class="prompt"><span class="ar" lang="ar" dir="rtl">${t.ar}</span>${t.pl ? `<span class="tr">pluriel : <span class="ar" lang="ar" dir="rtl">${t.pl}</span></span>` : ""}</div>
-      <p><b>${esc(t.fr)}</b></p><p>${gText(t.def, true)}</p>${gSons(t)}<button class="btn ghost" data-act="g-term-close">Fermer</button></div>`;
+      <p><b>${esc(t.fr)}</b></p><p>${gText(t.def)}</p>${gContraires(t)}${gSons(t)}<button class="btn ghost" data-act="g-term-close">Fermer</button></div>`;
 }
 // Sons d'une définition (champ « sons ») : chacun en grand, côte à côte, avec ce qu'on entend en dessous.
 // Un appui fait entendre l'enregistrement ; sans enregistrement, le bouton est grisé (jamais de voix de synthèse).
@@ -439,7 +448,7 @@ function viewGrammar() {
         ${SOURCES.map(x => `<button class="glesson" data-act="g-src" data-id="${x.id}" data-p="${x.debut}"><span><b>${esc(x.titre)} ${AR(x.ar)}</b><small>${esc(x.auteur)} — ${esc(x.edition)}</small></span><span class="pill learn">ouvrir</span></button>`).join("")}` : ""}</section>`;
   // Glossaire : les termes arabes, leur définition, et le réglage de leur traduction
   const showGlo = gOpen.glo === true, mode = gTermMode();
-  const terms = grp => GLOSSAIRE.filter(t => t.groupe === grp).map(t => `<div class="gterm"><span class="ar" lang="ar" dir="rtl">${t.ar}</span><span><b>${esc(t.fr)}</b><small>${gText(t.def, true)}</small></span></div>`).join("");
+  const terms = grp => GLOSSAIRE.filter(t => t.groupe === grp).map(t => `<div class="gterm"><span class="ar" lang="ar" dir="rtl">${t.ar}</span><span><b>${esc(t.fr)}</b><small>${gText(t.def)}</small>${gContraires(t, "small")}</span></div>`).join("");
   const glossary = `<section class="panel"><button class="lhead" data-act="g-fold" data-k="glo" aria-expanded="${showGlo}"><span>Glossaire · ${GLOSSAIRE.length} termes</span><span class="muted">${showGlo ? "▾" : "▸"}</span></button>
       <p class="muted">Les termes de grammaire sont donnés en arabe. Chacun est traduit à sa première rencontre, puis reste seul : un appui dessus rouvre sa définition.</p>
       <div class="seg"><button data-act="g-mode" data-m="auto" aria-pressed="${mode === "auto"}">Progressif</button><button data-act="g-mode" data-m="fr" aria-pressed="${mode === "fr"}">Toujours traduit</button><button data-act="g-mode" data-m="ar" aria-pressed="${mode === "ar"}">Arabe seul</button></div>
@@ -450,6 +459,21 @@ function viewGrammar() {
       ${done ? `<button class="btn ghost" data-act="g-train" data-w="q">S'entraîner : dix questions</button>` : ""}
       ${next ? `<button class="btn ${due ? "ghost" : ""}" data-act="g-lesson" data-id="${next.id}">${done ? "Leçon suivante" : "Commencer"} : ${gText(next.titre, true)}</button>` : `<p class="muted">Toutes les leçons disponibles sont faites. La suite arrive.</p>`}</section>
     ${chapters}${poem}${glossary}${sources}${gTermSheet()}${gSourceView()}`;
+}
+
+// --- Les termes de grammaire dans l'onglet Glossaire : on y retrouve un mot oublié sans passer par la Grammaire.
+// Avec une recherche, seuls les termes qui y répondent ; sans recherche, une liste repliée, rangée comme dans la Grammaire.
+let gGloTab = false;   // liste des termes dépliée dans l'onglet Glossaire
+const G_GROUPES = [["sarf", "Les mots du ṣarf"], ["grammaire", "Les mots de la grammaire"], ["texte", "Les mots des livres et des poèmes"]];
+const gTermeLigne = t => `<div class="gterm"><button class="term ar" lang="ar" dir="rtl" data-act="g-term" data-id="${t.id}">${t.ar}</button><span><b>${esc(t.fr)}</b><small>${gText(t.def)}</small>${gContraires(t, "small")}</span></div>`;
+function gTermesGlossaire(q) {
+  gSeen = {};
+  if (q) {
+    const hits = GLOSSAIRE.filter(t => [t.ar, t.pl, t.fr, t.frPl, t.frF, t.frFPl].some(x => x && plain(x).includes(q)));
+    return hits.length ? `<section class="panel"><h3>${plural(hits.length, "terme")} de grammaire</h3>${hits.map(gTermeLigne).join("")}</section>` : "";
+  }
+  return `<section class="panel"><button class="lhead" data-act="g-glo-tab" aria-expanded="${gGloTab}"><span>Termes de grammaire · ${GLOSSAIRE.length}</span><span class="muted">${gGloTab ? "▾" : "▸"}</span></button>
+    ${gGloTab ? G_GROUPES.map(([g, titre]) => { const ts = GLOSSAIRE.filter(t => t.groupe === g); return ts.length ? `<p class="muted">${titre}</p>${ts.map(gTermeLigne).join("")}` : ""; }).join("") : ""}</section>`;
 }
 
 // --- Clics de l'onglet et des séances de grammaire (appelé par l'application pour les actions « g-… »)
@@ -479,6 +503,7 @@ function gramClick(act, el) {
     case "g-src-go": { const s = SOURCES.find(x => x.id === gSrc.id); gSrc.p = Math.max(1, Math.min(s.pages, gSrc.p + Number(el.dataset.d))); gSrc.zoom = false; break; }
     case "g-term": gTerm = el.dataset.id; noter("terme", el.dataset.id); break;
     case "g-term-close": gTerm = null; break;
+    case "g-glo-tab": gGloTab = !gGloTab; break;
     case "g-son": if (AUDIO[el.dataset.id]) speak(el.dataset.id, "definition"); break;          // seulement un enregistrement
     case "g-sons-rec": gTerm = null; startGuide(el.dataset.ids.split(","), "#grammaire"); return;   // mode guidé sur ces sons, retour à la grammaire
     case "g-mode": S.termes = el.dataset.m; saveState(); break;
