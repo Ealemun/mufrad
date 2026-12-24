@@ -1048,6 +1048,18 @@ assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la m�
 if (r.lexiqueVide) console.log("Lexique vide : contrôle des fiches sauté.");
 else assert.deepStrictEqual(r.lexique, [], "Lexique : fiches fautives\n  " + r.lexique.join("\n  "));
 assert.strictEqual(r.dieu, false);
+// Deux termes arabes collés ({{x}} {{y}}, {{x}} [[y]]…) forment un seul bloc lu de droite à gauche :
+// le lecteur français les lit à l'envers. On les sépare toujours par du français.
+{
+  const dossier = path.join(__dirname, "..", "js", "grammaire");
+  const colles = [];
+  for (const f of fs.readdirSync(dossier).filter(n => n.endsWith(".js"))) {
+    fs.readFileSync(path.join(dossier, f), "utf8").split(/\r?\n/).forEach((l, i) => {
+      if (/(\{\{[a-z0-9:-]+\}\}|\]\])[ \u00a0]+\{\{[a-z0-9:-]+\}\}|\{\{[a-z0-9:-]+\}\}[ \u00a0]+\[\[/.test(l)) colles.push(f + ":" + (i + 1));
+    });
+  }
+  assert.deepStrictEqual(colles, [], "termes arabes collés, à séparer par du français");
+}
 console.log("Simulation réussie :", JSON.stringify({ elements: r.items, dus: r.dus, dusApres: r.dusApres, acquis: r.acquis }));
 r.statsLent().then(x => {
   assert.deepStrictEqual(x.facultative, { donnees: true, msg: true, tuile: true }, "Statistiques : la vue facultative « en ligne » peut manquer sans rien casser");

@@ -12,7 +12,7 @@ GLOSSAIRE.push(
   { id: "malum", groupe: "sarf", ar: "مَعْلوم", genre: "m", fr: "voix active", def: "Le verbe dont celui qui agit est nommé : كَتَبَ, « il a écrit ». Son nom complet est المَبْنِيُّ لِلْمَعْلومِ." },
   { id: "majhul", groupe: "sarf", ar: "مَجْهول", genre: "m", fr: "voix passive", def: "Le verbe dont celui qui agit n'est pas nommé : كُتِبَ, « il a été écrit ». Son nom complet est المَبْنِيُّ لِلْمَجْهولِ." },
   { id: "damir", groupe: "sarf", ar: "ضَمير", pl: "ضَمائِر", genre: "m", fr: "pronom", frPl: "pronoms", def: "Un mot qui remplace un nom : هُوَ « il ». Beaucoup de pronoms sont des lettres collées au mot, comme le ي de كِتابي « mon livre »." },
-  { id: "salim", groupe: "sarf", ar: "سالِم", pl: "سالِمَة", genre: "m", fr: "intact", frPl: "intacts", frF: "intacte", frFPl: "intactes", def: "Un {{jidhr}} {{sahih}} sans hamza ni lettre redoublée, comme كَتَبَ ou دَرَسَ. Ses trois lettres restent en place à toutes les personnes." },
+  { id: "salim", groupe: "sarf", ar: "سالِم", pl: "سالِمَة", genre: "m", fr: "intact", frPl: "intacts", frF: "intacte", frFPl: "intactes", def: "Un {{jidhr}} qui est {{sahih}}, sans hamza ni lettre redoublée, comme كَتَبَ ou دَرَسَ. Ses trois lettres restent en place à toutes les personnes." },
   { id: "ta-fail", groupe: "sarf", ar: "تاءُ الفاعِلِ", genre: "f", fr: "le ت de celui qui agit", def: "Le [[ت]] collé au {{madi}} pour « je » et « tu » : [[دَرَسْتُ]] « j'ai étudié », [[دَرَسْتَ]] « tu as étudié ». C'est un {{damir}}." },
   { id: "alif-ithnayn", groupe: "sarf", ar: "أَلِفُ الاثْنَيْنِ", genre: "f", fr: "l'alif des deux", def: "Le [[ا]] collé au verbe quand deux personnes agissent : [[دَرَسا]] « ils ont étudié, eux deux », [[يَدْرُسانِ]] « ils étudient, eux deux ». C'est un {{damir}}." },
   { id: "waw-jamaa", groupe: "sarf", ar: "واوُ الجَماعَةِ", genre: "f", fr: "le و du groupe", def: "Le [[و]] collé au verbe pour un groupe d'hommes : [[دَرَسوا]] « ils ont étudié ». Au {{madi}}, on écrit après lui un [[ا]] qui ne se prononce pas. C'est un {{damir}}." },
@@ -103,7 +103,7 @@ GRAMMAIRE.push({
           pourquoi: "[[يَكْتُبُ]] commence par [[يَـ]] et finit par une {{damma}}. Le [[أ]] de [[أَكَلَ]] fait partie du {{jidhr}}, et ce verbe est un {{madi}}." },
         { id: "s3a-6", q: "Quel est l'{{amr}} de [[يَجْلِسُ]] ?", arChoix: true, choix: ["اِجْلِسْ", "اُجْلُسْ", "جَلِسْ", "يَجْلِسْ"], bon: 0,
           pourquoi: "On enlève [[يَـ]], on met un {{sukun}} à la fin, ce qui donne [[جْلِسْ]]. Il commence par un {{sukun}}, donc on ajoute une hamza. Le [[ل]] porte une {{kasra}}, donc [[اِ]]." },
-        { id: "s3a-7", q: "Pourquoi [[يُدَرِّسُ]] commence-t-il par [[يُـ]] et non par [[يَـ]] ?", choix: ["Son {{madi}} [[دَرَّسَ]] a une seule lettre ajoutée", "Son {{madi}} [[دَرَّسَ]] n'a aucune lettre ajoutée", "Son {{madi}} [[دَرَّسَ]] a deux lettres ajoutées", "Son {{jidhr}} commence par la lettre [[د]]"], bon: 0,
+        { id: "s3a-7", q: "Pourquoi [[يُدَرِّسُ]] commence-t-il par [[يُـ]] et non par [[يَـ]] ?", choix: ["Au {{madi}}, [[دَرَّسَ]] a une seule lettre ajoutée", "Au {{madi}}, [[دَرَّسَ]] n'a aucune lettre ajoutée", "Au {{madi}}, [[دَرَّسَ]] a deux lettres ajoutées", "Son {{jidhr}} commence par la lettre [[د]]"], bon: 0,
           pourquoi: "Quand le {{madi}} a une seule lettre ajoutée, le {{mudari}} commence par une {{damma}}. Ici, la lettre ajoutée est le second [[ر]]." },
         { id: "s3a-8", q: "Quel est l'{{amr}} de [[يَتَفَضَّلُ]] ?", arChoix: true, choix: ["تَفَضَّلْ", "اِتَفَضَّلْ", "تَفَضَّلَ", "يَتَفَضَّلْ"], bon: 0,
           pourquoi: "Sans [[يَـ]], le mot commence par [[تَ]], qui porte une voyelle, donc pas besoin de hamza. On met le {{sukun}} à la fin, ce qui donne [[تَفَضَّلْ]]." }
@@ -119,7 +119,7 @@ GRAMMAIRE.push({
           { racine: ["u7-16", "u6-31"] },
           { p: "De même, [[نَظَرَ]] « regarder » est {{mujarrad}}. [[اِنْتَظَرَ]] « attendre » ajoute deux lettres, la hamza du début et le [[ت]]." },
           { famille: "د ر س" },
-          { regle: "Le verbe {{thulathi}} {{mujarrad}} a trois lettres.\nLe {{mazid}} en ajoute une, deux ou trois." }
+          { regle: "Le verbe {{thulathi}} et {{mujarrad}} a trois lettres.\nLe {{mazid}} en ajoute une, deux ou trois." }
         ] },
         { titre: "Dix {{wazn:pl}}", blocs: [
           { p: "On range les verbes {{thulathi}} en quatre groupes, selon le nombre de lettres ajoutées. Chaque groupe a ses {{wazn:pl}}, écrits avec [[ف ع ل]]." },
@@ -133,7 +133,7 @@ GRAMMAIRE.push({
           { formes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
         ] },
         { titre: "L'idée ajoutée", blocs: [
-          { p: "Chaque {{wazn}} {{mazid}} ajoute une idée au sens du {{jidhr}}. La forme {{mujarrad}} n'en ajoute aucune." },
+          { p: "Chaque {{wazn}} de verbe {{mazid}} ajoute une idée au sens du {{jidhr}}. La forme {{mujarrad}} n'en ajoute aucune." },
           { ex: [
             ["أَفْعَلَ", "Faire faire l'action.", "IV"],
             ["فَعَّلَ", "L'action faite avec intensité.", "II"],
@@ -211,7 +211,7 @@ GRAMMAIRE.push({
         { id: "s3b-7", q: "Quel est le {{mudari}} de ce {{wazn}} : [[أَفْعَلَ]] ?", arChoix: true, choix: ["يُفْعِلُ", "يَفْعَلُ", "يُفَعِّلُ", "يَأَفْعَلُ"], bon: 0,
           pourquoi: "Une seule lettre ajoutée : le {{mudari}} commence par [[يُـ]], et le [[أَ]] disparaît. [[أَحَبَّ]] donne [[يُحِبُّ]]." },
         { id: "s3b-8", q: "Quel est l'{{amr}} de ce {{wazn}} : [[فاعَلَ]] ?", arChoix: true, choix: ["فاعِلْ", "فاعَلْ", "اِفاعِلْ", "يُفاعِلْ"], bon: 0,
-          pourquoi: "On part du {{mudari}} [[يُفاعِلُ]]. Sans [[يُـ]], il commence par [[فا]], qui porte une voyelle, donc pas de hamza. Le {{sukun}} final donne [[فاعِلْ]]." },
+          pourquoi: "On part du {{mudari}} : [[يُفاعِلُ]]. Sans [[يُـ]], il commence par [[فا]], qui porte une voyelle, donc pas de hamza. Le {{sukun}} final donne [[فاعِلْ]]." },
         { id: "s3b-9", q: "Quel est l'{{amr}} de ce {{wazn}} : [[أَفْعَلَ]] ?", arChoix: true, choix: ["أَفْعِلْ", "اِفْعِلْ", "اُفْعُلْ", "يُفْعِلْ"], bon: 0,
           pourquoi: "L'{{amr}} de [[أَفْعَلَ]] reprend la hamza du {{madi}}, avec sa {{fatha}}. On obtient [[أَفْعِلْ]]." },
         { id: "s3b-10", q: "De quel {{wazn}} vient cet {{amr}} ?", ar: "تَفاعَلْ", arChoix: true, choix: ["تَفاعَلَ", "فاعَلَ", "تَفَعَّلَ", "اِفْتَعَلَ"], bon: 0,
@@ -359,11 +359,11 @@ GRAMMAIRE.push({
         { id: "s3d-8", q: "Quel est le {{majhul}} de [[اِنْتَظَرَ]] ?", arChoix: true, choix: ["اُنْتُظِرَ", "اِنْتَظِرَ", "اُنْتَظَرَ", "يُنْتَظَرُ"], bon: 0,
           pourquoi: "{{damma}} sur la hamza et le [[ت]], le {{sukun}} du [[ن]] reste, {{kasra}} sur le [[ظ]]. On obtient [[اُنْتُظِرَ]]. [[يُنْتَظَرُ]] est le {{majhul}} du {{mudari}}." },
         { id: "s3d-9", q: "Quel est le {{majhul}} de ce {{wazn}} : [[أَفْعَلَ]] ?", arChoix: true, choix: ["أُفْعِلَ", "أَفْعِلَ", "أُفْعَلَ", "أُفُعِلَ"], bon: 0,
-          pourquoi: "{{damma}} sur la hamza, le {{sukun}} du [[ف]] reste, {{kasra}} sur le [[ع]]. On obtient [[أُفْعِلَ]], et au {{mudari}} [[يُفْعَلُ]]." },
+          pourquoi: "{{damma}} sur la hamza, le {{sukun}} du [[ف]] reste, {{kasra}} sur le [[ع]]. On obtient [[أُفْعِلَ]], et au {{mudari}} : [[يُفْعَلُ]]." },
         { id: "s3d-10", q: "Quel est le {{majhul}} de [[يَتَفاعَلُ]] ?", arChoix: true, choix: ["يُتَفاعَلُ", "يُتَفاعِلُ", "يَتُفاعَلُ", "يُتُفوعَلُ"], bon: 0,
           pourquoi: "Au {{mudari}}, seule la première lettre prend une {{damma}}, et l'avant-dernière garde sa {{fatha}}. On obtient [[يُتَفاعَلُ]]." },
         { id: "s3d-11", q: "De quel {{wazn}} vient ce {{majhul}} ?", ar: "اُسْتُفْعِلَ", arChoix: true, choix: ["اِسْتَفْعَلَ", "اِفْتَعَلَ", "اِنْفَعَلَ", "تَفَعَّلَ"], bon: 0,
-          pourquoi: "On retrouve la hamza, le [[س]] et le [[ت]] de [[اِسْتَفْعَلَ]]. Son {{mudari}} {{majhul}} est [[يُسْتَفْعَلُ]]." },
+          pourquoi: "On retrouve la hamza, le [[س]] et le [[ت]] de [[اِسْتَفْعَلَ]]. Au {{majhul}}, son {{mudari}} est [[يُسْتَفْعَلُ]]." },
         { id: "s3d-12", q: "Quel est le {{majhul}} de ce {{wazn}} : [[تَفَعَّلَ]] ?", arChoix: true, choix: ["تُفُعِّلَ", "تَفُعِّلَ", "تُفَعِّلَ", "تُفُعَّلَ"], bon: 0,
           pourquoi: "{{damma}} sur le [[ت]] et sur le [[ف]], {{kasra}} sur le [[ع]] redoublé. On obtient [[تُفُعِّلَ]]." },
         { id: "s3d-13", q: "Quel {{wazn}} n'a pas de {{majhul}} ?", arChoix: true, choix: ["اِنْفَعَلَ", "اِفْتَعَلَ", "اِسْتَفْعَلَ", "تَفاعَلَ"], bon: 0,
@@ -613,7 +613,7 @@ GRAMMAIRE.push({
         { id: "s3g-2", q: "À quelle personne est ce verbe ?", ar: "تَدْرُسينَ", arChoix: true, choix: ["أَنْتِ", "أَنْتَ", "هِيَ", "أَنْتُنَّ"], bon: 0,
           pourquoi: "La {{ya-mukhataba}} montre qu'on parle à une femme : « tu étudies »." },
         { id: "s3g-3", q: "À quelle personne est ce verbe ?", ar: "نَدْرُسُ", arChoix: true, choix: ["نَحْنُ", "أَنا", "هُمْ", "أَنْتُمْ"], bon: 0,
-          pourquoi: "La lettre du {{mudari}} [[نَـ]] dit « nous », pour deux comme pour plusieurs." },
+          pourquoi: "La lettre [[نَـ]] du {{mudari}} dit « nous », pour deux comme pour plusieurs." },
         { id: "s3g-4", q: "Qui peut faire l'action ?", ar: "تَدْرُسُ", choix: ["« Elle », ou « tu » pour un homme", "« Je », seulement", "« Il », seulement", "« Vous », pour des hommes"], bon: 0,
           pourquoi: "[[تَدْرُسُ]] veut dire « elle étudie » ou « tu étudies ». La phrase dit de qui on parle." },
         { id: "s3g-5", q: "À quelle personne est ce verbe ?", ar: "يَكْتُبانِ", arChoix: true, choix: ["هُما", "هُمْ", "أَنْتُما", "هُنَّ"], bon: 0,

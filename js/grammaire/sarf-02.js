@@ -7,14 +7,16 @@
    quand le cours n'a pas d'exemple, on prend celui du livre. À relire par un enseignant. */
 GLOSSAIRE.push(
   { id: "jamid", groupe: "sarf", ar: "جامِد", genre: "m", fr: "mot figé", def: "Un nom qui ne sort d'aucun {{jidhr}} par un {{wazn}}. Certains ne donnent aucun dérivé, comme les mots venus d'autres langues. Le {{masdar}} est aussi un {{jamid}}, et c'est de lui que sortent les dérivés." },
+  { id: "jamid-dhati", groupe: "sarf", ar: "جامِد ذاتِيّ", genre: "m", fr: "figé en soi", def: "Un {{jamid}} qui ne sort d'aucun mot et n'en donne aucun : les noms propres, comme [[مَكَّة]], et les mots venus d'autres langues, comme [[شاي]].", contraire: ["jamid-manawi"] },
+  { id: "jamid-manawi", groupe: "sarf", ar: "جامِد مَعْنَوِيّ", genre: "m", fr: "figé dans le sens", def: "Un {{jamid}} qui ne sort d'aucun mot, mais d'où sortent tous les dérivés : c'est le {{masdar}}, comme [[كِتابَة]]." },
   { id: "mushtaqq", groupe: "sarf", ar: "مُشْتَقّ", pl: "مُشْتَقّات", genre: "m", fr: "mot dérivé", frPl: "mots dérivés", def: "Un mot fait avec les lettres d'un {{jidhr}} posées dans un {{wazn}}. Il porte le sens des deux. Le {{jidhr}} formé par [[د ر س]] donne [[مَدْرَسَة]], le lieu où l'on étudie. Le {{wazn}} de ce mot est [[مَفْعَلَة]]." },
-  { id: "masdar", groupe: "sarf", ar: "مَصْدَر", pl: "مَصادِر", genre: "m", fr: "nom d'action", frPl: "noms d'action", def: "Le nom qui désigne l'action elle-même, sans personne et sans temps : [[دِراسَة]], « les études, le fait d'étudier ». Pour un verbe {{thulathi}} {{mujarrad}}, il s'apprend par cœur. Pour un verbe {{mazid}}, il suit un {{wazn}} fixe." },
-  { id: "ism-fail", groupe: "sarf", ar: "اِسْمُ الفاعِل", genre: "m", fr: "nom de celui qui agit", def: "Le nom de celui qui fait l'action. Pour un verbe {{thulathi}} {{mujarrad}}, son {{wazn}} est [[فاعِل]] ([[طالِب]]). Pour les autres, on part du {{mudari}}, on met [[مُ]] au début et une {{kasra}} sous l'avant-dernière lettre ([[مُدَرِّس]])." },
-  { id: "ism-maful", groupe: "sarf", ar: "اِسْمُ المَفْعول", genre: "m", fr: "nom de celui qui subit l'action", def: "Le nom de celui ou de ce qui subit l'action. Pour un verbe {{thulathi}} {{mujarrad}}, son {{wazn}} est [[مَفْعول]] ([[مَكْتوب]]). Pour les autres, on suit la recette du {{ism-fail}}, avec une {{fatha}} sur l'avant-dernière lettre ([[مُدَرَّس]])." },
+  { id: "masdar", groupe: "sarf", ar: "مَصْدَر", pl: "مَصادِر", genre: "m", fr: "nom d'action", frPl: "noms d'action", def: "Le nom qui désigne l'action elle-même, sans personne et sans temps : [[دِراسَة]], « les études, le fait d'étudier ». Pour un verbe {{thulathi}} et {{mujarrad}}, il s'apprend par cœur. Pour un verbe {{mazid}}, il suit un {{wazn}} fixe." },
+  { id: "ism-fail", groupe: "sarf", ar: "اِسْمُ الفاعِل", genre: "m", fr: "nom de celui qui agit", def: "Le nom de celui qui fait l'action. Pour un verbe {{thulathi}} et {{mujarrad}}, son {{wazn}} est [[فاعِل]] ([[طالِب]]). Pour les autres, on part du {{mudari}}, on met [[مُ]] au début et une {{kasra}} sous l'avant-dernière lettre ([[مُدَرِّس]])." },
+  { id: "ism-maful", groupe: "sarf", ar: "اِسْمُ المَفْعول", genre: "m", fr: "nom de celui qui subit l'action", def: "Le nom de celui ou de ce qui subit l'action. Pour un verbe {{thulathi}} et {{mujarrad}}, son {{wazn}} est [[مَفْعول]] ([[مَكْتوب]]). Pour les autres, on suit la recette du {{ism-fail}}, avec une {{fatha}} sur l'avant-dernière lettre ([[مُدَرَّس]])." },
   { id: "sifa-mushabbaha", groupe: "sarf", ar: "الصِّفَةُ المُشَبَّهَة", genre: "f", fr: "qualité durable", def: "Un adjectif qui décrit une qualité qui dure, comme être grand ou être proche. Son {{wazn}} le plus courant est [[فَعيل]] ([[كَبير]], [[قَريب]]). Son nom veut dire « qui ressemble au {{ism-fail}} »." },
   { id: "mubalagha", groupe: "sarf", ar: "صيغَةُ المُبالَغَة", genre: "f", fr: "forme d'intensité", def: "Le nom de celui qui fait l'action beaucoup, ou très bien. Ses {{wazn:pl}} les plus courants sont [[فَعّال]] ([[وَهّاب]]) et [[فَعول]] ([[غَفور]])." },
   { id: "tafdil", groupe: "sarf", ar: "اِسْمُ التَّفْضيل", genre: "m", fr: "nom de comparaison", def: "Le nom qui dit « plus… que » ou « le plus… ». Au masculin, son {{wazn}} est [[أَفْعَل]] ([[أَكْبَر]]). Au féminin, c'est [[فُعْلى]] ([[كُبْرى]])." },
-  { id: "ism-makan", groupe: "sarf", ar: "اِسْمُ المَكان", genre: "m", fr: "nom de lieu", def: "Le nom du lieu où se fait l'action : [[مَدْرَسَة]], le lieu où l'on étudie. Pour un verbe {{thulathi}} {{mujarrad}}, ses {{wazn:pl}} sont [[مَفْعَل]], [[مَفْعِل]] et [[مَفْعَلَة]]." },
+  { id: "ism-makan", groupe: "sarf", ar: "اِسْمُ المَكان", genre: "m", fr: "nom de lieu", def: "Le nom du lieu où se fait l'action : [[مَدْرَسَة]], le lieu où l'on étudie. Pour un verbe {{thulathi}} et {{mujarrad}}, ses {{wazn:pl}} sont [[مَفْعَل]], [[مَفْعِل]] et [[مَفْعَلَة]]." },
   { id: "ism-zaman", groupe: "sarf", ar: "اِسْمُ الزَّمان", genre: "m", fr: "nom de temps", def: "Le nom du moment où se fait l'action. Il a les mêmes {{wazn:pl}} que le {{ism-makan}} : [[مَغْرِب]], le moment où le soleil se couche." },
   { id: "ism-ala", groupe: "sarf", ar: "اِسْمُ الآلَة", genre: "m", fr: "nom d'outil", def: "Le nom de l'outil qui sert à faire l'action. Ses {{wazn:pl}} anciens sont [[مِفْعَل]], [[مِفْعال]] ([[مِفْتاح]]) et [[مِفْعَلَة]]. D'autres, plus récents, comme [[فَعّالَة]] ([[ثَلّاجَة]]) ou [[فَعّال]] ([[سَخّان]]), servent aussi." },
   { id: "tasghir", groupe: "sarf", ar: "التَّصْغير", genre: "m", fr: "diminutif", def: "Le nom rendu « petit » par un {{wazn}}, [[فُعَيْل]] pour un nom de trois lettres ([[أُخَيّ]], « petit frère »). Il peut aussi dire l'affection." },
@@ -45,7 +47,7 @@ GRAMMAIRE.push({
       pages: [
         { titre: "Deux sortes de noms", blocs: [
           { p: "Les noms se rangent en deux familles. Le {{jamid}} est un mot *figé*, qui ne sort d'aucun {{jidhr}} par un {{wazn}}. Le {{mushtaqq}} est un mot *dérivé*, fabriqué avec les lettres d'un {{jidhr}}." },
-          { p: "Le {{jamid}} est de deux sortes. Le {{jamid}} [[ذاتِيّ]], « figé en soi », ne sort d'aucun mot et n'en donne aucun. C'est le cas des noms propres, et des mots venus d'autres langues qui n'ont pas de {{jidhr}} arabe." },
+          { p: "Le {{jamid}} est de deux sortes. Le {{jamid-dhati}} ne sort d'aucun mot et n'en donne aucun. C'est le cas des noms propres, et des mots venus d'autres langues qui n'ont pas de {{jidhr}} arabe." },
           { ex: [
             ["مَكَّة", "La Mecque", "Un nom propre."],
             ["إِبْراهيم", "Abraham", "Un nom propre lui aussi."],
@@ -53,14 +55,14 @@ GRAMMAIRE.push({
             ["شاي", "thé", "Aucun autre mot ne sort de lui."],
             ["أَرُزّ", "riz", "Lui non plus n'a pas de {{jidhr}} arabe."]
           ] },
-          { p: "Le {{jamid}} [[مَعْنَوِيّ]], « figé dans le sens », ne sort d'aucun mot non plus. Pourtant, tous les dérivés sortent de lui. C'est le {{masdar}}, le nom de l'action." },
+          { p: "Le {{jamid-manawi}} ne sort d'aucun mot non plus. Pourtant, tous les dérivés sortent de lui. C'est le {{masdar}}, le nom de l'action." },
           { ex: [
             ["كِتابَة", "l'écriture", "Le {{masdar}}, d'où sortent les trois mots suivants."],
             ["كَتَبَ", "il a écrit", "Un {{fil}} dérivé."],
             ["كاتِب", "celui qui écrit, l'écrivain", "Un {{ism}} dérivé."],
             ["مَكْتوب", "ce qui est écrit, la lettre", "Un {{ism}} dérivé."]
           ] },
-          { regle: "{{jamid}} [[ذاتِيّ]] : il ne donne aucun dérivé.\n{{jamid}} [[مَعْنَوِيّ]] : c'est le {{masdar}}, d'où sortent les dérivés." }
+          { regle: "{{jamid-dhati}} : il ne donne aucun dérivé.\n{{jamid-manawi}} : c'est le {{masdar}}, d'où sortent les dérivés." }
         ] },
         { titre: "Le {{mushtaqq}}, un {{jidhr}} posé dans un {{wazn}}", blocs: [
           { p: "Pour fabriquer un {{mushtaqq}}, on prend les lettres du {{jidhr}} et on les pose dans un {{wazn}}. Le mot obtenu garde *le sens du {{jidhr}}* et reçoit *le sens du {{wazn}}*." },
@@ -73,15 +75,15 @@ GRAMMAIRE.push({
           { racine: ["u7-27", "u4-07", "w35", "u7-17", "u8-14"] },
           { regle: "{{jidhr}} + {{wazn}} = sens du {{jidhr}} + sens du {{wazn}}.\nLes dérivés sont des {{ism:pl}} ou des {{fil:pl}}." }
         ] },
-        { titre: "Le {{masdar}} d'un verbe {{thulathi}} {{mujarrad}}", blocs: [
+        { titre: "Le {{masdar}} d'un verbe {{thulathi}} et {{mujarrad}}", blocs: [
           { p: "Le {{masdar}} désigne l'action seule, sans dire qui la fait ni quand : « le fait d'étudier », « le travail »." },
-          { p: "Pour un verbe {{thulathi}} {{mujarrad}}, il n'y a *pas de {{wazn}} fixe*. Il faut apprendre chaque {{masdar}} par cœur, avec son verbe." },
+          { p: "Pour un verbe {{thulathi}} et {{mujarrad}}, il n'y a *pas de {{wazn}} fixe*. Il faut apprendre chaque {{masdar}} par cœur, avec son verbe." },
           { ex: [
             ["دَرَسَ ← دِراسَة", "étudier → les études", "{{wazn}} du mot : [[فِعالَة]]"],
             ["عَمِلَ ← عَمَل", "travailler → le travail", "{{wazn}} du mot : [[فَعَل]]"],
             ["كَتَبَ ← كِتابَة", "écrire → l'écriture", "{{wazn}} du mot : [[فِعالَة]]"]
           ] },
-          { regle: "Verbe {{thulathi}} {{mujarrad}} : le {{masdar}} s'apprend par cœur. On le dit [[سَماعِيّ]], « transmis ».\nVerbe {{mazid}} : le {{masdar}} suit un {{wazn}} fixe. On le dit [[قِياسِيّ]], « fait par analogie »." }
+          { regle: "Verbe {{thulathi}} et {{mujarrad}} : le {{masdar}} s'apprend par cœur. On le dit [[سَماعِيّ]], « transmis ».\nVerbe {{mazid}} : le {{masdar}} suit un {{wazn}} fixe. On le dit [[قِياسِيّ]], « fait par analogie »." }
         ] },
         { titre: "Le {{masdar}} des verbes de quatre lettres", blocs: [
           { p: "Dès que le verbe a des lettres ajoutées, son {{masdar}} suit un {{wazn}} fixe. On range ces verbes d'après le nombre de lettres de leur {{madi}} : quatre, cinq ou six, lettres ajoutées comprises. En arabe, on les appelle [[الرُّباعِيّ]], [[الخُماسِيّ]] et [[السُّداسِيّ]]." },
@@ -107,7 +109,7 @@ GRAMMAIRE.push({
           { regle: "Verbe qui commence par [[تَ]] : il garde ses lettres, et l'avant-dernière prend une {{damma}}.\nVerbe qui commence par [[اِ]] : une {{kasra}} sous la troisième lettre, et un alif avant la dernière." }
         ] },
         { titre: "Pour aller plus loin : six autres sortes de {{masdar}}", blocs: [
-          { p: "Le {{masdar}} vu jusqu'ici s'appelle le {{masdar}} [[صَريح]], « explicite ». L'arabe connaît six autres sortes de {{masdar}}." },
+          { p: "Le {{masdar}} vu jusqu'ici s'appelle le {{masdar}} dit [[صَريح]], « explicite ». L'arabe connaît six autres sortes de {{masdar}}." },
           { ex: [
             ["المَصْدَرُ المُؤَوَّل", "le {{masdar}} interprété", "[[أَنْ]] suivi d'un verbe. [[أَنْ يَبْتَسِمَ]], « qu'il sourie », vaut [[اِبْتِسام]], « le fait de sourire »."],
             ["المَصْدَرُ الصِّناعِيّ", "le {{masdar}} construit", "Un mot suivi de [[ـِيَّة]]. [[أَنانِيَّة]], « l'égoïsme », vient de [[أَنا]], « moi ». [[كَيْفِيَّة]], « la manière », vient de [[كَيْفَ]], « comment »."],
@@ -129,19 +131,19 @@ GRAMMAIRE.push({
         { id: "s2a-4", q: "Quel est le {{masdar}} de ce verbe ?", ar: "دَرَسَ", fr: "il a étudié", arChoix: true, choix: ["دِراسَة", "مَدْرَسَة", "مُدَرِّس", "مَدْروس"], bon: 0,
           pourquoi: "[[دِراسَة]] désigne l'action d'étudier. [[مَدْرَسَة]] est le lieu, [[مُدَرِّس]] la personne qui enseigne, [[مَدْروس]] ce qui est étudié." },
         { id: "s2a-5", q: "Pourquoi faut-il apprendre par cœur le {{masdar}} de [[دَرَسَ]] ?", choix: ["Son {{masdar}} ne suit aucun {{wazn}} fixe", "C'est un verbe {{mazid}}", "Son {{jidhr}} a une lettre faible", "Ce verbe n'a pas de {{masdar}}"], bon: 0,
-          pourquoi: "[[دَرَسَ]] est {{thulathi}} {{mujarrad}}. Pour ces verbes, aucun {{wazn}} fixe ne donne le {{masdar}}, on l'apprend donc avec son verbe." },
+          pourquoi: "[[دَرَسَ]] est {{thulathi}} et {{mujarrad}}. Pour ces verbes, aucun {{wazn}} fixe ne donne le {{masdar}}, on l'apprend donc avec son verbe." },
         { id: "s2a-6", q: "Quel est le {{masdar}} de ce verbe ?", ar: "اِنْتَظَرَ", fr: "il a attendu", arChoix: true, choix: ["اِنْتِظار", "مُنْتَظِر", "تَنْظير", "نَظْرَة"], bon: 0,
           pourquoi: "[[اِنْتَظَرَ]] suit [[اِفْتَعَلَ]], dont le {{masdar}} est [[اِفْتِعال]], d'où [[اِنْتِظار]]. [[مُنْتَظِر]] est celui qui attend." },
         { id: "s2a-7", q: "Quel est le {{masdar}} de ce verbe ?", ar: "فَضَّلَ", fr: "il a préféré", arChoix: true, choix: ["تَفْضيل", "تَفَضُّل", "مُفَضِّل", "فَضْل"], bon: 0,
           pourquoi: "[[فَعَّلَ]] donne [[تَفْعيل]], donc [[فَضَّلَ]] donne [[تَفْضيل]]. [[تَفَضُّل]] est le {{masdar}} d'un autre verbe, [[تَفَضَّلَ]]." },
         { id: "s2a-8", q: "Quel est le {{masdar}} de ce verbe ?", ar: "شاهَدَ", fr: "il a regardé", arChoix: true, choix: ["مُشاهَدَة", "مُشاهِد", "شاهِد", "شُهود"], bon: 0,
           pourquoi: "[[فاعَلَ]] donne [[مُفاعَلَة]], donc [[شاهَدَ]] donne [[مُشاهَدَة]], un mot du cours. [[مُشاهِد]] est celui qui regarde." },
-        { id: "s2a-9", q: "De quelle sorte est ce mot ?", ar: "إِبْراهيم", fr: "Abraham", choix: ["{{jamid}} [[ذاتِيّ]] : il ne donne aucun dérivé", "{{jamid}} [[مَعْنَوِيّ]] : des dérivés sortent de lui", "{{mushtaqq}} : il sort d'un {{jidhr}} arabe", "{{masdar}} : il désigne une action"], bon: 0,
-          pourquoi: "Un nom propre ne sort d'aucun mot et n'en donne aucun. C'est un {{jamid}} [[ذاتِيّ]], comme [[مَكَّة]]." },
-        { id: "s2a-10", q: "Lequel de ces mots est un {{jamid}} [[مَعْنَوِيّ]] ?", arChoix: true, choix: ["كِتابَة", "مَكَّة", "كاتِب", "مَكْتوب"], bon: 0,
-          pourquoi: "[[كِتابَة]] est un {{masdar}} : [[كاتِب]] et [[مَكْتوب]] sortent de lui. [[مَكَّة]] est un {{jamid}} [[ذاتِيّ]]." },
-        { id: "s2a-11", q: "Pourquoi [[شاي]], « thé », est-il un {{jamid}} [[ذاتِيّ]] ?", choix: ["Aucun mot ne sort de lui", "Tous les dérivés sortent de lui", "Il désigne une action", "Il sort d'un {{jidhr}} arabe"], bon: 0,
-          pourquoi: "Le {{jamid}} [[ذاتِيّ]] ne donne aucun dérivé. Celui d'où sortent les dérivés est le {{jamid}} [[مَعْنَوِيّ]], le {{masdar}}." },
+        { id: "s2a-9", q: "De quelle sorte est ce mot ?", ar: "إِبْراهيم", fr: "Abraham", choix: ["{{jamid-dhati}} : il ne donne aucun dérivé", "{{jamid-manawi}} : des dérivés sortent de lui", "{{mushtaqq}} : il sort d'un {{jidhr}} arabe", "{{masdar}} : il désigne une action"], bon: 0,
+          pourquoi: "Un nom propre ne sort d'aucun mot et n'en donne aucun. C'est un {{jamid-dhati}}, comme [[مَكَّة]]." },
+        { id: "s2a-10", q: "Lequel de ces mots est un {{jamid-manawi}} ?", arChoix: true, choix: ["كِتابَة", "مَكَّة", "كاتِب", "مَكْتوب"], bon: 0,
+          pourquoi: "[[كِتابَة]] est un {{masdar}} : [[كاتِب]] et [[مَكْتوب]] sortent de lui. [[مَكَّة]] est un {{jamid-dhati}}." },
+        { id: "s2a-11", q: "Pourquoi [[شاي]], « thé », est-il un {{jamid-dhati}} ?", choix: ["Aucun mot ne sort de lui", "Tous les dérivés sortent de lui", "Il désigne une action", "Il sort d'un {{jidhr}} arabe"], bon: 0,
+          pourquoi: "Le {{jamid-dhati}} ne donne aucun dérivé. Celui d'où sortent les dérivés est le {{jamid-manawi}}, le {{masdar}}." },
         { id: "s2a-12", q: "Quels sont les deux {{wazn:pl}} de {{masdar}} de [[فاعَلَ]] ?", arChoix: true, choix: ["مُفاعَلَة، فِعال", "تَفْعيل، فِعال", "مُفاعَلَة، تَفاعُل", "إِفْعال، فِعال"], bon: 0,
           pourquoi: "[[فاعَلَ]] donne [[مُفاعَلَة]] ([[مُشاهَدَة]]) ou [[فِعال]] ([[دِفاع]]). [[تَفاعُل]] est le {{masdar}} de [[تَفاعَلَ]]." },
         { id: "s2a-13", q: "Quel est le {{masdar}} de ce verbe ?", ar: "تَعَلَّمَ", fr: "il a appris", arChoix: true, choix: ["تَعَلُّم", "تَعْليم", "إِعْلام", "مُتَعَلِّم"], bon: 0,
@@ -153,11 +155,11 @@ GRAMMAIRE.push({
         { id: "s2a-16", q: "Quel est le {{masdar}} de ce verbe ?", ar: "تَعاوَنَ", fr: "il a coopéré", arChoix: true, choix: ["تَعاوُن", "مُعاوَنَة", "تَعْوين", "مُتَعاوِن"], bon: 0,
           pourquoi: "[[تَفاعَلَ]] donne [[تَفاعُل]] : on garde les lettres et l'avant-dernière prend une {{damma}}. [[مُعاوَنَة]] est le {{masdar}} de [[عاوَنَ]], « aider »." },
         { id: "s2a-17", q: "Lequel de ces {{masdar:pl}} est [[سَماعِيّ]] ?", arChoix: true, choix: ["دِراسَة", "تَفْضيل", "اِنْتِظار", "مُشاهَدَة"], bon: 0,
-          pourquoi: "[[دِراسَة]] vient de [[دَرَسَ]], un verbe {{thulathi}} {{mujarrad}} : son {{masdar}} s'apprend par cœur. Les trois autres viennent de verbes {{mazid}} et suivent un {{wazn}} fixe." },
+          pourquoi: "[[دِراسَة]] vient de [[دَرَسَ]], un verbe {{thulathi}} et {{mujarrad}} : son {{masdar}} s'apprend par cœur. Les trois autres viennent de verbes {{mazid}} et suivent un {{wazn}} fixe." },
         { id: "s2a-18", q: "Quelle sorte de {{masdar}} est ce mot ?", ar: "رَكْعَة", fr: "une inclinaison", choix: ["[[مَصْدَرُ المَرَّة]] : l'action faite une fois", "[[مَصْدَرُ الهَيْئَة]] : la manière de faire", "[[المَصْدَرُ المِيمِيّ]] : il commence par [[م]]", "[[المَصْدَرُ الصِّناعِيّ]] : il finit par [[ـِيَّة]]"], bon: 0,
           pourquoi: "[[رَكْعَة]] suit [[فَعْلَة]], avec une {{fatha}} : on s'incline une fois. C'est un [[مَصْدَرُ المَرَّة]], comme [[سَجْدَة]]." },
         { id: "s2a-19", q: "Lequel de ces mots est un {{masdar}} qui commence par un [[م]] ajouté ?", arChoix: true, choix: ["مَوْعِد", "كَيْفِيَّة", "سَجْدَة", "غُسْل"], bon: 0,
-          pourquoi: "[[مَوْعِد]] vient de [[وَعَدَ]], « promettre », avec un [[م]] ajouté : c'est un {{masdar}} [[مِيمِيّ]]. [[كَيْفِيَّة]] est construit avec [[ـِيَّة]], [[سَجْدَة]] dit une fois, [[غُسْل]] est un [[اِسْمُ المَصْدَر]]." },
+          pourquoi: "[[مَوْعِد]] vient de [[وَعَدَ]], « promettre », avec un [[م]] ajouté : c'est un {{masdar}} dit [[مِيمِيّ]]. [[كَيْفِيَّة]] est construit avec [[ـِيَّة]], [[سَجْدَة]] dit une fois, [[غُسْل]] est un [[اِسْمُ المَصْدَر]]." },
         { id: "s2a-20", q: "Quel {{masdar}} vaut [[أَنْ يَبْتَسِمَ]], « qu'il sourie » ?", arChoix: true, choix: ["اِبْتِسام", "تَبْسيم", "مُبْتَسِم", "مُبْتَسَم"], bon: 0,
           pourquoi: "[[يَبْتَسِمُ]] vient de [[اِبْتَسَمَ]], sur [[اِفْتَعَلَ]], dont le {{masdar}} est [[اِفْتِعال]]. [[أَنْ يَبْتَسِمَ]] vaut donc [[اِبْتِسام]]." },
         { id: "s2a-21", q: "Que veut dire [[جِلْسَة]], avec une {{kasra}} sous le [[ج]] ?", choix: ["Une façon de s'asseoir", "Le fait de s'asseoir une fois", "Le lieu où l'on s'assoit", "Celui qui s'assoit"], bon: 0,
@@ -172,7 +174,7 @@ GRAMMAIRE.push({
       termes: ["ism-fail", "ism-maful", "sifa-mushabbaha", "mubalagha"],
       pages: [
         { titre: "Le {{ism-fail}} d'un verbe {{mujarrad}}", blocs: [
-          { p: "Le {{ism-fail}} est le nom de *celui qui fait l'action*. Pour un verbe {{thulathi}} {{mujarrad}}, son {{wazn}} est toujours [[فاعِل]], avec un alif après la 1re lettre et une {{kasra}} sous la 2e." },
+          { p: "Le {{ism-fail}} est le nom de *celui qui fait l'action*. Pour un verbe {{thulathi}} et {{mujarrad}}, son {{wazn}} est toujours [[فاعِل]], avec un alif après la 1re lettre et une {{kasra}} sous la 2e." },
           { ex: [
             ["طَلَبَ ← طالِب", "demander → celui qui demande le savoir, l'étudiant", ""],
             ["ذَهَبَ ← ذاهِب", "partir → celui qui s'en va", ""],
@@ -202,12 +204,12 @@ GRAMMAIRE.push({
         ] },
         { titre: "Le {{ism-maful}}, celui qui subit l'action", blocs: [
           { p: "Le {{ism-maful}} est le nom de celui ou de ce qui *subit l'action*. Il existe seulement pour un verbe qui a un complément d'objet." },
-          { p: "Pour un verbe {{thulathi}} {{mujarrad}}, son {{wazn}} est [[مَفْعول]]. Ces deux exemples sont faits avec des verbes déjà connus." },
+          { p: "Pour un verbe {{thulathi}} et {{mujarrad}}, son {{wazn}} est [[مَفْعول]]. Ces deux exemples sont faits avec des verbes déjà connus." },
           { ex: [
             ["كَتَبَ ← مَكْتوب", "écrire → ce qui est écrit", ""],
             ["طَلَبَ ← مَطْلوب", "demander → ce qui est demandé", ""]
           ] },
-          { p: "Pour un verbe de quatre, cinq ou six lettres, donc tout verbe qui n'est pas {{thulathi}} {{mujarrad}}, on suit la recette du {{ism-fail}}. Seule la dernière étape change." },
+          { p: "Pour un verbe de quatre, cinq ou six lettres, donc tout verbe qui n'est pas {{thulathi}} et {{mujarrad}}, on suit la recette du {{ism-fail}}. Seule la dernière étape change." },
           { ex: [
             ["*يُ*جادِلُ", "1. Le {{mudari}} : « il débat »", ""],
             ["*مُ*جادِل", "2. On remplace la lettre du début par [[مُ]]", ""],
@@ -288,7 +290,7 @@ GRAMMAIRE.push({
         ] },
         { titre: "La {{mubalagha}}, faire beaucoup", blocs: [
           { p: "La {{mubalagha}} désigne celui qui fait l'action *beaucoup*, ou *très bien*. On la trouve souvent dans les noms d'Allah." },
-          { p: "Cinq de ses {{wazn:pl}} sont réguliers, on les dit [[قِياسِيّ]]. On peut les former à partir d'un verbe {{thulathi}} {{mujarrad}}." },
+          { p: "Cinq de ses {{wazn:pl}} sont réguliers, on les dit [[قِياسِيّ]]. On peut les former à partir d'un verbe {{thulathi}} et {{mujarrad}}." },
           { ex: [
             ["*وَهّ*ا*ب*", "Celui qui donne sans cesse", "{{wazn}} du mot : [[فَعّال]]"],
             ["مِ*قْد*ا*م*", "celui qui ose beaucoup, très audacieux", "{{wazn}} du mot : [[مِفْعال]]"],
@@ -315,7 +317,7 @@ GRAMMAIRE.push({
       ],
       questions: [
         { id: "s2b-1", q: "Quel est le {{ism-fail}} de ce verbe ?", ar: "ذَهَبَ", fr: "il est parti", arChoix: true, choix: ["ذاهِب", "مَذْهوب", "ذَهاب", "مَذْهَب"], bon: 0,
-          pourquoi: "Le verbe est {{thulathi}} {{mujarrad}}, il suit [[فاعِل]] : [[ذاهِب]], « qui s'en va »." },
+          pourquoi: "Le verbe est {{thulathi}} et {{mujarrad}}, il suit [[فاعِل]] : [[ذاهِب]], « qui s'en va »." },
         { id: "s2b-2", q: "Quel est le {{ism-fail}} de ce verbe ?", ar: "يُدَرِّسُ", fr: "il enseigne", arChoix: true, choix: ["مُدَرِّس", "مُدَرَّس", "مَدْرَسَة", "دارِس"], bon: 0,
           pourquoi: "On remplace [[يُ]] par [[مُ]] et on met une {{kasra}} sous l'avant-dernière lettre, ce qui donne [[مُدَرِّس]]. Avec une {{fatha}}, [[مُدَرَّس]] serait ce qui est enseigné." },
         { id: "s2b-3", q: "Dans la recette, par quoi remplace-t-on la lettre du début du {{mudari}} ?", choix: ["Par [[مُ]]", "Par [[مَ]]", "Par [[مِ]]", "Par [[مُسْ]]"], bon: 0,
@@ -341,7 +343,7 @@ GRAMMAIRE.push({
         { id: "s2b-13", q: "Ce mot est un {{ism-maful}}. Sur quel {{wazn}} est son verbe ?", ar: "مُسْتَعْمَل", fr: "utilisé", arChoix: true, choix: ["اِسْتَفْعَلَ", "اِفْتَعَلَ", "تَفَعَّلَ", "أَفْعَلَ"], bon: 0,
           pourquoi: "Le [[مُسْتَـ]] du début vient de [[يَسْتَعْمِلُ]], sur [[اِسْتَفْعَلَ]]. La {{fatha}} sur le [[م]] en fait un {{ism-maful}}." },
         { id: "s2b-14", q: "Quel est le {{ism-fail}} de ce verbe ?", ar: "اِنْتَظَرَ", fr: "il a attendu", arChoix: true, choix: ["مُنْتَظِر", "مُنْتَظَر", "مُنَظِّر", "ناظِر"], bon: 0,
-          pourquoi: "[[اِفْتَعَلَ]] donne [[مُفْتَعِل]]. Le {{mudari}} [[يَنْتَظِرُ]] donne [[مُنْتَظِر]], celui qui attend. [[مُنْتَظَر]] est ce qui est attendu." },
+          pourquoi: "[[اِفْتَعَلَ]] donne [[مُفْتَعِل]]. Au {{mudari}}, [[يَنْتَظِرُ]] donne [[مُنْتَظِر]], celui qui attend. [[مُنْتَظَر]] est ce qui est attendu." },
         { id: "s2b-15", q: "Lequel de ces verbes n'a pas de {{ism-maful}} ?", arChoix: true, choix: ["اِحْمَرَّ", "دَرَّسَ", "شاهَدَ", "اِسْتَعْمَلَ"], bon: 0,
           pourquoi: "[[اِحْمَرَّ]] veut dire « devenir rouge ». Rien ne subit cette action, donc pas de {{ism-maful}}. Son {{ism-fail}} est [[مُحْمَرّ]]." },
         { id: "s2b-16", q: "Sur quel {{wazn}} est ce mot ?", ar: "شُجاع", fr: "courageux", arChoix: true, choix: ["فُعال", "فَعال", "فِعال", "فاعِل"], bon: 0,
@@ -398,7 +400,7 @@ GRAMMAIRE.push({
           { p: "Le {{tafdil}} se forme sur un verbe {{thulathi}} qui ne désigne ni une couleur ni un défaut, et dont l'action peut être plus ou moins forte. On ne dit pas « plus mort ». La dernière page de la leçon donne toutes les conditions." }
         ] },
         { titre: "Le lieu et le moment de l'action", blocs: [
-          { p: "Le {{ism-makan}} désigne le lieu où se fait l'action. Pour un verbe {{thulathi}} {{mujarrad}}, il a trois {{wazn:pl}}, et le verbe décide lequel. On apprend chaque mot." },
+          { p: "Le {{ism-makan}} désigne le lieu où se fait l'action. Pour un verbe {{thulathi}} et {{mujarrad}}, il a trois {{wazn:pl}}, et le verbe décide lequel. On apprend chaque mot." },
           { scheme: "مَفْعَل" },
           { scheme: "مَفْعِل" },
           { scheme: "مَفْعَلَة" },
@@ -712,9 +714,9 @@ GRAMMAIRE.push({
         { id: "s2d-18", q: "Ce mot a le sens d'un pluriel, sans singulier fait de ses lettres. Qu'est-ce que c'est ?", ar: "قَوْم", fr: "un peuple, des gens", choix: ["Un {{ism-jam}}", "Un {{ism-jins}}", "Un {{jam-taksir}}", "Un {{muthanna}}"], bon: 0,
           pourquoi: "[[قَوْم]] veut dire plusieurs personnes, et il n'a pas de singulier. C'est un {{ism-jam}}, comme [[نِساء]] et [[إِبِل]]." },
         { id: "s2d-19", q: "Comment dit-on « un Arabe » à partir de [[عَرَب]] ?", arChoix: true, choix: ["عَرَبِيّ", "عَرَبَة", "أَعْراب", "عَرَبانِ"], bon: 0,
-          pourquoi: "[[عَرَب]] est un {{ism-jins}} [[جَمْعِيّ]]. On en tire un seul en ajoutant [[ـِيّ]] : [[عَرَبِيّ]]." },
+          pourquoi: "[[عَرَب]] est un {{ism-jins}} dit [[جَمْعِيّ]]. On en tire un seul en ajoutant [[ـِيّ]] : [[عَرَبِيّ]]." },
         { id: "s2d-20", q: "Lequel de ces mots désigne une matière ?", arChoix: true, choix: ["فِضَّة", "نِساء", "قَوْم", "إِبِل"], bon: 0,
-          pourquoi: "[[فِضَّة]], l'argent, est un {{ism-jins}} [[إِفْرادِيّ]]. Les trois autres sont des {{ism-jam}}." },
+          pourquoi: "[[فِضَّة]], l'argent, est un {{ism-jins}} dit [[إِفْرادِيّ]]. Les trois autres sont des {{ism-jam}}." },
         { id: "s2d-21", q: "Comment appelle-t-on le genre de [[شَمْس]] ?", choix: ["Féminin [[مَعْنَوِيّ]]", "Féminin [[لَفْظِيّ]]", "Féminin [[حَقيقِيّ]]", "Masculin [[مَعْنَوِيّ]]"], bon: 0,
           pourquoi: "[[شَمْس]] n'a pas de [[ة]] et il est pourtant féminin : c'est un féminin par le sens, [[مَعْنَوِيّ]]." },
         { id: "s2d-22", q: "Pourquoi [[حَمْزَة]] est-il un féminin [[لَفْظِيّ]] ?", choix: ["Il finit par [[ة]]", "Il désigne une femme", "Il n'a pas de [[ة]]", "Il désigne une chose"], bon: 0,
@@ -816,7 +818,7 @@ GRAMMAIRE.push({
         { id: "s2e-4", q: "Quelle est la {{nisba}} de ce nom ?", ar: "مِصْر", fr: "Égypte", arChoix: true, choix: ["مِصْرِيّ", "مَصْري", "مِصْرِيَّة", "أَمْصار"], bon: 0,
           pourquoi: "On ajoute [[ـِيّ]] : [[مِصْرِيّ]], « égyptien ». [[مِصْرِيَّة]] est son féminin." },
         { id: "s2e-5", q: "Comment dit-on « une Syrienne » ?", arChoix: true, choix: ["سورِيَّة", "سورِيّ", "سورِيا", "سورِيّات"], bon: 0,
-          pourquoi: "La {{nisba}} [[سورِيّ]] prend [[ة]] au féminin : [[سورِيَّة]]. [[سورِيا]] est le pays." },
+          pourquoi: "[[سورِيّ]], une {{nisba}}, prend [[ة]] au féminin : [[سورِيَّة]]. [[سورِيا]] est le pays." },
         { id: "s2e-6", q: "Quelle fin ajoute-t-on pour former une {{nisba}} ?", choix: ["[[ـِيّ]]", "[[ـات]]", "[[ـونَ]]", "[[ـانِ]]"], bon: 0,
           pourquoi: "[[ـِيّ]] marque l'origine. [[ـات]] et [[ـونَ]] font des pluriels, [[ـانِ]] un {{muthanna}}." },
         { id: "s2e-7", q: "Quel est le {{tasghir}} de ce mot ?", ar: "شاعِر", fr: "poète", arChoix: true, choix: ["شُوَيْعِر", "شُوَيْعير", "شُعَيْر", "شَعير"], bon: 0,
@@ -833,12 +835,12 @@ GRAMMAIRE.push({
           pourquoi: "La fin de [[هُوَ]] ne change jamais : il ne remplit pas la première condition. [[جَبَل]] donne [[جُبَيْل]]." },
         { id: "s2e-13", q: "Que dit le {{tasghir}} dans [[قُبَيْلَ الفَجْرِ]], « juste avant l'aube » ?", choix: ["La proximité", "La petite taille", "Le mépris", "L'affection"], bon: 0,
           pourquoi: "[[قُبَيْل]] vient de [[قَبْل]], « avant ». Le {{tasghir}} rapproche : « juste avant »." },
-        { id: "s2e-14", q: "Que dit le {{tasghir}} [[شُوَيْعِر]], dit d'un mauvais poète ?", choix: ["Le mépris", "L'affection", "La petite quantité", "La proximité"], bon: 0,
+        { id: "s2e-14", q: "Que dit ce {{tasghir}} : [[شُوَيْعِر]], employé pour un mauvais poète ?", choix: ["Le mépris", "L'affection", "La petite quantité", "La proximité"], bon: 0,
           pourquoi: "[[شُوَيْعِر]] rabaisse le poète : c'est le mépris, [[تَحْقير]]." },
-        { id: "s2e-15", q: "Que dit le {{tasghir}} [[دُرَيْهِم]], « quelques sous » ?", choix: ["La petite quantité", "La petite taille", "Le mépris", "La proximité"], bon: 0,
+        { id: "s2e-15", q: "Que dit ce {{tasghir}} : [[دُرَيْهِم]], « quelques sous » ?", choix: ["La petite quantité", "La petite taille", "Le mépris", "La proximité"], bon: 0,
           pourquoi: "[[دُرَيْهِم]] dit qu'il y a peu d'argent : c'est la petite quantité, [[تَقْليل]]." },
         { id: "s2e-16", q: "Dans quelle branche se range le {{masdar}} ?", choix: ["Le {{jamid}} qui désigne une idée", "Le {{jamid}} qui désigne une chose", "Le {{mushtaqq}} qui désigne une idée", "Le {{mushtaqq}} qui désigne une chose"], bon: 0,
-          pourquoi: "Le {{masdar}}, comme [[كِتابَة]], est un {{jamid}} [[مَعْنَوِيّ]] : il désigne une idée, l'action elle-même." },
+          pourquoi: "Le {{masdar}}, comme [[كِتابَة]], est un {{jamid-manawi}} : il désigne une idée, l'action elle-même." },
         { id: "s2e-17", q: "Quelle sorte de nom a pour {{wazn}} : [[مِفْعال]] ?", choix: ["Le {{ism-ala}}", "Le {{ism-makan}}", "Le {{tafdil}}", "La {{mubalagha}}"], bon: 0,
           pourquoi: "[[مِفْعال]] donne [[مِفْتاح]], la clé : un {{ism-ala}}. Le {{ism-makan}} commence par [[مَ]], avec une {{fatha}}." },
         { id: "s2e-18", q: "Lequel de ces mots est un {{jamid}} ?", arChoix: true, choix: ["مَكَّة", "كاتِب", "مَكْتوب", "مَكْتَب"], bon: 0,
