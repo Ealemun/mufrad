@@ -149,15 +149,15 @@ GRAMMAIRE.push({
           pourquoi: "[[دَرَسَ]] n'a que د ر س : il est {{mujarrad}}. Son voisin [[دَرَّسَ]] est {{mazid}}." },
         { id: "s3b-2", q: "Quelle lettre est ajoutée dans [[دَرَّسَ]] ?", choix: ["Un second [[ر]], marqué par le signe ـّ", "Un [[ا]] après la première lettre", "Un [[أ]] au début", "Aucune : il est {{mujarrad}}"], bon: 0,
           pourquoi: "Le signe ـّ redouble le [[ر]]. Ce second [[ر]] est la lettre ajoutée : [[دَرَّسَ]] suit [[فَعَّلَ]]." },
-        { id: "s3b-3", q: "Combien de lettres le {{wazn}} [[اِسْتَفْعَلَ]] ajoute-t-il ?", choix: ["Trois", "Deux", "Une", "Quatre"], bon: 0,
+        { id: "s3b-3", q: "Combien de lettres ajoute ce {{wazn}} : [[اِسْتَفْعَلَ]] ?", choix: ["Trois", "Deux", "Une", "Quatre"], bon: 0,
           pourquoi: "La hamza, le [[س]] et le [[ت]] s'ajoutent à ف ع ل. C'est la seule forme de son groupe." },
-        { id: "s3b-4", q: "Quelle idée ajoute le {{wazn}} [[اِسْتَفْعَلَ]] ?", choix: ["Une action liée à une demande", "Faire faire l'action", "L'action faite l'un envers l'autre", "Les couleurs et les défauts"], bon: 0,
+        { id: "s3b-4", q: "Quelle idée ajoute ce {{wazn}} : [[اِسْتَفْعَلَ]] ?", choix: ["Une action liée à une demande", "Faire faire l'action", "L'action faite l'un envers l'autre", "Les couleurs et les défauts"], bon: 0,
           pourquoi: "[[اِسْتَفْعَلَ]] dit une « action liée à une demande ». Faire faire est l'idée de [[أَفْعَلَ]]." },
         { id: "s3b-5", q: "Quel {{wazn}} sert pour les couleurs et les défauts ?", arChoix: true, choix: ["اِفْعَلَّ", "اِنْفَعَلَ", "اِفْتَعَلَ", "تَفَعَّلَ"], bon: 0,
           pourquoi: "C'est [[اِفْعَلَّ]], avec le dernier [[ل]] redoublé. [[اِنْفَعَلَ]] exprime l'action subie." },
         { id: "s3b-6", q: "[[تَفَعَّلَ]] est la forme réfléchie de quel {{wazn}} ?", arChoix: true, choix: ["فَعَّلَ", "فاعَلَ", "فَعَلَ", "أَفْعَلَ"], bon: 0,
           pourquoi: "On ajoute [[تَ]] devant [[فَعَّلَ]] : [[فَضَّلَ]] donne [[تَفَضَّلَ]]. La forme réfléchie de [[فاعَلَ]] est [[تَفاعَلَ]]." },
-        { id: "s3b-7", q: "Quel est le {{mudari}} du {{wazn}} [[أَفْعَلَ]] ?", arChoix: true, choix: ["يُفْعِلُ", "يَفْعَلُ", "يُفَعِّلُ", "يَأَفْعَلُ"], bon: 0,
+        { id: "s3b-7", q: "Quel est le {{mudari}} de ce {{wazn}} : [[أَفْعَلَ]] ?", arChoix: true, choix: ["يُفْعِلُ", "يَفْعَلُ", "يُفَعِّلُ", "يَأَفْعَلُ"], bon: 0,
           pourquoi: "Une seule lettre ajoutée : le {{mudari}} commence par [[يُـ]], et le [[أَ]] disparaît. Ainsi [[أَحَبَّ]] donne [[يُحِبُّ]]." }
       ]
     },
