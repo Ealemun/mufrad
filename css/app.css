@@ -275,6 +275,14 @@ select.field { appearance: auto; }
 .field.ar { font-size: 28px; line-height: 1.6; }
 .wrow { flex-wrap: wrap; }
 .wrow .mini { margin-left: auto; }
+/* Glossaire : bouton « Racine » sous la traduction, et la fiche de la racine qui s'ouvre sous le mot */
+.racine-btn { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; padding: 6px 0; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.racine-btn .ar.rac, .racine-fiche .ar.rac { font-size: 22px; text-decoration: none; display: inline-block; margin-inline-start: 4px; }
+.racine-fiche { margin: 4px 0 10px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; font-size: 15px; }
+.racine-fiche p { margin: 4px 0; }
+.rfrere { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.rfrere .ar { font-size: 28px; flex: 0 0 40%; }
+.rfrere > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 /* Liste des mots : unités et leçons pliables */
 /* Liste des mots : 8 px entre deux leçons (et entre une unité et sa première leçon), 22 px avant une nouvelle unité, pour qu'on voie
    où l'une finit et où l'autre commence sans que rien ne soit collé. Le premier élément de la liste n'ajoute rien : le gap de l'écran suffit. */

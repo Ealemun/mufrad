@@ -1019,7 +1019,23 @@ function wordRow(it) {
   const [cls, label] = stateOf(it);
   const txt = it.type === "letter" ? `<b>${esc(it.name)}</b>` : `${esc(it.fr)}${S.translit ? `<br><span class="tr">${esc(it.tr)}</span>` : ""}`;
   const edit = me && it.type === "word" ? `<button class="mini txt" data-act="voc-edit" data-id="${it.id}">Modifier</button>` : "";
-  return `<div class="wrow">${AR(it.ar)}<div class="txt">${txt}</div><span class="pill ${cls}">${label}</span>${edit}</div>`;
+  const r = it.type === "word" ? racineDe(it.id) : "";
+  const bouton = r ? `<br><button class="racine-btn" data-act="racine" data-id="${it.id}" aria-expanded="${racineVue === it.id}">Racine ${AR(r, "rac")}</button>` : "";
+  return `<div class="wrow">${AR(it.ar)}<div class="txt">${txt}${bouton}</div><span class="pill ${cls}">${label}</span>${edit}</div>` +
+    (r && racineVue === it.id ? ficheRacine(it.id, r) : "");
+}
+// Racine d'un mot d'après sa fiche du lexique (js/lexique.js), ou "" s'il n'en a pas
+let racineVue = "";  // mot dont on a ouvert la racine dans le glossaire
+const racineDe = id => (typeof LEXIQUE !== "undefined" && LEXIQUE[id] && LEXIQUE[id].racine) || "";
+// Sous un mot : le sens général de sa racine et les autres mots du cours qui la partagent (une seule fois chaque écriture)
+function ficheRacine(id, r) {
+  const sens = typeof RACINES !== "undefined" ? RACINES[r] : "";
+  const moi = WORDS.find(w => w.id === id), vus = new Set([moi ? moi.ar : ""]);
+  const freres = WORDS.filter(w => racineDe(w.id) === r && !vus.has(w.ar) && vus.add(w.ar));
+  const liste = freres.length
+    ? `<p class="muted">Mots de la même racine :</p>${freres.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}<br><span class="muted">${esc(lessonNum(w.l))}</span></span></div>`).join("")}`
+    : `<p class="muted">Pas encore d'autre mot de cette racine dans le cours.</p>`;
+  return `<div class="racine-fiche">${sens ? `<p>${AR(r, "rac")} porte l'idée de <b>${esc(sens)}</b>.</p>` : ""}${liste}</div>`;
 }
 // La liste des mots. Avec une recherche : les résultats, toutes leçons confondues.
 // Sans recherche : les unités pliables comme dans le parcours, et dans chaque unité une ligne par leçon,
@@ -2340,6 +2356,7 @@ document.addEventListener("click", e => {
     case "voc-edit": editForm = { id: el.dataset.id }; vocMsg = ""; break;
     case "voc-add": editForm = { l: Number(el.dataset.l) }; vocMsg = ""; break;
     case "voc-close": editForm = null; vocMsg = ""; break;
+    case "racine": racineVue = racineVue === el.dataset.id ? "" : el.dataset.id; break;   // ouvrir ou fermer la racine d'un mot
     case "list-toggle": {                                  // plier ou déplier une leçon dans la liste des mots
       const l = Number(el.dataset.l); listOpen[l] = !(l in listOpen ? listOpen[l] : l === nextLesson()); break;
     }
