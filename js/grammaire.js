@@ -44,9 +44,11 @@ const gTermMode = () => S.termes || "auto";
 const gNeedsGloss = id => gTermMode() === "fr" || (gTermMode() === "auto" && !(S.connus && S.connus[id]));
 // Affiche un terme. « plain » : à l'intérieur d'un bouton, où l'on ne peut pas mettre un autre bouton.
 // Un terme en deux morceaux : le mot arabe, et sa traduction entre parenthèses tant qu'elle est utile
-function gTermParts(id, pl, plain) {
+// « fem » : l'adjectif suit un nom dont la traduction est féminine ({{jidhr}} {{sahih}} : « racine saine »)
+function gTermParts(id, pl, plain, fem) {
   const t = gTermOf(id); if (!t) return { html: esc(id), gloss: "" };
-  const ar = pl && t.pl ? t.pl : t.ar, gloss = gNeedsGloss(id) && !gSeen[id] ? esc(pl && t.frPl ? t.frPl : t.fr) : "";
+  const fr = fem && t.frF ? (pl ? t.frFPl || t.frF : t.frF) : pl && t.frPl ? t.frPl : t.fr;
+  const ar = pl && t.pl ? t.pl : t.ar, gloss = gNeedsGloss(id) && !gSeen[id] ? esc(fr) : "";
   gSeen[id] = true;
   return { html: plain ? `<span class="ar gi" lang="ar" dir="rtl">${ar}</span>` : `<button class="term ar gi" lang="ar" dir="rtl" data-act="g-term" data-id="${id}">${ar}</button>`, gloss };
 }
@@ -60,12 +62,17 @@ function gTermHtml(id, pl, plain) {
 const G_JETON = String.raw`\{\{[a-z-]+(?::pl)?\}\}|\[\[.+?\]\]`;
 const G_SUITE = new RegExp(`((?:${G_JETON})(?:[ \u00a0]+(?:${G_JETON}))+)`);
 function gSuiteArabe(seg, plain) {
+  let fem = false;
   const morceaux = seg.match(new RegExp(G_JETON, "g")).map(j => {
     const m = j.match(/^\{\{([a-z-]+)(:pl)?\}\}$/);
-    return m ? gTermParts(m[1], Boolean(m[2]), plain) : { html: `<span class="ar gi" lang="ar" dir="rtl">${j.slice(2, -2)}</span>`, gloss: "" };
+    if (!m) { fem = false; return { html: `<span class="ar gi" lang="ar" dir="rtl">${j.slice(2, -2)}</span>`, gloss: "" }; }
+    const x = gTermParts(m[1], Boolean(m[2]), plain, fem);
+    fem = (gTermOf(m[1]) || {}).frGenre === "f";
+    return x;
   });
+  // les traductions se lisent comme une seule expression : « (racines saines) »
   const gloses = morceaux.map(x => x.gloss).filter(Boolean);
-  return `<span class="ar-suite" dir="rtl">${morceaux.map(x => x.html).join(" ")}</span>&lrm;` + (gloses.length ? ` <span class="gloss">(${gloses.join(", ")})</span>` : "");
+  return `<span class="ar-suite" dir="rtl">${morceaux.map(x => x.html).join(" ")}</span>&lrm;` + (gloses.length ? ` <span class="gloss">(${gloses.join(" ")})</span>` : "");
 }
 // Arabe laissé tel quel dans une phrase française (sans [[ ]]) : le navigateur fusionne les mots arabes voisins
 // et la ponctuation entre eux en un seul bloc de droite à gauche, ce qui brouille l'ordre de la phrase française
@@ -83,11 +90,14 @@ const gEnLigne = seg => seg.replace(/\s*([،؛])\s*/g, (m, p) => (p === "،" ? "
   .replace(G_AR_RUN, a => `<span class="ar gi" lang="ar" dir="rtl">${a}</span>`)
   .replace(/ (?=<span class="ar gi")/g, "&nbsp;").replace(/(<\/span>) :/g, "$1&nbsp;:");
 const gIsole = seg => seg.split(G_AR_LISTE).map((x, i) => (i % 2 ? `<span class="ar gliste" lang="ar" dir="rtl">${x}</span>` : gEnLigne(x))).join("");
+// Un mot ou un bloc arabe suivi d'une ponctuation : les deux restent sur la même ligne
+const G_PONCT = /(<(span|button) class="(?:ar|term|ar-suite)[^"]*"[^>]*>(?:[^<]|<(?:span|button)[^>]*>[^<]*<\/(?:span|button)>)*<\/\2>(?:&lrm;)?)([.,;!?…»)]+)/g;
 // Texte : échappé, avec {{terme}} du glossaire, l'arabe entre [[ ]], les mots importants entre * *,
 // et l'arabe laissé sans [[ ]] isolé mot par mot (gIsole) ; ce qui est entre {{ }} ou [[ ]] n'est pas touché
 function gText(t, plain) {
   return esc(t).split(G_SUITE).map((bout, k) => (k % 2 ? gSuiteArabe(bout, plain) : bout.split(/(\{\{[a-z-]+(?::pl)?\}\}|\[\[.+?\]\])/).map((seg, i) => (i % 2 ? seg : gIsole(seg))).join(""))).join("").replace(/\{\{([a-z-]+)(:pl)?\}\}/g, (m, id, pl) => gTermHtml(id, Boolean(pl), plain))
-    .replace(/\[\[(.+?)\]\]/g, (m, a) => `<span class="ar gi" lang="ar" dir="rtl">${a}</span>`).replace(/\*(.+?)\*/g, "<b>$1</b>");
+    .replace(/\[\[(.+?)\]\]/g, (m, a) => `<span class="ar gi" lang="ar" dir="rtl">${a}</span>`).replace(/\*(.+?)\*/g, "<b>$1</b>")
+    .replace(G_PONCT, '<span class="nobr">$1$3</span>');
 }
 // Termes employés dans une leçon (pages et questions) : ils sont tenus pour connus une fois la leçon terminée
 function gTermsOf(l) {
@@ -129,7 +139,7 @@ function gBuildQuestion(q) {
   const order = gMix(q.choix.map((c, k) => k));     // les choix sont mélangés à chaque passage
   const it = q.mot ? BY_ID[q.mot] : null;
   const prompt = it ? AR(it.ar) + `<span class="tr">${esc(it.fr)}</span>` : q.ar ? AR(q.ar) + (q.fr ? `<span class="tr">${esc(q.fr)}</span>` : "") : "";
-  return { id: q.id, ask: q.q, prompt, opts: order.map(k => ({ html: q.arChoix ? esc(q.choix[k]) : gText(q.choix[k], true), ar: Boolean(q.arChoix) })), bon: order.indexOf(q.bon), why: q.pourquoi };
+  return { id: q.id, ask: q.q, prompt, opts: order.map(k => ({ html: q.arChoix ? esc(q.choix[k]) : (gSeen = {}, gText(q.choix[k], true)), ar: Boolean(q.arChoix) })), bon: order.indexOf(q.bon), why: q.pourquoi };
 }
 // --- Comparer de l'arabe écrit par l'apprenant : on ne tient compte ni des voyelles ni de la ponctuation,
 // et on ne distingue pas les formes de l'alif ni le ى final du ي (l'écriture est déjà assez difficile au clavier).

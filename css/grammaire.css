@@ -180,3 +180,4 @@ p .kt-touche { min-height: 38px; min-width: 44px; vertical-align: middle; margin
 .gson svg { width: 16px; height: 16px; vertical-align: -2px; }
 .gson:disabled { cursor: default; opacity: .75; }
 .sheet .linkbtn svg { width: 18px; height: 18px; vertical-align: -3px; }   /* micro de « Enregistrer ces sons » à la taille du texte */
+.nobr { white-space: nowrap; }

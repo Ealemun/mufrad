@@ -24,8 +24,8 @@ GRAMMAIRE.push({
       pages: [
         { titre: "Avant de commencer : les mots de cette rubrique", blocs: [
           { p: "Ici, les termes de grammaire sont donnés *en arabe*. Chacun est traduit quand vous le rencontrez, puis il reste seul : touchez-le pour revoir sa définition. Le glossaire complet est dans l'onglet." },
-          { p: "La grammaire se dit {{nahw}}. On l'apprend depuis des siècles dans un {{matn}} : un petit livre fait pour être su par cœur. Le nôtre est l'Ājurrūmiyya d'Ibn Ājurrūm, cité dans chaque leçon." },
-          { p: "Pour le retenir plus facilement, des savants l'ont mis en vers : c'est un {{nazm}}. Livre et poème sont découpés en {{bab:pl}} ; un seul se dit {{bab}}." },
+          { p: "La grammaire se dit {{nahw}}. On l'apprend depuis des siècles dans un {{matn}}, un petit texte fait pour être su par cœur. Le nôtre est l'Ājurrūmiyya d'Ibn Ājurrūm, cité dans chaque leçon." },
+          { p: "Pour le retenir plus facilement, des savants l'ont mis en vers, ce qui donne un {{nazm}}. Le texte et le poème sont découpés en {{bab:pl}}." },
           { ex: [
             ["بَيْت", "Une ligne du poème est un {{bayt}}.", "pluriel : [[أَبْيات]]"],
             ["صَدْر", "Sa première moitié, à droite, est le {{sadr}}.", ""],
@@ -33,13 +33,13 @@ GRAMMAIRE.push({
           ] }
         ] },
         { titre: "Qu'est-ce qu'un {{kalam}} ?", blocs: [
-          { p: "Le {{nahw}} commence par une question simple : à partir de quand a-t-on vraiment *dit quelque chose* ? Ibn Ājurrūm ouvre son {{matn}} par cette définition." },
+          { p: "Le {{nahw}} commence par une question simple. À partir de quand a-t-on vraiment *dit quelque chose* ? Ibn Ājurrūm ouvre son {{matn}} par cette définition." },
           { matn: "الكَلامُ هُوَ اللَّفْظُ المُرَكَّبُ المُفيدُ بِالوَضْعِ", fr: "Le {{kalam}} est l'énoncé prononcé, composé, porteur d'un sens complet, selon l'usage établi." },
-          { p: "Quatre conditions, donc : des sons *prononcés* (un geste ou un écrit ne compte pas), *au moins deux mots* assemblés, un *sens complet* après lequel on peut se taire, et des mots employés *comme les Arabes les emploient*." },
+          { p: "Il faut donc quatre choses : des sons *prononcés* (un geste ou un écrit ne compte pas), *au moins deux mots* assemblés, un *sens complet* après lequel on peut se taire, et des mots employés *comme les Arabes les emploient*." },
           { ex: [
-            ["هٰذا طَبيبٌ", "« Voici un médecin. »", "Deux mots, un sens complet : c'est un {{kalam}}."],
-            ["مَسْجِد", "« mosquée »", "Un seul mot : ce n'est pas encore un {{kalam}}."],
-            ["في المَسْجِدِ", "« dans la mosquée »", "Deux mots, mais on attend la suite : le sens n'est pas complet."]
+            ["هٰذا طَبيبٌ", "« Voici un médecin. »", "Deux mots et un sens complet font un {{kalam}}."],
+            ["مَسْجِد", "« mosquée »", "Un seul mot ne fait pas encore un {{kalam}}."],
+            ["في المَسْجِدِ", "« dans la mosquée »", "Deux mots, mais on attend la suite. Le sens n'est pas complet."]
           ] }
         ] },
         { titre: "Trois sortes de mots", blocs: [
@@ -52,21 +52,21 @@ GRAMMAIRE.push({
           ] }
         ] },
         { titre: "Le {{ism}} est une grande famille", blocs: [
-          { p: "Attention : le {{ism}} couvre bien plus que le « nom » du français. Les pronoms, les adjectifs, les démonstratifs et les nombres sont tous des {{ism:pl}}." },
+          { p: "Le {{ism}} couvre bien plus que le « nom » du français. Les pronoms, les adjectifs, les démonstratifs et les nombres sont tous des {{ism:pl}}." },
           { ex: [
             ["هُوَ · أَنا", "il · je", "Les pronoms"],
             ["جَميلَة · كَبير", "belle · grand", "Les adjectifs"],
             ["هٰذا", "celui-ci", "Les démonstratifs"],
             ["خَمْسَة", "cinq", "Les nombres"]
           ] },
-          { regle: "Trois familles seulement : ce qui n'est ni un {{fil}} ni un {{harf}} est un {{ism}}." }
+          { regle: "Il n'y a que trois familles.\nCe qui n'est ni un {{fil}} ni un {{harf}} est un {{ism}}." }
         ] }
       ],
       questions: [
         { id: "g1a-01", q: "Lequel de ces énoncés est un {{kalam}} ?", arChoix: true, choix: ["هٰذا طَبيبٌ", "في المَسْجِدِ", "مَسْجِد"], bon: 0,
           pourquoi: "[[هٰذا طَبيبٌ]] réunit deux mots et donne un sens complet. [[مَسْجِد]] est un mot seul, et [[في المَسْجِدِ]] laisse attendre la suite." },
         { id: "g1a-02", q: "En combien de familles le {{nahw}} range-t-il les mots ?", choix: ["Trois : {{ism}}, {{fil}}, {{harf}}", "Deux : {{ism}} et {{fil}}", "Quatre, avec l'adjectif à part"], bon: 0,
-          pourquoi: "{{ism}}, {{fil}} et {{harf}}. L'adjectif n'est pas une famille à part : c'est un {{ism}}." },
+          pourquoi: "{{ism}}, {{fil}} et {{harf}}. L'adjectif fait partie des {{ism:pl}}." },
         { id: "g1a-03", nature: "ism", mot: "w37", pourquoi: "[[طَبيب]] désigne une personne, sans indiquer de temps : c'est un {{ism}}." },
         { id: "g1a-04", nature: "fil", mot: "x25", pourquoi: "[[يَقْرَأُ]] désigne une action qui se passe dans le temps : c'est un {{fil}}." },
         { id: "g1a-05", nature: "harf", mot: "w13", pourquoi: "[[مِنْ]] ne veut rien dire seul : il relie d'autres mots. C'est un {{harf}}." },
@@ -81,7 +81,7 @@ GRAMMAIRE.push({
       vers: ["n008", "n009", "n010"],
       pages: [
         { titre: "Les signes du {{ism}}", blocs: [
-          { p: "Comment être sûr qu'un mot est un {{ism}} ? Il porte, ou peut porter, l'un des signes que voici. *Un seul suffit.*" },
+          { p: "Un mot est un {{ism}} s'il porte, ou peut porter, l'un de ces signes. *Un seul suffit.*" },
           { matn: "فَالاسْمُ يُعْرَفُ بِالخَفْضِ وَالتَّنْوينِ وَدُخولِ الأَلِفِ وَاللّامِ وَحُروفِ الخَفْضِ", fr: "Le {{ism}} se reconnaît au {{khafd}}, au {{tanwin}}, à l'entrée de [[ال]] et aux {{huruf-khafd}}." },
           { ex: [
             // Entre * * : la partie de l'exemple dont parle l'explication (affichée en couleur ; une voyelle seule est colorée sans sa lettre)
@@ -90,7 +90,7 @@ GRAMMAIRE.push({
             ["*في* البَيْتِ", "L'un des {{huruf-khafd}} placé avant lui…", "ici [[في]], « dans »"],
             ["البَيْت*ِ*", "…et le {{khafd}} lui-même : la fin du mot passe le plus souvent à la {{kasra}}.", ""]
           ] },
-          { regle: "[[ال]] et le {{tanwin}} ne vont jamais ensemble : [[كِتابٌ]] ou [[الكِتابُ]], jamais les deux." }
+          { regle: "[[ال]] et le {{tanwin}} ne vont jamais ensemble.\nOn écrit [[كِتابٌ]] ou [[الكِتابُ]], jamais les deux." }
         ] },
         { titre: "Les {{huruf-khafd}}", blocs: [
           { p: "Ce sont les prépositions de l'arabe. Le {{ism}} qui les suit se met au {{khafd}}, qu'on appelle aussi {{jarr}}." },
@@ -107,16 +107,16 @@ GRAMMAIRE.push({
           { matn: "وَحُروفِ القَسَمِ وَهِيَ: الواوُ وَالباءُ وَالتّاءُ", fr: "Et aux lettres du {{qasam}}, qui sont : le [[وَ]], le [[بِـ]] et le [[تَـ]]." },
           { p: "Pour jurer, l'arabe place l'une de ces trois lettres devant le {{ism}}, qui se met alors au {{khafd}}." },
           { ex: [["وَاللهِ", "par Allah !", "Le [[وَ]] du {{qasam}}, puis le {{ism}} avec une {{kasra}}."]] },
-          { p: "Le {{nazm}} range ces lettres avec les autres, et en ajoute quatre que le {{matn}} ne cite pas : [[مُذْ]], [[مُنْذُ]], [[لَعَلَّ]] et [[حَتّى]]." }
+          { p: "Le {{nazm}} range ces lettres avec les autres et en ajoute quelques-unes, comme [[مُنْذُ]] et [[حَتّى]]." }
         ] }
       ],
       questions: [
         { id: "g1b-01", q: "À quel signe voit-on que ce mot est un {{ism}} ?", ar: "كِتابٌ", fr: "un livre", choix: ["Le {{tanwin}}", "L'article [[ال]]", "L'un des {{huruf-khafd}}"], bon: 0,
           pourquoi: "La voyelle finale est doublée ([[ـٌ]]) : c'est le {{tanwin}}, qui ne se pose que sur un {{ism}}." },
         { id: "g1b-02", q: "À quel signe voit-on que ce mot est un {{ism}} ?", ar: "المَطارُ", fr: "l'aéroport", choix: ["L'article [[ال]]", "Le {{tanwin}}", "L'un des {{huruf-khafd}}"], bon: 0,
-          pourquoi: "Le mot commence par [[ال]]. Et comme il a l'article, il ne peut pas avoir de {{tanwin}}." },
+          pourquoi: "Le mot commence par [[ال]]. Comme il a l'article, il ne peut pas avoir de {{tanwin}}." },
         { id: "g1b-03", q: "Quels signes du {{ism}} le mot [[البَيْتِ]] porte-t-il ici ?", ar: "في البَيْتِ", fr: "dans la maison", choix: ["[[ال]], le mot [[في]] avant lui et la {{kasra}} finale", "Le {{tanwin}} seulement", "Aucun : c'est un {{fil}}"], bon: 0,
-          pourquoi: "Trois signes à la fois : [[ال]], [[في]] qui est l'un des {{huruf-khafd}}, et le {{khafd}} lui-même (la {{kasra}} finale)." },
+          pourquoi: "Il en porte trois à la fois : [[ال]], [[في]] qui est l'un des {{huruf-khafd}}, et le {{khafd}} lui-même (la {{kasra}} finale)." },
         { id: "g1b-04", q: "Lequel de ces mots met le {{ism}} qui suit au {{khafd}} ?", arChoix: true, choix: ["إِلى", "هَلْ", "لا"], bon: 0,
           pourquoi: "[[إِلى]] (« vers ») fait partie des {{huruf-khafd}}. [[هَلْ]] sert à interroger et [[لا]] à nier." },
         { id: "g1b-05", q: "Quelle écriture est correcte ?", arChoix: true, choix: ["الطَّبيبُ", "الطَّبيبٌ"], bon: 0,
@@ -144,13 +144,13 @@ GRAMMAIRE.push({
         ] },
         { titre: "Le {{harf}} : aucun signe", blocs: [
           { matn: "وَالحَرْفُ ما لا يَصْلُحُ مَعَهُ دَليلُ الاسْمِ وَلا دَليلُ الفِعْلِ", fr: "Le {{harf}} est ce qui n'admet ni le signe du {{ism}} ni le signe du {{fil}}." },
-          { p: "On reconnaît donc le {{harf}} *par élimination*. Essayez les signes un par un : si aucun ne convient, c'en est un." },
+          { p: "On reconnaît donc le {{harf}} *par élimination*. Si aucun signe ne convient, le mot est un {{harf}}." },
           { ex: [
             ["هَلْ", "est-ce que", "Ni [[ال]], ni {{tanwin}}, ni [[قَدْ]], ni [[سَـ]]."],
-            ["في", "dans", "Même chose."],
-            ["لا", "non", "Même chose."]
+            ["في", "dans", "Aucun de ces signes non plus."],
+            ["لا", "non", "Aucun de ces signes non plus."]
           ] },
-          { regle: "Un mot qui accepte un signe du {{ism}} est un {{ism}} ; un signe du {{fil}}, un {{fil}} ; aucun signe, un {{harf}}." }
+          { regle: "Un mot qui accepte un signe du {{ism}} est un {{ism}}.\nS'il accepte un signe du {{fil}}, c'est un {{fil}}.\nS'il n'en accepte aucun, c'est un {{harf}}." }
         ] }
       ],
       questions: [
