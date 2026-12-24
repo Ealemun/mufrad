@@ -43,11 +43,29 @@ const gTermOf = id => GLOSSAIRE.find(t => t.id === id);
 const gTermMode = () => S.termes || "auto";
 const gNeedsGloss = id => gTermMode() === "fr" || (gTermMode() === "auto" && !(S.connus && S.connus[id]));
 // Affiche un terme. « plain » : à l'intérieur d'un bouton, où l'on ne peut pas mettre un autre bouton.
-function gTermHtml(id, pl, plain) {
-  const t = gTermOf(id); if (!t) return esc(id);
-  const ar = pl && t.pl ? t.pl : t.ar, gloss = gNeedsGloss(id) && !gSeen[id] ? ` <span class="gloss">(${esc(pl && t.frPl ? t.frPl : t.fr)})</span>` : "";
+// Un terme en deux morceaux : le mot arabe, et sa traduction entre parenthèses tant qu'elle est utile
+function gTermParts(id, pl, plain) {
+  const t = gTermOf(id); if (!t) return { html: esc(id), gloss: "" };
+  const ar = pl && t.pl ? t.pl : t.ar, gloss = gNeedsGloss(id) && !gSeen[id] ? esc(pl && t.frPl ? t.frPl : t.fr) : "";
   gSeen[id] = true;
-  return (plain ? `<span class="ar gi" lang="ar" dir="rtl">${ar}</span>` : `<button class="term ar gi" lang="ar" dir="rtl" data-act="g-term" data-id="${id}">${ar}</button>`) + "&lrm;" + gloss;   // &lrm; : un mot arabe qui suit (« a pour وَزْن فَعَلَ ») ne passe pas devant le terme
+  return { html: plain ? `<span class="ar gi" lang="ar" dir="rtl">${ar}</span>` : `<button class="term ar gi" lang="ar" dir="rtl" data-act="g-term" data-id="${id}">${ar}</button>`, gloss };
+}
+function gTermHtml(id, pl, plain) {
+  const { html, gloss } = gTermParts(id, pl, plain);
+  return html + "&lrm;" + (gloss ? ` <span class="gloss">(${gloss})</span>` : "");   // &lrm; : un mot arabe qui suit (« a pour وَزْن فَعَلَ ») ne passe pas devant le terme
+}
+// Plusieurs mots arabes à la suite dans une phrase française ({{jidhr}} {{mutall}}, {{madi}} [[دَرَّسَ]]) :
+// chacun est isolé, donc la phrase française les rangerait de gauche à droite (« جِذْر » puis « مُعْتَلّ » à sa droite).
+// On les réunit dans un seul bloc de droite à gauche, lu comme en arabe ; les traductions viennent ensemble après le bloc.
+const G_JETON = String.raw`\{\{[a-z-]+(?::pl)?\}\}|\[\[.+?\]\]`;
+const G_SUITE = new RegExp(`((?:${G_JETON})(?:[ \u00a0]+(?:${G_JETON}))+)`);
+function gSuiteArabe(seg, plain) {
+  const morceaux = seg.match(new RegExp(G_JETON, "g")).map(j => {
+    const m = j.match(/^\{\{([a-z-]+)(:pl)?\}\}$/);
+    return m ? gTermParts(m[1], Boolean(m[2]), plain) : { html: `<span class="ar gi" lang="ar" dir="rtl">${j.slice(2, -2)}</span>`, gloss: "" };
+  });
+  const gloses = morceaux.map(x => x.gloss).filter(Boolean);
+  return `<span class="ar-suite" dir="rtl">${morceaux.map(x => x.html).join(" ")}</span>&lrm;` + (gloses.length ? ` <span class="gloss">(${gloses.join(", ")})</span>` : "");
 }
 // Arabe laissé tel quel dans une phrase française (sans [[ ]]) : le navigateur fusionne les mots arabes voisins
 // et la ponctuation entre eux en un seul bloc de droite à gauche, ce qui brouille l'ordre de la phrase française
@@ -68,7 +86,7 @@ const gIsole = seg => seg.split(G_AR_LISTE).map((x, i) => (i % 2 ? `<span class=
 // Texte : échappé, avec {{terme}} du glossaire, l'arabe entre [[ ]], les mots importants entre * *,
 // et l'arabe laissé sans [[ ]] isolé mot par mot (gIsole) ; ce qui est entre {{ }} ou [[ ]] n'est pas touché
 function gText(t, plain) {
-  return esc(t).split(/(\{\{[a-z-]+(?::pl)?\}\}|\[\[.+?\]\])/).map((seg, i) => (i % 2 ? seg : gIsole(seg))).join("").replace(/\{\{([a-z-]+)(:pl)?\}\}/g, (m, id, pl) => gTermHtml(id, Boolean(pl), plain))
+  return esc(t).split(G_SUITE).map((bout, k) => (k % 2 ? gSuiteArabe(bout, plain) : bout.split(/(\{\{[a-z-]+(?::pl)?\}\}|\[\[.+?\]\])/).map((seg, i) => (i % 2 ? seg : gIsole(seg))).join(""))).join("").replace(/\{\{([a-z-]+)(:pl)?\}\}/g, (m, id, pl) => gTermHtml(id, Boolean(pl), plain))
     .replace(/\[\[(.+?)\]\]/g, (m, a) => `<span class="ar gi" lang="ar" dir="rtl">${a}</span>`).replace(/\*(.+?)\*/g, "<b>$1</b>");
 }
 // Termes employés dans une leçon (pages et questions) : ils sont tenus pour connus une fois la leçon terminée
@@ -433,7 +451,8 @@ function gBlock(b) {
     return `<div class="gex">${b.ex.map(ligne).join("")}</div>${avecWazn ? S_LEGENDE : ""}`;
   }
   // Une règle nouvelle : cadre rouge vif et étiquette « Nouveau · Règle » posée dessus, pour la distinguer d'un paragraphe
-  if (b.regle) return `<div class="regle"><span class="regle-tag">★ Nouveau · Règle</span><p>${gText(b.regle)}</p></div>`;
+  // une règle peut tenir sur plusieurs lignes : « \n » dans le texte commence une nouvelle ligne
+  if (b.regle) return `<div class="regle"><span class="regle-tag">★ Nouveau · Règle</span>${b.regle.split("\n").map(l => `<p>${gText(l)}</p>`).join("")}</div>`;
   return sBlock(b);
 }
 
@@ -609,7 +628,8 @@ function gramClick(act, el) {
   const ctx = document.createElement("canvas").getContext("2d"), MARGE = 2;   // 2 px d'air au-dessus et au-dessous de l'encre
   const CIBLES = ".gi, .ar";
   // un mot arabe est « glissé dans une phrase » quand du texte l'entoure dans le même bloc
-  const dansPhrase = el => [...el.parentNode.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+  // (un mot pris dans une suite de mots arabes regarde la phrase autour de la suite)
+  const dansPhrase = el => [...(el.parentNode.classList.contains("ar-suite") ? el.parentNode.parentNode : el.parentNode).childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
   function espacer(el) {
     const cs = getComputedStyle(el), cle = cs.fontSize + "|" + cs.fontFamily + "|" + el.textContent;
     if (el.dataset.esp === cle) return;

@@ -50,6 +50,7 @@
 .regle-tag { position: absolute; top: -13px; left: 14px; background: var(--vif-regle); color: var(--paper); font-size: 12px; font-weight: 600;
   letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 3px 12px; }
 .gpage .regle p { margin: 0; font-weight: 500; }
+.gpage .regle p + p { margin-top: 8px; }
 
 /* Un vers : les deux hémistiches l'un sous l'autre, le second décalé, comme dans les recueils */
 .verse { display: flex; flex-direction: column; gap: 2px; width: 100%; direction: rtl; }
