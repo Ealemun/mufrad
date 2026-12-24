@@ -22,7 +22,11 @@ GLOSSAIRE.push(
   { id: "mufrad", groupe: "sarf", ar: "مُفْرَد", genre: "m", fr: "singulier", def: "Le nom qui désigne une seule personne ou une seule chose : [[طالِب]], « un étudiant »." },
   { id: "muthanna", groupe: "sarf", ar: "مُثَنّى", genre: "m", fr: "duel", def: "Le nom qui désigne deux personnes ou deux choses. On ajoute [[ـانِ]] ou [[ـَيْنِ]] au singulier : [[طالِبانِ]], « deux étudiants »." },
   { id: "jam", groupe: "sarf", ar: "جَمْع", pl: "جُموع", genre: "m", fr: "pluriel", frPl: "pluriels", def: "Le nom qui désigne plus de deux personnes ou choses. Le {{jam}} sain ajoute une fin au singulier ([[ـونَ]], [[ـينَ]], [[ـات]]). Le {{jam-taksir}} change le mot à l'intérieur." },
-  { id: "jam-taksir", groupe: "sarf", ar: "جَمْعُ التَّكْسير", genre: "m", fr: "pluriel brisé", def: "Le pluriel qui change les voyelles ou les lettres à l'intérieur du mot : [[غُرْفَة]] donne [[غُرَف]]. Aucune règle unique ne le donne, on l'apprend avec chaque mot." }
+  { id: "jam-taksir", groupe: "sarf", ar: "جَمْعُ التَّكْسير", genre: "m", fr: "pluriel brisé", def: "Le pluriel qui change les voyelles ou les lettres à l'intérieur du mot : [[غُرْفَة]] donne [[غُرَف]]. Aucune règle unique ne le donne, on l'apprend avec chaque mot." },
+  { id: "jam-qilla", groupe: "sarf", ar: "جَمْعُ القِلَّة", genre: "m", fr: "pluriel de petit nombre", def: "Le {{jam-taksir}} qui sert pour trois à dix. Il a quatre {{wazn:pl}} : [[أَفْعُل]], [[أَفْعال]], [[أَفْعِلَة]] et [[فِعْلَة]], comme dans [[أَشْهُر]], « quelques mois »." },
+  { id: "jam-kathra", groupe: "sarf", ar: "جَمْعُ الكَثْرَة", genre: "m", fr: "pluriel de grand nombre", def: "Le {{jam-taksir}} qui sert pour un grand nombre. Il a vingt-trois {{wazn:pl}}, dont [[فُعول]] : [[شُهور]], « des mois »." },
+  { id: "ism-jins", groupe: "sarf", ar: "اِسْمُ الجِنْس", genre: "m", fr: "nom de catégorie", def: "Un nom qui désigne une matière ou toute une espèce. Pour une matière, comme [[ماء]], « eau », on le dit [[إِفْرادِيّ]]. Pour un groupe dont un seul se dit avec [[ة]] ou [[ـِيّ]], comme [[شَجَر]], « des arbres », et [[شَجَرَة]], « un arbre », on le dit [[جَمْعِيّ]]." },
+  { id: "ism-jam", groupe: "sarf", ar: "اِسْمُ الجَمْع", genre: "m", fr: "nom de pluriel", def: "Un nom qui a le sens d'un pluriel sans avoir de singulier fait de ses lettres : [[قَوْم]], « des gens », [[نِساء]], « des femmes »." }
 );
 
 GRAMMAIRE.push({
@@ -279,11 +283,21 @@ GRAMMAIRE.push({
     {
       id: "s2d", titre: "Un, deux, plusieurs : le nombre et le genre", resume: "{{mufrad}}, {{muthanna}}, {{jam}} sain et {{jam-taksir}}, masculin et féminin",
       vers: [],
-      termes: ["mufrad", "muthanna", "jam", "jam-taksir"],
+      termes: ["mufrad", "muthanna", "jam", "jam-taksir", "jam-qilla", "jam-kathra", "ism-jins", "ism-jam"],
       pages: [
         { titre: "Le {{mufrad}} et le {{muthanna}}", blocs: [
           { p: "L'arabe distingue un, deux et plusieurs. Le {{mufrad}} désigne un seul, le {{muthanna}} deux, le {{jam}} plus de deux." },
+          { ex: [
+            ["مُسْلِم", "un musulman", "{{mufrad}}"],
+            ["مُسْلِم*انِ*", "deux musulmans", "{{muthanna}}"],
+            ["مُسْلِم*ونَ*", "trois musulmans ou plus", "{{jam}}"]
+          ] },
           { p: "Pour le {{muthanna}}, on ajoute une fin au {{mufrad}}. Elle prend deux formes selon la place du mot dans la phrase." },
+          { ex: [
+            ["مُسْلِم*انِ*", "deux musulmans", "[[مُسْلِم]] + [[ـانِ]]"],
+            ["مُسْلِم*َيْنِ*", "deux musulmans", "[[مُسْلِم]] + [[ـَيْنِ]]"]
+          ] },
+          { p: "Même chose avec [[طالِب]], « étudiant »." },
           { ex: [
             ["طالِب", "un étudiant", "{{mufrad}}"],
             ["طالِب*انِ*", "deux étudiants", "{{muthanna}}, fin en [[ـانِ]]"],
@@ -311,14 +325,76 @@ GRAMMAIRE.push({
             ["حِصَّة ← حِصَص", "un cours → des cours", ""],
             ["مَلْبَس ← مَلابِس", "un vêtement → des vêtements", ""]
           ] },
-          { p: "On distingue les pluriels de *petit nombre*, de trois à dix, et ceux de *grand nombre*. Le petit nombre a quatre {{wazn:pl}}, dont [[أَفْعال]] et [[أَفْعُل]]." },
+          { p: "On distingue le {{jam-qilla}}, pour trois à dix, et le {{jam-kathra}}, pour un grand nombre. [[أَفْعال]] et [[أَفْعُل]] sont deux {{wazn:pl}} du {{jam-qilla}}." },
           { scheme: "أَفْعال" },
           { ex: [
             ["شَهْر ← أَشْهُر", "un mois → quelques mois", "Petit nombre"],
             ["شَهْر ← شُهور", "un mois → de nombreux mois", "Grand nombre"]
           ] },
-          { p: "Pour le grand nombre, retenez [[فُعول]], que l'on trouve dans le cours." },
+          { p: "[[فُعول]] est l'un des {{wazn:pl}} du {{jam-kathra}}. Les pages suivantes les donnent tous." },
           { scheme: "فُعول" }
+        ] },
+        { titre: "Le {{jam-qilla}}, quatre {{wazn:pl}}", blocs: [
+          { p: "Le {{jam-qilla}} sert pour un petit nombre, de trois à dix. Il n'a que quatre {{wazn:pl}}." },
+          { ex: [
+            ["شَهْر ← أَشْهُر", "un mois → quelques mois", "Sur le {{wazn}} [[أَفْعُل]]"],
+            ["وَقْت ← أَوْقات", "un moment → des moments", "Sur le {{wazn}} [[أَفْعال]]"],
+            ["طَعام ← أَطْعِمَة", "un plat → des plats", "Sur le {{wazn}} [[أَفْعِلَة]]"],
+            ["فَتًى ← فِتْيَة", "un jeune homme → des jeunes gens", "Sur le {{wazn}} [[فِعْلَة]]"]
+          ] },
+          { regle: "{{jam-qilla}} : [[أَفْعُل]], [[أَفْعال]], [[أَفْعِلَة]] et [[فِعْلَة]].\nTous les autres {{wazn:pl}} du {{jam-taksir}} sont du {{jam-kathra}}." }
+        ] },
+        { titre: "Le {{jam-kathra}}, {{wazn:pl}} 1 à 8", blocs: [
+          { p: "Le {{jam-kathra}} sert pour un grand nombre. Il a vingt-trois {{wazn:pl}}. Le tableau aide à reconnaître un pluriel quand on le rencontre, et le pluriel de chaque mot s'apprend avec lui." },
+          { ex: [
+            ["أَحْمَر ← حُمْر", "rouge → rouges", "Sur le {{wazn}} [[فُعْل]]"],
+            ["كِتاب ← كُتُب", "un livre → des livres", "Sur le {{wazn}} [[فُعُل]]"],
+            ["غُرْفَة ← غُرَف", "une pièce → des pièces", "Sur le {{wazn}} [[فُعَل]]"],
+            ["حِصَّة ← حِصَص", "un cours → des cours", "Sur le {{wazn}} [[فِعَل]]"],
+            ["قاضٍ ← قُضاة", "un juge → des juges", "Sur le {{wazn}} [[فُعَلَة]]"],
+            ["طالِب ← طَلَبَة", "un élève → des élèves", "Sur le {{wazn}} [[فَعَلَة]]"],
+            ["مَريض ← مَرْضى", "un malade → des malades", "Sur le {{wazn}} [[فَعْلى]]"],
+            ["قِرْد ← قِرَدَة", "un singe → des singes", "Sur le {{wazn}} [[فِعَلَة]]"]
+          ] }
+        ] },
+        { titre: "Le {{jam-kathra}}, {{wazn:pl}} 9 à 16", blocs: [
+          { ex: [
+            ["راكِع ← رُكَّع", "celui qui s'incline → ceux qui s'inclinent", "Sur le {{wazn}} [[فُعَّل]]"],
+            ["طالِب ← طُلّاب", "un étudiant → des étudiants", "Sur le {{wazn}} [[فُعّال]], le second pluriel de [[طالِب]]"],
+            ["رَجُل ← رِجال", "un homme → des hommes", "Sur le {{wazn}} [[فِعال]]"],
+            ["شَهْر ← شُهور", "un mois → des mois", "Sur le {{wazn}} [[فُعول]]"],
+            ["جار ← جيران", "un voisin → des voisins", "Sur le {{wazn}} [[فِعْلان]]"],
+            ["بَلَد ← بُلْدان", "un pays → des pays", "Sur le {{wazn}} [[فُعْلان]]"],
+            ["عالِم ← عُلَماء", "un savant → des savants", "Sur le {{wazn}} [[فُعَلاء]]"],
+            ["صَديق ← أَصْدِقاء", "un ami → des amis", "Sur le {{wazn}} [[أَفْعِلاء]]"]
+          ] }
+        ] },
+        { titre: "Le {{jam-kathra}}, {{wazn:pl}} 17 à 23", blocs: [
+          { ex: [
+            ["شارِع ← شَوارِع", "une rue → des rues", "Sur le {{wazn}} [[فَواعِل]]"],
+            ["رِسالَة ← رَسائِل", "une lettre → des lettres", "Sur le {{wazn}} [[فَعائِل]]"],
+            ["صَحْراء ← صَحارِي", "un désert → des déserts", "Sur le {{wazn}} [[فَعالِي]]"],
+            ["فَتْوى ← فَتاوى", "un avis religieux → des avis religieux", "Sur le {{wazn}} [[فَعالى]]"],
+            ["كُرْسِيّ ← كَراسِيّ", "une chaise → des chaises", "Sur le {{wazn}} [[فَعالِيّ]]"],
+            ["دِرْهَم ← دَراهِم", "un dirham → des dirhams", "Sur le {{wazn}} [[فَعالِل]]"],
+            ["مَسْجِد ← مَساجِد", "une mosquée → des mosquées", "Même forme que [[فَعالِل]], avec une lettre ajoutée : [[مَفاعِل]]. Aussi [[مَلابِس]]."]
+          ] },
+          { p: "Un même mot peut avoir deux pluriels, comme [[طالِب]] : [[طَلَبَة]] et [[طُلّاب]]. [[شَهْر]] en a un de chaque sorte, [[أَشْهُر]] et [[شُهور]]." }
+        ] },
+        { titre: "Le {{ism-jins}} et le {{ism-jam}}", blocs: [
+          { p: "Le {{ism-jins}} désigne une matière ou toute une espèce. Pour une matière, on le dit [[إِفْرادِيّ]]. Pour un groupe dont on peut tirer un seul, on le dit [[جَمْعِيّ]]." },
+          { ex: [
+            ["ماء", "de l'eau", "[[إِفْرادِيّ]] : une matière, en petite ou en grande quantité"],
+            ["فِضَّة", "de l'argent (le métal)", "[[إِفْرادِيّ]]"],
+            ["عَرَب", "les Arabes", "[[جَمْعِيّ]] : un seul se dit [[عَرَبِيّ]]."],
+            ["شَجَر", "des arbres", "[[جَمْعِيّ]] : un seul se dit [[شَجَرَة]]."]
+          ] },
+          { p: "Le {{ism-jam}} a le sens d'un pluriel, mais aucun singulier n'est fait de ses lettres." },
+          { ex: [
+            ["نِساء", "des femmes", "Une seule se dit [[اِمْرَأَة]], un autre mot."],
+            ["قَوْم", "un peuple, des gens", "Il n'a pas de singulier."],
+            ["إِبِل", "des chameaux", "Un seul se dit [[جَمَل]], un autre mot."]
+          ] }
         ] },
         { titre: "Masculin et féminin", blocs: [
           { p: "Le plus souvent, le féminin se reconnaît au [[ة]] final, ajouté au masculin. Le {{jidhr}} et le {{wazn}} ne changent pas, on ajoute seulement [[ة]]." },
@@ -334,6 +410,35 @@ GRAMMAIRE.push({
             ["حَمْزَة", "Hamza (prénom d'homme)", "Il finit par [[ة]] mais désigne un homme, il est donc masculin."]
           ] },
           { regle: "Le [[ة]] final marque le plus souvent le féminin.\nUn nom peut être féminin sans [[ة]] ([[شَمْس]], [[أُمّ]]).\nUn nom en [[ة]] peut désigner un homme ([[حَمْزَة]])." }
+        ] },
+        { titre: "Les cinq cas du genre", blocs: [
+          { p: "Chaque cas a son nom. Le masculin, [[المُذَكَّر]], en a deux." },
+          { ex: [
+            ["كِتاب", "un livre", "[[حَقيقِيّ]], véritable : sans [[ة]], et masculin."],
+            ["حَمْزَة", "Hamza (prénom d'homme)", "[[مَعْنَوِيّ]], par le sens : il désigne un homme."]
+          ] },
+          { p: "Le féminin, [[المُؤَنَّث]], en a trois." },
+          { ex: [
+            ["مُسْلِمَة", "une musulmane", "[[حَقيقِيّ]], véritable : avec [[ة]], et elle désigne une femme."],
+            ["حَمْزَة", "Hamza (prénom d'homme)", "[[لَفْظِيّ]], par la prononciation : il finit par [[ة]]."],
+            ["شَمْس", "soleil", "[[مَعْنَوِيّ]], par le sens : sans [[ة]], et pourtant féminin."]
+          ] },
+          { p: "[[حَمْزَة]] est dans les deux tableaux. Il est féminin par sa fin et masculin par le sens, et dans la phrase on le traite en masculin." }
+        ] },
+        { titre: "Pour aller plus loin : les pluriels rattachés", blocs: [
+          { p: "Le {{jam}} sain masculin se fait d'habitude sur un nom ou un adjectif d'homme qui reste entier, comme [[مُسْلِم]]. Quelques mots prennent sa fin sans être faits ainsi. On les dit [[مُلْحَق]], « rattachés »." },
+          { ex: [
+            ["عِشْر*ونَ*", "vingt", "Aussi [[ثَلاثونَ]] et les dizaines jusqu'à [[تِسْعونَ]]. Pas de singulier."],
+            ["أُول*و*", "ceux qui ont", "[[أُولو الأَلْبابِ]], « les gens doués d'intelligence ». Pas de singulier."],
+            ["بَن*ونَ*", "des fils", "Le singulier [[اِبْن]] ne reste pas entier."],
+            ["سِن*ونَ*", "des années", "Le singulier [[سَنَة]] est un nom féminin."],
+            ["عالَم*ونَ*", "les mondes", "Le monde n'est pas une personne. [[رَبِّ العالَمِينَ]]"]
+          ] },
+          { p: "Le {{jam}} sain féminin a lui aussi ses mots rattachés." },
+          { ex: [
+            ["أُول*ات*", "celles qui ont", "Pas de singulier."],
+            ["عَرَف*ات*", "Arafat", "Le nom d'un seul lieu, avec la fin [[ـات]]."]
+          ] }
         ] }
       ],
       questions: [
@@ -350,7 +455,45 @@ GRAMMAIRE.push({
         { id: "s2d-6", q: "[[شَهْر]] a deux pluriels. Lequel est celui du petit nombre ?", arChoix: true, choix: ["أَشْهُر", "شُهور", "شَهْرانِ", "شَهْرات"], bon: 0,
           pourquoi: "[[أَفْعُل]] est un {{wazn}} de petit nombre : [[أَشْهُر]], « quelques mois ». [[شُهور]] est le grand nombre." },
         { id: "s2d-7", q: "Lequel de ces noms est féminin sans porter de [[ة]] ?", arChoix: true, choix: ["أُمّ", "حَمْزَة", "أَب", "صَديق"], bon: 0,
-          pourquoi: "[[أُمّ]] est féminin par le sens. [[حَمْزَة]] a un [[ة]] mais désigne un homme. [[أَب]] et [[صَديق]] sont masculins." }
+          pourquoi: "[[أُمّ]] est féminin par le sens. [[حَمْزَة]] a un [[ة]] mais désigne un homme. [[أَب]] et [[صَديق]] sont masculins." },
+        { id: "s2d-8", q: "Comment dit-on « trois musulmans » ?", arChoix: true, choix: ["مُسْلِمونَ", "مُسْلِمانِ", "مُسْلِمَيْنِ", "مُسْلِمَة"], bon: 0,
+          pourquoi: "À partir de trois, c'est le {{jam}} : [[مُسْلِم]] + [[ـونَ]]. [[مُسْلِمانِ]] et [[مُسْلِمَيْنِ]] sont des {{muthanna}}." },
+        { id: "s2d-9", q: "Que veut dire ce mot ?", ar: "مُسْلِمَيْنِ", fr: "", choix: ["Deux musulmans", "Des musulmans", "Un musulman", "Une musulmane"], bon: 0,
+          pourquoi: "La fin [[ـَيْنِ]], avec une {{fatha}} avant le [[ي]], est l'autre forme du {{muthanna}}, comme [[مُسْلِمانِ]]." },
+        { id: "s2d-10", q: "Quelle fin ajoute-t-on à [[مُسْلِم]] pour dire « deux musulmans » ?", choix: ["[[ـانِ]]", "[[ـونَ]]", "[[ـات]]", "[[ـَة]]"], bon: 0,
+          pourquoi: "[[مُسْلِم]] + [[ـانِ]] donne [[مُسْلِمانِ]]. [[ـونَ]] fait le {{jam}}, [[ـَة]] le féminin." },
+        { id: "s2d-11", q: "Sur quel {{wazn}} est ce pluriel ?", ar: "أَطْعِمَة", fr: "des plats", arChoix: true, choix: ["أَفْعِلَة", "أَفْعال", "أَفْعُل", "فِعْلَة"], bon: 0,
+          pourquoi: "[[أَطْعِمَة]], pluriel de [[طَعام]], suit [[أَفْعِلَة]] : un [[أَ]] au début, une {{kasra}} sous la 2e lettre du {{jidhr}}, un [[ة]] à la fin." },
+        { id: "s2d-12", q: "Lequel de ces {{wazn:pl}} est un {{wazn}} de {{jam-qilla}} ?", arChoix: true, choix: ["فِعْلَة", "فُعول", "فِعال", "فُعَلاء"], bon: 0,
+          pourquoi: "Le {{jam-qilla}} a quatre {{wazn:pl}} : [[أَفْعُل]], [[أَفْعال]], [[أَفْعِلَة]] et [[فِعْلَة]] ([[فِتْيَة]]). Les trois autres sont du {{jam-kathra}}." },
+        { id: "s2d-13", q: "Combien de {{wazn:pl}} a le {{jam-qilla}} ?", choix: ["Quatre", "Trois", "Dix", "Vingt-trois"], bon: 0,
+          pourquoi: "Quatre : [[أَفْعُل]], [[أَفْعال]], [[أَفْعِلَة]] et [[فِعْلَة]]. Vingt-trois, c'est le {{jam-kathra}}." },
+        { id: "s2d-14", q: "Sur quel {{wazn}} est ce pluriel ?", ar: "كُتُب", fr: "des livres", arChoix: true, choix: ["فُعُل", "فُعْل", "فُعَل", "فِعَل"], bon: 0,
+          pourquoi: "Deux {{damma}} : [[كُتُب]] est sur [[فُعُل]]. [[حُمْر]] est sur [[فُعْل]], [[غُرَف]] sur [[فُعَل]]." },
+        { id: "s2d-15", q: "Sur quel {{wazn}} est ce pluriel ?", ar: "رَسائِل", fr: "des lettres", arChoix: true, choix: ["فَعائِل", "فَواعِل", "فَعالِل", "مَفاعِل"], bon: 0,
+          pourquoi: "Après le [[ا]] vient une hamza ([[ئ]]) : [[رَسائِل]] est sur [[فَعائِل]]. [[شَوارِع]] est sur [[فَواعِل]]." },
+        { id: "s2d-16", q: "Lequel de ces pluriels est sur le {{wazn}} [[فَعالِل]] ?", arChoix: true, choix: ["دَراهِم", "رَسائِل", "شَوارِع", "كَراسِيّ"], bon: 0,
+          pourquoi: "[[دِرْهَم]] a quatre lettres de {{jidhr}}, et son pluriel [[دَراهِم]] les garde toutes : c'est [[فَعالِل]]." },
+        { id: "s2d-17", q: "Quels sont les deux pluriels de [[طالِب]] ?", arChoix: true, choix: ["طَلَبَة · طُلّاب", "طالِبانِ · طُلّاب", "طَلَبَة · طالِبَة", "طالِبانِ · طالِبَة"], bon: 0,
+          pourquoi: "[[طَلَبَة]] est sur [[فَعَلَة]], [[طُلّاب]] sur [[فُعّال]]. [[طالِبانِ]] est un {{muthanna}}, [[طالِبَة]] un féminin." },
+        { id: "s2d-18", q: "Ce mot a le sens d'un pluriel, sans singulier fait de ses lettres. Qu'est-ce que c'est ?", ar: "قَوْم", fr: "un peuple, des gens", choix: ["Un {{ism-jam}}", "Un {{ism-jins}}", "Un {{jam-taksir}}", "Un {{muthanna}}"], bon: 0,
+          pourquoi: "[[قَوْم]] veut dire plusieurs personnes, et il n'a pas de singulier. C'est un {{ism-jam}}, comme [[نِساء]] et [[إِبِل]]." },
+        { id: "s2d-19", q: "Comment dit-on « un Arabe » à partir de [[عَرَب]] ?", arChoix: true, choix: ["عَرَبِيّ", "عَرَبَة", "أَعْراب", "عَرَبانِ"], bon: 0,
+          pourquoi: "[[عَرَب]] est un {{ism-jins}} [[جَمْعِيّ]]. On en tire un seul en ajoutant [[ـِيّ]] : [[عَرَبِيّ]]." },
+        { id: "s2d-20", q: "Lequel de ces mots désigne une matière ?", arChoix: true, choix: ["فِضَّة", "نِساء", "قَوْم", "إِبِل"], bon: 0,
+          pourquoi: "[[فِضَّة]], l'argent, est un {{ism-jins}} [[إِفْرادِيّ]]. Les trois autres sont des {{ism-jam}}." },
+        { id: "s2d-21", q: "Comment appelle-t-on le genre de [[شَمْس]] ?", choix: ["Féminin [[مَعْنَوِيّ]]", "Féminin [[لَفْظِيّ]]", "Féminin [[حَقيقِيّ]]", "Masculin [[مَعْنَوِيّ]]"], bon: 0,
+          pourquoi: "[[شَمْس]] n'a pas de [[ة]] et il est pourtant féminin : c'est un féminin par le sens, [[مَعْنَوِيّ]]." },
+        { id: "s2d-22", q: "Pourquoi [[حَمْزَة]] est-il un féminin [[لَفْظِيّ]] ?", choix: ["Il finit par [[ة]]", "Il désigne une femme", "Il n'a pas de [[ة]]", "Il désigne une chose"], bon: 0,
+          pourquoi: "[[لَفْظِيّ]] veut dire « par la prononciation ». [[حَمْزَة]] finit par [[ة]], mais il désigne un homme." },
+        { id: "s2d-23", q: "Lequel de ces noms est un féminin [[حَقيقِيّ]] ?", arChoix: true, choix: ["مُسْلِمَة", "شَمْس", "حَمْزَة", "كِتاب"], bon: 0,
+          pourquoi: "[[مُسْلِمَة]] a un [[ة]] et désigne une femme. [[شَمْس]] est féminin par le sens, [[حَمْزَة]] par sa fin, [[كِتاب]] est masculin." },
+        { id: "s2d-24", q: "Lequel de ces pluriels est seulement rattaché ([[مُلْحَق]]) au {{jam}} sain masculin ?", arChoix: true, choix: ["عِشْرونَ", "مُسْلِمونَ", "مُدَرِّسونَ", "مُسافِرونَ"], bon: 0,
+          pourquoi: "[[عِشْرونَ]], « vingt », a la fin [[ـونَ]] mais pas de singulier. Les trois autres viennent d'un singulier resté entier." },
+        { id: "s2d-25", q: "Pourquoi [[بَنونَ]] est-il seulement rattaché au {{jam}} sain ?", choix: ["Son singulier [[اِبْن]] ne reste pas entier", "Il désigne des femmes", "Il n'a pas la fin [[ـونَ]]", "C'est un {{muthanna}}"], bon: 0,
+          pourquoi: "Dans [[بَنونَ]], le [[اِ]] de [[اِبْن]] a disparu. Le singulier change, le pluriel n'est donc pas un vrai {{jam}} sain." },
+        { id: "s2d-26", q: "Pourquoi [[عَرَفات]] est-il rattaché au {{jam}} sain féminin ?", choix: ["C'est le nom d'un seul lieu", "Il n'a pas la fin [[ـات]]", "Il désigne des hommes", "Son singulier finit par [[ة]]"], bon: 0,
+          pourquoi: "[[عَرَفات]] a la fin [[ـات]], mais il désigne un seul lieu, près de La Mecque." }
       ]
     },
 
@@ -370,6 +513,33 @@ GRAMMAIRE.push({
           { p: "Il dit le plus souvent la *petite taille* ([[جُبَيْل]], « une colline ») ou l'*affection* ([[بُنَيّ]], « mon petit garçon »)." },
           { p: "On le rencontre surtout dans le Coran et les textes anciens." }
         ] },
+        { titre: "Trois {{wazn:pl}} selon la longueur du nom", blocs: [
+          { p: "Le {{wazn}} du {{tasghir}} dépend du nombre de lettres du nom." },
+          { ex: [
+            ["أَخ ← أُخَيّ", "frère → petit frère", "[[الثُّلاثِيّ]], trois lettres : [[فُعَيْل]]"],
+            ["شاعِر ← شُوَيْعِر", "poète → petit poète", "[[الرُّباعِيّ]], quatre lettres : [[فُعَيْعِل]]. Le [[ا]] devient [[و]]."],
+            ["مِفْتاح ← مُفَيْتيح", "clé → petite clé", "[[الخُماسِيّ]], cinq lettres : [[فُعَيْعيل]]. Le [[ا]] devient [[ي]]."]
+          ] },
+          { regle: "Trois lettres : [[فُعَيْل]].\nQuatre lettres : [[فُعَيْعِل]].\nCinq lettres : [[فُعَيْعيل]]." }
+        ] },
+        { titre: "Trois conditions pour le {{tasghir}}", blocs: [
+          { p: "Un nom prend un {{tasghir}} seulement s'il remplit ces trois conditions." },
+          { ex: [
+            ["اِسْمٌ مُعْرَبٌ", "un nom dont la fin change selon sa place dans la phrase", "Pas de {{tasghir}} pour un verbe, ni pour [[هُوَ]] ou [[هٰذا]], dont la fin ne change pas."],
+            ["لَيْسَ في صيغَةِ التَّصْغيرِ", "il n'a pas déjà la forme d'un {{tasghir}}", "[[أُخَيّ]] ne se rapetisse pas une seconde fois."],
+            ["مَعْنى الاسْمِ يَقْبَلُ التَّصْغيرَ", "son sens peut être rendu petit", "Pas de {{tasghir}} pour [[اللَّه]], ni pour [[عَظيم]], « immense »."]
+          ] }
+        ] },
+        { titre: "Cinq sens du {{tasghir}}", blocs: [
+          { p: "Le même {{wazn}} peut dire cinq choses. La phrase dit laquelle." },
+          { ex: [
+            ["بُنَيّ", "mon petit garçon", "L'affection, [[تَحَبُّب]]"],
+            ["شُوَيْعِر", "un petit poète, sans talent", "Le mépris, [[تَحْقير]]"],
+            ["دُرَيْهِم", "quelques sous", "La petite quantité, [[تَقْليل]]"],
+            ["قُبَيْل", "juste avant", "La proximité, [[تَقْريب]]"],
+            ["جُبَيْل", "une colline", "La petite taille, [[تَصْغير]]"]
+          ] }
+        ] },
         { titre: "La {{nisba}}, dire d'où l'on vient", blocs: [
           { p: "On ajoute [[ـِيّ]] à un nom pour dire « qui vient de » ou « qui appartient à ». Plusieurs mots du cours sont faits ainsi, dès les premières unités." },
           { ex: [
@@ -380,6 +550,27 @@ GRAMMAIRE.push({
           { racine: ["w24", "w25"] },
           { p: "Au féminin, on ajoute [[ة]] comme pour tout adjectif : [[سورِيَّة]], [[سُعودِيَّة]]." },
           { regle: "{{nisba}} : le nom + [[ـِيّ]].\nUn [[ة]] ou un [[ـا]] final tombe d'abord." }
+        ] },
+        { titre: "Vue d'ensemble des noms", blocs: [
+          { p: "Tous les noms vus jusqu'ici se rangent en deux familles, le {{jamid}} et le {{mushtaqq}}." },
+          { p: "Le {{jamid}} ne sort d'aucun {{wazn}}. On l'apprend tel qu'on l'entend : il est [[سَماعِيّ]]. Il désigne une chose ([[ذاتِيّ]]) ou une idée ([[مَعْنَوِيّ]])." },
+          { ex: [
+            ["مَكَّة", "La Mecque", "{{jamid}}, une chose"],
+            ["إِبْراهيم", "Abraham", "{{jamid}}, un être"],
+            ["كِتابَة", "l'écriture", "{{jamid}}, une idée : c'est un {{masdar}}"]
+          ] },
+          { p: "Le {{mushtaqq}} est un {{jidhr}} posé dans un {{wazn}}, et le {{wazn}} donne le sens. On le forme par analogie : il est [[قِياسِيّ]]." },
+          { p: "Chaque sorte de {{mushtaqq}} a son {{wazn}}." },
+          { ex: [
+            ["فاعِل", "{{ism-fail}}", "[[كاتِب]], celui qui écrit"],
+            ["مَفْعول", "{{ism-maful}}", "[[مَكْتوب]], ce qui est écrit"],
+            ["فَعيل", "{{sifa-mushabbaha}}", "[[كَبير]], grand"],
+            ["فَعّال", "{{mubalagha}}", "[[وَهّاب]], celui qui donne beaucoup"],
+            ["أَفْعَل · فُعْلى", "{{tafdil}}", "[[أَكْبَر]], plus grand"],
+            ["مَفْعَل · مَفْعِل", "{{ism-makan}} et {{ism-zaman}}", "[[مَطْبَخ]], la cuisine"],
+            ["مِفْعَل · مِفْعال", "{{ism-ala}}", "[[مِفْتاح]], la clé"]
+          ] },
+          { p: "Chacun de ces noms se met ensuite au {{muthanna}} ou au {{jam}}, au masculin ou au féminin. Beaucoup prennent aussi un {{tasghir}} ou une {{nisba}}." }
         ] }
       ],
       questions: [
@@ -394,7 +585,31 @@ GRAMMAIRE.push({
         { id: "s2e-5", q: "Comment dit-on « une Syrienne » ?", arChoix: true, choix: ["سورِيَّة", "سورِيّ", "سورِيا", "سورِيّات"], bon: 0,
           pourquoi: "La {{nisba}} [[سورِيّ]] prend [[ة]] au féminin : [[سورِيَّة]]. [[سورِيا]] est le pays." },
         { id: "s2e-6", q: "Quelle fin ajoute-t-on pour former une {{nisba}} ?", choix: ["[[ـِيّ]]", "[[ـات]]", "[[ـونَ]]", "[[ـانِ]]"], bon: 0,
-          pourquoi: "[[ـِيّ]] marque l'origine. [[ـات]] et [[ـونَ]] font des pluriels, [[ـانِ]] un {{muthanna}}." }
+          pourquoi: "[[ـِيّ]] marque l'origine. [[ـات]] et [[ـونَ]] font des pluriels, [[ـانِ]] un {{muthanna}}." },
+        { id: "s2e-7", q: "Quel est le {{tasghir}} de ce mot ?", ar: "شاعِر", fr: "poète", arChoix: true, choix: ["شُوَيْعِر", "شُوَيْعير", "شُعَيْر", "شَعير"], bon: 0,
+          pourquoi: "[[شاعِر]] a quatre lettres : il prend [[فُعَيْعِل]], et son [[ا]] devient [[و]]. [[شُوَيْعير]] aurait une lettre longue de trop." },
+        { id: "s2e-8", q: "Sur quel {{wazn}} est le {{tasghir}} de [[مِفْتاح]] ?", arChoix: true, choix: ["فُعَيْعيل", "فُعَيْعِل", "فُعَيْل", "مَفاعيل"], bon: 0,
+          pourquoi: "[[مِفْتاح]] a cinq lettres, avec un [[ا]] avant la dernière. Il prend [[فُعَيْعيل]] : [[مُفَيْتيح]]." },
+        { id: "s2e-9", q: "Un nom de quatre lettres, comme [[دِرْهَم]], prend quel {{wazn}} ?", arChoix: true, choix: ["فُعَيْعِل", "فُعَيْل", "فُعَيْعيل", "فَعالِل"], bon: 0,
+          pourquoi: "Quatre lettres donnent [[فُعَيْعِل]] : [[دُرَيْهِم]]. [[فَعالِل]] est le {{wazn}} de son pluriel, [[دَراهِم]]." },
+        { id: "s2e-10", q: "Pourquoi un verbe comme [[كَتَبَ]] n'a-t-il pas de {{tasghir}} ?", choix: ["Le {{tasghir}} se fait seulement sur un nom", "Le verbe n'a que trois lettres", "Le verbe est au {{madi}}", "Son sens est trop grand"], bon: 0,
+          pourquoi: "Première condition : un nom dont la fin change selon sa place dans la phrase ([[اِسْمٌ مُعْرَبٌ]]). Un verbe n'en est pas un." },
+        { id: "s2e-11", q: "Pourquoi ne fait-on pas le {{tasghir}} de [[عَظيم]], « immense » ?", choix: ["Son sens ne peut pas être rendu petit", "Il a quatre lettres", "Il est déjà un {{tasghir}}", "Ce n'est pas un nom"], bon: 0,
+          pourquoi: "Troisième condition : le sens doit accepter d'être rendu petit. Un « petit immense » ne veut rien dire." },
+        { id: "s2e-12", q: "Lequel de ces mots ne peut pas prendre de {{tasghir}} ?", arChoix: true, choix: ["هُوَ", "كَلْب", "كِتاب", "جَبَل"], bon: 0,
+          pourquoi: "La fin de [[هُوَ]] ne change jamais : il ne remplit pas la première condition. [[جَبَل]] donne [[جُبَيْل]]." },
+        { id: "s2e-13", q: "Que dit le {{tasghir}} dans [[قُبَيْلَ الفَجْرِ]], « juste avant l'aube » ?", choix: ["La proximité", "La petite taille", "Le mépris", "L'affection"], bon: 0,
+          pourquoi: "[[قُبَيْل]] vient de [[قَبْل]], « avant ». Le {{tasghir}} rapproche : « juste avant »." },
+        { id: "s2e-14", q: "Que dit le {{tasghir}} [[شُوَيْعِر]], dit d'un mauvais poète ?", choix: ["Le mépris", "L'affection", "La petite quantité", "La proximité"], bon: 0,
+          pourquoi: "[[شُوَيْعِر]] rabaisse le poète : c'est le mépris, [[تَحْقير]]." },
+        { id: "s2e-15", q: "Que dit le {{tasghir}} [[دُرَيْهِم]], « quelques sous » ?", choix: ["La petite quantité", "La petite taille", "Le mépris", "La proximité"], bon: 0,
+          pourquoi: "[[دُرَيْهِم]] dit qu'il y a peu d'argent : c'est la petite quantité, [[تَقْليل]]." },
+        { id: "s2e-16", q: "Dans quelle branche se range le {{masdar}} ?", choix: ["Le {{jamid}} qui désigne une idée", "Le {{jamid}} qui désigne une chose", "Le {{mushtaqq}} qui désigne une idée", "Le {{mushtaqq}} qui désigne une chose"], bon: 0,
+          pourquoi: "Le {{masdar}}, comme [[كِتابَة]], est un {{jamid}} [[مَعْنَوِيّ]] : il désigne une idée, l'action elle-même." },
+        { id: "s2e-17", q: "Quelle sorte de nom suit le {{wazn}} [[مِفْعال]] ?", choix: ["Le {{ism-ala}}", "Le {{ism-makan}}", "Le {{tafdil}}", "La {{mubalagha}}"], bon: 0,
+          pourquoi: "[[مِفْعال]] donne [[مِفْتاح]], la clé : un {{ism-ala}}. Le {{ism-makan}} commence par [[مَ]], avec une {{fatha}}." },
+        { id: "s2e-18", q: "Lequel de ces mots est un {{jamid}} ?", arChoix: true, choix: ["مَكَّة", "كاتِب", "مَكْتوب", "مَكْتَب"], bon: 0,
+          pourquoi: "[[مَكَّة]] ne sort d'aucun {{wazn}}. [[كاتِب]], [[مَكْتوب]] et [[مَكْتَب]] viennent du {{jidhr}} formé par [[ك ت ب]]." }
       ]
     }
   ]
