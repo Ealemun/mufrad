@@ -139,9 +139,15 @@ GRAMMAIRE.push({
           { p: "[[مَدْرَسَة]] est le lieu où l'on étudie, [[مَكْتَبَة]] le lieu des livres. [[مَرْحَلَة]], « étape », vient de [[ر ح ل]], l'idée de voyager : c'est le trajet d'une halte à la suivante." }
         ] },
         { titre: "[[فاعِل]] : celui qui fait", blocs: [
-          { scheme: "فاعِل" },
-          { p: "[[طالِب]] est celui qui cherche le savoir, [[ذاهِب]] celui qui s'en va, [[بائِع]] celui qui vend. Le moule [[فاعِل]] désigne *celui qui fait l'action*. Les nombres ordinaux suivent aussi ce moule : [[ثالِث]], [[رابِع]], [[خامِس]]." },
-          { p: "Dans [[بائِع]], le [[ي]] du {{jidhr}} formé par [[ب ي ع]] s'écrit [[ئ]]. Là encore, c'est une lettre faible qui change de forme." }
+          { p: "Le moule [[فاعِل]] désigne *celui qui fait l'action*. On met les lettres d'un {{jidhr}} dans ce moule, et on obtient celui qui fait ce que dit le {{jidhr}}." },
+          { scheme: "فاعِل", mots: [
+            ["طالِب", "ط ل ب", "étudiant", "celui qui cherche le savoir"],
+            ["كاتِب", "ك ت ب", "écrivain", "celui qui écrit"],
+            ["ذاهِب", "ذ ه ب", "en route", "celui qui s'en va"],
+            ["لاعِب", "ل ع ب", "joueur", "celui qui joue"],
+            ["ساكِن", "س ك ن", "habitant", "celui qui habite un lieu"],
+            ["عالِم", "ع ل م", "savant", "celui qui sait"]
+          ] }
         ] },
         { titre: "Les verbes : {{mujarrad}} et {{mazid}}", blocs: [
           { p: "Les verbes aussi ont un {{wazn}}. On le lit au {{madi}}, à « il ». Si toutes ses lettres sont celles du {{jidhr}}, le verbe est {{mujarrad}} : le {{wazn}} de [[دَرَسَ]] est [[فَعَلَ]]." },

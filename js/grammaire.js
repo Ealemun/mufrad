@@ -490,7 +490,11 @@ function sBlock(b) {
     return `<div class="sfam"><p>${sRacineAr(b.famille)}${RACINES[b.famille] ? ` porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(RACINES[b.famille]) ? "d'" : "de "}<b>${esc(RACINES[b.famille])}</b>.` : ""}</p>
       <div class="gex sarf">${ws.map(w => sLigne(w, esc(lessonNum(w.l)))).join("")}</div></div>`; }
   if (b.scheme) { const cle = sSansFin(b.scheme), ws = sUniques(WORDS.filter(w => sSansFin((sLex(w.id) || {}).schema) === cle));
-    return `<div class="sfam"><p class="sscheme"><span class="ar" lang="ar" dir="rtl">${sMotRacine(b.scheme, "ف ع ل", true)}</span></p>${S_LEGENDE}
+    const tete = `<div class="sfam"><p class="sscheme"><span class="ar" lang="ar" dir="rtl">${sMotRacine(b.scheme, "ف ع ل", true)}</span></p>${S_LEGENDE}`;
+    // Mots choisis pour la leçon : [mot, جِذْر, traduction, ce que le moule lui fait dire]. Plus clair que la liste
+    // du cours quand celle-ci mêle des exceptions ou des mots dont le sens s'éloigne du moule
+    if (b.mots) return tete + `<div class="gex sarf">${b.mots.map(([ar, r, fr, sens]) => `<div><span class="ar" lang="ar" dir="rtl">${sMotRacine(ar, r, true)}</span><span>${esc(fr)}${sens ? `<small>${gText(sens)}</small>` : ""}</span></div>`).join("")}</div></div>`;
+    return tete + `
       ${ws.length ? `<div class="gex sarf">${ws.map(w => sLigne(w, "", true)).join("")}</div>` : `<p class="muted">Pas encore de mot du cours sur ce schème.</p>`}</div>`; }
   if (b.formes) return S_LEGENDE + `<div class="sformes">${b.formes.map(n => { const [p, m, sens] = S_FORMES[n] || [], v = sUniques(WORDS.filter(w => { const f = sLex(w.id); return f && f.nature === "verbe" && f.forme === n; }))[0];
     return `<div class="sforme"><b>Forme ${S_ROMAIN[n]}</b><span class="ar" lang="ar" dir="rtl">${sMotRacine(p, "ف ع ل", true)} · ${sMotRacine(m, "ف ع ل", true)}</span><small>${gText(sens)}</small>
