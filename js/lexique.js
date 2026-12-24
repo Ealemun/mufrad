@@ -516,7 +516,7 @@ const RACINES = {
   "م ي د": "table servie",
   "ن ب ه": "éveiller, avertir",
   "ن ح ف": "maigreur",
-  "ن ظ ر": "regarder, attendre",
+  "ن ظ ر": "observer",
   "ن ه ي": "fin, terminer",
   "ن و م": "dormir, sommeil",
   "ه ن د س": "mesure, géométrie",
