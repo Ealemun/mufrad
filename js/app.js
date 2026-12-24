@@ -2198,14 +2198,23 @@ function noterOuverture() {
   if (typeof setTimeout !== "undefined") setTimeout(lireVersion, 8000);
 }
 // Étiquette des versions d'essai, en haut de l'accueil : « Essai : lexique · v140 »
-function etiquetteEssai() { return "Essai : " + ESSAI + (versionApp ? " · v" + versionApp : ""); }
+var versionEssai = "";   // (var : lu par le premier affichage, avant cette ligne) numéro lu dans sw.js, pour l'étiquette des versions d'essai
+function etiquetteEssai() { const v = versionEssai || versionApp; return "Essai : " + ESSAI + (v ? " · v" + v : ""); }
+function afficherEtiquetteEssai() {
+  if (document.querySelectorAll) document.querySelectorAll(".top .alpha").forEach(e => { e.textContent = etiquetteEssai(); });
+}
+// Le numéro vient de sw.js lui-même : la copie hors ligne n'existe pas toujours (première visite, navigateur sans service worker)
+if (ESSAI && typeof fetch !== "undefined") fetch("sw.js", { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+  const m = t.match(/const CACHE = PREFIXE \+ "(\d+)"/);
+  if (m) { versionEssai = m[1]; afficherEtiquetteEssai(); }
+}).catch(() => {});
 function lireVersion() {
   try {
     if (typeof caches !== "undefined" && caches.keys) caches.keys().then(ks => {
       const nums = ks.map(k => (k.match(/^mufrad-(?:essai-.+-)?v(\d+)$/) || [])[1]).filter(Boolean).map(Number);
       if (nums.length) versionApp = String(Math.max(...nums));
       // Version d'essai : le numéro s'affiche en haut dès qu'on le connaît
-      if (ESSAI && document.querySelectorAll) document.querySelectorAll(".top .alpha").forEach(e => { e.textContent = etiquetteEssai(); });
+      if (ESSAI) afficherEtiquetteEssai();
     }).catch(() => {});
   } catch (e) {}
 }
