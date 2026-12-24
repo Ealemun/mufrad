@@ -142,6 +142,41 @@ GRAMMAIRE.push({
             ["اِسْتَفْعَلَ ← يَسْتَفْعِلُ", "", "[[اِسْتَيْقَظَ]] ← [[يَسْتَيْقِظُ]]"]
           ] },
           { regle: "Forme {{mujarrad}} : la voyelle du [[ع]] au {{mudari}} s'apprend avec chaque verbe.\nFormes à une lettre ajoutée : le {{mudari}} commence par [[يُـ]]." }
+        ] },
+        { titre: "Les trois {{sigha:pl}} : 0 ou 1 lettre ajoutée", blocs: [
+          { p: "Chaque {{wazn}} a son {{mudari}} et son {{amr}}, qu'on fabrique avec les règles de la leçon précédente. Les lettres ajoutées au {{madi}} sont en couleur." },
+          { ex: [
+            ["فَعَلَ", "{{mudari}} : [[يَفْعُلُ، يَفْعِلُ، يَفْعَلُ]]", "{{amr}} : [[اُفْعُلْ، اِفْعِلْ، اِفْعَلْ]] · forme I"],
+            ["*أَ*فْعَلَ", "{{mudari}} : [[يُفْعِلُ]]", "{{amr}} : [[أَفْعِلْ]] · forme IV"],
+            ["فَ*عَّ*لَ", "{{mudari}} : [[يُفَعِّلُ]]", "{{amr}} : [[فَعِّلْ]] · forme II"],
+            ["فَ*ا*عَلَ", "{{mudari}} : [[يُفاعِلُ]]", "{{amr}} : [[فاعِلْ]] · forme III"]
+          ] },
+          { p: "L'{{amr}} de [[أَفْعَلَ]] reprend la hamza du {{madi}}, avec sa {{fatha}} : [[أَفْعِلْ]]. Pour [[فَعَّلَ]] et [[فاعَلَ]], le mot commence déjà par une voyelle, on n'ajoute rien." }
+        ] },
+        { titre: "Les trois {{sigha:pl}} : 2 ou 3 lettres ajoutées", blocs: [
+          { ex: [
+            ["*تَ*فَ*ا*عَلَ", "{{mudari}} : [[يَتَفاعَلُ]]", "{{amr}} : [[تَفاعَلْ]] · forme VI"],
+            ["*تَ*فَ*عَّ*لَ", "{{mudari}} : [[يَتَفَعَّلُ]]", "{{amr}} : [[تَفَعَّلْ]] · forme V"],
+            ["*اِ*فْ*تَ*عَلَ", "{{mudari}} : [[يَفْتَعِلُ]]", "{{amr}} : [[اِفْتَعِلْ]] · forme VIII"],
+            ["*اِنْ*فَعَلَ", "{{mudari}} : [[يَنْفَعِلُ]]", "{{amr}} : [[اِنْفَعِلْ]] · forme VII"],
+            ["*اِ*فْعَ*لَّ*", "{{mudari}} : [[يَفْعَلُّ]]", "{{amr}} : [[اِفْعَلَّ]] · forme IX"],
+            ["*اِسْتَ*فْعَلَ", "{{mudari}} : [[يَسْتَفْعِلُ]]", "{{amr}} : [[اِسْتَفْعِلْ]] · forme X"]
+          ] },
+          { p: "L'{{amr}} de [[تَفاعَلَ]] et de [[تَفَعَّلَ]] commence par [[تَ]], qui porte une voyelle, donc sans hamza. Les autres commencent par un {{sukun}} et prennent une hamza avec une {{kasra}}." },
+          { p: "[[اِفْعَلَّ]] finit par une lettre redoublée, qui ne prend pas de {{sukun}}. Son {{amr}} garde la {{fatha}} et ressemble au {{madi}}." },
+          { regle: "Pour toutes les formes, l'{{amr}} se fabrique à partir du {{mudari}}." }
+        ] },
+        { titre: "Pour aller plus loin : le [[ت]] de [[اِفْتَعَلَ]]", blocs: [
+          { p: "Dans [[اِفْتَعَلَ]], le [[ت]] ajouté suit la première lettre du {{jidhr}}. Après certaines lettres, il se prononce mal, et il change." },
+          { ex: [
+            ["اِصْ*طَ*بَرَ", "« patienter ». Le [[ت]] devient [[ط]].", "{{jidhr}} formé par [[ص ب ر]]"],
+            ["اِ*دَّ*كَرَ", "« se souvenir ». Le [[ت]] devient [[د]].", "{{jidhr}} formé par [[ذ ك ر]]"],
+            ["اِ*ثَّ*قَلَ", "« s'alourdir ». Le [[ت]] devient [[ث]].", "{{jidhr}} formé par [[ث ق ل]]"],
+            ["اِ*تَّ*صَلَ", "« être relié ». Le [[و]] devient [[ت]].", "{{jidhr}} formé par [[و ص ل]]"]
+          ] },
+          { p: "Dans [[اِدَّكَرَ]], le [[ت]] devient [[د]], puis le [[ذ]] du {{jidhr}} se fond dans ce [[د]]. Il n'en reste qu'un, avec le signe [[ـّ]]. Dans [[اِثَّقَلَ]] et [[اِتَّصَلَ]] aussi, deux lettres pareilles se rejoignent sous un seul [[ـّ]]." },
+          { p: "Le {{mudari}} garde le changement : [[يَصْطَبِرُ]], [[يَدَّكِرُ]], [[يَثَّقِلُ]], [[يَتَّصِلُ]]." },
+          { regle: "Le [[ت]] de [[اِفْتَعَلَ]] change parfois pour s'accorder avec la première lettre du {{jidhr}}." }
         ] }
       ],
       questions: [
@@ -158,7 +193,21 @@ GRAMMAIRE.push({
         { id: "s3b-6", q: "[[تَفَعَّلَ]] est la forme réfléchie de quel {{wazn}} ?", arChoix: true, choix: ["فَعَّلَ", "فاعَلَ", "فَعَلَ", "أَفْعَلَ"], bon: 0,
           pourquoi: "On ajoute [[تَ]] devant [[فَعَّلَ]], et [[فَضَّلَ]] donne ainsi [[تَفَضَّلَ]]. La forme réfléchie de [[فاعَلَ]] est [[تَفاعَلَ]]." },
         { id: "s3b-7", q: "Quel est le {{mudari}} de ce {{wazn}} : [[أَفْعَلَ]] ?", arChoix: true, choix: ["يُفْعِلُ", "يَفْعَلُ", "يُفَعِّلُ", "يَأَفْعَلُ"], bon: 0,
-          pourquoi: "Une seule lettre ajoutée : le {{mudari}} commence par [[يُـ]], et le [[أَ]] disparaît. [[أَحَبَّ]] donne [[يُحِبُّ]]." }
+          pourquoi: "Une seule lettre ajoutée : le {{mudari}} commence par [[يُـ]], et le [[أَ]] disparaît. [[أَحَبَّ]] donne [[يُحِبُّ]]." },
+        { id: "s3b-8", q: "Quel est l'{{amr}} de ce {{wazn}} : [[فاعَلَ]] ?", arChoix: true, choix: ["فاعِلْ", "فاعَلْ", "اِفاعِلْ", "يُفاعِلْ"], bon: 0,
+          pourquoi: "On part du {{mudari}} [[يُفاعِلُ]]. Sans [[يُـ]], il commence par [[فا]], qui porte une voyelle, donc pas de hamza. Le {{sukun}} final donne [[فاعِلْ]]." },
+        { id: "s3b-9", q: "Quel est l'{{amr}} de ce {{wazn}} : [[أَفْعَلَ]] ?", arChoix: true, choix: ["أَفْعِلْ", "اِفْعِلْ", "اُفْعُلْ", "يُفْعِلْ"], bon: 0,
+          pourquoi: "L'{{amr}} de [[أَفْعَلَ]] reprend la hamza du {{madi}}, avec sa {{fatha}}. On obtient [[أَفْعِلْ]]." },
+        { id: "s3b-10", q: "De quel {{wazn}} vient cet {{amr}} ?", ar: "تَفاعَلْ", arChoix: true, choix: ["تَفاعَلَ", "فاعَلَ", "تَفَعَّلَ", "اِفْتَعَلَ"], bon: 0,
+          pourquoi: "Le [[تَ]] du début et le [[ا]] après le [[ف]] viennent de [[تَفاعَلَ]], dont le {{mudari}} est [[يَتَفاعَلُ]]. L'{{amr}} de [[فاعَلَ]] est [[فاعِلْ]]." },
+        { id: "s3b-11", q: "Quel est le {{mudari}} de ce {{wazn}} : [[اِسْتَفْعَلَ]] ?", arChoix: true, choix: ["يَسْتَفْعِلُ", "يُسْتَفْعِلُ", "يَسْتَفْعَلُ", "يَاسْتَفْعِلُ"], bon: 0,
+          pourquoi: "La hamza du début disparaît, la lettre du {{mudari}} prend une {{fatha}}, et l'avant-dernière lettre une {{kasra}} : [[يَسْتَفْعِلُ]]. L'{{amr}} est [[اِسْتَفْعِلْ]]." },
+        { id: "s3b-12", q: "Dans [[اِصْطَبَرَ]], que devient le [[ت]] de [[اِفْتَعَلَ]] ?", choix: ["Il devient [[ط]]", "Il devient [[د]]", "Il devient [[ث]]", "Il devient [[ص]]"], bon: 0,
+          pourquoi: "Les lettres [[ص ب ر]] forment le {{jidhr}}. Après le [[ص]], le [[ت]] devient [[ط]] : [[اِصْطَبَرَ]] au lieu de [[اِصْتَبَرَ]]." },
+        { id: "s3b-13", q: "Quelles lettres forment le {{jidhr}} de [[اِتَّصَلَ]] ?", arChoix: true, choix: ["و ص ل", "ت ص ل", "ت ت ص", "ا ص ل"], bon: 0,
+          pourquoi: "Le verbe vient de [[وَصَلَ]] « arriver ». Le [[و]] devient [[ت]] et se fond avec le [[ت]] ajouté : [[اِتَّصَلَ]]." },
+        { id: "s3b-14", q: "Quel verbe donne le {{jidhr}} formé par [[ذ ك ر]] sur le {{wazn}} [[اِفْتَعَلَ]] ?", arChoix: true, choix: ["اِدَّكَرَ", "اِتَّكَرَ", "اِطَّكَرَ", "اِذْتَكَرَ"], bon: 0,
+          pourquoi: "Le [[ت]] devient [[د]], puis le [[ذ]] se fond dans ce [[د]]. On écrit [[اِدَّكَرَ]], « se souvenir »." }
       ]
     },
     {
@@ -215,6 +264,7 @@ GRAMMAIRE.push({
           { p: "Le {{lazim}} n'a pas de complément d'objet. Le {{mutaaddi}} en a un, parfois plus." },
           { ex: [
             ["نامَ الطّالِبُ", "« L'étudiant a dormi. »", "{{lazim}} : pas d'objet"],
+            ["جاءَ مُحَمَّدٌ", "« Mohammed est venu. »", ""],
             ["شَرِبَ الطّالِبُ *الماءَ*", "« L'étudiant a bu l'eau. »", "{{mutaaddi}} : un objet"],
             ["أَكَلَ مُحَمَّدٌ *الطَّعامَ*", "« Mohammed a mangé la nourriture. »", ""]
           ] },
@@ -241,7 +291,38 @@ GRAMMAIRE.push({
             ["اِنْتَظَرَ ← اُنْتُظِرَ", "يَنْتَظِرُ ← يُنْتَظَرُ", "forme VIII"],
             ["أَكَلَ ← أُكِلَ", "يَأْكُلُ ← يُؤْكَلُ", "forme I : la hamza s'écrit autrement"]
           ] },
-          { p: "Les formes [[اِنْفَعَلَ]] et [[اِفْعَلَّ]] n'ont pas de {{majhul}}." }
+          { p: "Les tableaux suivants donnent le {{majhul}} de chaque {{wazn}}." }
+        ] },
+        { titre: "Le {{majhul}} des {{wazn:pl}} : 0 ou 1 lettre ajoutée", blocs: [
+          { p: "Le {{madi}} est en grand, le {{mudari}} à côté. Les lettres ajoutées sont en couleur." },
+          { ex: [
+            ["فُعِلَ", "{{mudari}} : [[يُفْعَلُ]]", "de [[فَعَلَ]] · forme I"],
+            ["*أُ*فْعِلَ", "{{mudari}} : [[يُفْعَلُ]]", "de [[أَفْعَلَ]] · forme IV"],
+            ["فُ*عِّ*لَ", "{{mudari}} : [[يُفَعَّلُ]]", "de [[فَعَّلَ]] · forme II"],
+            ["فُ*و*عِلَ", "{{mudari}} : [[يُفاعَلُ]]", "de [[فاعَلَ]] · forme III"]
+          ] },
+          { p: "Au {{mudari}}, [[فَعَلَ]] et [[أَفْعَلَ]] donnent le même {{majhul}}, [[يُفْعَلُ]]. Le {{madi}} permet de les distinguer." }
+        ] },
+        { titre: "Le {{majhul}} des {{wazn:pl}} : 2 ou 3 lettres ajoutées", blocs: [
+          { ex: [
+            ["*تُ*فُ*و*عِلَ", "{{mudari}} : [[يُتَفاعَلُ]]", "de [[تَفاعَلَ]] · forme VI"],
+            ["*تُ*فُ*عِّ*لَ", "{{mudari}} : [[يُتَفَعَّلُ]]", "de [[تَفَعَّلَ]] · forme V"],
+            ["*اُ*فْ*تُ*عِلَ", "{{mudari}} : [[يُفْتَعَلُ]]", "de [[اِفْتَعَلَ]] · forme VIII"],
+            ["*اُسْتُ*فْعِلَ", "{{mudari}} : [[يُسْتَفْعَلُ]]", "de [[اِسْتَفْعَلَ]] · forme X"]
+          ] },
+          { p: "Au {{madi}}, chaque lettre avant l'avant-dernière prend une {{damma}}, sauf celles qui portent un {{sukun}}. Dans [[تُفُوعِلَ]], le [[ا]] devient [[و]], comme en forme III." },
+          { p: "Les formes [[اِنْفَعَلَ]] et [[اِفْعَلَّ]] n'ont pas de {{majhul}}, ni au {{madi}} ni au {{mudari}}. Leurs verbes sont {{lazim}}." }
+        ] },
+        { titre: "Pour aller plus loin : deux ou trois objets", blocs: [
+          { p: "La plupart des verbes {{mutaaddi}} ont un seul complément d'objet. Quelques-uns en ont deux, et d'autres trois." },
+          { ex: [
+            ["أَكَلَ مُحَمَّدٌ *الطَّعامَ*", "« Mohammed a mangé la nourriture. »", "un objet"],
+            ["ظَنَّ مُحَمَّدٌ *الطَّعامَ لَذيذًا*", "« Mohammed a pensé que la nourriture était bonne. »", "deux objets"],
+            ["أَعْلَمَ مُحَمَّدٌ *زَيْدًا العِلْمَ نورًا*", "« Mohammed a fait savoir à Zayd que la science est une lumière. »", "trois objets"]
+          ] },
+          { p: "Les deux objets de [[ظَنَّ]] « penser » forment à eux seuls une phrase, [[الطَّعامُ لَذيذٌ]] « la nourriture est bonne ». Après le verbe, ils prennent tous les deux la {{fatha}}." },
+          { p: "[[أَعْلَمَ]] « faire savoir » est la forme IV de [[عَلِمَ]] « savoir ». Son premier objet est la personne qu'on informe, [[زَيْدًا]]. Les deux autres forment la phrase qu'on lui apprend, [[العِلْمُ نورٌ]] « la science est une lumière »." },
+          { regle: "Un verbe {{mutaaddi}} a le plus souvent un complément d'objet.\nQuelques verbes, comme [[ظَنَّ]] et [[أَعْلَمَ]], en ont deux ou trois." }
         ] }
       ],
       questions: [
@@ -260,7 +341,25 @@ GRAMMAIRE.push({
         { id: "s3d-7", q: "Quel est le {{majhul}} de [[دَرَّسَ]] ?", arChoix: true, choix: ["دُرِّسَ", "دَرِّسْ", "دُرَّسَ", "يُدَرِّسُ"], bon: 0,
           pourquoi: "{{damma}} sur le [[د]] et {{kasra}} sur le [[ر]], qui reste redoublé. On obtient [[دُرِّسَ]]. [[دَرِّسْ]] est l'{{amr}}." },
         { id: "s3d-8", q: "Quel est le {{majhul}} de [[اِنْتَظَرَ]] ?", arChoix: true, choix: ["اُنْتُظِرَ", "اِنْتَظِرَ", "اُنْتَظَرَ", "يُنْتَظَرُ"], bon: 0,
-          pourquoi: "{{damma}} sur la hamza et le [[ت]], le {{sukun}} du [[ن]] reste, {{kasra}} sur le [[ظ]]. On obtient [[اُنْتُظِرَ]]. [[يُنْتَظَرُ]] est le {{majhul}} du {{mudari}}." }
+          pourquoi: "{{damma}} sur la hamza et le [[ت]], le {{sukun}} du [[ن]] reste, {{kasra}} sur le [[ظ]]. On obtient [[اُنْتُظِرَ]]. [[يُنْتَظَرُ]] est le {{majhul}} du {{mudari}}." },
+        { id: "s3d-9", q: "Quel est le {{majhul}} de ce {{wazn}} : [[أَفْعَلَ]] ?", arChoix: true, choix: ["أُفْعِلَ", "أَفْعِلَ", "أُفْعَلَ", "أُفُعِلَ"], bon: 0,
+          pourquoi: "{{damma}} sur la hamza, le {{sukun}} du [[ف]] reste, {{kasra}} sur le [[ع]]. On obtient [[أُفْعِلَ]], et au {{mudari}} [[يُفْعَلُ]]." },
+        { id: "s3d-10", q: "Quel est le {{majhul}} de [[يَتَفاعَلُ]] ?", arChoix: true, choix: ["يُتَفاعَلُ", "يُتَفاعِلُ", "يَتُفاعَلُ", "يُتُفوعَلُ"], bon: 0,
+          pourquoi: "Au {{mudari}}, seule la première lettre prend une {{damma}}, et l'avant-dernière garde sa {{fatha}}. On obtient [[يُتَفاعَلُ]]." },
+        { id: "s3d-11", q: "De quel {{wazn}} vient ce {{majhul}} ?", ar: "اُسْتُفْعِلَ", arChoix: true, choix: ["اِسْتَفْعَلَ", "اِفْتَعَلَ", "اِنْفَعَلَ", "تَفَعَّلَ"], bon: 0,
+          pourquoi: "On retrouve la hamza, le [[س]] et le [[ت]] de [[اِسْتَفْعَلَ]]. Son {{mudari}} {{majhul}} est [[يُسْتَفْعَلُ]]." },
+        { id: "s3d-12", q: "Quel est le {{majhul}} de ce {{wazn}} : [[تَفَعَّلَ]] ?", arChoix: true, choix: ["تُفُعِّلَ", "تَفُعِّلَ", "تُفَعِّلَ", "تُفُعَّلَ"], bon: 0,
+          pourquoi: "{{damma}} sur le [[ت]] et sur le [[ف]], {{kasra}} sur le [[ع]] redoublé. On obtient [[تُفُعِّلَ]]." },
+        { id: "s3d-13", q: "Quel {{wazn}} n'a pas de {{majhul}} ?", arChoix: true, choix: ["اِنْفَعَلَ", "اِفْتَعَلَ", "اِسْتَفْعَلَ", "تَفاعَلَ"], bon: 0,
+          pourquoi: "Les verbes sur [[اِنْفَعَلَ]] sont {{lazim}}, ils n'ont donc pas de {{majhul}}. Les trois autres en ont un : [[اُفْتُعِلَ]], [[اُسْتُفْعِلَ]], [[تُفُوعِلَ]]." },
+        { id: "s3d-14", q: "Combien de compléments d'objet a ce verbe ?", ar: "ظَنَّ مُحَمَّدٌ الطَّعامَ لَذيذًا", fr: "Mohammed a pensé que la nourriture était bonne.", choix: ["Deux", "Un", "Trois", "Aucun"], bon: 0,
+          pourquoi: "[[الطَّعامَ]] et [[لَذيذًا]] sont ses deux objets. Ensemble, ils forment la phrase [[الطَّعامُ لَذيذٌ]]." },
+        { id: "s3d-15", q: "Combien de compléments d'objet a ce verbe ?", ar: "أَعْلَمَ مُحَمَّدٌ زَيْدًا العِلْمَ نورًا", fr: "Mohammed a fait savoir à Zayd que la science est une lumière.", choix: ["Trois", "Deux", "Un", "Quatre"], bon: 0,
+          pourquoi: "[[زَيْدًا]], [[العِلْمَ]] et [[نورًا]] sont ses objets. [[مُحَمَّدٌ]] est celui qui agit." },
+        { id: "s3d-16", q: "Dans cette phrase, quel mot n'est pas un complément d'objet ?", ar: "أَعْلَمَ مُحَمَّدٌ زَيْدًا العِلْمَ نورًا", arChoix: true, choix: ["مُحَمَّدٌ", "زَيْدًا", "العِلْمَ", "نورًا"], bon: 0,
+          pourquoi: "[[مُحَمَّدٌ]] est celui qui fait savoir, il garde sa {{damma}}. Les trois autres mots sont les objets." },
+        { id: "s3d-17", q: "Que veut dire cette phrase ?", ar: "ظَنَّ مُحَمَّدٌ الطَّعامَ لَذيذًا", choix: ["Mohammed a pensé que la nourriture était bonne.", "Mohammed a mangé une bonne nourriture.", "Mohammed a appris que la nourriture était bonne.", "On a pensé que la nourriture était bonne."], bon: 0,
+          pourquoi: "[[ظَنَّ]] veut dire « penser ». Ses deux objets forment la phrase [[الطَّعامُ لَذيذٌ]], ce que Mohammed pense." }
       ]
     }
   ]
