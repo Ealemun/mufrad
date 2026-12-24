@@ -119,7 +119,7 @@ GRAMMAIRE.push({
         { titre: "Pour aller plus loin : six autres sortes de {{masdar}}", blocs: [
           { p: "Le {{masdar}} vu jusqu'ici s'appelle le {{masdar}} dit [[صَريح]], « explicite ». L'arabe connaît six autres sortes de {{masdar}}." },
           { ex: [
-            ["المَصْدَرُ المُؤَوَّل", "le {{masdar}} interprété", "[[أَنْ]] suivi d'un verbe. [[أَنْ يَبْتَسِمَ]], « qu'il sourie », vaut [[اِبْتِسام]], « le fait de sourire »."],
+            ["المَصْدَرُ المُؤَوَّل", "le {{masdar}} interprété", "[[أَنْ]] suivi d'un verbe. [[أَنْ يَبْتَسِمَ]], « qu'il sourie », peut se remplacer par [[اِبْتِسام]], « le fait de sourire »."],
             ["المَصْدَرُ الصِّناعِيّ", "le {{masdar}} construit", "Un mot suivi de [[ـِيَّة]]. [[أَنانِيَّة]], « l'égoïsme », vient de [[أَنا]], « moi ». [[كَيْفِيَّة]], « la manière », vient de [[كَيْفَ]], « comment »."],
             ["المَصْدَرُ المِيمِيّ", "le {{masdar}} qui commence par [[م]]", "[[مَوْعِد]], « la promesse, le rendez-vous ». [[مَذْهَب]], « le fait d'aller, la voie suivie »."],
             ["مَصْدَرُ المَرَّة", "l'action faite une fois", "{{wazn}} du mot : [[فَعْلَة]]. [[سَجْدَة]], « une prosternation ». [[رَكْعَة]], « une inclinaison »."],
@@ -168,8 +168,8 @@ GRAMMAIRE.push({
           pourquoi: "[[رَكْعَة]] suit [[فَعْلَة]], avec une {{fatha}} : on s'incline une fois. C'est un [[مَصْدَرُ المَرَّة]], comme [[سَجْدَة]]." },
         { id: "s2a-19", q: "Lequel de ces mots est un {{masdar}} qui commence par un [[م]] ajouté ?", arChoix: true, choix: ["مَوْعِد", "كَيْفِيَّة", "سَجْدَة", "غُسْل"], bon: 0,
           pourquoi: "[[مَوْعِد]] vient de [[وَعَدَ]], « promettre », avec un [[م]] ajouté : c'est un {{masdar}} dit [[مِيمِيّ]]. [[كَيْفِيَّة]] est construit avec [[ـِيَّة]], [[سَجْدَة]] dit une fois, [[غُسْل]] est un [[اِسْمُ المَصْدَر]]." },
-        { id: "s2a-20", q: "Quel {{masdar}} vaut [[أَنْ يَبْتَسِمَ]], « qu'il sourie » ?", arChoix: true, choix: ["اِبْتِسام", "تَبْسيم", "مُبْتَسِم", "مُبْتَسَم"], bon: 0,
-          pourquoi: "[[يَبْتَسِمُ]] vient de [[اِبْتَسَمَ]], sur [[اِفْتَعَلَ]], dont le {{masdar}} est [[اِفْتِعال]]. [[أَنْ يَبْتَسِمَ]] vaut donc [[اِبْتِسام]]." },
+        { id: "s2a-20", q: "Par quel {{masdar}} peut-on remplacer [[أَنْ يَبْتَسِمَ]], « qu'il sourie » ?", arChoix: true, choix: ["اِبْتِسام", "تَبْسيم", "مُبْتَسِم", "مُبْتَسَم"], bon: 0,
+          pourquoi: "[[يَبْتَسِمُ]] vient de [[اِبْتَسَمَ]], sur [[اِفْتَعَلَ]], dont le {{masdar}} est [[اِفْتِعال]]. On peut donc remplacer [[أَنْ يَبْتَسِمَ]] par [[اِبْتِسام]]." },
         { id: "s2a-21", q: "Que veut dire [[جِلْسَة]], avec une {{kasra}} sous le [[ج]] ?", choix: ["Une façon de s'asseoir", "Le fait de s'asseoir une fois", "Le lieu où l'on s'assoit", "Celui qui s'assoit"], bon: 0,
           pourquoi: "Le {{wazn}} du mot est [[فِعْلَة]] : avec une {{kasra}}, il dit la manière : c'est un [[مَصْدَرُ الهَيْئَة]]. Avec une {{fatha}}, [[جَلْسَة]] dirait une fois." },
         { id: "s2a-22", q: "Un verbe {{thulathi}} et {{mujarrad}} a-t-il un seul {{masdar}} ?", choix: ["Pas toujours : [[غَفَرَ]] donne [[مَغْفِرَة]] et [[غُفْران]]", "Oui, toujours un seul", "Non, toujours deux", "Il n'en a aucun"], bon: 0,
