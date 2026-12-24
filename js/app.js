@@ -1035,7 +1035,7 @@ function ficheRacine(id, r) {
   const liste = freres.length
     ? `<p class="muted">Mots de la même racine :</p>${freres.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}<br><span class="muted">${esc(lessonNum(w.l))}</span></span></div>`).join("")}`
     : `<p class="muted">Pas encore d'autre mot de cette racine dans le cours.</p>`;
-  return `<div class="racine-fiche">${sens ? `<p>${AR(r, "rac")} porte l'idée de <b>${esc(sens)}</b>.</p>` : ""}${liste}</div>`;
+  return `<div class="racine-fiche">${sens ? `<p>${AR(r, "rac")} porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(sens) ? "d'" : "de "}<b>${esc(sens)}</b>.</p>` : ""}${liste}</div>`;
 }
 // La liste des mots. Avec une recherche : les résultats, toutes leçons confondues.
 // Sans recherche : les unités pliables comme dans le parcours, et dans chaque unité une ligne par leçon,
