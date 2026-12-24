@@ -2,6 +2,9 @@
    (une par leçon du manuel), de gros boutons à tranche, une barre de progression épaisse et un
    bandeau de correction en bas d'écran. Palette conservée : lapis et or sur papier, or sur indigo la nuit. */
 :root {
+  /* Le mode clair est déclaré : sans cela, avec un appareil en mode sombre et l'appli réglée sur « clair »,
+     certains navigateurs prennent la couleur sombre des light-dark() (fonds des ambiances) sous un texte clair. */
+  color-scheme: light;
   --paper: #f3eee2;
   --surface: #fcfaf4;
   --ink: #191c2c;
