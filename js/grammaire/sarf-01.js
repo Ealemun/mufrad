@@ -12,7 +12,7 @@ GLOSSAIRE.push(
   { id: "asli", groupe: "sarf", ar: "حَرْف أَصْلِيّ", pl: "حُروف أَصْلِيَّة", genre: "m", fr: "lettre de la racine", frPl: "lettres de la racine", def: "Une des lettres de base d'un mot. Ensemble, les {{asli:pl}} forment son {{jidhr}}. On les retrouve dans tous les mots de la même famille, comme [[د ر س]] dans [[دَرَسَ]], [[مَدْرَسَة]] et [[مُدَرِّس]]." },
   { id: "zaid", groupe: "sarf", ar: "حَرْف زائِد", pl: "حُروف زائِدَة", genre: "m", fr: "lettre ajoutée", frPl: "lettres ajoutées", def: "Une lettre ajoutée aux {{asli:pl}} pour former un mot, comme le [[م]] et le [[ة]] de [[مَدْرَسَة]]. C'est toujours l'une des dix lettres de [[سَأَلْتُمونيها]], le mot qui sert à les retenir, ou une lettre du {{jidhr}} écrite deux fois." },
   { id: "wazn", groupe: "sarf", ar: "وَزْن", pl: "أَوْزان", genre: "m", fr: "schème", frPl: "schèmes", def: "Le modèle sur lequel un mot est construit. On l'écrit avec [[ف ع ل]]. [[مَدْرَسَة]] et [[مَكْتَبَة]] sont construits sur le même, [[مَفْعَلَة]]. Il apporte son propre sens, qui s'ajoute à celui du {{jidhr}}. Le mot veut d'abord dire « poids »." },
-  { id: "mujarrad", groupe: "sarf", ar: "مُجَرَّد", fr: "sans lettre ajoutée", def: "Un verbe dont le passé n'a que les lettres de son {{jidhr}}, comme [[دَرَسَ]], sur le {{wazn}} [[فَعَلَ]]." },
+  { id: "mujarrad", groupe: "sarf", ar: "مُجَرَّد", fr: "sans lettre ajoutée", def: "Un verbe dont le passé n'a que les lettres de son {{jidhr}}, comme [[دَرَسَ]], dont le {{wazn}} est [[فَعَلَ]]." },
   { id: "mazid", groupe: "sarf", ar: "مَزيد", fr: "augmenté", def: "Un verbe dont le passé a une, deux ou trois lettres ajoutées à son {{jidhr}} : [[دَرَّسَ]] ([[فَعَّلَ]]), [[اِنْتَظَرَ]] ([[اِفْتَعَلَ]]), [[اِسْتَيْقَظَ]] ([[اِسْتَفْعَلَ]])." },
   { id: "thulathi", groupe: "sarf", ar: "ثُلاثِيّ", fr: "à racine de trois lettres", def: "Un mot dont le {{jidhr}} a trois lettres. Son {{wazn}} s'écrit avec [[ف ع ل]]. C'est le cas le plus courant." },
   { id: "rubai", groupe: "sarf", ar: "رُباعِيّ", fr: "à racine de quatre lettres", def: "Un mot dont le {{jidhr}} a quatre lettres. Son {{wazn}} s'écrit avec un second [[ل]]. Le {{wazn}} de [[زَلْزَلَ]] est [[فَعْلَلَ]], celui de [[مُهَنْدِس]] est [[مُفَعْلِل]]." },
@@ -71,10 +71,10 @@ GRAMMAIRE.push({
           { p: "Pour décrire la forme d'un mot, on donne son {{wazn}}, le moule sur lequel il est construit. Pour l'écrire, on prend le verbe [[فَعَلَ]], « il a fait ». Ses trois lettres [[ف ع ل]] prennent la place des trois lettres du {{jidhr}}. Cette méthode s'appelle le {{mizan}}, la balance." },
           { p: "Les lettres ajoutées, les voyelles et les {{sukun}} sont recopiés tels quels, chacun à sa place." },
           { ex: [
-            ["*كَتَبَ*", "il a écrit", "sur le {{wazn}} [[فَعَلَ]]"],
-            ["*ك*ا*تِب*", "celui qui écrit", "sur le {{wazn}} [[فاعِل]]"],
-            ["مَ*كْتَبَ*ة", "bibliothèque", "sur le {{wazn}} [[مَفْعَلَة]]"],
-            ["يَ*كْتُبُ*", "il écrit", "sur le {{wazn}} [[يَفْعُلُ]]"]
+            ["*كَتَبَ*", "il a écrit", "{{wazn}} du mot : [[فَعَلَ]]"],
+            ["*ك*ا*تِب*", "celui qui écrit", "{{wazn}} du mot : [[فاعِل]]"],
+            ["مَ*كْتَبَ*ة", "bibliothèque", "{{wazn}} du mot : [[مَفْعَلَة]]"],
+            ["يَ*كْتُبُ*", "il écrit", "{{wazn}} du mot : [[يَفْعُلُ]]"]
           ] },
           { regle: "La 1re lettre du {{jidhr}} devient [[ف]], la 2e devient [[ع]], la 3e devient [[ل]].\nLes lettres ajoutées, les voyelles et les {{sukun}} ne bougent pas." },
           { p: "On désigne les lettres du {{jidhr}} par la lettre qui les remplace : le [[ف]] d'un mot est sa 1re lettre de {{jidhr}}, son [[ع]] la 2e, son [[ل]] la 3e." }
@@ -83,9 +83,9 @@ GRAMMAIRE.push({
           { p: "Un {{jidhr}} de trois lettres est {{thulathi}}. C'est de loin le cas le plus fréquent." },
           { p: "Quelques {{jidhr:pl}} ont quatre lettres : ils sont {{rubai}}. Leur {{wazn}} prend alors un second [[ل]] : [[فَعْلَلَ]]." },
           { ex: [
-            ["*زَلْزَلَ*", "il a secoué", "sur le {{wazn}} [[فَعْلَلَ]] · {{jidhr}} formé par [[ز ل ز ل]]"],
-            ["مُ*هَنْدِس*", "ingénieur", "sur le {{wazn}} [[مُفَعْلِل]] · {{jidhr}} formé par [[ه ن د س]]"],
-            ["*هَنْدَسَ*ة", "ingénierie", "sur le {{wazn}} [[فَعْلَلَة]]"]
+            ["*زَلْزَلَ*", "il a secoué", "{{wazn}} du mot : [[فَعْلَلَ]] · {{jidhr}} formé par [[ز ل ز ل]]"],
+            ["مُ*هَنْدِس*", "ingénieur", "{{wazn}} du mot : [[مُفَعْلِل]] · {{jidhr}} formé par [[ه ن د س]]"],
+            ["*هَنْدَسَ*ة", "ingénierie", "{{wazn}} du mot : [[فَعْلَلَة]]"]
           ] }
         ] }
       ],
@@ -139,7 +139,7 @@ GRAMMAIRE.push({
           { p: "[[مَدْرَسَة]] est le lieu où l'on étudie, [[مَكْتَبَة]] le lieu des livres. [[مَرْحَلَة]], « étape », vient de [[ر ح ل]], l'idée de voyager, le trajet d'une halte à la suivante." }
         ] },
         { titre: "[[فاعِل]] : celui qui fait", blocs: [
-          { p: "Le {{wazn}} [[فاعِل]] désigne *celui qui fait l'action*. On met les lettres d'un {{jidhr}} dans ce {{wazn}}, et on obtient celui qui fait ce que dit le {{jidhr}}." },
+          { p: "Un mot dont le {{wazn}} est [[فاعِل]] désigne *celui qui fait l'action*. On met les lettres d'un {{jidhr}} dans ce {{wazn}}, et on obtient celui qui fait ce que dit le {{jidhr}}." },
           { scheme: "فاعِل", mots: [
             ["طالِب", "ط ل ب", "étudiant", "celui qui cherche le savoir"],
             ["كاتِب", "ك ت ب", "écrivain", "celui qui écrit"],
@@ -177,7 +177,7 @@ GRAMMAIRE.push({
           pourquoi: "On n'écrit que trois lettres, mais le [[ر]] porte le signe [[ـّ]] : il compte deux fois. Cette lettre redoublée est ajoutée, et le {{wazn}} du verbe est [[فَعَّلَ]]." },
         { id: "s1b-7", q: "Que donne un {{jidhr}} combiné à un {{wazn}} ?", choix: ["Un mot qui porte le sens des deux", "Un mot qui garde seulement le sens du {{jidhr}}", "Un mot qui garde seulement le sens du {{wazn}}", "Toujours un {{fil}}"], bon: 0,
           pourquoi: "{{jidhr}} + {{wazn}} = mot. Dans [[مَدْرَسَة]], le {{jidhr}} apporte l'étude et son {{wazn}}, [[مَفْعَلَة]], apporte l'idée de lieu." },
-        { id: "s1b-8", q: "Quel mot obtient-on en mettant le {{jidhr}} formé par [[ك ت ب]] sur le {{wazn}} [[فاعِل]] ?", arChoix: true, choix: ["كاتِب", "كِتاب", "مَكْتَب", "كُتُب"], bon: 0,
+        { id: "s1b-8", q: "Quel mot obtient-on en mettant le {{jidhr}} formé par [[ك ت ب]] sur ce {{wazn}} : [[فاعِل]] ?", arChoix: true, choix: ["كاتِب", "كِتاب", "مَكْتَب", "كُتُب"], bon: 0,
           pourquoi: "On remplace [[ف ع ل]] par [[ك ت ب]] : [[كاتِب]], celui qui écrit. Le {{wazn}} de [[كِتاب]] est [[فِعال]], et le {{wazn}} de [[مَكْتَب]] est [[مَفْعَل]]." }
       ]
     },
@@ -243,19 +243,19 @@ GRAMMAIRE.push({
         { id: "s1c-1", q: "Quel est le {{jidhr}} de ce mot ?", ar: "اِنْتَظَرَ", fr: "il a attendu", arChoix: true, choix: ["ن ظ ر", "ت ظ ر", "ن ت ظ", "ن ت ظ ر"], bon: 0,
           pourquoi: "Le verbe suit [[اِفْتَعَلَ]] : le [[اِ]] du début et le [[ت]] sont ajoutés. Le [[ن]] est du {{jidhr}}, comme le montre [[نَظَرَ]], « il a regardé »." },
         { id: "s1c-2", q: "Quel est le {{jidhr}} de ce mot ?", ar: "المَطار", fr: "l'aéroport", arChoix: true, choix: ["ط ي ر", "م ط ر", "ط و ر", "ط ر"], bon: 0,
-          pourquoi: "On enlève [[ال]], puis le [[م]] du {{wazn}} [[مَفْعَل]]. L'alif cache un [[ي]], visible dans [[طَيّار]] et [[طَيَران]]. Le {{jidhr}} est donc formé par [[ط ي ر]], l'idée de voler. [[م ط ر]] forme un autre {{jidhr}}, celui de la pluie." },
+          pourquoi: "On enlève [[ال]], puis le [[م]] ajouté, qui vient du {{wazn}} : [[مَفْعَل]]. L'alif cache un [[ي]], visible dans [[طَيّار]] et [[طَيَران]]. Le {{jidhr}} est donc formé par [[ط ي ر]], l'idée de voler. [[م ط ر]] forme un autre {{jidhr}}, celui de la pluie." },
         { id: "s1c-3", q: "Quel est le {{jidhr}} de ce mot ?", ar: "المُسْتَشْفى", fr: "l'hôpital", arChoix: true, choix: ["ش ف ي", "س ت ش", "م ش ف", "ت ش ف"], bon: 0,
-          pourquoi: "Le mot suit le {{wazn}} [[مُسْتَفْعَل]] : les lettres [[م س ت]] sont ajoutées. Le reste, [[ش ف ي]], forme le {{jidhr}}, l'idée de guérir. Le [[ى]] final y est un [[ي]] faible." },
+          pourquoi: "Le {{wazn}} du mot est [[مُسْتَفْعَل]] : les lettres [[م س ت]] sont ajoutées. Le reste, [[ش ف ي]], forme le {{jidhr}}, l'idée de guérir. Le [[ى]] final y est un [[ي]] faible." },
         { id: "s1c-4", q: "Quel est le {{jidhr}} de ce mot ?", ar: "البائِع", fr: "le vendeur", arChoix: true, choix: ["ب ي ع", "ب ء ع", "ب ع", "ب ا ع"], bon: 0,
           pourquoi: "Le mot suit [[فاعِل]] : l'alif est ajouté. Le [[ئ]] cache le [[ي]] du {{jidhr}} formé par [[ب ي ع]], l'idée de vendre." },
         { id: "s1c-5", q: "Quel est le {{jidhr}} de ce mot ?", ar: "أَطْفال", fr: "enfants", arChoix: true, choix: ["ط ف ل", "ء ط ف", "ط ف ا", "ء ف ل"], bon: 0,
           pourquoi: "C'est le pluriel [[أَفْعال]] : le [[أَ]] du début et l'alif avant la dernière lettre sont ajoutés. Le singulier [[طِفْل]] confirme le {{jidhr}} formé par [[ط ف ل]]." },
         { id: "s1c-6", q: "Quel est le {{jidhr}} de ce mot ?", ar: "المُسْتَأْجِر", fr: "le locataire", arChoix: true, choix: ["ء ج ر", "س ء ج", "ت ء ج", "م ج ر"], bon: 0,
-          pourquoi: "Le mot suit le {{wazn}} [[مُسْتَفْعِل]] : les lettres [[م س ت]] sont ajoutées. La hamza, écrite [[أ]], est du {{jidhr}} et se note [[ء]]. Le {{jidhr}} est donc formé par [[ء ج ر]], l'idée de louer, comme dans [[المُؤَجِّر]]." },
+          pourquoi: "Le {{wazn}} du mot est [[مُسْتَفْعِل]] : les lettres [[م س ت]] sont ajoutées. La hamza, écrite [[أ]], est du {{jidhr}} et se note [[ء]]. Le {{jidhr}} est donc formé par [[ء ج ر]], l'idée de louer, comme dans [[المُؤَجِّر]]." },
         { id: "s1c-7", q: "Pourquoi le [[ن]] de [[اِنْتَظَرَ]] appartient-il au {{jidhr}} ?", choix: ["On le retrouve dans [[نَظَرَ]], qui n'a pas de lettre ajoutée", "Parce que le verbe suit [[اِنْفَعَلَ]]", "Parce que [[ن]] ne fait pas partie de [[سَأَلْتُمونيها]]", "Parce qu'il porte un {{sukun}}"], bon: 0,
           pourquoi: "[[ن]] fait bien partie de [[سَأَلْتُمونيها]] : il pourrait être ajouté. C'est le mot de la famille [[نَظَرَ]] qui montre qu'il est du {{jidhr}}. Le verbe suit donc [[اِفْتَعَلَ]]." },
         { id: "s1c-8", q: "Dans [[اِصْطَبَرَ]], « il a patienté », d'où vient le [[ط]] ?", choix: ["Du [[ت]] ajouté par le {{wazn}}, changé en [[ط]]", "Du {{jidhr}} du verbe, formé par [[ص ط ب ر]]", "Du [[ص]] du {{jidhr}}, écrit deux fois", "Du [[ء]] du {{wazn}}, changé en [[ط]]"], bon: 0,
-          pourquoi: "Le {{jidhr}} est formé par [[ص ب ر]]. Le {{wazn}} [[اِفْتَعَلَ]] ajoute un [[ت]], qui devient [[ط]] au contact du [[ص]]." },
+          pourquoi: "Le {{jidhr}} est formé par [[ص ب ر]]. Son {{wazn}} est [[اِفْتَعَلَ]] : il ajoute un [[ت]], qui devient [[ط]] au contact du [[ص]]." },
         { id: "s1c-9", q: "Quel est le {{jidhr}} de ce mot ?", ar: "كُفُوًا", fr: "un égal", arChoix: true, choix: ["ك ف ء", "ك ف و", "ك ف ي", "ك و ف"], bon: 0,
           pourquoi: "Le [[و]] tient la place d'une hamza : on lit aussi [[كُفُؤًا]]. Le {{jidhr}} est donc formé par [[ك ف ء]], comme dans [[كَفاءَة]], « la compétence »." },
         { id: "s1c-10", q: "Dans [[نَبِيّ]], « prophète », que remplace le second [[ي]] ?", choix: ["La hamza de son {{jidhr}}", "Le [[و]] de son {{jidhr}}", "Le [[ت]] ajouté par le {{wazn}}", "Le [[ن]] ajouté par le {{wazn}}"], bon: 0,
@@ -310,7 +310,7 @@ GRAMMAIRE.push({
         { id: "s1d-3", q: "De quelle sorte est le {{jidhr}} de [[أَكَلَ]], « il a mangé » ?", choix: ["{{mahmuz}}", "{{mutall}}", "{{mudaaf}}", "{{mithal}}"], bon: 0,
           pourquoi: "Le {{jidhr}} formé par [[ء ك ل]] contient une hamza à la 1re place. La hamza n'est pas une lettre faible : le {{jidhr}} est {{mahmuz}}, rangé parmi les {{jidhr:pl}} {{sahih:pl}}." },
         { id: "s1d-4", q: "De quelle sorte est le {{jidhr}} de [[أَحَبَّ]], « il a aimé » ?", choix: ["{{mudaaf}}", "{{mahmuz}}", "{{ajwaf}}", "{{naqis}}"], bon: 0,
-          pourquoi: "Le {{jidhr}} est formé par [[ح ب ب]] : la 2e et la 3e lettre sont la même. Le [[أَ]] du début est une lettre ajoutée (le verbe suit le {{wazn}} [[أَفْعَلَ]]), il ne rend pas le {{jidhr}} {{mahmuz}}." },
+          pourquoi: "Le {{jidhr}} est formé par [[ح ب ب]] : la 2e et la 3e lettre sont la même. Le [[أَ]] du début est une lettre ajoutée (le {{wazn}} du verbe est [[أَفْعَلَ]]), il ne rend pas le {{jidhr}} {{mahmuz}}." },
         { id: "s1d-5", q: "[[يَكْوي]], « il repasse », vient du {{jidhr}} formé par [[ك و ي]]. De quelle sorte est-il ?", choix: ["{{lafif}} [[مَقْرون]]", "{{lafif}} [[مَفْروق]]", "{{ajwaf}} seulement", "{{naqis}} seulement"], bon: 0,
           pourquoi: "La 2e et la 3e lettre, [[و]] et [[ي]], sont faibles et se suivent. C'est un {{lafif}} [[مَقْرون]], « joint », comme [[رَوى]]." },
         { id: "s1d-6", q: "Lequel de ces {{jidhr:pl}} est {{sahih}} ?", arChoix: true, choix: ["ك ت ب", "ق و ل", "د ع و", "و ج د"], bon: 0,

@@ -77,9 +77,9 @@ GRAMMAIRE.push({
           { p: "Le {{masdar}} désigne l'action seule, sans dire qui la fait ni quand : « le fait d'étudier », « le travail »." },
           { p: "Pour un verbe {{thulathi}} {{mujarrad}}, il n'y a *pas de {{wazn}} fixe*. Il faut apprendre chaque {{masdar}} par cœur, avec son verbe." },
           { ex: [
-            ["دَرَسَ ← دِراسَة", "étudier → les études", "Sur le {{wazn}} [[فِعالَة]]"],
-            ["عَمِلَ ← عَمَل", "travailler → le travail", "Sur le {{wazn}} [[فَعَل]]"],
-            ["كَتَبَ ← كِتابَة", "écrire → l'écriture", "Sur le {{wazn}} [[فِعالَة]]"]
+            ["دَرَسَ ← دِراسَة", "étudier → les études", "{{wazn}} du mot : [[فِعالَة]]"],
+            ["عَمِلَ ← عَمَل", "travailler → le travail", "{{wazn}} du mot : [[فَعَل]]"],
+            ["كَتَبَ ← كِتابَة", "écrire → l'écriture", "{{wazn}} du mot : [[فِعالَة]]"]
           ] },
           { regle: "Verbe {{thulathi}} {{mujarrad}} : le {{masdar}} s'apprend par cœur. On le dit [[سَماعِيّ]], « transmis ».\nVerbe {{mazid}} : le {{masdar}} suit un {{wazn}} fixe. On le dit [[قِياسِيّ]], « fait par analogie »." }
         ] },
@@ -112,8 +112,8 @@ GRAMMAIRE.push({
             ["المَصْدَرُ المُؤَوَّل", "le {{masdar}} interprété", "[[أَنْ]] suivi d'un verbe. [[أَنْ يَبْتَسِمَ]], « qu'il sourie », vaut [[اِبْتِسام]], « le fait de sourire »."],
             ["المَصْدَرُ الصِّناعِيّ", "le {{masdar}} construit", "Un mot suivi de [[ـِيَّة]]. [[أَنانِيَّة]], « l'égoïsme », vient de [[أَنا]], « moi ». [[كَيْفِيَّة]], « la manière », vient de [[كَيْفَ]], « comment »."],
             ["المَصْدَرُ المِيمِيّ", "le {{masdar}} qui commence par [[م]]", "[[مَوْعِد]], « la promesse, le rendez-vous ». [[مَذْهَب]], « le fait d'aller, la voie suivie »."],
-            ["مَصْدَرُ المَرَّة", "l'action faite une fois", "Sur le {{wazn}} [[فَعْلَة]]. [[سَجْدَة]], « une prosternation ». [[رَكْعَة]], « une inclinaison »."],
-            ["مَصْدَرُ الهَيْئَة", "la manière de faire l'action", "Sur le {{wazn}} [[فِعْلَة]]. [[ذِبْحَة]], « une façon d'égorger ». [[قِتْلَة]], « une façon de tuer »."],
+            ["مَصْدَرُ المَرَّة", "l'action faite une fois", "{{wazn}} du mot : [[فَعْلَة]]. [[سَجْدَة]], « une prosternation ». [[رَكْعَة]], « une inclinaison »."],
+            ["مَصْدَرُ الهَيْئَة", "la manière de faire l'action", "{{wazn}} du mot : [[فِعْلَة]]. [[ذِبْحَة]], « une façon d'égorger ». [[قِتْلَة]], « une façon de tuer »."],
             ["اِسْمُ المَصْدَر", "le nom du {{masdar}}", "Le sens du {{masdar}}, avec moins de lettres. [[غُسْل]], « le lavage », pour [[اِغْتِسال]]. [[سَلام]], « la salutation », pour [[تَسْليم]]."]
           ] },
           { p: "Une seule voyelle sépare [[مَصْدَرُ المَرَّة]] et [[مَصْدَرُ الهَيْئَة]]. [[جَلْسَة]], avec une {{fatha}}, veut dire « le fait de s'asseoir une fois, une séance ». [[جِلْسَة]], avec une {{kasra}}, veut dire « une façon de s'asseoir »." }
@@ -266,21 +266,21 @@ GRAMMAIRE.push({
           { scheme: "فَعيل" },
           { p: "Six autres {{wazn:pl}} sont moins fréquents." },
           { ex: [
-            ["*حَدَث*", "jeune", "Sur le {{wazn}} [[فَعَل]], comme [[حَسَن]], « beau »"],
-            ["*فَرِح*", "joyeux", "Sur le {{wazn}} [[فَعِل]]"],
-            ["*جَب*ا*ن*", "peureux", "Sur le {{wazn}} [[فَعال]]"],
-            ["*شُج*ا*ع*", "courageux", "Sur le {{wazn}} [[فُعال]]"],
-            ["*سَهْل*", "facile", "Sur le {{wazn}} [[فَعْل]]"],
-            ["*حُرّ*", "libre", "Sur le {{wazn}} [[فُعْل]]"]
+            ["*حَدَث*", "jeune", "{{wazn}} du mot : [[فَعَل]], comme [[حَسَن]], « beau »"],
+            ["*فَرِح*", "joyeux", "{{wazn}} du mot : [[فَعِل]]"],
+            ["*جَب*ا*ن*", "peureux", "{{wazn}} du mot : [[فَعال]]"],
+            ["*شُج*ا*ع*", "courageux", "{{wazn}} du mot : [[فُعال]]"],
+            ["*سَهْل*", "facile", "{{wazn}} du mot : [[فَعْل]]"],
+            ["*حُرّ*", "libre", "{{wazn}} du mot : [[فُعْل]]"]
           ] }
         ] },
         { titre: "La {{sifa-mushabbaha}} au masculin et au féminin", blocs: [
           { p: "Les couleurs et des états comme la soif ont un {{wazn}} pour le masculin et un autre pour le féminin." },
           { ex: [
-            ["أَ*بْيَض*", "blanc", "Sur le {{wazn}} [[أَفْعَل]]"],
-            ["*بَيْض*اء", "blanche", "Sur le {{wazn}} [[فَعْلاء]]"],
-            ["*ظَمْآ*ن", "assoiffé", "Sur le {{wazn}} [[فَعْلان]]. Aussi [[رَحْمان]], « le Tout Miséricordieux »."],
-            ["*ظَمْأ*ى", "assoiffée", "Sur le {{wazn}} [[فَعْلى]]"]
+            ["أَ*بْيَض*", "blanc", "{{wazn}} du mot : [[أَفْعَل]]"],
+            ["*بَيْض*اء", "blanche", "{{wazn}} du mot : [[فَعْلاء]]"],
+            ["*ظَمْآ*ن", "assoiffé", "{{wazn}} du mot : [[فَعْلان]]. Aussi [[رَحْمان]], « le Tout Miséricordieux »."],
+            ["*ظَمْأ*ى", "assoiffée", "{{wazn}} du mot : [[فَعْلى]]"]
           ] },
           { p: "Ces mots du cours suivent aussi [[فَعْلان]]." },
           { scheme: "فَعْلان" },
@@ -290,11 +290,11 @@ GRAMMAIRE.push({
           { p: "La {{mubalagha}} désigne celui qui fait l'action *beaucoup*, ou *très bien*. On la trouve souvent dans les noms d'Allah." },
           { p: "Cinq de ses {{wazn:pl}} sont réguliers, on les dit [[قِياسِيّ]]. On peut les former à partir d'un verbe {{thulathi}} {{mujarrad}}." },
           { ex: [
-            ["*وَهّ*ا*ب*", "Celui qui donne sans cesse", "Sur le {{wazn}} [[فَعّال]]"],
-            ["مِ*قْد*ا*م*", "celui qui ose beaucoup, très audacieux", "Sur le {{wazn}} [[مِفْعال]]"],
-            ["*غَف*و*ر*", "Celui qui pardonne beaucoup", "Sur le {{wazn}} [[فَعول]]"],
-            ["*خَب*ي*ر*", "Celui qui sait tout en détail", "Sur le {{wazn}} [[فَعيل]], comme [[كَبير]]"],
-            ["*يَقِظ*", "celui qui reste toujours en éveil", "Sur le {{wazn}} [[فَعِل]]"]
+            ["*وَهّ*ا*ب*", "Celui qui donne sans cesse", "{{wazn}} du mot : [[فَعّال]]"],
+            ["مِ*قْد*ا*م*", "celui qui ose beaucoup, très audacieux", "{{wazn}} du mot : [[مِفْعال]]"],
+            ["*غَف*و*ر*", "Celui qui pardonne beaucoup", "{{wazn}} du mot : [[فَعول]]"],
+            ["*خَب*ي*ر*", "Celui qui sait tout en détail", "{{wazn}} du mot : [[فَعيل]], comme [[كَبير]]"],
+            ["*يَقِظ*", "celui qui reste toujours en éveil", "{{wazn}} du mot : [[فَعِل]]"]
           ] },
           { p: "Un même {{wazn}} peut servir à plusieurs sortes de mots. Dans le cours, [[فَعّال]] donne un métier, [[طَيّار]], « pilote », et un outil, [[سَخّان]], « chauffe-eau »." },
           { scheme: "فَعّال" }
@@ -302,14 +302,14 @@ GRAMMAIRE.push({
         { titre: "Pour aller plus loin : la {{mubalagha}} à apprendre", blocs: [
           { p: "Huit autres {{wazn:pl}} de la {{mubalagha}} ne se fabriquent pas, on les dit [[سَماعِيّ]]. On les connaît par l'usage, mot par mot." },
           { ex: [
-            ["*ف*ا*ر*و*ق*", "celui qui sépare bien le vrai du faux", "Sur le {{wazn}} [[فاعول]]"],
-            ["*صِدّ*ي*ق*", "celui qui dit toujours vrai", "Sur le {{wazn}} [[فِعّيل]]"],
-            ["مِ*سْك*ي*ن*", "celui qui est très pauvre", "Sur le {{wazn}} [[مِفْعيل]]"],
-            ["*هُمَزَ*ة", "celui qui dénigre sans cesse", "Sur le {{wazn}} [[فُعَلَة]]"],
-            ["*كُبّ*ا*ر*", "immense", "Sur le {{wazn}} [[فُعّال]]"],
-            ["*عَلّ*ا*مَ*ة", "un très grand savant", "Sur le {{wazn}} [[فَعّالَة]]. Aussi [[حَمّالَة]], « celle qui porte beaucoup »."],
-            ["*قُدّ*و*س*", "le Très-Saint, Celui qui est pur de tout défaut", "Sur le {{wazn}} [[فُعّول]]"],
-            ["*قَ*يّو*م*", "Celui qui subsiste par Lui-même", "Sur le {{wazn}} [[فَيْعول]]"]
+            ["*ف*ا*ر*و*ق*", "celui qui sépare bien le vrai du faux", "{{wazn}} du mot : [[فاعول]]"],
+            ["*صِدّ*ي*ق*", "celui qui dit toujours vrai", "{{wazn}} du mot : [[فِعّيل]]"],
+            ["مِ*سْك*ي*ن*", "celui qui est très pauvre", "{{wazn}} du mot : [[مِفْعيل]]"],
+            ["*هُمَزَ*ة", "celui qui dénigre sans cesse", "{{wazn}} du mot : [[فُعَلَة]]"],
+            ["*كُبّ*ا*ر*", "immense", "{{wazn}} du mot : [[فُعّال]]"],
+            ["*عَلّ*ا*مَ*ة", "un très grand savant", "{{wazn}} du mot : [[فَعّالَة]]. Aussi [[حَمّالَة]], « celle qui porte beaucoup »."],
+            ["*قُدّ*و*س*", "le Très-Saint, Celui qui est pur de tout défaut", "{{wazn}} du mot : [[فُعّول]]"],
+            ["*قَ*يّو*م*", "Celui qui subsiste par Lui-même", "{{wazn}} du mot : [[فَيْعول]]"]
           ] }
         ] }
       ],
@@ -429,17 +429,17 @@ GRAMMAIRE.push({
         { titre: "Le {{ism-ala}}, l'outil", blocs: [
           { p: "Le {{ism-ala}} désigne l'outil qui sert à faire l'action. Ses trois {{wazn:pl}} anciens commencent par [[مِ]]." },
           { ex: [
-            ["*مِ*صْعَد", "ascenseur", "1. Sur le {{wazn}} [[مِفْعَل]]. Aussi [[مِقَصّ]], « ciseaux », où les deux [[ص]] n'en font plus qu'un."],
-            ["*مِ*فْت*ا*ح", "clé", "2. Sur le {{wazn}} [[مِفْعال]]"],
-            ["*مِ*لْعَقَ*ة*", "cuillère", "3. Sur le {{wazn}} [[مِفْعَلَة]]"]
+            ["*مِ*صْعَد", "ascenseur", "1. {{wazn}} du mot : [[مِفْعَل]]. Aussi [[مِقَصّ]], « ciseaux », où les deux [[ص]] n'en font plus qu'un."],
+            ["*مِ*فْت*ا*ح", "clé", "2. {{wazn}} du mot : [[مِفْعال]]"],
+            ["*مِ*لْعَقَ*ة*", "cuillère", "3. {{wazn}} du mot : [[مِفْعَلَة]]"]
           ] },
           { p: "Cinq autres {{wazn:pl}}, plus récents, servent aussi pour les outils et les machines." },
           { ex: [
-            ["ح*ا*سِبَ*ة*", "calculatrice", "4. Sur le {{wazn}} [[فاعِلَة]]. Aussi [[طائِرَة]], « avion », un mot du cours."],
-            ["حِز*ا*م", "ceinture", "5. Sur le {{wazn}} [[فِعال]]"],
-            ["ن*ا*ق*و*ر", "cor, trompe", "6. Sur le {{wazn}} [[فاعول]]. Aussi [[حاسوب]], « ordinateur », dont le {{jidhr}} est formé par [[ح س ب]], compter."],
-            ["ثَلّ*ا*جَ*ة*", "réfrigérateur", "7. Sur le {{wazn}} [[فَعّالَة]]. Son {{jidhr}} est formé par [[ث ل ج]], la glace. Aussi [[سَيّارَة]], « voiture »."],
-            ["سَخّ*ا*ن", "chauffe-eau", "8. Sur le {{wazn}} [[فَعّال]]. Son {{jidhr}} est formé par [[س خ ن]], chauffer."]
+            ["ح*ا*سِبَ*ة*", "calculatrice", "4. {{wazn}} du mot : [[فاعِلَة]]. Aussi [[طائِرَة]], « avion », un mot du cours."],
+            ["حِز*ا*م", "ceinture", "5. {{wazn}} du mot : [[فِعال]]"],
+            ["ن*ا*ق*و*ر", "cor, trompe", "6. {{wazn}} du mot : [[فاعول]]. Aussi [[حاسوب]], « ordinateur », dont le {{jidhr}} est formé par [[ح س ب]], compter."],
+            ["ثَلّ*ا*جَ*ة*", "réfrigérateur", "7. {{wazn}} du mot : [[فَعّالَة]]. Son {{jidhr}} est formé par [[ث ل ج]], la glace. Aussi [[سَيّارَة]], « voiture »."],
+            ["سَخّ*ا*ن", "chauffe-eau", "8. {{wazn}} du mot : [[فَعّال]]. Son {{jidhr}} est formé par [[س خ ن]], chauffer."]
           ] },
           { racine: ["u3-31", "u3-32", "u7-05"] },
           { p: "Le {{wazn}} [[فَعّالَة]] donne d'autres mots du cours. Il met sur la piste, et c'est le sens qui dit si le mot est vraiment un outil." },
@@ -570,46 +570,46 @@ GRAMMAIRE.push({
         { titre: "Le {{jam-qilla}}, quatre {{wazn:pl}}", blocs: [
           { p: "Le {{jam-qilla}} sert pour un petit nombre, de trois à dix. Il n'a que quatre {{wazn:pl}}." },
           { ex: [
-            ["شَهْر ← أَشْهُر", "un mois → quelques mois", "Sur le {{wazn}} [[أَفْعُل]]"],
-            ["وَقْت ← أَوْقات", "un moment → des moments", "Sur le {{wazn}} [[أَفْعال]]"],
-            ["طَعام ← أَطْعِمَة", "un plat → des plats", "Sur le {{wazn}} [[أَفْعِلَة]]"],
-            ["فَتًى ← فِتْيَة", "un jeune homme → des jeunes gens", "Sur le {{wazn}} [[فِعْلَة]]"]
+            ["شَهْر ← أَشْهُر", "un mois → quelques mois", "{{wazn}} du mot : [[أَفْعُل]]"],
+            ["وَقْت ← أَوْقات", "un moment → des moments", "{{wazn}} du mot : [[أَفْعال]]"],
+            ["طَعام ← أَطْعِمَة", "un plat → des plats", "{{wazn}} du mot : [[أَفْعِلَة]]"],
+            ["فَتًى ← فِتْيَة", "un jeune homme → des jeunes gens", "{{wazn}} du mot : [[فِعْلَة]]"]
           ] },
           { regle: "{{jam-qilla}} : [[أَفْعُل]], [[أَفْعال]], [[أَفْعِلَة]] et [[فِعْلَة]].\nTous les autres {{wazn:pl}} du {{jam-taksir}} sont du {{jam-kathra}}." }
         ] },
         { titre: "Le {{jam-kathra}}, {{wazn:pl}} 1 à 8", blocs: [
           { p: "Le {{jam-kathra}} sert pour un grand nombre. Il a vingt-trois {{wazn:pl}}. Le tableau aide à reconnaître un pluriel quand on le rencontre, et le pluriel de chaque mot s'apprend avec lui." },
           { ex: [
-            ["أَحْمَر ← حُمْر", "rouge → rouges", "Sur le {{wazn}} [[فُعْل]]"],
-            ["كِتاب ← كُتُب", "un livre → des livres", "Sur le {{wazn}} [[فُعُل]]"],
-            ["غُرْفَة ← غُرَف", "une pièce → des pièces", "Sur le {{wazn}} [[فُعَل]]"],
-            ["حِصَّة ← حِصَص", "un cours → des cours", "Sur le {{wazn}} [[فِعَل]]"],
-            ["قاضٍ ← قُضاة", "un juge → des juges", "Sur le {{wazn}} [[فُعَلَة]]"],
-            ["طالِب ← طَلَبَة", "un élève → des élèves", "Sur le {{wazn}} [[فَعَلَة]]"],
-            ["مَريض ← مَرْضى", "un malade → des malades", "Sur le {{wazn}} [[فَعْلى]]"],
-            ["قِرْد ← قِرَدَة", "un singe → des singes", "Sur le {{wazn}} [[فِعَلَة]]"]
+            ["أَحْمَر ← حُمْر", "rouge → rouges", "{{wazn}} du mot : [[فُعْل]]"],
+            ["كِتاب ← كُتُب", "un livre → des livres", "{{wazn}} du mot : [[فُعُل]]"],
+            ["غُرْفَة ← غُرَف", "une pièce → des pièces", "{{wazn}} du mot : [[فُعَل]]"],
+            ["حِصَّة ← حِصَص", "un cours → des cours", "{{wazn}} du mot : [[فِعَل]]"],
+            ["قاضٍ ← قُضاة", "un juge → des juges", "{{wazn}} du mot : [[فُعَلَة]]"],
+            ["طالِب ← طَلَبَة", "un élève → des élèves", "{{wazn}} du mot : [[فَعَلَة]]"],
+            ["مَريض ← مَرْضى", "un malade → des malades", "{{wazn}} du mot : [[فَعْلى]]"],
+            ["قِرْد ← قِرَدَة", "un singe → des singes", "{{wazn}} du mot : [[فِعَلَة]]"]
           ] }
         ] },
         { titre: "Le {{jam-kathra}}, {{wazn:pl}} 9 à 16", blocs: [
           { ex: [
-            ["راكِع ← رُكَّع", "celui qui s'incline → ceux qui s'inclinent", "Sur le {{wazn}} [[فُعَّل]]"],
-            ["طالِب ← طُلّاب", "un étudiant → des étudiants", "Sur le {{wazn}} [[فُعّال]], le second pluriel de [[طالِب]]"],
-            ["رَجُل ← رِجال", "un homme → des hommes", "Sur le {{wazn}} [[فِعال]]"],
-            ["شَهْر ← شُهور", "un mois → des mois", "Sur le {{wazn}} [[فُعول]]"],
-            ["جار ← جيران", "un voisin → des voisins", "Sur le {{wazn}} [[فِعْلان]]"],
-            ["بَلَد ← بُلْدان", "un pays → des pays", "Sur le {{wazn}} [[فُعْلان]]"],
-            ["عالِم ← عُلَماء", "un savant → des savants", "Sur le {{wazn}} [[فُعَلاء]]"],
-            ["صَديق ← أَصْدِقاء", "un ami → des amis", "Sur le {{wazn}} [[أَفْعِلاء]]"]
+            ["راكِع ← رُكَّع", "celui qui s'incline → ceux qui s'inclinent", "{{wazn}} du mot : [[فُعَّل]]"],
+            ["طالِب ← طُلّاب", "un étudiant → des étudiants", "{{wazn}} du mot : [[فُعّال]], le second pluriel de [[طالِب]]"],
+            ["رَجُل ← رِجال", "un homme → des hommes", "{{wazn}} du mot : [[فِعال]]"],
+            ["شَهْر ← شُهور", "un mois → des mois", "{{wazn}} du mot : [[فُعول]]"],
+            ["جار ← جيران", "un voisin → des voisins", "{{wazn}} du mot : [[فِعْلان]]"],
+            ["بَلَد ← بُلْدان", "un pays → des pays", "{{wazn}} du mot : [[فُعْلان]]"],
+            ["عالِم ← عُلَماء", "un savant → des savants", "{{wazn}} du mot : [[فُعَلاء]]"],
+            ["صَديق ← أَصْدِقاء", "un ami → des amis", "{{wazn}} du mot : [[أَفْعِلاء]]"]
           ] }
         ] },
         { titre: "Le {{jam-kathra}}, {{wazn:pl}} 17 à 23", blocs: [
           { ex: [
-            ["شارِع ← شَوارِع", "une rue → des rues", "Sur le {{wazn}} [[فَواعِل]]"],
-            ["رِسالَة ← رَسائِل", "une lettre → des lettres", "Sur le {{wazn}} [[فَعائِل]]"],
-            ["صَحْراء ← صَحارِي", "un désert → des déserts", "Sur le {{wazn}} [[فَعالِي]]"],
-            ["فَتْوى ← فَتاوى", "un avis religieux → des avis religieux", "Sur le {{wazn}} [[فَعالى]]"],
-            ["كُرْسِيّ ← كَراسِيّ", "une chaise → des chaises", "Sur le {{wazn}} [[فَعالِيّ]]"],
-            ["دِرْهَم ← دَراهِم", "un dirham → des dirhams", "Sur le {{wazn}} [[فَعالِل]]"],
+            ["شارِع ← شَوارِع", "une rue → des rues", "{{wazn}} du mot : [[فَواعِل]]"],
+            ["رِسالَة ← رَسائِل", "une lettre → des lettres", "{{wazn}} du mot : [[فَعائِل]]"],
+            ["صَحْراء ← صَحارِي", "un désert → des déserts", "{{wazn}} du mot : [[فَعالِي]]"],
+            ["فَتْوى ← فَتاوى", "un avis religieux → des avis religieux", "{{wazn}} du mot : [[فَعالى]]"],
+            ["كُرْسِيّ ← كَراسِيّ", "une chaise → des chaises", "{{wazn}} du mot : [[فَعالِيّ]]"],
+            ["دِرْهَم ← دَراهِم", "un dirham → des dirhams", "{{wazn}} du mot : [[فَعالِل]]"],
             ["مَسْجِد ← مَساجِد", "une mosquée → des mosquées", "Même forme que [[فَعالِل]], avec une lettre ajoutée : [[مَفاعِل]]. Aussi [[مَلابِس]]."]
           ] },
           { p: "Un même mot peut avoir deux pluriels, comme [[طالِب]] : [[طَلَبَة]] et [[طُلّاب]]. [[شَهْر]] en a un de chaque sorte, [[أَشْهُر]] et [[شُهور]]." }
