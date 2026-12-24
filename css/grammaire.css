@@ -25,6 +25,8 @@
   padding: 3px 10px; border-radius: 999px; letter-spacing: .02em; }
 .gcoeur .gex { border-color: color-mix(in srgb, var(--coeur) 50%, transparent); }
 .gcoeur .gex > div { background: color-mix(in srgb, var(--coeur) 9%, var(--surface)); border-bottom-color: color-mix(in srgb, var(--coeur) 35%, transparent); }
+/* le pronom posé devant le verbe : bleu, plus petit, pour qu'on voie d'un coup où commence le verbe */
+.gdam { color: var(--mid); font-size: .78em; font-weight: 600; }
 .gex > div.pile { flex-direction: column; align-items: stretch; gap: 2px; }   /* arabe trop long pour sa colonne : au-dessus du français */
 .gex > div.pile > .ar { max-width: 100%; white-space: normal; }   /* sur toute la largeur, une longue suite de formes peut passer à la ligne */
 /* Ṣarf : choix de la partie, familles de racines, schèmes et formes du verbe */

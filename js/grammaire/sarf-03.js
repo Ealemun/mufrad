@@ -472,36 +472,36 @@ GRAMMAIRE.push({
       pages: [
         { titre: "Quinze personnes", blocs: [
           { p: "Au {{madi}}, la fin du verbe change selon qui fait l'action. On compte cinq personnes au {{mufrad}}, cinq au {{muthanna}} et cinq au {{jam}}." },
-          { p: "Le modèle est [[دَرَسَ]] « étudier ». Il est {{salim}} : ses trois lettres restent en place à toutes les personnes, et seule la fin bouge. Tous les verbes {{salim:pl}} suivent ce modèle, [[فَعَلَ]] donne [[فَعَلْتُ]] comme [[كَتَبَ]] donne [[كَتَبْتُ]]." },
+          { p: "Le tableau violet donne le modèle avec les lettres [[ف ع ل]]. Tous les verbes {{salim:pl}} le suivent : leurs trois lettres restent en place, et seule la fin bouge. Sous chaque ligne, en petit, un exemple avec [[دَرَسَ]], « étudier »." },
           { regle: "On cite le verbe avec [[هُوَ]].\nLes autres personnes ajoutent une fin." }
         ] },
         { titre: "Au {{mufrad}}", blocs: [
           { coeur: true, ex: [
-            ["دَرَسَ", "« il a étudié »", "[[هُوَ]]"],
-            ["دَرَسَ*تْ*", "« elle a étudié »", "[[هِيَ]]"],
-            ["دَرَسْ*تَ*", "« tu as étudié », à un homme", "[[أَنْتَ]]"],
-            ["دَرَسْ*تِ*", "« tu as étudié », à une femme", "[[أَنْتِ]]"],
-            ["دَرَسْ*تُ*", "« j'ai étudié »", "[[أَنا]]"]
+            ["هُوَ|فَعَلَ", "« il » : aucune fin", "[[دَرَسَ]], « il a étudié »"],
+            ["هِيَ|فَعَلَ*تْ*", "« elle » : fin [[ـتْ]]", "[[دَرَسَتْ]], « elle a étudié »"],
+            ["أَنْتَ|فَعَلْ*تَ*", "« tu », à un homme : {{sukun}}, puis [[ـتَ]]", "[[دَرَسْتَ]], « tu as étudié »"],
+            ["أَنْتِ|فَعَلْ*تِ*", "« tu », à une femme : {{sukun}}, puis [[ـتِ]]", "[[دَرَسْتِ]], « tu as étudié »"],
+            ["أَنا|فَعَلْ*تُ*", "« je » : {{sukun}}, puis [[ـتُ]]", "[[دَرَسْتُ]], « j'ai étudié »"]
           ] },
-          { p: "Pour « tu » et « je », le [[س]] prend un {{sukun}}. Ensuite, seule la voyelle du [[ت]] change : {{fatha}} pour un homme, {{kasra}} pour une femme, {{damma}} pour « je »." }
+          { p: "Pour « tu » et « je », le [[ل]] de [[فَعَلَ]] prend un {{sukun}}. Ensuite, seule la voyelle du [[ت]] change : {{fatha}} pour un homme, {{kasra}} pour une femme, {{damma}} pour « je »." }
         ] },
         { titre: "Au {{muthanna}}", blocs: [
           { coeur: true, ex: [
-            ["دَرَسَ*ا*", "« ils ont étudié », eux deux", "[[هُما]] au masculin"],
-            ["دَرَسَ*تا*", "« elles ont étudié », elles deux", "[[هُما]] au féminin"],
-            ["دَرَسْ*تُما*", "« vous avez étudié », deux hommes", "[[أَنْتُما]] au masculin"],
-            ["دَرَسْ*تُما*", "« vous avez étudié », deux femmes", "[[أَنْتُما]] au féminin"],
-            ["دَرَسْ*نا*", "« nous avons étudié », nous deux", "[[نَحْنُ]]"]
+            ["هُما|فَعَلَ*ا*", "« ils », eux deux : fin [[ـا]]", "[[دَرَسَا]], « ils ont étudié »"],
+            ["هُما|فَعَلَ*تا*", "« elles », elles deux : fin [[ـتا]]", "[[دَرَسَتا]], « elles ont étudié »"],
+            ["أَنْتُما|فَعَلْ*تُما*", "« vous », deux hommes : {{sukun}}, puis [[ـتُما]]", "[[دَرَسْتُما]], « vous avez étudié »"],
+            ["أَنْتُما|فَعَلْ*تُما*", "« vous », deux femmes : {{sukun}}, puis [[ـتُما]]", "[[دَرَسْتُما]], « vous avez étudié »"],
+            ["نَحْنُ|فَعَلْ*نا*", "« nous », à deux : {{sukun}}, puis [[ـنا]]", "[[دَرَسْنا]], « nous avons étudié »"]
           ] },
           { p: "[[دَرَسْتُما]] sert pour deux hommes comme pour deux femmes. [[نَحْنُ]] aussi sert pour deux comme pour plusieurs." }
         ] },
         { titre: "Au {{jam}}", blocs: [
           { coeur: true, ex: [
-            ["دَرَسُ*وا*", "« ils ont étudié »", "[[هُمْ]]"],
-            ["دَرَسْ*نَ*", "« elles ont étudié »", "[[هُنَّ]]"],
-            ["دَرَسْ*تُمْ*", "« vous avez étudié », des hommes", "[[أَنْتُمْ]]"],
-            ["دَرَسْ*تُنَّ*", "« vous avez étudié », des femmes", "[[أَنْتُنَّ]]"],
-            ["دَرَسْ*نا*", "« nous avons étudié »", "[[نَحْنُ]]"]
+            ["هُمْ|فَعَلُ*وا*", "« ils » : fin [[ـوا]]", "[[دَرَسُوا]], « ils ont étudié »"],
+            ["هُنَّ|فَعَلْ*نَ*", "« elles » : {{sukun}}, puis [[ـنَ]]", "[[دَرَسْنَ]], « elles ont étudié »"],
+            ["أَنْتُمْ|فَعَلْ*تُمْ*", "« vous », des hommes : {{sukun}}, puis [[ـتُمْ]]", "[[دَرَسْتُمْ]], « vous avez étudié »"],
+            ["أَنْتُنَّ|فَعَلْ*تُنَّ*", "« vous », des femmes : {{sukun}}, puis [[ـتُنَّ]]", "[[دَرَسْتُنَّ]], « vous avez étudié »"],
+            ["نَحْنُ|فَعَلْ*نا*", "« nous » : {{sukun}}, puis [[ـنا]]", "[[دَرَسْنا]], « nous avons étudié »"]
           ] },
           { p: "Le [[ا]] écrit après le [[و]] de [[دَرَسوا]] ne se prononce pas. Il montre que ce [[و]] est la {{waw-jamaa}}." }
         ] },
@@ -559,31 +559,31 @@ GRAMMAIRE.push({
         ] },
         { titre: "Au {{mufrad}}", blocs: [
           { coeur: true, ex: [
-            ["*يَ*دْرُسُ", "« il étudie »", "[[هُوَ]]"],
-            ["*تَ*دْرُسُ", "« elle étudie »", "[[هِيَ]]"],
-            ["*تَ*دْرُسُ", "« tu étudies », à un homme", "[[أَنْتَ]]"],
-            ["*تَ*دْرُس*ي*نَ", "« tu étudies », à une femme", "[[أَنْتِ]]"],
-            ["*أَ*دْرُسُ", "« j'étudie »", "[[أَنا]]"]
+            ["هُوَ|*يَ*فْعُلُ", "« il » : [[يَـ]] devant", "[[يَدْرُسُ]], « il étudie »"],
+            ["هِيَ|*تَ*فْعُلُ", "« elle » : [[تَـ]] devant", "[[تَدْرُسُ]], « elle étudie »"],
+            ["أَنْتَ|*تَ*فْعُلُ", "« tu », à un homme : [[تَـ]] devant", "[[تَدْرُسُ]], « tu étudies »"],
+            ["أَنْتِ|*تَ*فْعُل*ي*نَ", "« tu », à une femme : [[تَـ]] devant, [[ـينَ]] derrière", "[[تَدْرُسينَ]], « tu étudies »"],
+            ["أَنا|*أَ*فْعُلُ", "« je » : [[أَ]] devant", "[[أَدْرُسُ]], « j'étudie »"]
           ] },
           { p: "[[تَدْرُسُ]] veut dire « elle étudie » ou « tu étudies ». C'est la phrase qui dit de qui on parle." }
         ] },
         { titre: "Au {{muthanna}}", blocs: [
           { coeur: true, ex: [
-            ["*يَ*دْرُس*ا*نِ", "« ils étudient », eux deux", "[[هُما]] au masculin"],
-            ["*تَ*دْرُس*ا*نِ", "« elles étudient », elles deux", "[[هُما]] au féminin"],
-            ["*تَ*دْرُس*ا*نِ", "« vous étudiez », deux hommes", "[[أَنْتُما]] au masculin"],
-            ["*تَ*دْرُس*ا*نِ", "« vous étudiez », deux femmes", "[[أَنْتُما]] au féminin"],
-            ["*نَ*دْرُسُ", "« nous étudions », nous deux", "[[نَحْنُ]]"]
+            ["هُما|*يَ*فْعُل*ا*نِ", "« ils », eux deux : [[يَـ]] devant, [[ـانِ]] derrière", "[[يَدْرُسانِ]], « ils étudient »"],
+            ["هُما|*تَ*فْعُل*ا*نِ", "« elles », elles deux : [[تَـ]] devant, [[ـانِ]] derrière", "[[تَدْرُسانِ]], « elles étudient »"],
+            ["أَنْتُما|*تَ*فْعُل*ا*نِ", "« vous », deux hommes : [[تَـ]] devant, [[ـانِ]] derrière", "[[تَدْرُسانِ]], « vous étudiez »"],
+            ["أَنْتُما|*تَ*فْعُل*ا*نِ", "« vous », deux femmes : [[تَـ]] devant, [[ـانِ]] derrière", "[[تَدْرُسانِ]], « vous étudiez »"],
+            ["نَحْنُ|*نَ*فْعُلُ", "« nous », à deux : [[نَـ]] devant", "[[نَدْرُسُ]], « nous étudions »"]
           ] },
           { p: "Seul [[يَدْرُسانِ]] commence par [[يَـ]]. Les trois autres s'écrivent pareil : [[تَدْرُسانِ]]." }
         ] },
         { titre: "Au {{jam}}", blocs: [
           { coeur: true, ex: [
-            ["*يَ*دْرُس*و*نَ", "« ils étudient »", "[[هُمْ]]"],
-            ["*يَ*دْرُسْ*نَ*", "« elles étudient »", "[[هُنَّ]]"],
-            ["*تَ*دْرُس*و*نَ", "« vous étudiez », des hommes", "[[أَنْتُمْ]]"],
-            ["*تَ*دْرُسْ*نَ*", "« vous étudiez », des femmes", "[[أَنْتُنَّ]]"],
-            ["*نَ*دْرُسُ", "« nous étudions »", "[[نَحْنُ]]"]
+            ["هُمْ|*يَ*فْعُل*و*نَ", "« ils » : [[يَـ]] devant, [[ـونَ]] derrière", "[[يَدْرُسونَ]], « ils étudient »"],
+            ["هُنَّ|*يَ*فْعُلْ*نَ*", "« elles » : [[يَـ]] devant, {{sukun}}, puis [[ـنَ]]", "[[يَدْرُسْنَ]], « elles étudient »"],
+            ["أَنْتُمْ|*تَ*فْعُل*و*نَ", "« vous », des hommes : [[تَـ]] devant, [[ـونَ]] derrière", "[[تَدْرُسونَ]], « vous étudiez »"],
+            ["أَنْتُنَّ|*تَ*فْعُلْ*نَ*", "« vous », des femmes : [[تَـ]] devant, {{sukun}}, puis [[ـنَ]]", "[[تَدْرُسْنَ]], « vous étudiez »"],
+            ["نَحْنُ|*نَ*فْعُلُ", "« nous » : [[نَـ]] devant", "[[نَدْرُسُ]], « nous étudions »"]
           ] },
           { p: "Le [[نَ]] de [[يَدْرُسْنَ]] est la {{nun-niswa}}. Il vient après un {{sukun}} et désigne les femmes. Celui de [[يَدْرُسونَ]] est la {{nun-rafa}}, qui suit le [[و]], le [[ا]] ou le [[ي]] des personnes." },
           { regle: "Le [[ن]] qui suit [[ـا]], [[ـو]] ou [[ـي]] est la {{nun-rafa}}.\nLe [[نَ]] des femmes suit un {{sukun}}." }
@@ -591,11 +591,11 @@ GRAMMAIRE.push({
         { titre: "L'{{amr}} à toutes les personnes", blocs: [
           { p: "L'{{amr}} existe seulement pour ceux à qui l'on parle, « tu » et « vous ». On le fabrique avec le {{mudari}} de la même personne. On enlève le [[تَـ]] et la {{nun-rafa}}, puis on ajoute la hamza devant." },
           { coeur: true, ex: [
-            ["*اُ*دْرُسْ", "« étudie ! », à un homme", "[[أَنْتَ]]"],
-            ["*اُ*دْرُس*ي*", "« étudie ! », à une femme", "[[أَنْتِ]]"],
-            ["*اُ*دْرُس*ا*", "« étudiez ! », à deux personnes", "[[أَنْتُما]]"],
-            ["*اُ*دْرُس*وا*", "« étudiez ! », à des hommes", "[[أَنْتُمْ]]"],
-            ["*اُ*دْرُسْ*نَ*", "« étudiez ! », à des femmes", "[[أَنْتُنَّ]]"]
+            ["أَنْتَ|*اُ*فْعُلْ", "« tu », à un homme : [[اُ]] devant, {{sukun}} à la fin", "[[اُدْرُسْ]], « étudie ! »"],
+            ["أَنْتِ|*اُ*فْعُل*ي*", "« tu », à une femme : [[اُ]] devant, fin [[ـي]]", "[[اُدْرُسي]], « étudie ! »"],
+            ["أَنْتُما|*اُ*فْعُل*ا*", "« vous », à deux personnes : [[اُ]] devant, fin [[ـا]]", "[[اُدْرُسا]], « étudiez ! »"],
+            ["أَنْتُمْ|*اُ*فْعُل*وا*", "« vous », à des hommes : [[اُ]] devant, fin [[ـوا]]", "[[اُدْرُسوا]], « étudiez ! »"],
+            ["أَنْتُنَّ|*اُ*فْعُلْ*نَ*", "« vous », à des femmes : [[اُ]] devant, {{sukun}}, puis [[ـنَ]]", "[[اُدْرُسْنَ]], « étudiez ! »"]
           ] },
           { p: "La {{nun-niswa}} reste dans [[اُدْرُسْنَ]], puisque c'est un {{damir}}. La {{nun-rafa}} tombe : [[تَدْرُسونَ]] donne [[اُدْرُسوا]], avec un [[ا]] qu'on n'entend pas." },
           { regle: "{{amr}} = {{mudari}} de « tu » ou « vous », sans [[تَـ]] ni {{nun-rafa}}, avec une hamza devant." }
@@ -658,61 +658,61 @@ GRAMMAIRE.push({
         ] },
         { titre: "Au {{madi}}", blocs: [
           { coeur: true, ex: [
-            ["أَرْسَلَ", "« il a envoyé »", "[[هُوَ]]"],
-            ["أَرْسَلَ*تْ*", "« elle a envoyé »", "[[هِيَ]]"],
-            ["أَرْسَلْ*تَ*", "« tu as envoyé », à un homme", "[[أَنْتَ]]"],
-            ["أَرْسَلْ*تِ*", "« tu as envoyé », à une femme", "[[أَنْتِ]]"],
-            ["أَرْسَلْ*تُ*", "« j'ai envoyé »", "[[أَنا]]"],
-            ["أَرْسَلَ*ا*", "« ils ont envoyé », eux deux", "[[هُما]] au masculin"],
-            ["أَرْسَلَ*تا*", "« elles ont envoyé », elles deux", "[[هُما]] au féminin"],
-            ["أَرْسَلْ*تُما*", "« vous avez envoyé », deux hommes", "[[أَنْتُما]] au masculin"],
-            ["أَرْسَلْ*تُما*", "« vous avez envoyé », deux femmes", "[[أَنْتُما]] au féminin"],
-            ["أَرْسَلْ*نا*", "« nous avons envoyé », nous deux", "[[نَحْنُ]]"],
-            ["أَرْسَلُ*وا*", "« ils ont envoyé »", "[[هُمْ]]"],
-            ["أَرْسَلْ*نَ*", "« elles ont envoyé »", "[[هُنَّ]]"],
-            ["أَرْسَلْ*تُمْ*", "« vous avez envoyé », des hommes", "[[أَنْتُمْ]]"],
-            ["أَرْسَلْ*تُنَّ*", "« vous avez envoyé », des femmes", "[[أَنْتُنَّ]]"],
-            ["أَرْسَلْ*نا*", "« nous avons envoyé »", "[[نَحْنُ]]"]
+            ["هُوَ|أَفْعَلَ", "« il » : aucune fin", "[[أَرْسَلَ]], « il a envoyé »"],
+            ["هِيَ|أَفْعَلَ*تْ*", "« elle » : fin [[ـتْ]]", "[[أَرْسَلَتْ]], « elle a envoyé »"],
+            ["أَنْتَ|أَفْعَلْ*تَ*", "« tu », à un homme : {{sukun}}, puis [[ـتَ]]", "[[أَرْسَلْتَ]], « tu as envoyé »"],
+            ["أَنْتِ|أَفْعَلْ*تِ*", "« tu », à une femme : {{sukun}}, puis [[ـتِ]]", "[[أَرْسَلْتِ]], « tu as envoyé »"],
+            ["أَنا|أَفْعَلْ*تُ*", "« je » : {{sukun}}, puis [[ـتُ]]", "[[أَرْسَلْتُ]], « j'ai envoyé »"],
+            ["هُما|أَفْعَلَ*ا*", "« ils », eux deux : fin [[ـا]]", "[[أَرْسَلَا]], « ils ont envoyé »"],
+            ["هُما|أَفْعَلَ*تا*", "« elles », elles deux : fin [[ـتا]]", "[[أَرْسَلَتا]], « elles ont envoyé »"],
+            ["أَنْتُما|أَفْعَلْ*تُما*", "« vous », deux hommes : {{sukun}}, puis [[ـتُما]]", "[[أَرْسَلْتُما]], « vous avez envoyé »"],
+            ["أَنْتُما|أَفْعَلْ*تُما*", "« vous », deux femmes : {{sukun}}, puis [[ـتُما]]", "[[أَرْسَلْتُما]], « vous avez envoyé »"],
+            ["نَحْنُ|أَفْعَلْ*نا*", "« nous », à deux : {{sukun}}, puis [[ـنا]]", "[[أَرْسَلْنا]], « nous avons envoyé »"],
+            ["هُمْ|أَفْعَلُ*وا*", "« ils » : fin [[ـوا]]", "[[أَرْسَلُوا]], « ils ont envoyé »"],
+            ["هُنَّ|أَفْعَلْ*نَ*", "« elles » : {{sukun}}, puis [[ـنَ]]", "[[أَرْسَلْنَ]], « elles ont envoyé »"],
+            ["أَنْتُمْ|أَفْعَلْ*تُمْ*", "« vous », des hommes : {{sukun}}, puis [[ـتُمْ]]", "[[أَرْسَلْتُمْ]], « vous avez envoyé »"],
+            ["أَنْتُنَّ|أَفْعَلْ*تُنَّ*", "« vous », des femmes : {{sukun}}, puis [[ـتُنَّ]]", "[[أَرْسَلْتُنَّ]], « vous avez envoyé »"],
+            ["نَحْنُ|أَفْعَلْ*نا*", "« nous » : {{sukun}}, puis [[ـنا]]", "[[أَرْسَلْنا]], « nous avons envoyé »"]
           ] },
-          { p: "Seule la fin change, comme pour [[دَرَسَ]]. La hamza et le {{sukun}} du [[ر]] restent à toutes les personnes." }
+          { p: "Seule la fin change, comme pour [[دَرَسَ]]. La hamza et le {{sukun}} du [[ف]] restent à toutes les personnes." }
         ] },
         { titre: "Au {{mudari}}", blocs: [
           { coeur: true, ex: [
-            ["*يُ*رْسِلُ", "« il envoie »", "[[هُوَ]]"],
-            ["*تُ*رْسِلُ", "« elle envoie »", "[[هِيَ]]"],
-            ["*تُ*رْسِلُ", "« tu envoies », à un homme", "[[أَنْتَ]]"],
-            ["*تُ*رْسِل*ي*نَ", "« tu envoies », à une femme", "[[أَنْتِ]]"],
-            ["*أُ*رْسِلُ", "« j'envoie »", "[[أَنا]]"],
-            ["*يُ*رْسِل*ا*نِ", "« ils envoient », eux deux", "[[هُما]] au masculin"],
-            ["*تُ*رْسِل*ا*نِ", "« elles envoient », elles deux", "[[هُما]] au féminin"],
-            ["*تُ*رْسِل*ا*نِ", "« vous envoyez », deux hommes", "[[أَنْتُما]] au masculin"],
-            ["*تُ*رْسِل*ا*نِ", "« vous envoyez », deux femmes", "[[أَنْتُما]] au féminin"],
-            ["*نُ*رْسِلُ", "« nous envoyons », nous deux", "[[نَحْنُ]]"],
-            ["*يُ*رْسِل*و*نَ", "« ils envoient »", "[[هُمْ]]"],
-            ["*يُ*رْسِلْ*نَ*", "« elles envoient »", "[[هُنَّ]]"],
-            ["*تُ*رْسِل*و*نَ", "« vous envoyez », des hommes", "[[أَنْتُمْ]]"],
-            ["*تُ*رْسِلْ*نَ*", "« vous envoyez », des femmes", "[[أَنْتُنَّ]]"],
-            ["*نُ*رْسِلُ", "« nous envoyons »", "[[نَحْنُ]]"]
+            ["هُوَ|*يُ*فْعِلُ", "« il » : [[يُـ]] devant", "[[يُرْسِلُ]], « il envoie »"],
+            ["هِيَ|*تُ*فْعِلُ", "« elle » : [[تُـ]] devant", "[[تُرْسِلُ]], « elle envoie »"],
+            ["أَنْتَ|*تُ*فْعِلُ", "« tu », à un homme : [[تُـ]] devant", "[[تُرْسِلُ]], « tu envoies »"],
+            ["أَنْتِ|*تُ*فْعِل*ي*نَ", "« tu », à une femme : [[تُـ]] devant, [[ـينَ]] derrière", "[[تُرْسِلينَ]], « tu envoies »"],
+            ["أَنا|*أُ*فْعِلُ", "« je » : [[أُ]] devant", "[[أُرْسِلُ]], « j'envoie »"],
+            ["هُما|*يُ*فْعِل*ا*نِ", "« ils », eux deux : [[يُـ]] devant, [[ـانِ]] derrière", "[[يُرْسِلانِ]], « ils envoient »"],
+            ["هُما|*تُ*فْعِل*ا*نِ", "« elles », elles deux : [[تُـ]] devant, [[ـانِ]] derrière", "[[تُرْسِلانِ]], « elles envoient »"],
+            ["أَنْتُما|*تُ*فْعِل*ا*نِ", "« vous », deux hommes : [[تُـ]] devant, [[ـانِ]] derrière", "[[تُرْسِلانِ]], « vous envoyez »"],
+            ["أَنْتُما|*تُ*فْعِل*ا*نِ", "« vous », deux femmes : [[تُـ]] devant, [[ـانِ]] derrière", "[[تُرْسِلانِ]], « vous envoyez »"],
+            ["نَحْنُ|*نُ*فْعِلُ", "« nous », à deux : [[نُـ]] devant", "[[نُرْسِلُ]], « nous envoyons »"],
+            ["هُمْ|*يُ*فْعِل*و*نَ", "« ils » : [[يُـ]] devant, [[ـونَ]] derrière", "[[يُرْسِلونَ]], « ils envoient »"],
+            ["هُنَّ|*يُ*فْعِلْ*نَ*", "« elles » : [[يُـ]] devant, {{sukun}}, puis [[ـنَ]]", "[[يُرْسِلْنَ]], « elles envoient »"],
+            ["أَنْتُمْ|*تُ*فْعِل*و*نَ", "« vous », des hommes : [[تُـ]] devant, [[ـونَ]] derrière", "[[تُرْسِلونَ]], « vous envoyez »"],
+            ["أَنْتُنَّ|*تُ*فْعِلْ*نَ*", "« vous », des femmes : [[تُـ]] devant, {{sukun}}, puis [[ـنَ]]", "[[تُرْسِلْنَ]], « vous envoyez »"],
+            ["نَحْنُ|*نُ*فْعِلُ", "« nous » : [[نُـ]] devant", "[[نُرْسِلُ]], « nous envoyons »"]
           ] },
           { p: "Toutes les personnes gardent la {{damma}} au début : [[أُرْسِلُ]], [[نُرْسِلُ]], [[يُرْسِلونَ]]. Avec une {{fatha}}, on reconnaît plutôt un verbe {{mujarrad}}, comme [[يَدْرُسُ]]." }
         ] },
         { titre: "L'{{amr}}", blocs: [
           { p: "On part du {{mudari}} de « tu » : [[تُرْسِلُ]]. Sans [[تُـ]], il reste [[رْسِلُ]], qui commence par un {{sukun}}. On remet donc la hamza du {{madi}}, avec sa {{fatha}}, et on finit par un {{sukun}}." },
           { coeur: true, ex: [
-            ["*أَ*رْسِلْ", "« envoie ! », à un homme", "[[أَنْتَ]]"],
-            ["*أَ*رْسِل*ي*", "« envoie ! », à une femme", "[[أَنْتِ]]"],
-            ["*أَ*رْسِل*ا*", "« envoyez ! », à deux personnes", "[[أَنْتُما]]"],
-            ["*أَ*رْسِل*وا*", "« envoyez ! », à des hommes", "[[أَنْتُمْ]]"],
-            ["*أَ*رْسِلْ*نَ*", "« envoyez ! », à des femmes", "[[أَنْتُنَّ]]"]
+            ["أَنْتَ|*أَ*فْعِلْ", "« tu », à un homme : [[أَ]] devant, {{sukun}} à la fin", "[[أَرْسِلْ]], « envoie ! »"],
+            ["أَنْتِ|*أَ*فْعِل*ي*", "« tu », à une femme : [[أَ]] devant, fin [[ـي]]", "[[أَرْسِلي]], « envoie ! »"],
+            ["أَنْتُما|*أَ*فْعِل*ا*", "« vous », à deux personnes : [[أَ]] devant, fin [[ـا]]", "[[أَرْسِلا]], « envoyez ! »"],
+            ["أَنْتُمْ|*أَ*فْعِل*وا*", "« vous », à des hommes : [[أَ]] devant, fin [[ـوا]]", "[[أَرْسِلوا]], « envoyez ! »"],
+            ["أَنْتُنَّ|*أَ*فْعِلْ*نَ*", "« vous », à des femmes : [[أَ]] devant, {{sukun}}, puis [[ـنَ]]", "[[أَرْسِلْنَ]], « envoyez ! »"]
           ] },
           { regle: "L'{{amr}} de ce {{wazn}} commence par [[أَ]], avec une {{fatha}}." }
         ] },
-        { titre: "Le modèle avec [[ف ع ل]]", blocs: [
-          { p: "On écrit le même tableau avec les lettres [[ف ع ل]]. Tous les verbes de ce {{wazn}} se conjuguent ainsi." },
+        { titre: "Un autre verbe : [[أَخْرَجَ]]", blocs: [
+          { p: "Tous les verbes de ce {{wazn}} se conjuguent comme dans le tableau violet." },
           { ex: [
-            ["أَفْعَلَ · أَفْعَلْتُ · أَفْعَلوا", "{{madi}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
-            ["يُفْعِلُ · أُفْعِلُ · يُفْعِلونَ", "{{mudari}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
-            ["أَفْعِلْ · أَفْعِلي · أَفْعِلوا", "{{amr}}", "[[أَنْتَ]] · [[أَنْتِ]] · [[أَنْتُمْ]]"]
+            ["أَخْرَجْتُ", "« j'ai fait sortir »", "{{madi}}"],
+            ["يُخْرِجُ", "« il fait sortir »", "{{mudari}}"],
+            ["أَخْرِجْ", "« fais sortir ! »", "{{amr}}"]
           ] },
           { p: "Avec [[خَرَجَ]] « sortir », on forme [[أَخْرَجَ]] « faire sortir ». Il se conjugue comme [[أَرْسَلَ]] : [[يُخْرِجُ]], [[أَخْرِجْ]]." }
         ] }
@@ -763,61 +763,61 @@ GRAMMAIRE.push({
         ] },
         { titre: "Au {{madi}}", blocs: [
           { coeur: true, ex: [
-            ["دَرَّسَ", "« il a enseigné »", "[[هُوَ]]"],
-            ["دَرَّسَ*تْ*", "« elle a enseigné »", "[[هِيَ]]"],
-            ["دَرَّسْ*تَ*", "« tu as enseigné », à un homme", "[[أَنْتَ]]"],
-            ["دَرَّسْ*تِ*", "« tu as enseigné », à une femme", "[[أَنْتِ]]"],
-            ["دَرَّسْ*تُ*", "« j'ai enseigné »", "[[أَنا]]"],
-            ["دَرَّسَ*ا*", "« ils ont enseigné », eux deux", "[[هُما]] au masculin"],
-            ["دَرَّسَ*تا*", "« elles ont enseigné », elles deux", "[[هُما]] au féminin"],
-            ["دَرَّسْ*تُما*", "« vous avez enseigné », deux hommes", "[[أَنْتُما]] au masculin"],
-            ["دَرَّسْ*تُما*", "« vous avez enseigné », deux femmes", "[[أَنْتُما]] au féminin"],
-            ["دَرَّسْ*نا*", "« nous avons enseigné », nous deux", "[[نَحْنُ]]"],
-            ["دَرَّسُ*وا*", "« ils ont enseigné »", "[[هُمْ]]"],
-            ["دَرَّسْ*نَ*", "« elles ont enseigné »", "[[هُنَّ]]"],
-            ["دَرَّسْ*تُمْ*", "« vous avez enseigné », des hommes", "[[أَنْتُمْ]]"],
-            ["دَرَّسْ*تُنَّ*", "« vous avez enseigné », des femmes", "[[أَنْتُنَّ]]"],
-            ["دَرَّسْ*نا*", "« nous avons enseigné »", "[[نَحْنُ]]"]
+            ["هُوَ|فَعَّلَ", "« il » : aucune fin", "[[دَرَّسَ]], « il a enseigné »"],
+            ["هِيَ|فَعَّلَ*تْ*", "« elle » : fin [[ـتْ]]", "[[دَرَّسَتْ]], « elle a enseigné »"],
+            ["أَنْتَ|فَعَّلْ*تَ*", "« tu », à un homme : {{sukun}}, puis [[ـتَ]]", "[[دَرَّسْتَ]], « tu as enseigné »"],
+            ["أَنْتِ|فَعَّلْ*تِ*", "« tu », à une femme : {{sukun}}, puis [[ـتِ]]", "[[دَرَّسْتِ]], « tu as enseigné »"],
+            ["أَنا|فَعَّلْ*تُ*", "« je » : {{sukun}}, puis [[ـتُ]]", "[[دَرَّسْتُ]], « j'ai enseigné »"],
+            ["هُما|فَعَّلَ*ا*", "« ils », eux deux : fin [[ـا]]", "[[دَرَّسَا]], « ils ont enseigné »"],
+            ["هُما|فَعَّلَ*تا*", "« elles », elles deux : fin [[ـتا]]", "[[دَرَّسَتا]], « elles ont enseigné »"],
+            ["أَنْتُما|فَعَّلْ*تُما*", "« vous », deux hommes : {{sukun}}, puis [[ـتُما]]", "[[دَرَّسْتُما]], « vous avez enseigné »"],
+            ["أَنْتُما|فَعَّلْ*تُما*", "« vous », deux femmes : {{sukun}}, puis [[ـتُما]]", "[[دَرَّسْتُما]], « vous avez enseigné »"],
+            ["نَحْنُ|فَعَّلْ*نا*", "« nous », à deux : {{sukun}}, puis [[ـنا]]", "[[دَرَّسْنا]], « nous avons enseigné »"],
+            ["هُمْ|فَعَّلُ*وا*", "« ils » : fin [[ـوا]]", "[[دَرَّسُوا]], « ils ont enseigné »"],
+            ["هُنَّ|فَعَّلْ*نَ*", "« elles » : {{sukun}}, puis [[ـنَ]]", "[[دَرَّسْنَ]], « elles ont enseigné »"],
+            ["أَنْتُمْ|فَعَّلْ*تُمْ*", "« vous », des hommes : {{sukun}}, puis [[ـتُمْ]]", "[[دَرَّسْتُمْ]], « vous avez enseigné »"],
+            ["أَنْتُنَّ|فَعَّلْ*تُنَّ*", "« vous », des femmes : {{sukun}}, puis [[ـتُنَّ]]", "[[دَرَّسْتُنَّ]], « vous avez enseigné »"],
+            ["نَحْنُ|فَعَّلْ*نا*", "« nous » : {{sukun}}, puis [[ـنا]]", "[[دَرَّسْنا]], « nous avons enseigné »"]
           ] },
           { p: "Avec « nous », on garde la {{shadda}} : [[دَرَّسْنا]]. Sans elle, [[دَرَسْنا]] veut dire « nous avons étudié »." }
         ] },
         { titre: "Au {{mudari}}", blocs: [
           { coeur: true, ex: [
-            ["*يُ*دَرِّسُ", "« il enseigne »", "[[هُوَ]]"],
-            ["*تُ*دَرِّسُ", "« elle enseigne »", "[[هِيَ]]"],
-            ["*تُ*دَرِّسُ", "« tu enseignes », à un homme", "[[أَنْتَ]]"],
-            ["*تُ*دَرِّس*ي*نَ", "« tu enseignes », à une femme", "[[أَنْتِ]]"],
-            ["*أُ*دَرِّسُ", "« j'enseigne »", "[[أَنا]]"],
-            ["*يُ*دَرِّس*ا*نِ", "« ils enseignent », eux deux", "[[هُما]] au masculin"],
-            ["*تُ*دَرِّس*ا*نِ", "« elles enseignent », elles deux", "[[هُما]] au féminin"],
-            ["*تُ*دَرِّس*ا*نِ", "« vous enseignez », deux hommes", "[[أَنْتُما]] au masculin"],
-            ["*تُ*دَرِّس*ا*نِ", "« vous enseignez », deux femmes", "[[أَنْتُما]] au féminin"],
-            ["*نُ*دَرِّسُ", "« nous enseignons », nous deux", "[[نَحْنُ]]"],
-            ["*يُ*دَرِّس*و*نَ", "« ils enseignent »", "[[هُمْ]]"],
-            ["*يُ*دَرِّسْ*نَ*", "« elles enseignent »", "[[هُنَّ]]"],
-            ["*تُ*دَرِّس*و*نَ", "« vous enseignez », des hommes", "[[أَنْتُمْ]]"],
-            ["*تُ*دَرِّسْ*نَ*", "« vous enseignez », des femmes", "[[أَنْتُنَّ]]"],
-            ["*نُ*دَرِّسُ", "« nous enseignons »", "[[نَحْنُ]]"]
+            ["هُوَ|*يُ*فَعِّلُ", "« il » : [[يُـ]] devant", "[[يُدَرِّسُ]], « il enseigne »"],
+            ["هِيَ|*تُ*فَعِّلُ", "« elle » : [[تُـ]] devant", "[[تُدَرِّسُ]], « elle enseigne »"],
+            ["أَنْتَ|*تُ*فَعِّلُ", "« tu », à un homme : [[تُـ]] devant", "[[تُدَرِّسُ]], « tu enseignes »"],
+            ["أَنْتِ|*تُ*فَعِّل*ي*نَ", "« tu », à une femme : [[تُـ]] devant, [[ـينَ]] derrière", "[[تُدَرِّسينَ]], « tu enseignes »"],
+            ["أَنا|*أُ*فَعِّلُ", "« je » : [[أُ]] devant", "[[أُدَرِّسُ]], « j'enseigne »"],
+            ["هُما|*يُ*فَعِّل*ا*نِ", "« ils », eux deux : [[يُـ]] devant, [[ـانِ]] derrière", "[[يُدَرِّسانِ]], « ils enseignent »"],
+            ["هُما|*تُ*فَعِّل*ا*نِ", "« elles », elles deux : [[تُـ]] devant, [[ـانِ]] derrière", "[[تُدَرِّسانِ]], « elles enseignent »"],
+            ["أَنْتُما|*تُ*فَعِّل*ا*نِ", "« vous », deux hommes : [[تُـ]] devant, [[ـانِ]] derrière", "[[تُدَرِّسانِ]], « vous enseignez »"],
+            ["أَنْتُما|*تُ*فَعِّل*ا*نِ", "« vous », deux femmes : [[تُـ]] devant, [[ـانِ]] derrière", "[[تُدَرِّسانِ]], « vous enseignez »"],
+            ["نَحْنُ|*نُ*فَعِّلُ", "« nous », à deux : [[نُـ]] devant", "[[نُدَرِّسُ]], « nous enseignons »"],
+            ["هُمْ|*يُ*فَعِّل*و*نَ", "« ils » : [[يُـ]] devant, [[ـونَ]] derrière", "[[يُدَرِّسونَ]], « ils enseignent »"],
+            ["هُنَّ|*يُ*فَعِّلْ*نَ*", "« elles » : [[يُـ]] devant, {{sukun}}, puis [[ـنَ]]", "[[يُدَرِّسْنَ]], « elles enseignent »"],
+            ["أَنْتُمْ|*تُ*فَعِّل*و*نَ", "« vous », des hommes : [[تُـ]] devant, [[ـونَ]] derrière", "[[تُدَرِّسونَ]], « vous enseignez »"],
+            ["أَنْتُنَّ|*تُ*فَعِّلْ*نَ*", "« vous », des femmes : [[تُـ]] devant, {{sukun}}, puis [[ـنَ]]", "[[تُدَرِّسْنَ]], « vous enseignez »"],
+            ["نَحْنُ|*نُ*فَعِّلُ", "« nous » : [[نُـ]] devant", "[[نُدَرِّسُ]], « nous enseignons »"]
           ] },
           { p: "« Je » se dit [[أُدَرِّسُ]], avec une {{damma}} sur la hamza, comme les autres lettres du {{mudari}}." }
         ] },
         { titre: "L'{{amr}}", blocs: [
           { p: "On enlève le [[تُـ]] de [[تُدَرِّسُ]]. Il reste [[دَرِّسُ]], qui commence par une voyelle. On n'ajoute donc pas de hamza, et on finit par un {{sukun}}." },
           { coeur: true, ex: [
-            ["دَرِّسْ", "« enseigne ! », à un homme", "[[أَنْتَ]]"],
-            ["دَرِّس*ي*", "« enseigne ! », à une femme", "[[أَنْتِ]]"],
-            ["دَرِّس*ا*", "« enseignez ! », à deux personnes", "[[أَنْتُما]]"],
-            ["دَرِّس*وا*", "« enseignez ! », à des hommes", "[[أَنْتُمْ]]"],
-            ["دَرِّسْ*نَ*", "« enseignez ! », à des femmes", "[[أَنْتُنَّ]]"]
+            ["أَنْتَ|فَعِّلْ", "« tu », à un homme : {{sukun}} à la fin", "[[دَرِّسْ]], « enseigne ! »"],
+            ["أَنْتِ|فَعِّل*ي*", "« tu », à une femme : fin [[ـي]]", "[[دَرِّسي]], « enseigne ! »"],
+            ["أَنْتُما|فَعِّل*ا*", "« vous », à deux personnes : fin [[ـا]]", "[[دَرِّسا]], « enseignez ! »"],
+            ["أَنْتُمْ|فَعِّل*وا*", "« vous », à des hommes : fin [[ـوا]]", "[[دَرِّسوا]], « enseignez ! »"],
+            ["أَنْتُنَّ|فَعِّلْ*نَ*", "« vous », à des femmes : {{sukun}}, puis [[ـنَ]]", "[[دَرِّسْنَ]], « enseignez ! »"]
           ] },
           { regle: "L'{{amr}} de ce {{wazn}} commence sans hamza : [[دَرِّسْ]]." }
         ] },
-        { titre: "Le modèle avec [[ف ع ل]]", blocs: [
-          { p: "On écrit le même tableau avec les lettres [[ف ع ل]]. Tous les verbes de ce {{wazn}} se conjuguent ainsi." },
+        { titre: "Un autre verbe : [[فَضَّلَ]]", blocs: [
+          { p: "Tous les verbes de ce {{wazn}} se conjuguent comme dans le tableau violet." },
           { ex: [
-            ["فَعَّلَ · فَعَّلْتُ · فَعَّلوا", "{{madi}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
-            ["يُفَعِّلُ · أُفَعِّلُ · يُفَعِّلونَ", "{{mudari}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
-            ["فَعِّلْ · فَعِّلي · فَعِّلوا", "{{amr}}", "[[أَنْتَ]] · [[أَنْتِ]] · [[أَنْتُمْ]]"]
+            ["فَضَّلْتُ", "« j'ai préféré »", "{{madi}}"],
+            ["يُفَضِّلُ", "« il préfère »", "{{mudari}}"],
+            ["فَضِّلْ", "« préfère ! »", "{{amr}}"]
           ] },
           { p: "[[فَضَّلَ]] « préférer », vu dans le cours, suit ce modèle : [[يُفَضِّلُ]], [[فَضِّلْ]]." }
         ] }
@@ -866,61 +866,61 @@ GRAMMAIRE.push({
         ] },
         { titre: "Au {{madi}}", blocs: [
           { coeur: true, ex: [
-            ["شاهَدَ", "« il a regardé »", "[[هُوَ]]"],
-            ["شاهَدَ*تْ*", "« elle a regardé »", "[[هِيَ]]"],
-            ["شاهَدْ*تَ*", "« tu as regardé », à un homme", "[[أَنْتَ]]"],
-            ["شاهَدْ*تِ*", "« tu as regardé », à une femme", "[[أَنْتِ]]"],
-            ["شاهَدْ*تُ*", "« j'ai regardé »", "[[أَنا]]"],
-            ["شاهَدَ*ا*", "« ils ont regardé », eux deux", "[[هُما]] au masculin"],
-            ["شاهَدَ*تا*", "« elles ont regardé », elles deux", "[[هُما]] au féminin"],
-            ["شاهَدْ*تُما*", "« vous avez regardé », deux hommes", "[[أَنْتُما]] au masculin"],
-            ["شاهَدْ*تُما*", "« vous avez regardé », deux femmes", "[[أَنْتُما]] au féminin"],
-            ["شاهَدْ*نا*", "« nous avons regardé », nous deux", "[[نَحْنُ]]"],
-            ["شاهَدُ*وا*", "« ils ont regardé »", "[[هُمْ]]"],
-            ["شاهَدْ*نَ*", "« elles ont regardé »", "[[هُنَّ]]"],
-            ["شاهَدْ*تُمْ*", "« vous avez regardé », des hommes", "[[أَنْتُمْ]]"],
-            ["شاهَدْ*تُنَّ*", "« vous avez regardé », des femmes", "[[أَنْتُنَّ]]"],
-            ["شاهَدْ*نا*", "« nous avons regardé »", "[[نَحْنُ]]"]
+            ["هُوَ|فاعَلَ", "« il » : aucune fin", "[[شاهَدَ]], « il a regardé »"],
+            ["هِيَ|فاعَلَ*تْ*", "« elle » : fin [[ـتْ]]", "[[شاهَدَتْ]], « elle a regardé »"],
+            ["أَنْتَ|فاعَلْ*تَ*", "« tu », à un homme : {{sukun}}, puis [[ـتَ]]", "[[شاهَدْتَ]], « tu as regardé »"],
+            ["أَنْتِ|فاعَلْ*تِ*", "« tu », à une femme : {{sukun}}, puis [[ـتِ]]", "[[شاهَدْتِ]], « tu as regardé »"],
+            ["أَنا|فاعَلْ*تُ*", "« je » : {{sukun}}, puis [[ـتُ]]", "[[شاهَدْتُ]], « j'ai regardé »"],
+            ["هُما|فاعَلَ*ا*", "« ils », eux deux : fin [[ـا]]", "[[شاهَدَا]], « ils ont regardé »"],
+            ["هُما|فاعَلَ*تا*", "« elles », elles deux : fin [[ـتا]]", "[[شاهَدَتا]], « elles ont regardé »"],
+            ["أَنْتُما|فاعَلْ*تُما*", "« vous », deux hommes : {{sukun}}, puis [[ـتُما]]", "[[شاهَدْتُما]], « vous avez regardé »"],
+            ["أَنْتُما|فاعَلْ*تُما*", "« vous », deux femmes : {{sukun}}, puis [[ـتُما]]", "[[شاهَدْتُما]], « vous avez regardé »"],
+            ["نَحْنُ|فاعَلْ*نا*", "« nous », à deux : {{sukun}}, puis [[ـنا]]", "[[شاهَدْنا]], « nous avons regardé »"],
+            ["هُمْ|فاعَلُ*وا*", "« ils » : fin [[ـوا]]", "[[شاهَدُوا]], « ils ont regardé »"],
+            ["هُنَّ|فاعَلْ*نَ*", "« elles » : {{sukun}}, puis [[ـنَ]]", "[[شاهَدْنَ]], « elles ont regardé »"],
+            ["أَنْتُمْ|فاعَلْ*تُمْ*", "« vous », des hommes : {{sukun}}, puis [[ـتُمْ]]", "[[شاهَدْتُمْ]], « vous avez regardé »"],
+            ["أَنْتُنَّ|فاعَلْ*تُنَّ*", "« vous », des femmes : {{sukun}}, puis [[ـتُنَّ]]", "[[شاهَدْتُنَّ]], « vous avez regardé »"],
+            ["نَحْنُ|فاعَلْ*نا*", "« nous » : {{sukun}}, puis [[ـنا]]", "[[شاهَدْنا]], « nous avons regardé »"]
           ] },
           { p: "Seule la fin change, comme pour [[دَرَسَ]]. Le [[ه]] garde sa {{fatha}} quand il n'a pas de {{sukun}}." }
         ] },
         { titre: "Au {{mudari}}", blocs: [
           { coeur: true, ex: [
-            ["*يُ*شاهِدُ", "« il regarde »", "[[هُوَ]]"],
-            ["*تُ*شاهِدُ", "« elle regarde »", "[[هِيَ]]"],
-            ["*تُ*شاهِدُ", "« tu regardes », à un homme", "[[أَنْتَ]]"],
-            ["*تُ*شاهِد*ي*نَ", "« tu regardes », à une femme", "[[أَنْتِ]]"],
-            ["*أُ*شاهِدُ", "« je regarde »", "[[أَنا]]"],
-            ["*يُ*شاهِد*ا*نِ", "« ils regardent », eux deux", "[[هُما]] au masculin"],
-            ["*تُ*شاهِد*ا*نِ", "« elles regardent », elles deux", "[[هُما]] au féminin"],
-            ["*تُ*شاهِد*ا*نِ", "« vous regardez », deux hommes", "[[أَنْتُما]] au masculin"],
-            ["*تُ*شاهِد*ا*نِ", "« vous regardez », deux femmes", "[[أَنْتُما]] au féminin"],
-            ["*نُ*شاهِدُ", "« nous regardons », nous deux", "[[نَحْنُ]]"],
-            ["*يُ*شاهِد*و*نَ", "« ils regardent »", "[[هُمْ]]"],
-            ["*يُ*شاهِدْ*نَ*", "« elles regardent »", "[[هُنَّ]]"],
-            ["*تُ*شاهِد*و*نَ", "« vous regardez », des hommes", "[[أَنْتُمْ]]"],
-            ["*تُ*شاهِدْ*نَ*", "« vous regardez », des femmes", "[[أَنْتُنَّ]]"],
-            ["*نُ*شاهِدُ", "« nous regardons »", "[[نَحْنُ]]"]
+            ["هُوَ|*يُ*فاعِلُ", "« il » : [[يُـ]] devant", "[[يُشاهِدُ]], « il regarde »"],
+            ["هِيَ|*تُ*فاعِلُ", "« elle » : [[تُـ]] devant", "[[تُشاهِدُ]], « elle regarde »"],
+            ["أَنْتَ|*تُ*فاعِلُ", "« tu », à un homme : [[تُـ]] devant", "[[تُشاهِدُ]], « tu regardes »"],
+            ["أَنْتِ|*تُ*فاعِل*ي*نَ", "« tu », à une femme : [[تُـ]] devant, [[ـينَ]] derrière", "[[تُشاهِدينَ]], « tu regardes »"],
+            ["أَنا|*أُ*فاعِلُ", "« je » : [[أُ]] devant", "[[أُشاهِدُ]], « je regarde »"],
+            ["هُما|*يُ*فاعِل*ا*نِ", "« ils », eux deux : [[يُـ]] devant, [[ـانِ]] derrière", "[[يُشاهِدانِ]], « ils regardent »"],
+            ["هُما|*تُ*فاعِل*ا*نِ", "« elles », elles deux : [[تُـ]] devant, [[ـانِ]] derrière", "[[تُشاهِدانِ]], « elles regardent »"],
+            ["أَنْتُما|*تُ*فاعِل*ا*نِ", "« vous », deux hommes : [[تُـ]] devant, [[ـانِ]] derrière", "[[تُشاهِدانِ]], « vous regardez »"],
+            ["أَنْتُما|*تُ*فاعِل*ا*نِ", "« vous », deux femmes : [[تُـ]] devant, [[ـانِ]] derrière", "[[تُشاهِدانِ]], « vous regardez »"],
+            ["نَحْنُ|*نُ*فاعِلُ", "« nous », à deux : [[نُـ]] devant", "[[نُشاهِدُ]], « nous regardons »"],
+            ["هُمْ|*يُ*فاعِل*و*نَ", "« ils » : [[يُـ]] devant, [[ـونَ]] derrière", "[[يُشاهِدونَ]], « ils regardent »"],
+            ["هُنَّ|*يُ*فاعِلْ*نَ*", "« elles » : [[يُـ]] devant, {{sukun}}, puis [[ـنَ]]", "[[يُشاهِدْنَ]], « elles regardent »"],
+            ["أَنْتُمْ|*تُ*فاعِل*و*نَ", "« vous », des hommes : [[تُـ]] devant, [[ـونَ]] derrière", "[[تُشاهِدونَ]], « vous regardez »"],
+            ["أَنْتُنَّ|*تُ*فاعِلْ*نَ*", "« vous », des femmes : [[تُـ]] devant, {{sukun}}, puis [[ـنَ]]", "[[تُشاهِدْنَ]], « vous regardez »"],
+            ["نَحْنُ|*نُ*فاعِلُ", "« nous » : [[نُـ]] devant", "[[نُشاهِدُ]], « nous regardons »"]
           ] },
           { p: "La {{kasra}} reste sous le [[ه]] à toutes les personnes, au {{muthanna}} aussi : [[يُشاهِدانِ]]. Avec une {{fatha}}, [[يُشاهَدانِ]] voudrait dire « ils sont regardés »." }
         ] },
         { titre: "L'{{amr}}", blocs: [
           { p: "On enlève le [[تُـ]] de [[تُشاهِدُ]]. Il reste [[شاهِدُ]], qui commence par une voyelle. On n'ajoute donc pas de hamza, et on finit par un {{sukun}}." },
           { coeur: true, ex: [
-            ["شاهِدْ", "« regarde ! », à un homme", "[[أَنْتَ]]"],
-            ["شاهِد*ي*", "« regarde ! », à une femme", "[[أَنْتِ]]"],
-            ["شاهِد*ا*", "« regardez ! », à deux personnes", "[[أَنْتُما]]"],
-            ["شاهِد*وا*", "« regardez ! », à des hommes", "[[أَنْتُمْ]]"],
-            ["شاهِدْ*نَ*", "« regardez ! », à des femmes", "[[أَنْتُنَّ]]"]
+            ["أَنْتَ|فاعِلْ", "« tu », à un homme : {{sukun}} à la fin", "[[شاهِدْ]], « regarde ! »"],
+            ["أَنْتِ|فاعِل*ي*", "« tu », à une femme : fin [[ـي]]", "[[شاهِدي]], « regarde ! »"],
+            ["أَنْتُما|فاعِل*ا*", "« vous », à deux personnes : fin [[ـا]]", "[[شاهِدا]], « regardez ! »"],
+            ["أَنْتُمْ|فاعِل*وا*", "« vous », à des hommes : fin [[ـوا]]", "[[شاهِدوا]], « regardez ! »"],
+            ["أَنْتُنَّ|فاعِلْ*نَ*", "« vous », à des femmes : {{sukun}}, puis [[ـنَ]]", "[[شاهِدْنَ]], « regardez ! »"]
           ] },
           { regle: "L'{{amr}} de ce {{wazn}} commence sans hamza : [[شاهِدْ]]." }
         ] },
-        { titre: "Le modèle avec [[ف ع ل]]", blocs: [
-          { p: "On écrit le même tableau avec les lettres [[ف ع ل]]. Tous les verbes de ce {{wazn}} se conjuguent ainsi." },
+        { titre: "Un autre verbe : [[سافَرَ]]", blocs: [
+          { p: "Tous les verbes de ce {{wazn}} se conjuguent comme dans le tableau violet." },
           { ex: [
-            ["فاعَلَ · فاعَلْتُ · فاعَلوا", "{{madi}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
-            ["يُفاعِلُ · أُفاعِلُ · يُفاعِلونَ", "{{mudari}}", "[[هُوَ]] · [[أَنا]] · [[هُمْ]]"],
-            ["فاعِلْ · فاعِلي · فاعِلوا", "{{amr}}", "[[أَنْتَ]] · [[أَنْتِ]] · [[أَنْتُمْ]]"]
+            ["سافَرْتُ", "« j'ai voyagé »", "{{madi}}"],
+            ["يُسافِرُ", "« il voyage »", "{{mudari}}"],
+            ["سافِرْ", "« voyage ! »", "{{amr}}"]
           ] },
           { p: "[[سافَرَ]] « voyager » suit ce modèle : [[يُسافِرُ]], [[سافِرْ]]." }
         ] }

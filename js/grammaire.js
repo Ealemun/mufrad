@@ -454,7 +454,10 @@ function gBlock(b) {
     const note2 = n => n.split(/ · (?=\{\{jidhr\}\} du mot)/).map(x => gText(x)).join("<br>");
     const ligne = ([ar, fr, note]) => {
       const m = (note || "").match(W);
-      if (!m) return `<div><span class="ar${/←| · /.test(ar) ? " nw" : ""}" lang="ar" dir="rtl">${gMark(ar)}</span><span>${gText(fr)}${note ? `<small>${note2(note)}</small>` : ""}</span></div>`;
+      // « هُوَ|فَعَلَ » : le pronom (ḍamīr) se place juste avant le verbe, dans sa propre couleur
+      const [dam, verbe] = ar.includes("|") ? ar.split("|") : ["", ar];
+      const arHtml = dam ? `<span class="gdam">${dam}</span> ${gMark(verbe)}` : gMark(ar);
+      if (!m) return `<div><span class="ar${/←| · /.test(ar) || dam ? " nw" : ""}" lang="ar" dir="rtl">${arHtml}</span><span>${gText(fr)}${note ? `<small>${note2(note)}</small>` : ""}</span></div>`;
       const rac = (m[1].match(/ل/g) || []).length > 1 ? "ف ع ل ل" : "ف ع ل", [avant, apres] = [note.slice(0, m.index), note.slice(m.index + m[0].length)];
       return `<div><span class="ar" lang="ar" dir="rtl">${gMarkLettres(ar.split("*"), "gfixe")}</span><span>${gText(fr)}<small>${gText(avant)}${gTermHtml("wazn")} du mot : <span class="ar gi" lang="ar" dir="rtl">${sMotRacine(m[1], rac, true)}</span>${note2(apres)}</small></span></div>`;
     };
