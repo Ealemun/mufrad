@@ -4,7 +4,8 @@
    (fiches par forme, règle du أمر p. 38), puis les pronoms collés p. 46 (PDF 48) et la conjugaison complète
    du verbe sain p. 47 (PDF 49), leçons s3e à s3g, puis les formes à une lettre ajoutée
    p. 62 à 64 (PDF 64 à 66), leçons s3h à s3j,
-   puis les formes à deux et trois lettres ajoutées p. 65 à 70 (PDF 67 à 72), leçons s3k à s3p.
+   puis les formes à deux et trois lettres ajoutées p. 65 à 70 (PDF 67 à 72), leçons s3k à s3p,
+   puis les racines doublées et hamzées p. 48 à 51 (PDF 50 à 53), leçons s3q à s3t.
    Explications rédigées pour Mufrad, exemples pris dans le vocabulaire du cours. À relire par un enseignant. */
 GLOSSAIRE.push(
   { id: "sigha", groupe: "sarf", ar: "صيغَة", pl: "صِيَغ", genre: "f", fr: "forme du verbe", frPl: "formes du verbe", def: "La forme que prend un verbe selon ce qu'il exprime. Le verbe a trois {{sigha:pl}} de base : le {{madi}}, le {{mudari}} et l'{{amr}}." },
@@ -1564,6 +1565,404 @@ GRAMMAIRE.push({
           pourquoi: "[[يَـ]] devant et [[ـانِ]] derrière. Avec [[تَـ]], ce serait « elles », elles deux." },
         { id: "s3p-12", q: "Comment dit-on « vous avez utilisé », à deux personnes ?", arChoix: true, choix: ["اِسْتَخْدَمْتُما", "اِسْتَخْدَمْتُمْ", "تَسْتَخْدِمانِ", "اِسْتَخْدَمَا"], bon: 0,
           pourquoi: "La fin [[ـتُما]] va avec [[أَنْتُما]], pour deux hommes comme pour deux femmes." }
+      ]
+    },
+    // --- Leçon 17 : livre p. 48 (PDF 50), le verbe مَدَّ à toutes les personnes
+    {
+      id: "s3q", titre: "Le verbe [[مَدَّ]] à toutes les personnes", resume: "Conjuguer « tendre », un verbe {{mudaaf}}",
+      pages: [
+        { titre: "Deux [[د]] en une seule lettre", blocs: [
+          { p: "[[مَدَّ]] « tendre » vient du {{jidhr}} formé par [[م د د]]. Sa 2e et sa 3e lettre sont la même : il est {{mudaaf}}. Les deux [[د]] s'écrivent une seule fois, avec une {{shadda}}." },
+          { ex: [
+            ["مَدَّ", "« il a tendu »", "{{madi}}"],
+            ["يَمُدُّ", "« il tend »", "{{mudari}}"],
+            ["مُدَّ", "« tends ! »", "{{amr}}"]
+          ] },
+          { p: "Le [[دّ]] reste doublé tant que le second [[د]] porte une voyelle. S'il devait porter un {{sukun}}, les deux [[د]] se séparent. Vous avez vu la même chose avec [[اِحْمَرَّ]]." },
+          { p: "Le modèle [[فَعَلَ]] n'a pas de lettre doublée. Les tableaux violets de cette leçon prennent donc [[مَدَّ]] lui-même." },
+          { regle: "Le second [[د]] porte une voyelle : [[مَدَّتْ]].\nIl devrait porter un {{sukun}} : le [[دّ]] se défait, [[مَدَدْتُ]]." }
+        ] },
+        { titre: "Au {{madi}}", blocs: [
+          { coeur: true, ex: [
+            ["هُوَ|مَدَّ", "« il » : aucune fin", "« il a tendu »"],
+            ["هِيَ|مَدَّ*تْ*", "« elle » : fin [[ـتْ]]", "« elle a tendu »"],
+            ["أَنْتَ|مَدَدْ*تَ*", "« tu », à un homme : le [[دّ]] se défait, puis [[ـتَ]]", "« tu as tendu »"],
+            ["أَنْتِ|مَدَدْ*تِ*", "« tu », à une femme : le [[دّ]] se défait, puis [[ـتِ]]", "« tu as tendu »"],
+            ["أَنا|مَدَدْ*تُ*", "« je » : le [[دّ]] se défait, puis [[ـتُ]]", "« j'ai tendu »"],
+            ["هُما|مَدَّ*ا*", "« ils », eux deux : fin [[ـا]]", "« ils ont tendu »"],
+            ["هُما|مَدَّ*تا*", "« elles », elles deux : fin [[ـتا]]", "« elles ont tendu »"],
+            ["أَنْتُما|مَدَدْ*تُما*", "« vous », deux hommes : le [[دّ]] se défait, puis [[ـتُما]]", "« vous avez tendu »"],
+            ["أَنْتُما|مَدَدْ*تُما*", "« vous », deux femmes : le [[دّ]] se défait, puis [[ـتُما]]", "« vous avez tendu »"],
+            ["نَحْنُ|مَدَدْ*نا*", "« nous », à deux : le [[دّ]] se défait, puis [[ـنا]]", "« nous avons tendu »"],
+            ["هُمْ|مَدُّ*وا*", "« ils » : fin [[ـوا]]", "« ils ont tendu »"],
+            ["هُنَّ|مَدَدْ*نَ*", "« elles » : le [[دّ]] se défait, puis [[ـنَ]]", "« elles ont tendu »"],
+            ["أَنْتُمْ|مَدَدْ*تُمْ*", "« vous », des hommes : le [[دّ]] se défait, puis [[ـتُمْ]]", "« vous avez tendu »"],
+            ["أَنْتُنَّ|مَدَدْ*تُنَّ*", "« vous », des femmes : le [[دّ]] se défait, puis [[ـتُنَّ]]", "« vous avez tendu »"],
+            ["نَحْنُ|مَدَدْ*نا*", "« nous » : le [[دّ]] se défait, puis [[ـنا]]", "« nous avons tendu »"]
+          ] },
+          { p: "Avec [[ـتْ]], [[ـا]] ou [[ـوا]], le [[دّ]] reste doublé. Avec les fins qui commencent par [[ت]] ou [[ن]], le second [[د]] prend un {{sukun}}, et le [[دّ]] se défait." }
+        ] },
+        { titre: "Au {{mudari}}", blocs: [
+          { coeur: true, ex: [
+            ["هُوَ|*يَ*مُدُّ", "« il » : [[يَـ]] devant", "« il tend »"],
+            ["هِيَ|*تَ*مُدُّ", "« elle » : [[تَـ]] devant", "« elle tend »"],
+            ["أَنْتَ|*تَ*مُدُّ", "« tu », à un homme : [[تَـ]] devant", "« tu tends »"],
+            ["أَنْتِ|*تَ*مُدّ*ي*نَ", "« tu », à une femme : [[تَـ]] devant, [[ـينَ]] derrière", "« tu tends »"],
+            ["أَنا|*أَ*مُدُّ", "« je » : [[أَ]] devant", "« je tends »"],
+            ["هُما|*يَ*مُدّ*ا*نِ", "« ils », eux deux : [[يَـ]] devant, [[ـانِ]] derrière", "« ils tendent »"],
+            ["هُما|*تَ*مُدّ*ا*نِ", "« elles », elles deux : [[تَـ]] devant, [[ـانِ]] derrière", "« elles tendent »"],
+            ["أَنْتُما|*تَ*مُدّ*ا*نِ", "« vous », deux hommes : [[تَـ]] devant, [[ـانِ]] derrière", "« vous tendez »"],
+            ["أَنْتُما|*تَ*مُدّ*ا*نِ", "« vous », deux femmes : [[تَـ]] devant, [[ـانِ]] derrière", "« vous tendez »"],
+            ["نَحْنُ|*نَ*مُدُّ", "« nous », à deux : [[نَـ]] devant", "« nous tendons »"],
+            ["هُمْ|*يَ*مُدّ*و*نَ", "« ils » : [[يَـ]] devant, [[ـونَ]] derrière", "« ils tendent »"],
+            ["هُنَّ|*يَ*مْدُدْ*نَ*", "« elles » : [[يَـ]] devant, le [[دّ]] se défait, puis [[ـنَ]]", "« elles tendent »"],
+            ["أَنْتُمْ|*تَ*مُدّ*و*نَ", "« vous », des hommes : [[تَـ]] devant, [[ـونَ]] derrière", "« vous tendez »"],
+            ["أَنْتُنَّ|*تَ*مْدُدْ*نَ*", "« vous », des femmes : [[تَـ]] devant, le [[دّ]] se défait, puis [[ـنَ]]", "« vous tendez »"],
+            ["نَحْنُ|*نَ*مُدُّ", "« nous » : [[نَـ]] devant", "« nous tendons »"]
+          ] },
+          { p: "Au {{mudari}}, la {{damma}} se place sur le [[م]] : [[يَمُدُّ]]. Le [[دّ]] reste doublé partout, sauf devant la {{nun-niswa}} : [[يَمْدُدْنَ]]." }
+        ] },
+        { titre: "L'{{amr}}", blocs: [
+          { p: "On enlève le [[تَـ]] de [[تَمُدُّ]]. Il reste [[مُدُّ]], qui commence par une voyelle : on n'ajoute pas de hamza. Le [[دّ]] ne peut pas prendre de {{sukun}}, il prend une {{fatha}}." },
+          { coeur: true, ex: [
+            ["أَنْتَ|مُدَّ", "« tu », à un homme : {{fatha}} sur le [[دّ]]", "« tends ! », aussi [[اُمْدُدْ]]"],
+            ["أَنْتِ|مُدّ*ي*", "« tu », à une femme : fin [[ـي]]", "« tends ! », aussi [[اُمْدُدي]]"],
+            ["أَنْتُما|مُدّ*ا*", "« vous », à deux personnes : fin [[ـا]]", "« tendez ! », aussi [[اُمْدُدا]]"],
+            ["أَنْتُمْ|مُدّ*وا*", "« vous », à des hommes : fin [[ـوا]]", "« tendez ! », aussi [[اُمْدُدوا]]"],
+            ["أَنْتُنَّ|*اُ*مْدُدْ*نَ*", "« vous », à des femmes : [[اُ]] devant, le [[دّ]] se défait, puis [[ـنَ]]", "« tendez ! »"]
+          ] },
+          { regle: "Pour un homme, l'{{amr}} finit par une {{fatha}} : [[مُدَّ]].\nPour des femmes, le [[دّ]] se défait : [[اُمْدُدْنَ]]." },
+          { p: "Les formes notées « aussi » sont plus longues : le [[دّ]] s'y défait partout, et le mot commence par [[اُ]]. Elles sont justes, mais plus rares." }
+        ] },
+        { titre: "Un autre verbe : [[رَدَّ]]", blocs: [
+          { p: "Tous les verbes {{mudaaf}} se conjuguent comme dans le tableau violet." },
+          { ex: [
+            ["رَدَدْ*تُ*", "« j'ai rendu »", "{{madi}}"],
+            ["*يَ*رُدّ*و*نَ", "« ils rendent »", "{{mudari}}"],
+            ["رُدَّ", "« rends ! »", "{{amr}}"]
+          ] },
+          { p: "La voyelle du {{mudari}} dépend du verbe, comme pour [[دَرَسَ]] et [[جَلَسَ]]. [[يَمُدُّ]] et [[يَرُدُّ]] ont une {{damma}}, alors que [[يَفِرُّ]] « il fuit » a une {{kasra}}." }
+        ] }
+      ],
+      questions: [
+        { id: "s3q-1", q: "À quelle personne est ce verbe ?", ar: "مَدَدْتُمْ", arChoix: true, choix: ["أَنْتُمْ", "أَنْتُما", "أَنْتُنَّ", "هُمْ"], bon: 0,
+          pourquoi: "La fin [[ـتُمْ]] va avec [[أَنْتُمْ]] : « vous avez tendu », à des hommes." },
+        { id: "s3q-2", q: "Comment dit-on « j'ai tendu » ?", arChoix: true, choix: ["مَدَدْتُ", "مَدَّتْ", "مَدَدْنا", "مَدَدْتُما"], bon: 0,
+          pourquoi: "Devant [[ـتُ]], le second [[د]] devrait porter un {{sukun}}, alors le [[دّ]] se défait. [[مَدَّتْ]] veut dire « elle a tendu »." },
+        { id: "s3q-3", q: "Comment dit-on « ils ont tendu » ?", arChoix: true, choix: ["مَدّوا", "مَدَدْنَ", "مَدَدْتُمْ", "يَمُدّونَ"], bon: 0,
+          pourquoi: "Avant [[ـوا]], le [[د]] porte une voyelle, donc le [[دّ]] reste doublé. [[يَمُدّونَ]] veut dire « ils tendent »." },
+        { id: "s3q-4", q: "À quelle personne est ce verbe ?", ar: "يَمْدُدْنَ", arChoix: true, choix: ["هُنَّ", "هُمْ", "أَنْتُنَّ", "نَحْنُ"], bon: 0,
+          pourquoi: "[[يَـ]] devant et la {{nun-niswa}} derrière : « elles tendent ». Devant ce [[ـنَ]], le [[دّ]] se défait." },
+        { id: "s3q-5", q: "Comment dit-on « tu tends », à une femme ?", arChoix: true, choix: ["تَمُدّينَ", "يَمُدّونَ", "تَمُدّانِ", "مَدَدْتِ"], bon: 0,
+          pourquoi: "[[تَـ]] devant et [[ـينَ]] derrière. Le second [[د]] porte une voyelle, le [[دّ]] reste donc doublé." },
+        { id: "s3q-6", q: "Comment dit-on « tends ! » à un homme ?", arChoix: true, choix: ["مُدَّ", "مَدَّ", "تَمُدُّ", "مُدّي"], bon: 0,
+          pourquoi: "On enlève le [[تَـ]] de [[تَمُدُّ]]. Le [[دّ]] ne peut pas prendre de {{sukun}}, il prend une {{fatha}}. [[مَدَّ]] veut dire « il a tendu »." },
+        { id: "s3q-7", q: "Comment dit-on « tendez ! » à des femmes ?", arChoix: true, choix: ["اُمْدُدْنَ", "مُدّوا", "مَدَدْنَ", "مُدّي"], bon: 0,
+          pourquoi: "Devant [[ـنَ]], le [[دّ]] se défait. Le mot commence alors par un {{sukun}}, et on ajoute [[اُ]] devant." },
+        { id: "s3q-8", q: "De quelle sorte est le {{jidhr}} de [[مَدَّ]] ?", choix: ["{{mudaaf}}", "{{mahmuz}}", "{{salim}}", "{{mithal}}"], bon: 0,
+          pourquoi: "Sa 2e et sa 3e lettre sont la même : [[م د د]]." },
+        { id: "s3q-9", q: "Pourquoi écrit-on deux [[د]] dans [[مَدَدْتُ]] ?", choix: ["Le second [[د]] porte un {{sukun}}", "Le verbe est au {{mudari}}", "Le verbe est au féminin", "Le verbe est {{mazid}}"], bon: 0,
+          pourquoi: "Devant [[ـتُ]], le second [[د]] porte un {{sukun}}. Les deux [[د]] ne peuvent plus s'écrire ensemble avec une {{shadda}}." },
+        { id: "s3q-10", q: "Comment dit-on « ils tendent », eux deux ?", arChoix: true, choix: ["يَمُدّانِ", "تَمُدّانِ", "مَدّا", "يَمُدّونَ"], bon: 0,
+          pourquoi: "[[يَـ]] devant et [[ـانِ]] derrière. Avec [[تَـ]], ce serait « elles », elles deux." },
+        { id: "s3q-11", q: "Quelle autre forme peut-on entendre pour [[مُدَّ]] « tends ! » ?", arChoix: true, choix: ["اُمْدُدْ", "مَدَدْتَ", "يَمُدُّ", "مُدّوا"], bon: 0,
+          pourquoi: "Dans la forme longue, le [[دّ]] se défait, et le mot commence par [[اُ]]. Elle est juste, mais plus rare." },
+        { id: "s3q-12", q: "Comment dit-on « il rend » ?", arChoix: true, choix: ["يَرُدُّ", "رَدَّ", "رُدَّ", "يَرُدّونَ"], bon: 0,
+          pourquoi: "[[رَدَّ]] se conjugue comme [[مَدَّ]] : [[يَرُدُّ]], comme [[يَمُدُّ]]. [[رُدَّ]] veut dire « rends ! »." }
+      ]
+    },
+    // --- Leçon 18 : livre p. 49 (PDF 51), le verbe أَكَلَ à toutes les personnes
+    {
+      id: "s3r", titre: "Le verbe [[أَكَلَ]] à toutes les personnes", resume: "Conjuguer « manger », un verbe {{mahmuz}}",
+      pages: [
+        { titre: "Une hamza en première lettre", blocs: [
+          { p: "[[أَكَلَ]] « manger » vient du {{jidhr}} formé par [[ء ك ل]]. Sa première lettre est une hamza : il est {{mahmuz}}." },
+          { racine: ["u5-05"] },
+          { ex: [
+            ["أَكَلَ", "« il a mangé »", "{{madi}}"],
+            ["يَأْكُلُ", "« il mange »", "{{mudari}}"],
+            ["كُلْ", "« mange ! »", "{{amr}}"]
+          ] },
+          { p: "Presque tout se conjugue comme [[دَرَسَ]]. Deux formes changent : « je » au {{mudari}}, et l'{{amr}}." },
+          { regle: "« je mange » : [[أَ]] et la hamza s'écrivent [[آ]], [[آكُلُ]].\nL'{{amr}} perd sa hamza : [[كُلْ]]." }
+        ] },
+        { titre: "Au {{madi}}", blocs: [
+          { p: "Au {{madi}}, [[أَكَلَ]] suit le modèle de [[دَرَسَ]]. Il n'y a rien de nouveau à apprendre, c'est pourquoi ce tableau n'est pas violet." },
+          { ex: [
+            ["هُوَ|أَكَلَ", "« il » : aucune fin", "« il a mangé »"],
+            ["هِيَ|أَكَلَ*تْ*", "« elle » : fin [[ـتْ]]", "« elle a mangé »"],
+            ["أَنْتَ|أَكَلْ*تَ*", "« tu », à un homme : {{sukun}}, puis [[ـتَ]]", "« tu as mangé »"],
+            ["أَنْتِ|أَكَلْ*تِ*", "« tu », à une femme : {{sukun}}, puis [[ـتِ]]", "« tu as mangé »"],
+            ["أَنا|أَكَلْ*تُ*", "« je » : {{sukun}}, puis [[ـتُ]]", "« j'ai mangé »"],
+            ["هُما|أَكَلَ*ا*", "« ils », eux deux : fin [[ـا]]", "« ils ont mangé »"],
+            ["هُما|أَكَلَ*تا*", "« elles », elles deux : fin [[ـتا]]", "« elles ont mangé »"],
+            ["أَنْتُما|أَكَلْ*تُما*", "« vous », deux hommes : {{sukun}}, puis [[ـتُما]]", "« vous avez mangé »"],
+            ["أَنْتُما|أَكَلْ*تُما*", "« vous », deux femmes : {{sukun}}, puis [[ـتُما]]", "« vous avez mangé »"],
+            ["نَحْنُ|أَكَلْ*نا*", "« nous », à deux : {{sukun}}, puis [[ـنا]]", "« nous avons mangé »"],
+            ["هُمْ|أَكَلُ*وا*", "« ils » : fin [[ـوا]]", "« ils ont mangé »"],
+            ["هُنَّ|أَكَلْ*نَ*", "« elles » : {{sukun}}, puis [[ـنَ]]", "« elles ont mangé »"],
+            ["أَنْتُمْ|أَكَلْ*تُمْ*", "« vous », des hommes : {{sukun}}, puis [[ـتُمْ]]", "« vous avez mangé »"],
+            ["أَنْتُنَّ|أَكَلْ*تُنَّ*", "« vous », des femmes : {{sukun}}, puis [[ـتُنَّ]]", "« vous avez mangé »"],
+            ["نَحْنُ|أَكَلْ*نا*", "« nous » : {{sukun}}, puis [[ـنا]]", "« nous avons mangé »"]
+          ] }
+        ] },
+        { titre: "Au {{mudari}}", blocs: [
+          { coeur: true, ex: [
+            ["هُوَ|*يَ*أْكُلُ", "« il » : [[يَـ]] devant", "« il mange »"],
+            ["هِيَ|*تَ*أْكُلُ", "« elle » : [[تَـ]] devant", "« elle mange »"],
+            ["أَنْتَ|*تَ*أْكُلُ", "« tu », à un homme : [[تَـ]] devant", "« tu manges »"],
+            ["أَنْتِ|*تَ*أْكُل*ي*نَ", "« tu », à une femme : [[تَـ]] devant, [[ـينَ]] derrière", "« tu manges »"],
+            ["أَنا|*آ*كُلُ", "« je » : [[أَ]] devant et la hamza s'écrivent [[آ]]", "« je mange »"],
+            ["هُما|*يَ*أْكُل*ا*نِ", "« ils », eux deux : [[يَـ]] devant, [[ـانِ]] derrière", "« ils mangent »"],
+            ["هُما|*تَ*أْكُل*ا*نِ", "« elles », elles deux : [[تَـ]] devant, [[ـانِ]] derrière", "« elles mangent »"],
+            ["أَنْتُما|*تَ*أْكُل*ا*نِ", "« vous », deux hommes : [[تَـ]] devant, [[ـانِ]] derrière", "« vous mangez »"],
+            ["أَنْتُما|*تَ*أْكُل*ا*نِ", "« vous », deux femmes : [[تَـ]] devant, [[ـانِ]] derrière", "« vous mangez »"],
+            ["نَحْنُ|*نَ*أْكُلُ", "« nous », à deux : [[نَـ]] devant", "« nous mangeons »"],
+            ["هُمْ|*يَ*أْكُل*و*نَ", "« ils » : [[يَـ]] devant, [[ـونَ]] derrière", "« ils mangent »"],
+            ["هُنَّ|*يَ*أْكُلْ*نَ*", "« elles » : [[يَـ]] devant, {{sukun}}, puis [[ـنَ]]", "« elles mangent »"],
+            ["أَنْتُمْ|*تَ*أْكُل*و*نَ", "« vous », des hommes : [[تَـ]] devant, [[ـونَ]] derrière", "« vous mangez »"],
+            ["أَنْتُنَّ|*تَ*أْكُلْ*نَ*", "« vous », des femmes : [[تَـ]] devant, {{sukun}}, puis [[ـنَ]]", "« vous mangez »"],
+            ["نَحْنُ|*نَ*أْكُلُ", "« nous » : [[نَـ]] devant", "« nous mangeons »"]
+          ] },
+          { p: "Seule la ligne de « je » change. La lettre [[أَ]] du {{mudari}} et la hamza du {{jidhr}} s'écrivent ensemble [[آ]], qu'on prononce avec un « a » long. Ailleurs, la hamza garde son {{sukun}} : [[يَأْكُلونَ]]." }
+        ] },
+        { titre: "L'{{amr}}", blocs: [
+          { p: "On enlève le [[تَـ]] de [[تَأْكُلُ]]. La hamza du {{jidhr}} tombe aussi, et il reste [[كُلْ]]. Le mot commence par une voyelle : on n'ajoute rien." },
+          { coeur: true, ex: [
+            ["أَنْتَ|كُلْ", "« tu », à un homme : {{sukun}} à la fin", "« mange ! »"],
+            ["أَنْتِ|كُل*ي*", "« tu », à une femme : fin [[ـي]]", "« mange ! »"],
+            ["أَنْتُما|كُل*ا*", "« vous », à deux personnes : fin [[ـا]]", "« mangez ! »"],
+            ["أَنْتُمْ|كُل*وا*", "« vous », à des hommes : fin [[ـوا]]", "« mangez ! »"],
+            ["أَنْتُنَّ|كُلْ*نَ*", "« vous », à des femmes : {{sukun}}, puis [[ـنَ]]", "« mangez ! »"]
+          ] },
+          { regle: "L'{{amr}} de [[أَكَلَ]] est court : [[كُلْ]], [[كُلوا]]." },
+          { p: "La recette donnerait [[اُؤْكُلْ]]. Cette forme se trouve dans les livres de {{sarf}}, mais on ne l'emploie presque jamais." }
+        ] },
+        { titre: "Un autre verbe : [[أَخَذَ]]", blocs: [
+          { p: "[[أَخَذَ]] « prendre » suit le même modèle." },
+          { ex: [
+            ["*آ*خُذُ", "« je prends »", "{{mudari}}"],
+            ["*يَ*أْخُذ*و*نَ", "« ils prennent »", "{{mudari}}"],
+            ["خُذْ", "« prends ! »", "{{amr}}"]
+          ] },
+          { p: "Peu de verbes perdent ainsi leur hamza à l'{{amr}}. Les plus courants sont [[أَكَلَ]] et [[أَخَذَ]]." }
+        ] }
+      ],
+      questions: [
+        { id: "s3r-1", q: "Comment dit-on « je mange » ?", arChoix: true, choix: ["آكُلُ", "أَكَلْتُ", "نَأْكُلُ", "يَأْكُلُ"], bon: 0,
+          pourquoi: "La lettre [[أَ]] du {{mudari}} et la hamza du {{jidhr}} s'écrivent ensemble [[آ]]. [[أَكَلْتُ]] veut dire « j'ai mangé »." },
+        { id: "s3r-2", q: "Comment dit-on « mange ! » à un homme ?", arChoix: true, choix: ["كُلْ", "أَكَلَ", "تَأْكُلُ", "كُلي"], bon: 0,
+          pourquoi: "La hamza tombe : [[كُلْ]]. [[كُلي]] se dit à une femme." },
+        { id: "s3r-3", q: "Comment dit-on « mangez ! » à des hommes ?", arChoix: true, choix: ["كُلوا", "أَكَلوا", "يَأْكُلونَ", "كُلْنَ"], bon: 0,
+          pourquoi: "[[ـوا]] derrière [[كُلْ]]. [[أَكَلوا]] veut dire « ils ont mangé »." },
+        { id: "s3r-4", q: "À quelle personne est ce verbe ?", ar: "أَكَلْتُنَّ", arChoix: true, choix: ["أَنْتُنَّ", "هُنَّ", "أَنْتُمْ", "أَنْتِ"], bon: 0,
+          pourquoi: "La fin [[ـتُنَّ]] va avec [[أَنْتُنَّ]] : « vous avez mangé », à des femmes." },
+        { id: "s3r-5", q: "À quelle personne est ce verbe ?", ar: "تَأْكُلينَ", arChoix: true, choix: ["أَنْتِ", "هِيَ", "أَنْتَ", "أَنْتُنَّ"], bon: 0,
+          pourquoi: "[[تَـ]] devant et [[ـينَ]] derrière : « tu manges », à une femme." },
+        { id: "s3r-6", q: "De quelle sorte est le {{jidhr}} de [[أَكَلَ]] ?", choix: ["{{mahmuz}}", "{{mudaaf}}", "{{salim}}", "{{mithal}}"], bon: 0,
+          pourquoi: "Sa première lettre est une hamza : [[ء ك ل]]." },
+        { id: "s3r-7", q: "Comment dit-on « nous avons mangé » ?", arChoix: true, choix: ["أَكَلْنا", "أَكَلْنَ", "نَأْكُلُ", "أَكَلوا"], bon: 0,
+          pourquoi: "Au {{madi}}, [[أَكَلَ]] suit [[دَرَسَ]] : {{sukun}}, puis [[ـنا]]. [[نَأْكُلُ]] veut dire « nous mangeons »." },
+        { id: "s3r-8", q: "Que représente le signe [[آ]] dans [[آكُلُ]] ?", choix: ["Deux hamzas réunies", "Une {{shadda}}", "La {{nun-rafa}}", "Un {{sukun}}"], bon: 0,
+          pourquoi: "[[أَ]], la lettre du {{mudari}} pour « je », et la hamza du {{jidhr}} s'écrivent ensemble [[آ]]." },
+        { id: "s3r-9", q: "Comment dit-on « je prends » ?", arChoix: true, choix: ["آخُذُ", "أَخَذْتُ", "نَأْخُذُ", "خُذْ"], bon: 0,
+          pourquoi: "[[أَخَذَ]] suit [[أَكَلَ]] : [[آخُذُ]], comme [[آكُلُ]]. [[أَخَذْتُ]] veut dire « j'ai pris »." },
+        { id: "s3r-10", q: "Comment dit-on « prends ! » à un homme ?", arChoix: true, choix: ["خُذْ", "أَخَذَ", "تَأْخُذُ", "خُذي"], bon: 0,
+          pourquoi: "Comme dans [[كُلْ]], la hamza tombe : [[خُذْ]]. [[خُذي]] se dit à une femme." },
+        { id: "s3r-11", q: "Comment dit-on « ils mangent », eux deux ?", arChoix: true, choix: ["يَأْكُلانِ", "تَأْكُلانِ", "أَكَلا", "كُلا"], bon: 0,
+          pourquoi: "[[يَـ]] devant et [[ـانِ]] derrière. [[أَكَلا]] veut dire « ils ont mangé », eux deux." },
+        { id: "s3r-12", q: "Quelle forme de l'{{amr}} ne s'emploie presque jamais ?", arChoix: true, choix: ["اُؤْكُلْ", "كُلْ", "كُلوا", "كُلي"], bon: 0,
+          pourquoi: "La recette donnerait [[اُؤْكُلْ]], mais on dit [[كُلْ]]." }
+      ]
+    },
+    // --- Leçon 19 : livre p. 50 (PDF 52), le verbe سَأَلَ à toutes les personnes
+    {
+      id: "s3s", titre: "Le verbe [[سَأَلَ]] à toutes les personnes", resume: "Conjuguer « demander », un verbe {{mahmuz}}",
+      pages: [
+        { titre: "Une hamza au milieu", blocs: [
+          { p: "[[سَأَلَ]] « demander » vient du {{jidhr}} formé par [[س ء ل]]. Sa 2e lettre est une hamza : il est {{mahmuz}}. Vous l'avez déjà croisé dans [[سَأَلْتُمونيها]], le mot qui réunit les lettres ajoutées." },
+          { ex: [
+            ["سَأَلَ", "« il a demandé »", "{{madi}}"],
+            ["يَسْأَلُ", "« il demande »", "{{mudari}}"],
+            ["سَلْ", "« demande ! »", "{{amr}}"]
+          ] },
+          { p: "Au {{madi}} et au {{mudari}}, il se conjugue comme [[ذَهَبَ]] et [[يَذْهَبُ]]. La hamza garde sa place, et elle reste écrite sur un [[ا]]. Seul l'{{amr}} change." },
+          { regle: "Au {{mudari}}, la hamza porte une {{fatha}} : [[يَسْأَلُ]].\nL'{{amr}} perd sa hamza : [[سَلْ]]." }
+        ] },
+        { titre: "Au {{madi}}", blocs: [
+          { p: "Au {{madi}}, [[سَأَلَ]] suit le modèle de [[دَرَسَ]]. Il n'y a rien de nouveau à apprendre, c'est pourquoi ce tableau n'est pas violet." },
+          { ex: [
+            ["هُوَ|سَأَلَ", "« il » : aucune fin", "« il a demandé »"],
+            ["هِيَ|سَأَلَ*تْ*", "« elle » : fin [[ـتْ]]", "« elle a demandé »"],
+            ["أَنْتَ|سَأَلْ*تَ*", "« tu », à un homme : {{sukun}}, puis [[ـتَ]]", "« tu as demandé »"],
+            ["أَنْتِ|سَأَلْ*تِ*", "« tu », à une femme : {{sukun}}, puis [[ـتِ]]", "« tu as demandé »"],
+            ["أَنا|سَأَلْ*تُ*", "« je » : {{sukun}}, puis [[ـتُ]]", "« j'ai demandé »"],
+            ["هُما|سَأَلَ*ا*", "« ils », eux deux : fin [[ـا]]", "« ils ont demandé »"],
+            ["هُما|سَأَلَ*تا*", "« elles », elles deux : fin [[ـتا]]", "« elles ont demandé »"],
+            ["أَنْتُما|سَأَلْ*تُما*", "« vous », deux hommes : {{sukun}}, puis [[ـتُما]]", "« vous avez demandé »"],
+            ["أَنْتُما|سَأَلْ*تُما*", "« vous », deux femmes : {{sukun}}, puis [[ـتُما]]", "« vous avez demandé »"],
+            ["نَحْنُ|سَأَلْ*نا*", "« nous », à deux : {{sukun}}, puis [[ـنا]]", "« nous avons demandé »"],
+            ["هُمْ|سَأَلُ*وا*", "« ils » : fin [[ـوا]]", "« ils ont demandé »"],
+            ["هُنَّ|سَأَلْ*نَ*", "« elles » : {{sukun}}, puis [[ـنَ]]", "« elles ont demandé »"],
+            ["أَنْتُمْ|سَأَلْ*تُمْ*", "« vous », des hommes : {{sukun}}, puis [[ـتُمْ]]", "« vous avez demandé »"],
+            ["أَنْتُنَّ|سَأَلْ*تُنَّ*", "« vous », des femmes : {{sukun}}, puis [[ـتُنَّ]]", "« vous avez demandé »"],
+            ["نَحْنُ|سَأَلْ*نا*", "« nous » : {{sukun}}, puis [[ـنا]]", "« nous avons demandé »"]
+          ] }
+        ] },
+        { titre: "Au {{mudari}}", blocs: [
+          { p: "Au {{mudari}}, la hamza porte une {{fatha}}, comme le [[ه]] de [[يَذْهَبُ]]. Le reste suit [[يَدْرُسُ]]. Il n'y a rien de nouveau à apprendre, c'est pourquoi ce tableau n'est pas violet." },
+          { ex: [
+            ["هُوَ|*يَ*سْأَلُ", "« il » : [[يَـ]] devant", "« il demande »"],
+            ["هِيَ|*تَ*سْأَلُ", "« elle » : [[تَـ]] devant", "« elle demande »"],
+            ["أَنْتَ|*تَ*سْأَلُ", "« tu », à un homme : [[تَـ]] devant", "« tu demandes »"],
+            ["أَنْتِ|*تَ*سْأَل*ي*نَ", "« tu », à une femme : [[تَـ]] devant, [[ـينَ]] derrière", "« tu demandes »"],
+            ["أَنا|*أَ*سْأَلُ", "« je » : [[أَ]] devant", "« je demande »"],
+            ["هُما|*يَ*سْأَل*ا*نِ", "« ils », eux deux : [[يَـ]] devant, [[ـانِ]] derrière", "« ils demandent »"],
+            ["هُما|*تَ*سْأَل*ا*نِ", "« elles », elles deux : [[تَـ]] devant, [[ـانِ]] derrière", "« elles demandent »"],
+            ["أَنْتُما|*تَ*سْأَل*ا*نِ", "« vous », deux hommes : [[تَـ]] devant, [[ـانِ]] derrière", "« vous demandez »"],
+            ["أَنْتُما|*تَ*سْأَل*ا*نِ", "« vous », deux femmes : [[تَـ]] devant, [[ـانِ]] derrière", "« vous demandez »"],
+            ["نَحْنُ|*نَ*سْأَلُ", "« nous », à deux : [[نَـ]] devant", "« nous demandons »"],
+            ["هُمْ|*يَ*سْأَل*و*نَ", "« ils » : [[يَـ]] devant, [[ـونَ]] derrière", "« ils demandent »"],
+            ["هُنَّ|*يَ*سْأَلْ*نَ*", "« elles » : [[يَـ]] devant, {{sukun}}, puis [[ـنَ]]", "« elles demandent »"],
+            ["أَنْتُمْ|*تَ*سْأَل*و*نَ", "« vous », des hommes : [[تَـ]] devant, [[ـونَ]] derrière", "« vous demandez »"],
+            ["أَنْتُنَّ|*تَ*سْأَلْ*نَ*", "« vous », des femmes : [[تَـ]] devant, {{sukun}}, puis [[ـنَ]]", "« vous demandez »"],
+            ["نَحْنُ|*نَ*سْأَلُ", "« nous » : [[نَـ]] devant", "« nous demandons »"]
+          ] }
+        ] },
+        { titre: "L'{{amr}}", blocs: [
+          { p: "On enlève le [[تَـ]] de [[تَسْأَلُ]]. La hamza tombe aussi, et sa {{fatha}} passe sur le [[س]] : [[سَلْ]]. Le mot commence par une voyelle, on n'ajoute rien." },
+          { coeur: true, ex: [
+            ["أَنْتَ|سَلْ", "« tu », à un homme : {{sukun}} à la fin", "« demande ! », aussi [[اِسْأَلْ]]"],
+            ["أَنْتِ|سَل*ي*", "« tu », à une femme : fin [[ـي]]", "« demande ! », aussi [[اِسْأَلي]]"],
+            ["أَنْتُما|سَل*ا*", "« vous », à deux personnes : fin [[ـا]]", "« demandez ! », aussi [[اِسْأَلا]]"],
+            ["أَنْتُمْ|سَل*وا*", "« vous », à des hommes : fin [[ـوا]]", "« demandez ! », aussi [[اِسْأَلوا]]"],
+            ["أَنْتُنَّ|سَلْ*نَ*", "« vous », à des femmes : {{sukun}}, puis [[ـنَ]]", "« demandez ! », aussi [[اِسْأَلْنَ]]"]
+          ] },
+          { regle: "Forme courte : [[سَلْ]].\nForme longue, faite avec la recette : [[اِسْأَلْ]]." },
+          { p: "Les deux formes sont justes, et on entend souvent les deux. Après [[فَـ]], on emploie surtout la forme longue : [[فَاسْأَلْ]] « alors demande »." }
+        ] }
+      ],
+      questions: [
+        { id: "s3s-1", q: "Comment dit-on « il demande » ?", arChoix: true, choix: ["يَسْأَلُ", "يَسْأُلُ", "سَأَلَ", "يَسْأَلونَ"], bon: 0,
+          pourquoi: "Au {{mudari}}, la hamza porte une {{fatha}} : [[يَسْأَلُ]]." },
+        { id: "s3s-2", q: "Comment dit-on « demande ! » à un homme, avec la forme courte ?", arChoix: true, choix: ["سَلْ", "سَأَلَ", "تَسْأَلُ", "سَلي"], bon: 0,
+          pourquoi: "La hamza tombe et sa {{fatha}} passe sur le [[س]] : [[سَلْ]]. [[سَلي]] se dit à une femme." },
+        { id: "s3s-3", q: "Quelle est la forme longue de [[سَلْ]] ?", arChoix: true, choix: ["اِسْأَلْ", "اُسْأُلْ", "أَسْأَلُ", "سَأَلَ"], bon: 0,
+          pourquoi: "Avec la recette : [[تَسْأَلُ]] sans [[تَـ]], un {{sukun}} à la fin, et [[اِ]] devant." },
+        { id: "s3s-4", q: "Comment dit-on « demandez ! » à des hommes ?", arChoix: true, choix: ["سَلوا", "سَأَلوا", "يَسْأَلونَ", "سَلْنَ"], bon: 0,
+          pourquoi: "[[ـوا]] derrière [[سَلْ]]. [[سَأَلوا]] veut dire « ils ont demandé »." },
+        { id: "s3s-5", q: "À quelle personne est ce verbe ?", ar: "سَأَلْتُما", arChoix: true, choix: ["أَنْتُما", "أَنْتُمْ", "هُما", "أَنْتِ"], bon: 0,
+          pourquoi: "La fin [[ـتُما]] va avec [[أَنْتُما]] : « vous avez demandé », à deux personnes." },
+        { id: "s3s-6", q: "À quelle personne est ce verbe ?", ar: "يَسْأَلْنَ", arChoix: true, choix: ["هُنَّ", "هُمْ", "نَحْنُ", "أَنْتُنَّ"], bon: 0,
+          pourquoi: "[[يَـ]] devant et la {{nun-niswa}} derrière : « elles demandent »." },
+        { id: "s3s-7", q: "Où est la hamza dans le {{jidhr}} de [[سَأَلَ]] ?", choix: ["À la 2e place", "À la 1re place", "À la 3e place", "Il n'en a pas"], bon: 0,
+          pourquoi: "Le {{jidhr}} est formé par [[س ء ل]]. [[أَكَلَ]] a la hamza à la 1re place, [[بَدَأَ]] à la 3e." },
+        { id: "s3s-8", q: "Comment dit-on « vous demandez », à des hommes ?", arChoix: true, choix: ["تَسْأَلونَ", "يَسْأَلونَ", "سَأَلْتُمْ", "تَسْأَلْنَ"], bon: 0,
+          pourquoi: "[[تَـ]] devant et [[ـونَ]] derrière. [[سَأَلْتُمْ]] veut dire « vous avez demandé »." },
+        { id: "s3s-9", q: "Comment dit-on « demande ! » à une femme ?", arChoix: true, choix: ["سَلي", "سَلْ", "سَأَلَتْ", "تَسْأَلينَ"], bon: 0,
+          pourquoi: "[[ـي]] derrière [[سَلْ]]. [[تَسْأَلينَ]] veut dire « tu demandes »." },
+        { id: "s3s-10", q: "De quelle sorte est le {{jidhr}} de [[سَأَلَ]] ?", choix: ["{{mahmuz}}", "{{mudaaf}}", "{{salim}}", "{{ajwaf}}"], bon: 0,
+          pourquoi: "Il contient une hamza, et il reste {{sahih}}." }
+      ]
+    },
+    // --- Leçon 20 : livre p. 51 (PDF 53), le verbe بَدَأَ à toutes les personnes
+    {
+      id: "s3t", titre: "Le verbe [[بَدَأَ]] à toutes les personnes", resume: "Conjuguer « commencer », un verbe {{mahmuz}}",
+      pages: [
+        { titre: "Une hamza à la fin", blocs: [
+          { p: "[[بَدَأَ]] « commencer » vient du {{jidhr}} formé par [[ب د ء]]. Sa dernière lettre est une hamza : il est {{mahmuz}}." },
+          { racine: ["u7-15"] },
+          { ex: [
+            ["بَدَأَ", "« il a commencé »", "{{madi}}"],
+            ["يَبْدَأُ", "« il commence »", "{{mudari}}"],
+            ["اِبْدَأْ", "« commence ! »", "{{amr}}"]
+          ] },
+          { p: "Les voyelles se placent comme pour [[ذَهَبَ]] et [[يَذْهَبُ]]. La nouveauté est l'écriture de la hamza quand une fin vient s'y coller." },
+          { regle: "Devant [[و]], la hamza s'écrit [[ؤ]] : [[بَدَؤوا]].\nDevant [[ي]], elle s'écrit [[ئ]] : [[تَبْدَئينَ]].\nSuivie de [[ا]], elle s'écrit [[آ]] : [[بَدَآ]]." }
+        ] },
+        { titre: "Au {{madi}}", blocs: [
+          { coeur: true, ex: [
+            ["هُوَ|بَدَأَ", "« il » : aucune fin", "« il a commencé »"],
+            ["هِيَ|بَدَأَ*تْ*", "« elle » : fin [[ـتْ]]", "« elle a commencé »"],
+            ["أَنْتَ|بَدَأْ*تَ*", "« tu », à un homme : {{sukun}}, puis [[ـتَ]]", "« tu as commencé »"],
+            ["أَنْتِ|بَدَأْ*تِ*", "« tu », à une femme : {{sukun}}, puis [[ـتِ]]", "« tu as commencé »"],
+            ["أَنا|بَدَأْ*تُ*", "« je » : {{sukun}}, puis [[ـتُ]]", "« j'ai commencé »"],
+            ["هُما|بَدَ*آ*", "« ils », eux deux : fin [[ـا]], [[أَ]] et [[ا]] s'écrivent [[آ]]", "« ils ont commencé »"],
+            ["هُما|بَدَأَ*تا*", "« elles », elles deux : fin [[ـتا]]", "« elles ont commencé »"],
+            ["أَنْتُما|بَدَأْ*تُما*", "« vous », deux hommes : {{sukun}}, puis [[ـتُما]]", "« vous avez commencé »"],
+            ["أَنْتُما|بَدَأْ*تُما*", "« vous », deux femmes : {{sukun}}, puis [[ـتُما]]", "« vous avez commencé »"],
+            ["نَحْنُ|بَدَأْ*نا*", "« nous », à deux : {{sukun}}, puis [[ـنا]]", "« nous avons commencé »"],
+            ["هُمْ|بَدَ*ؤوا*", "« ils » : fin [[ـوا]], la hamza s'écrit [[ؤ]]", "« ils ont commencé »"],
+            ["هُنَّ|بَدَأْ*نَ*", "« elles » : {{sukun}}, puis [[ـنَ]]", "« elles ont commencé »"],
+            ["أَنْتُمْ|بَدَأْ*تُمْ*", "« vous », des hommes : {{sukun}}, puis [[ـتُمْ]]", "« vous avez commencé »"],
+            ["أَنْتُنَّ|بَدَأْ*تُنَّ*", "« vous », des femmes : {{sukun}}, puis [[ـتُنَّ]]", "« vous avez commencé »"],
+            ["نَحْنُ|بَدَأْ*نا*", "« nous » : {{sukun}}, puis [[ـنا]]", "« nous avons commencé »"]
+          ] },
+          { p: "Partout ailleurs, la hamza reste écrite sur un [[ا]] : [[بَدَأْتُ]], [[بَدَأَتْ]]. Seuls [[بَدَآ]] et [[بَدَؤوا]] s'écrivent autrement." }
+        ] },
+        { titre: "Au {{mudari}}", blocs: [
+          { coeur: true, ex: [
+            ["هُوَ|*يَ*بْدَأُ", "« il » : [[يَـ]] devant", "« il commence »"],
+            ["هِيَ|*تَ*بْدَأُ", "« elle » : [[تَـ]] devant", "« elle commence »"],
+            ["أَنْتَ|*تَ*بْدَأُ", "« tu », à un homme : [[تَـ]] devant", "« tu commences »"],
+            ["أَنْتِ|*تَ*بْدَ*ئي*نَ", "« tu », à une femme : [[تَـ]] devant, [[ـينَ]] derrière, la hamza s'écrit [[ئ]]", "« tu commences »"],
+            ["أَنا|*أَ*بْدَأُ", "« je » : [[أَ]] devant", "« je commence »"],
+            ["هُما|*يَ*بْدَ*آ*نِ", "« ils », eux deux : [[يَـ]] devant, [[ـانِ]] derrière, on écrit [[آ]]", "« ils commencent »"],
+            ["هُما|*تَ*بْدَ*آ*نِ", "« elles », elles deux : [[تَـ]] devant, [[ـانِ]] derrière, on écrit [[آ]]", "« elles commencent »"],
+            ["أَنْتُما|*تَ*بْدَ*آ*نِ", "« vous », deux hommes : [[تَـ]] devant, [[ـانِ]] derrière, on écrit [[آ]]", "« vous commencez »"],
+            ["أَنْتُما|*تَ*بْدَ*آ*نِ", "« vous », deux femmes : [[تَـ]] devant, [[ـانِ]] derrière, on écrit [[آ]]", "« vous commencez »"],
+            ["نَحْنُ|*نَ*بْدَأُ", "« nous », à deux : [[نَـ]] devant", "« nous commençons »"],
+            ["هُمْ|*يَ*بْدَ*ؤو*نَ", "« ils » : [[يَـ]] devant, [[ـونَ]] derrière, la hamza s'écrit [[ؤ]]", "« ils commencent »"],
+            ["هُنَّ|*يَ*بْدَأْ*نَ*", "« elles » : [[يَـ]] devant, {{sukun}}, puis [[ـنَ]]", "« elles commencent »"],
+            ["أَنْتُمْ|*تَ*بْدَ*ؤو*نَ", "« vous », des hommes : [[تَـ]] devant, [[ـونَ]] derrière, la hamza s'écrit [[ؤ]]", "« vous commencez »"],
+            ["أَنْتُنَّ|*تَ*بْدَأْ*نَ*", "« vous », des femmes : [[تَـ]] devant, {{sukun}}, puis [[ـنَ]]", "« vous commencez »"],
+            ["نَحْنُ|*نَ*بْدَأُ", "« nous » : [[نَـ]] devant", "« nous commençons »"]
+          ] },
+          { p: "Les fins sont celles de [[يَدْرُسُ]]. La hamza prend la forme de la lettre qui la suit : [[ئ]] devant [[ي]], [[ؤ]] devant [[و]], et [[آ]] avec [[ا]]." }
+        ] },
+        { titre: "L'{{amr}}", blocs: [
+          { p: "On enlève le [[تَـ]] de [[تَبْدَأُ]]. Il reste [[بْدَأُ]], qui commence par un {{sukun}} : on ajoute [[اِ]], et la hamza prend un {{sukun}}. Ici, rien ne tombe." },
+          { coeur: true, ex: [
+            ["أَنْتَ|*اِ*بْدَأْ", "« tu », à un homme : [[اِ]] devant, {{sukun}} à la fin", "« commence ! »"],
+            ["أَنْتِ|*اِ*بْدَ*ئي*", "« tu », à une femme : [[اِ]] devant, fin [[ـي]], la hamza s'écrit [[ئ]]", "« commence ! »"],
+            ["أَنْتُما|*اِ*بْدَ*آ*", "« vous », à deux personnes : [[اِ]] devant, fin [[ـا]], on écrit [[آ]]", "« commencez ! »"],
+            ["أَنْتُمْ|*اِ*بْدَ*ؤوا*", "« vous », à des hommes : [[اِ]] devant, fin [[ـوا]], la hamza s'écrit [[ؤ]]", "« commencez ! »"],
+            ["أَنْتُنَّ|*اِ*بْدَأْ*نَ*", "« vous », à des femmes : [[اِ]] devant, {{sukun}}, puis [[ـنَ]]", "« commencez ! »"]
+          ] },
+          { regle: "L'{{amr}} de [[بَدَأَ]] suit la recette : [[اِبْدَأْ]].\nLa hamza garde sa place." }
+        ] },
+        { titre: "Un autre verbe : [[قَرَأَ]]", blocs: [
+          { p: "[[قَرَأَ]] « lire » a lui aussi une hamza à la fin. Il se conjugue comme [[بَدَأَ]]." },
+          { ex: [
+            ["قَرَ*ؤوا*", "« ils ont lu »", "{{madi}}"],
+            ["*تَ*قْرَ*ئي*نَ", "« tu lis », à une femme", "{{mudari}}"],
+            ["*اِ*قْرَأْ", "« lis ! »", "{{amr}}"]
+          ] }
+        ] }
+      ],
+      questions: [
+        { id: "s3t-1", q: "Comment dit-on « ils ont commencé » ?", arChoix: true, choix: ["بَدَؤوا", "بَدَأْنا", "بَدَآ", "يَبْدَؤونَ"], bon: 0,
+          pourquoi: "La {{waw-jamaa}} suit la hamza, qui s'écrit alors [[ؤ]]. [[بَدَآ]] se dit de deux personnes." },
+        { id: "s3t-2", q: "À quelle personne est ce verbe ?", ar: "تَبْدَئينَ", arChoix: true, choix: ["أَنْتِ", "أَنْتَ", "هِيَ", "أَنْتُنَّ"], bon: 0,
+          pourquoi: "[[تَـ]] devant et [[ـينَ]] derrière : « tu commences », à une femme. Devant [[ي]], la hamza s'écrit [[ئ]]." },
+        { id: "s3t-3", q: "À quelle personne est ce verbe ?", ar: "بَدَآ", arChoix: true, choix: ["هُما", "هُمْ", "نَحْنُ", "أَنْتُما"], bon: 0,
+          pourquoi: "[[آ]], c'est la hamza suivie de l'[[ا]] des deux : « ils ont commencé », eux deux." },
+        { id: "s3t-4", q: "Pourquoi la hamza de [[بَدَؤوا]] s'écrit-elle sur un [[و]] ?", choix: ["Elle est suivie de la {{waw-jamaa}}", "Le verbe est au {{mudari}}", "Le verbe est {{mudaaf}}", "Elle est au début du mot"], bon: 0,
+          pourquoi: "Devant la {{waw-jamaa}}, la hamza prend une {{damma}} et s'écrit [[ؤ]]." },
+        { id: "s3t-5", q: "Comment dit-on « commence ! » à un homme ?", arChoix: true, choix: ["اِبْدَأْ", "بَدَأَ", "تَبْدَأُ", "اِبْدَئي"], bon: 0,
+          pourquoi: "La recette s'applique : [[اِ]] devant, {{sukun}} sur la hamza. Rien ne tombe, à la différence de [[سَلْ]]." },
+        { id: "s3t-6", q: "Comment dit-on « commencez ! » à des hommes ?", arChoix: true, choix: ["اِبْدَؤوا", "بَدَؤوا", "يَبْدَؤونَ", "اِبْدَأْنَ"], bon: 0,
+          pourquoi: "[[اِ]] devant et [[ـوا]] derrière. [[بَدَؤوا]] veut dire « ils ont commencé »." },
+        { id: "s3t-7", q: "Comment dit-on « ils commencent », eux deux ?", arChoix: true, choix: ["يَبْدَآنِ", "تَبْدَآنِ", "بَدَآ", "يَبْدَؤونَ"], bon: 0,
+          pourquoi: "[[يَـ]] devant et [[ـانِ]] derrière. La hamza suivie de [[ا]] s'écrit [[آ]]." },
+        { id: "s3t-8", q: "Où est la hamza dans le {{jidhr}} de [[بَدَأَ]] ?", choix: ["À la 3e place", "À la 1re place", "À la 2e place", "Il n'en a pas"], bon: 0,
+          pourquoi: "Le {{jidhr}} est formé par [[ب د ء]]. La hamza est la dernière lettre." },
+        { id: "s3t-9", q: "Comment dit-on « elles commencent » ?", arChoix: true, choix: ["يَبْدَأْنَ", "يَبْدَؤونَ", "بَدَأْنَ", "تَبْدَئينَ"], bon: 0,
+          pourquoi: "La {{nun-niswa}} suit un {{sukun}}, et la hamza reste sur un [[ا]]. [[بَدَأْنَ]] veut dire « elles ont commencé »." },
+        { id: "s3t-10", q: "Comment dit-on « lis ! » à un homme ?", arChoix: true, choix: ["اِقْرَأْ", "اُقْرُأْ", "قَرَأَ", "اِقْرَئي"], bon: 0,
+          pourquoi: "[[قَرَأَ]] suit [[بَدَأَ]] : [[يَقْرَأُ]], puis [[اِقْرَأْ]]. [[اِقْرَئي]] se dit à une femme." },
+        { id: "s3t-11", q: "Que représente le signe [[آ]] dans [[بَدَآ]] ?", choix: ["Une hamza suivie d'un [[ا]]", "Une {{shadda}}", "La {{nun-rafa}}", "Un {{sukun}}"], bon: 0,
+          pourquoi: "La hamza du {{jidhr}} et l'[[ا]] des deux s'écrivent ensemble [[آ]]." }
       ]
     }
   ]
