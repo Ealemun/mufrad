@@ -1062,13 +1062,15 @@ function ficheRacine(id, r) {
 // dépliée seulement pour la leçon en cours (ou celles ouvertes à la main).
 function wordList() {
   const q = plain(wordQuery.trim());
+  const termes = typeof gTermesGlossaire === "function" ? gTermesGlossaire(q) : "";   // les termes de grammaire (js/grammaire.js)
   if (q) {
     const hits = ITEMS.filter(it => plain(it.ar).includes(q) || plain(it.fr).includes(q) || plain(it.tr).includes(q) || plain(it.name).includes(q));
-    return `<section class="panel"><h3>${plural(hits.length, "résultat")}</h3><div>${hits.slice(0, 60).map(it => wordRow(it)).join("")}</div>
+    if (!hits.length && termes) return termes;   // seul un terme de grammaire répond : pas de liste de mots vide en dessous
+    return termes + `<section class="panel"><h3>${plural(hits.length, "mot")}</h3><div>${hits.slice(0, 60).map(it => wordRow(it)).join("")}</div>
       ${hits.length > 60 ? `<p class="muted">Seuls les 60 premiers sont affichés : précisez la recherche.</p>` : ""}</section>`;
   }
   const next = nextLesson();
-  return UNITS.map(u => {
+  return termes + UNITS.map(u => {
     const open = isOpen(u, next), its = ITEMS.filter(it => it.u === u.n);
     const head = `<button class="unit-banner todo slim" data-act="fold" data-u="${u.n}" aria-expanded="${open}">
         <span class="ub-n">${unitName(u)} <i class="chev">${open ? "▾" : "▸"}</i></span><span class="ub-t"><b>${esc(u.fr)}</b></span>
@@ -1109,8 +1111,8 @@ function viewPick() {
 function viewWords() {
   return viewContentRecos() +
     `<div class="row between"><h3>Tous les mots</h3><button class="linkbtn" data-act="${UNITS.some(u => isOpen(u, nextLesson())) ? "fold-all" : "unfold-all"}">${UNITS.some(u => isOpen(u, nextLesson())) ? "Tout replier" : "Tout déplier"}</button></div>
-    <label class="vh" for="wq">Chercher un mot</label><input type="search" id="wq" class="field" placeholder="Chercher un mot, en arabe ou en français" value="${esc(wordQuery)}" data-wq="1">
-    <div id="wlist">${wordList()}</div>` + viewEditForm();
+    <label class="vh" for="wq">Chercher un mot</label><input type="search" id="wq" class="field" placeholder="Chercher un mot ou un terme, en arabe ou en français" value="${esc(wordQuery)}" data-wq="1">
+    <div id="wlist">${wordList()}</div>` + viewEditForm() + (typeof gTermSheet === "function" ? gTermSheet() : "");
 }
 
 // --- Voix : enregistrer soi-même les lettres et les mots, à la place de la voix de l'appareil.
