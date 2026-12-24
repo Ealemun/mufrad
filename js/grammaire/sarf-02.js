@@ -161,7 +161,7 @@ GRAMMAIRE.push({
       ]
     },
 
-    // --- Leçon 2 : livre p. 11, 13 à 16 (PDF 13, 15 à 18), et la synthèse p. 36 à 39
+    // --- Leçon 2 : livre p. 11, 13 à 18 (PDF 13, 15 à 20), et la synthèse p. 36 à 39
     {
       id: "s2b", titre: "Celui qui agit, celui qui subit", resume: "{{ism-fail}}, {{ism-maful}} et les adjectifs qui leur ressemblent",
       vers: [],
@@ -181,12 +181,13 @@ GRAMMAIRE.push({
         { titre: "Le {{ism-fail}} des verbes {{mazid}}", blocs: [
           { p: "Pour un verbe qui a des lettres ajoutées, on part de son {{mudari}}." },
           { ex: [
-            ["*يُ*دَرِّسُ", "1. Le {{mudari}} : « il enseigne »", ""],
-            ["*مُ*دَرِّس", "2. On remplace la lettre du début par [[مُ]]", ""],
-            ["مُدَ*رِّ*س", "3. On met une {{kasra}} sous l'avant-dernière lettre", "« enseignant »"]
+            ["*يُ*جادِلُ", "1. Le {{mudari}} : « il débat »", ""],
+            ["*مُ*جادِل", "2. On remplace la lettre du début par [[مُ]]", ""],
+            ["مُجا*دِ*ل", "3. On met une {{kasra}} sous l'avant-dernière lettre", "« celui qui débat »"]
           ] },
           { p: "Ici, l'avant-dernière lettre avait déjà une {{kasra}}. Dans [[يَتَأَخَّرُ]], elle a une {{fatha}}, et l'on obtient pourtant [[مُتَأَخِّر]], « en retard »." },
           { ex: [
+            ["يُدَرِّسُ ← مُدَرِّس", "il enseigne → celui qui enseigne, l'enseignant", ""],
             ["يُسافِرُ ← مُسافِر", "il voyage → celui qui voyage, le voyageur", ""],
             ["يَسْتَأْجِرُ ← مُسْتَأْجِر", "il loue → celui qui loue, le locataire", ""],
             ["يُؤَجِّرُ ← مُؤَجِّر", "il donne en location → celui qui donne en location, le bailleur", ""],
@@ -202,7 +203,12 @@ GRAMMAIRE.push({
             ["كَتَبَ ← مَكْتوب", "écrire → ce qui est écrit", ""],
             ["طَلَبَ ← مَطْلوب", "demander → ce qui est demandé", ""]
           ] },
-          { p: "Pour un verbe {{mazid}}, c'est la même recette, sauf que l'avant-dernière lettre prend une {{fatha}}." },
+          { p: "Pour un verbe de quatre, cinq ou six lettres, donc tout verbe qui n'est pas {{thulathi}} {{mujarrad}}, on suit la recette du {{ism-fail}}. Seule la dernière étape change." },
+          { ex: [
+            ["*يُ*جادِلُ", "1. Le {{mudari}} : « il débat »", ""],
+            ["*مُ*جادِل", "2. On remplace la lettre du début par [[مُ]]", ""],
+            ["مُجا*دَ*ل", "3. On met une {{fatha}} sur l'avant-dernière lettre", "« celui avec qui l'on débat »"]
+          ] },
           { ex: [
             ["يُدَرِّسُ ← مُدَ*رَّ*س", "il enseigne → ce qui est enseigné", ""],
             ["يُحَرِّمُ ← مُحَ*رَّ*م", "il rend sacré → ce qui est rendu sacré", "Le nom du premier mois de l'année : [[مُحَرَّم]]."]
@@ -212,30 +218,95 @@ GRAMMAIRE.push({
         { titre: "Une seule voyelle change le sens", blocs: [
           { p: "Avec les verbes {{mazid}}, le {{ism-fail}} et le {{ism-maful}} ont les mêmes lettres. Seule la voyelle de l'avant-dernière lettre les distingue." },
           { ex: [
+            ["مُجا*دِ*ل · مُجا*دَ*ل", "celui qui débat · celui avec qui l'on débat", ""],
             ["مُدَ*رِّ*س · مُدَ*رَّ*س", "celui qui enseigne · ce qui est enseigné", ""],
             ["مُؤَ*جِّ*ر · مُؤَ*جَّ*ر", "le bailleur · ce qui est loué", ""]
           ] },
           { p: "Le locataire et le bailleur viennent du même {{jidhr}}, avec deux verbes différents. Le locataire vient de [[اِسْتَأْجَرَ]], « louer », le bailleur de [[أَجَّرَ]], « donner en location »." },
           { racine: ["u3-50", "u3-51"] }
         ] },
+        { titre: "Le {{ism-fail}} de chaque {{wazn}} de verbe", blocs: [
+          { p: "Le tableau range les verbes par nombre de lettres au {{madi}}, de trois à six. À part [[فاعِل]], chaque {{ism-fail}} commence par [[مُ]] et a une {{kasra}} sous l'avant-dernière lettre." },
+          { ex: [
+            ["فَعَلَ ← فاعِل", "[[طالِب]], celui qui demande le savoir, l'étudiant", "Le seul sans [[مُ]] au début."],
+            ["أَفْعَلَ ← مُفْ*عِ*ل", "[[مُسْلِم]], celui qui se soumet à Allah", ""],
+            ["فَعَّلَ ← مُفَ*عِّ*ل", "[[مُدَرِّس]], celui qui enseigne", ""],
+            ["فاعَلَ ← مُفا*عِ*ل", "[[مُسافِر]], celui qui voyage", ""],
+            ["تَفاعَلَ ← مُتَفا*عِ*ل", "[[مُتَعاوِن]], celui qui coopère", ""],
+            ["تَفَعَّلَ ← مُتَفَ*عِّ*ل", "[[مُتَأَخِّر]], celui qui est en retard", ""],
+            ["اِفْتَعَلَ ← مُفْتَ*عِ*ل", "[[مُنْتَظِر]], celui qui attend", ""],
+            ["اِنْفَعَلَ ← مُنْفَ*عِ*ل", "[[مُنْكَسِر]], ce qui se brise", ""],
+            ["اِفْعَلَّ ← مُفْعَلّ", "[[مُحْمَرّ]], ce qui devient rouge", "Les deux [[ل]] de [[مُفْعَلِل]] se collent, et la {{kasra}} disparaît."],
+            ["اِسْتَفْعَلَ ← مُسْتَفْ*عِ*ل", "[[مُسْتَأْجِر]], celui qui loue, le locataire", ""]
+          ] }
+        ] },
+        { titre: "Le {{ism-maful}} de chaque {{wazn}} de verbe", blocs: [
+          { p: "Le même tableau pour le {{ism-maful}}. La {{fatha}} prend la place de la {{kasra}}." },
+          { ex: [
+            ["فَعَلَ ← مَفْعول", "[[مَكْتوب]], ce qui est écrit", "Le seul sans [[مُ]] au début."],
+            ["أَفْعَلَ ← مُفْ*عَ*ل", "[[مُرْسَل]], celui qui est envoyé", ""],
+            ["فَعَّلَ ← مُفَ*عَّ*ل", "[[مُدَرَّس]], ce qui est enseigné", ""],
+            ["فاعَلَ ← مُفا*عَ*ل", "[[مُشاهَد]], ce qui est regardé", ""],
+            ["تَفاعَلَ ← مُتَفا*عَ*ل", "[[مُتَبادَل]], ce qui est échangé", ""],
+            ["تَفَعَّلَ ← مُتَفَ*عَّ*ل", "[[مُتَقَبَّل]], ce qui est accepté", ""],
+            ["اِفْتَعَلَ ← مُفْتَ*عَ*ل", "[[مُنْتَظَر]], ce qui est attendu", ""],
+            ["اِنْفَعَلَ ← مُنْفَ*عَ*ل", "très rare", "Ces verbes n'ont presque jamais de complément d'objet."],
+            ["اِفْعَلَّ", "pas de {{ism-maful}}", "On devient rouge, rien ne subit l'action. [[مُفْعَلّ]] est le {{ism-fail}}."],
+            ["اِسْتَفْعَلَ ← مُسْتَفْ*عَ*ل", "[[مُسْتَعْمَل]], ce qui est utilisé", ""]
+          ] },
+          { regle: "Un verbe sans complément d'objet n'a pas de {{ism-maful}}." }
+        ] },
         { titre: "La {{sifa-mushabbaha}}, une qualité qui dure", blocs: [
           { p: "Pour dire une qualité qui dure, comme être grand ou être proche, on emploie la {{sifa-mushabbaha}}. Son nom veut dire « qui ressemble au {{ism-fail}} »." },
-          { p: "Elle a une dizaine de {{wazn:pl}}. Le plus courant, [[فَعيل]], revient sans cesse dans le cours : [[كَريم]], « généreux »." },
+          { p: "Elle a onze {{wazn:pl}}. Le plus courant, [[فَعيل]], revient sans cesse dans le cours : [[كَريم]], « généreux »." },
           { scheme: "فَعيل" },
-          { p: "Le {{wazn}} [[فَعْلان]] sert pour la faim ou la soif." },
+          { p: "Six autres {{wazn:pl}} sont moins fréquents." },
+          { ex: [
+            ["*حَدَث*", "jeune", "Sur le {{wazn}} [[فَعَل]], comme [[حَسَن]], « beau »"],
+            ["*فَرِح*", "joyeux", "Sur le {{wazn}} [[فَعِل]]"],
+            ["*جَب*ا*ن*", "peureux", "Sur le {{wazn}} [[فَعال]]"],
+            ["*شُج*ا*ع*", "courageux", "Sur le {{wazn}} [[فُعال]]"],
+            ["*سَهْل*", "facile", "Sur le {{wazn}} [[فَعْل]]"],
+            ["*حُرّ*", "libre", "Sur le {{wazn}} [[فُعْل]]"]
+          ] }
+        ] },
+        { titre: "La {{sifa-mushabbaha}} au masculin et au féminin", blocs: [
+          { p: "Les couleurs et des états comme la soif ont un {{wazn}} pour le masculin et un autre pour le féminin." },
+          { ex: [
+            ["أَ*بْيَض*", "blanc", "Sur le {{wazn}} [[أَفْعَل]]"],
+            ["*بَيْض*اء", "blanche", "Sur le {{wazn}} [[فَعْلاء]]"],
+            ["*ظَمْآ*ن", "assoiffé", "Sur le {{wazn}} [[فَعْلان]]. Aussi [[رَحْمان]], « le Tout Miséricordieux »."],
+            ["*ظَمْأ*ى", "assoiffée", "Sur le {{wazn}} [[فَعْلى]]"]
+          ] },
+          { p: "Ces mots du cours suivent aussi [[فَعْلان]]." },
           { scheme: "فَعْلان" },
-          { p: "Les couleurs suivent [[أَفْعَل]] au masculin et [[فَعْلاء]] au féminin : [[أَبْيَض]] · [[بَيْضاء]], « blanc · blanche »." }
+          { regle: "[[أَفْعَل]] au masculin, [[فَعْلاء]] au féminin.\n[[فَعْلان]] au masculin, [[فَعْلى]] au féminin." }
         ] },
         { titre: "La {{mubalagha}}, faire beaucoup", blocs: [
           { p: "La {{mubalagha}} désigne celui qui fait l'action *beaucoup*, ou *très bien*. On la trouve souvent dans les noms d'Allah." },
+          { p: "Cinq de ses {{wazn:pl}} sont réguliers, on les dit [[قِياسِيّ]]. On peut les former à partir d'un verbe {{thulathi}} {{mujarrad}}." },
           { ex: [
-            ["وَهّاب", "Celui qui donne sans cesse", "Sur le {{wazn}} [[فَعّال]]"],
-            ["غَفور", "Celui qui pardonne beaucoup", "Sur le {{wazn}} [[فَعول]]"],
-            ["خَبير", "Celui qui sait tout en détail", "Sur le {{wazn}} [[فَعيل]], comme [[كَبير]]"],
-            ["عَلّامَة", "un très grand savant", "Sur le {{wazn}} [[فَعّالَة]]"]
+            ["*وَهّ*ا*ب*", "Celui qui donne sans cesse", "Sur le {{wazn}} [[فَعّال]]"],
+            ["مِ*قْد*ا*م*", "celui qui ose beaucoup, très audacieux", "Sur le {{wazn}} [[مِفْعال]]"],
+            ["*غَف*و*ر*", "Celui qui pardonne beaucoup", "Sur le {{wazn}} [[فَعول]]"],
+            ["*خَب*ي*ر*", "Celui qui sait tout en détail", "Sur le {{wazn}} [[فَعيل]], comme [[كَبير]]"],
+            ["*يَقِظ*", "celui qui reste toujours en éveil", "Sur le {{wazn}} [[فَعِل]]"]
           ] },
           { p: "Un même {{wazn}} peut servir à plusieurs sortes de mots. Dans le cours, [[فَعّال]] donne un métier, [[طَيّار]], « pilote », et un outil, [[سَخّان]], « chauffe-eau »." },
           { scheme: "فَعّال" }
+        ] },
+        { titre: "Pour aller plus loin : la {{mubalagha}} à apprendre", blocs: [
+          { p: "Huit autres {{wazn:pl}} de la {{mubalagha}} ne se fabriquent pas, on les dit [[سَماعِيّ]]. On les connaît par l'usage, mot par mot." },
+          { ex: [
+            ["*ف*ا*ر*و*ق*", "celui qui sépare bien le vrai du faux", "Sur le {{wazn}} [[فاعول]]"],
+            ["*صِدّ*ي*ق*", "celui qui dit toujours vrai", "Sur le {{wazn}} [[فِعّيل]]"],
+            ["مِ*سْك*ي*ن*", "celui qui est très pauvre", "Sur le {{wazn}} [[مِفْعيل]]"],
+            ["*هُمَزَ*ة", "celui qui dénigre sans cesse", "Sur le {{wazn}} [[فُعَلَة]]"],
+            ["*كُبّ*ا*ر*", "immense", "Sur le {{wazn}} [[فُعّال]]"],
+            ["*عَلّ*ا*مَ*ة", "un très grand savant", "Sur le {{wazn}} [[فَعّالَة]]. Aussi [[حَمّالَة]], « celle qui porte beaucoup »."],
+            ["*قُدّ*و*س*", "le Très-Saint, Celui qui est pur de tout défaut", "Sur le {{wazn}} [[فُعّول]]"],
+            ["*قَ*يّو*م*", "Celui qui subsiste par Lui-même", "Sur le {{wazn}} [[فَيْعول]]"]
+          ] }
         ] }
       ],
       questions: [
@@ -254,7 +325,37 @@ GRAMMAIRE.push({
         { id: "s2b-7", q: "Pourquoi le verbe [[ذَهَبَ]] n'a-t-il pas de {{ism-maful}} ?", choix: ["Il n'a pas de complément d'objet", "Il n'a que trois lettres", "Son {{jidhr}} a une lettre faible", "Il est au {{madi}}"], bon: 0,
           pourquoi: "On ne « part » personne. Sans objet, personne ne subit l'action, donc pas de {{ism-maful}}." },
         { id: "s2b-8", q: "Sur quel {{wazn}} est ce mot ?", ar: "قَريب", fr: "proche", arChoix: true, choix: ["فَعيل", "فاعِل", "فَعّال", "مَفْعول"], bon: 0,
-          pourquoi: "[[قَريب]] suit [[فَعيل]], le {{wazn}} le plus courant de la {{sifa-mushabbaha}}, comme [[كَبير]] et [[بَعيد]]." }
+          pourquoi: "[[قَريب]] suit [[فَعيل]], le {{wazn}} le plus courant de la {{sifa-mushabbaha}}, comme [[كَبير]] et [[بَعيد]]." },
+        { id: "s2b-9", q: "Quel est le {{ism-fail}} de ce verbe ?", ar: "يُجادِلُ", fr: "il débat", arChoix: true, choix: ["مُجادِل", "مُجادَل", "مَجْدول", "جادِل"], bon: 0,
+          pourquoi: "[[يُ]] devient [[مُ]], et l'avant-dernière lettre garde sa {{kasra}}. On obtient [[مُجادِل]], celui qui débat." },
+        { id: "s2b-10", q: "Quel est le {{ism-maful}} de ce verbe ?", ar: "يُجادِلُ", fr: "il débat", arChoix: true, choix: ["مُجادَل", "مُجادِل", "مُجادَلَة", "جِدال"], bon: 0,
+          pourquoi: "Même recette que pour le {{ism-fail}}, avec une {{fatha}} sur le [[د]] : [[مُجادَل]], celui avec qui l'on débat." },
+        { id: "s2b-11", q: "Dans la recette du {{ism-maful}}, que reçoit l'avant-dernière lettre ?", choix: ["Une {{fatha}}", "Une {{kasra}}", "Une {{damma}}", "Un {{sukun}}"], bon: 0,
+          pourquoi: "La {{fatha}} marque celui qui subit, [[مُجادَل]]. La {{kasra}} marque celui qui agit, [[مُجادِل]]." },
+        { id: "s2b-12", q: "Quel est le {{wazn}} du {{ism-fail}} de [[تَفاعَلَ]] ?", arChoix: true, choix: ["مُتَفاعِل", "مُتَفاعَل", "مُفاعِل", "تَفاعُل"], bon: 0,
+          pourquoi: "Le {{mudari}} est [[يَتَفاعَلُ]]. [[يَـ]] devient [[مُ]] et l'avant-dernière lettre prend une {{kasra}}. [[تَفاعُل]] est le {{masdar}}." },
+        { id: "s2b-13", q: "Ce mot est un {{ism-maful}}. Sur quel {{wazn}} est son verbe ?", ar: "مُسْتَعْمَل", fr: "utilisé", arChoix: true, choix: ["اِسْتَفْعَلَ", "اِفْتَعَلَ", "تَفَعَّلَ", "أَفْعَلَ"], bon: 0,
+          pourquoi: "Le [[مُسْتَـ]] du début vient de [[يَسْتَعْمِلُ]], sur [[اِسْتَفْعَلَ]]. La {{fatha}} sur le [[م]] en fait un {{ism-maful}}." },
+        { id: "s2b-14", q: "Quel est le {{ism-fail}} de ce verbe ?", ar: "اِنْتَظَرَ", fr: "il a attendu", arChoix: true, choix: ["مُنْتَظِر", "مُنْتَظَر", "مُنَظِّر", "ناظِر"], bon: 0,
+          pourquoi: "[[اِفْتَعَلَ]] donne [[مُفْتَعِل]]. Le {{mudari}} [[يَنْتَظِرُ]] donne [[مُنْتَظِر]], celui qui attend. [[مُنْتَظَر]] est ce qui est attendu." },
+        { id: "s2b-15", q: "Lequel de ces verbes n'a pas de {{ism-maful}} ?", arChoix: true, choix: ["اِحْمَرَّ", "دَرَّسَ", "شاهَدَ", "اِسْتَعْمَلَ"], bon: 0,
+          pourquoi: "[[اِحْمَرَّ]] veut dire « devenir rouge ». Rien ne subit cette action, donc pas de {{ism-maful}}. Son {{ism-fail}} est [[مُحْمَرّ]]." },
+        { id: "s2b-16", q: "Sur quel {{wazn}} est ce mot ?", ar: "شُجاع", fr: "courageux", arChoix: true, choix: ["فُعال", "فَعال", "فِعال", "فاعِل"], bon: 0,
+          pourquoi: "[[شُجاع]] a une {{damma}} sur la 1re lettre et un alif après la 2e, d'où [[فُعال]]. Avec une {{fatha}}, [[فَعال]] donne [[جَبان]], « peureux »." },
+        { id: "s2b-17", q: "Quel est le féminin de ce mot ?", ar: "ظَمْآن", fr: "assoiffé", arChoix: true, choix: ["ظَمْأى", "ظَمْآنَة", "ظَمْآء", "أَظْمَأ"], bon: 0,
+          pourquoi: "Le féminin de [[فَعْلان]] est [[فَعْلى]]. [[ظَمْآن]] donne donc [[ظَمْأى]]." },
+        { id: "s2b-18", q: "Quel mot veut dire « blanche » ?", arChoix: true, choix: ["بَيْضاء", "أَبْيَض", "بَيْضَة", "بَياض"], bon: 0,
+          pourquoi: "Les couleurs suivent [[أَفْعَل]] au masculin et [[فَعْلاء]] au féminin. [[بَيْضَة]] est un œuf, [[بَياض]] la blancheur." },
+        { id: "s2b-19", q: "Sur quel {{wazn}} est ce mot ?", ar: "سَهْل", fr: "facile", arChoix: true, choix: ["فَعْل", "فُعْل", "فَعَل", "فَعِل"], bon: 0,
+          pourquoi: "[[سَهْل]] a une {{fatha}} sur la 1re lettre et un {{sukun}} sur la 2e, d'où [[فَعْل]]. [[حُرّ]], « libre », suit [[فُعْل]]." },
+        { id: "s2b-20", q: "Sur quel {{wazn}} est ce mot ?", ar: "غَفور", fr: "Celui qui pardonne beaucoup", arChoix: true, choix: ["فَعول", "فاعول", "فُعّول", "مَفْعول"], bon: 0,
+          pourquoi: "Une {{fatha}} sur la 1re lettre, puis un [[و]] après la 2e : [[فَعول]], l'un des cinq {{wazn:pl}} réguliers de la {{mubalagha}}." },
+        { id: "s2b-21", q: "Lequel de ces mots est sur le {{wazn}} [[مِفْعال]] ?", arChoix: true, choix: ["مِقْدام", "مِسْكين", "مُقَدَّم", "قادِم"], bon: 0,
+          pourquoi: "[[مِقْدام]], « très audacieux », a un [[مِ]] au début et un alif avant la dernière lettre. [[مِسْكين]] suit [[مِفْعيل]]." },
+        { id: "s2b-22", q: "Lequel de ces {{wazn:pl}} de la {{mubalagha}} est [[سَماعِيّ]], à apprendre mot par mot ?", arChoix: true, choix: ["فُعّول", "فَعّال", "فَعول", "فَعيل"], bon: 0,
+          pourquoi: "[[فُعّول]], celui de [[قُدّوس]], fait partie des huit {{wazn:pl}} à apprendre. Les trois autres sont réguliers." },
+        { id: "s2b-23", q: "Que veut dire ce mot ?", ar: "صِدّيق", fr: "", choix: ["Celui qui dit toujours vrai", "Un ami proche", "Celui qui doute souvent", "Celui qui donne beaucoup"], bon: 0,
+          pourquoi: "[[صِدّيق]], sur [[فِعّيل]], dit l'action de dire vrai faite sans cesse. L'ami se dit [[صَديق]], avec un seul [[د]]." }
       ]
     },
 
