@@ -28,7 +28,7 @@ GLOSSAIRE.push(
 GRAMMAIRE.push({
   n: 102,
   domaine: "sarf",
-  titre: "Les noms qui viennent d'une racine",
+  titre: "Les noms qui viennent d'un {{jidhr}}",
   ar: "صَرْفُ الاسْمِ",
   conseil: "Conseillé après l'unité 8",
   relu: false,
@@ -40,25 +40,25 @@ GRAMMAIRE.push({
       termes: ["jamid", "mushtaqq", "masdar"],
       pages: [
         { titre: "Deux sortes de noms", blocs: [
-          { p: "Les noms se rangent en deux familles. Le {{jamid}} est un mot *figé* : il ne sort d'aucune racine par un schème. Le {{mushtaqq}} est un mot *dérivé* : on le fabrique avec les lettres d'une racine." },
-          { p: "Certains {{jamid}} ne donnent aucun autre mot. C'est le cas des mots venus d'autres langues, qui n'ont pas de racine arabe." },
+          { p: "Les noms se rangent en deux familles. Le {{jamid}} est un mot *figé* : il ne sort d'aucun {{jidhr}} par un schème. Le {{mushtaqq}} est un mot *dérivé* : on le fabrique avec les lettres d'un {{jidhr}}." },
+          { p: "Certains {{jamid}} ne donnent aucun autre mot. C'est le cas des mots venus d'autres langues, qui n'ont pas de {{jidhr}} arabe." },
           { ex: [
-            ["تِلْفاز", "télévision", "Un mot venu d'une autre langue : pas de racine."],
-            ["شاي", "thé", "Pas de racine : aucun mot de la même famille."],
+            ["تِلْفاز", "télévision", "Un mot venu d'une autre langue : pas de {{jidhr}}."],
+            ["شاي", "thé", "Pas de {{jidhr}} : aucun mot de la même famille."],
             ["أَرُزّ", "riz", "Même chose."]
           ] },
           { p: "Un autre {{jamid}} est très important : le {{masdar}}, le nom de l'action. Il ne vient pas d'un schème plus ancien, mais tous les dérivés sortent de lui." }
         ] },
-        { titre: "Le {{mushtaqq}} : une racine dans un schème", blocs: [
-          { p: "Pour fabriquer un {{mushtaqq}}, on prend les lettres du {{jidhr}} et on les pose dans un {{wazn}}. Le mot obtenu garde *le sens de la racine* et reçoit *le sens du schème*." },
+        { titre: "Le {{mushtaqq}} : un {{jidhr}} dans un schème", blocs: [
+          { p: "Pour fabriquer un {{mushtaqq}}, on prend les lettres du {{jidhr}} et on les pose dans un {{wazn}}. Le mot obtenu garde *le sens du {{jidhr}}* et reçoit *le sens du schème*." },
           { ex: [
-            ["د ر س", "la racine : l'idée d'étudier", ""],
+            ["د ر س", "le {{jidhr}} : l'idée d'étudier", ""],
             ["مَفْعَلَة", "le schème : le lieu où l'on fait l'action", ""],
             ["*مَ*دْرَ*سَة*", "« école » : le lieu où l'on étudie", "Les lettres en couleur sont celles du schème."]
           ] },
-          { p: "Voici des mots du cours qui partagent cette racine. Les lettres de la racine sont en couleur, les lettres ajoutées en gris." },
+          { p: "Voici des mots du cours qui partagent ce {{jidhr}}. Les lettres du {{jidhr}} sont en couleur, les lettres ajoutées en gris." },
           { racine: ["u7-27", "u4-07", "w35", "u7-17", "u8-14"] },
-          { regle: "Racine + schème = sens de la racine + sens du schème. Les dérivés sont des {{ism:pl}} ou des {{fil:pl}}." }
+          { regle: "{{jidhr}} + schème = sens du {{jidhr}} + sens du schème. Les dérivés sont des {{ism:pl}} ou des {{fil:pl}}." }
         ] },
         { titre: "Le {{masdar}} d'un verbe de trois lettres", blocs: [
           { p: "Le {{masdar}} désigne l'action seule, sans dire qui la fait ni quand : « le fait d'étudier », « le travail »." },
@@ -75,9 +75,9 @@ GRAMMAIRE.push({
           { ex: [
             ["فَعَّلَ ← تَفْعيل", "فَضَّلَ « préférer » → تَفْضيل", "Aussi [[تَمْريض]], « les soins infirmiers »."],
             ["فاعَلَ ← مُفاعَلَة", "شاهَدَ « regarder » → مُشاهَدَة", "On trouve aussi le schème فِعال."],
-            ["أَفْعَلَ ← إِفْعال", "أَرادَ « vouloir » → إِرادَة", "Ici la 2e lettre de la racine est faible : le mot finit par ة."],
+            ["أَفْعَلَ ← إِفْعال", "أَرادَ « vouloir » → إِرادَة", "Ici la 2e lettre du {{jidhr}} est faible : le mot finit par ة."],
             ["اِفْتَعَلَ ← اِفْتِعال", "اِخْتَبَرَ « tester » → اِخْتِبار", "« examen »"],
-            ["اِسْتَفْعَلَ ← اِسْتِفْعال", "اِسْتَراحَ « se reposer » → اِسْتِراحَة", "Racine faible ici aussi : ة à la fin."]
+            ["اِسْتَفْعَلَ ← اِسْتِفْعال", "اِسْتَراحَ « se reposer » → اِسْتِراحَة", "{{jidhr}} faible ici aussi : ة à la fin."]
           ] },
           { p: "Les autres formes suivent le même principe : [[تَفاعَلَ]] donne [[تَفاعُل]], [[تَفَعَّلَ]] donne [[تَفَعُّل]], [[اِنْفَعَلَ]] donne [[اِنْفِعال]]." },
           { p: "Il existe aussi d'autres sortes de {{masdar}}. Par exemple, celui qui commence par un م, comme [[مَوْعِد]] « rendez-vous », ou celui qui dit l'action faite une fois, comme [[سَجْدَة]] « une prosternation »." }
@@ -85,14 +85,14 @@ GRAMMAIRE.push({
       ],
       questions: [
         { id: "s2a-1", q: "Lequel de ces mots est un {{jamid}} qui ne donne aucun dérivé ?", arChoix: true, choix: ["تِلْفاز", "مَدْرَسَة", "مُدَرِّس", "دِراسَة"], bon: 0,
-          pourquoi: "[[تِلْفاز]] vient d'une autre langue et n'a pas de racine arabe. Les trois autres sortent de la racine د ر س." },
-        { id: "s2a-2", q: "Quelle est la racine de ce mot ?", ar: "مَدْرَسَة", fr: "école", arChoix: true, choix: ["د ر س", "م د ر", "ر س ة", "م د س"], bon: 0,
+          pourquoi: "[[تِلْفاز]] vient d'une autre langue et n'a pas de {{jidhr}} arabe. Les trois autres sortent du {{jidhr}} formé par د ر س." },
+        { id: "s2a-2", q: "Quel est le {{jidhr}} de ce mot ?", ar: "مَدْرَسَة", fr: "école", arChoix: true, choix: ["د ر س", "م د ر", "ر س ة", "م د س"], bon: 0,
           pourquoi: "Le م du début et le ة de la fin viennent du schème مَفْعَلَة. Il reste د ر س, l'idée d'étudier." },
-        { id: "s2a-3", q: "Que contient le sens d'un {{mushtaqq}} ?", choix: ["Le sens de sa racine et celui de son schème", "Le sens de sa racine seulement", "Le sens de son schème seulement", "Un sens sans lien avec sa racine"], bon: 0,
-          pourquoi: "C'est la règle : racine + schème = sens de la racine + sens du schème. [[مَدْرَسَة]] dit « étudier » et « lieu »." },
+        { id: "s2a-3", q: "Que contient le sens d'un {{mushtaqq}} ?", choix: ["Le sens de son {{jidhr}} et celui de son schème", "Le sens de son {{jidhr}} seulement", "Le sens de son schème seulement", "Un sens sans lien avec son {{jidhr}}"], bon: 0,
+          pourquoi: "C'est la règle : {{jidhr}} + schème = sens du {{jidhr}} + sens du schème. [[مَدْرَسَة]] dit « étudier » et « lieu »." },
         { id: "s2a-4", q: "Quel est le {{masdar}} de ce verbe ?", ar: "دَرَسَ", fr: "il a étudié", arChoix: true, choix: ["دِراسَة", "مَدْرَسَة", "مُدَرِّس", "مَدْروس"], bon: 0,
           pourquoi: "[[دِراسَة]] désigne l'action d'étudier. [[مَدْرَسَة]] est le lieu, [[مُدَرِّس]] la personne qui enseigne, [[مَدْروس]] ce qui est étudié." },
-        { id: "s2a-5", q: "Pourquoi faut-il apprendre par cœur le {{masdar}} de [[دَرَسَ]] ?", choix: ["Les verbes {{thulathi}} {{mujarrad}} n'ont pas de schème fixe pour le {{masdar}}", "Parce que c'est un verbe {{mazid}}", "Parce que sa racine a une lettre faible", "Parce que ce verbe n'a pas de {{masdar}}"], bon: 0,
+        { id: "s2a-5", q: "Pourquoi faut-il apprendre par cœur le {{masdar}} de [[دَرَسَ]] ?", choix: ["Les verbes {{thulathi}} {{mujarrad}} n'ont pas de schème fixe pour le {{masdar}}", "Parce que c'est un verbe {{mazid}}", "Parce que son {{jidhr}} a une lettre faible", "Parce que ce verbe n'a pas de {{masdar}}"], bon: 0,
           pourquoi: "Pour un verbe de trois lettres sans ajout, il n'y a pas de schème défini : chaque {{masdar}} s'apprend avec son verbe." },
         { id: "s2a-6", q: "Quel est le {{masdar}} de ce verbe ?", ar: "اِنْتَظَرَ", fr: "il a attendu", arChoix: true, choix: ["اِنْتِظار", "مُنْتَظِر", "تَنْظير", "نَظْرَة"], bon: 0,
           pourquoi: "[[اِنْتَظَرَ]] suit le schème اِفْتَعَلَ, dont le {{masdar}} est اِفْتِعال : [[اِنْتِظار]]. [[مُنْتَظِر]] est celui qui attend." },
@@ -112,9 +112,9 @@ GRAMMAIRE.push({
         { titre: "Le {{ism-fail}} d'un verbe de trois lettres", blocs: [
           { p: "Le {{ism-fail}} est le nom de *celui qui fait l'action*. Pour un verbe {{thulathi}}, il suit toujours le schème فاعِل : un alif après la 1re lettre, une {{kasra}} sous la 2e." },
           { ex: [
-            ["طَلَبَ ← طالِب", "demander → étudiant", "celui qui cherche le savoir"],
-            ["ذَهَبَ ← ذاهِب", "partir → qui s'en va", ""],
-            ["باعَ ← بائِع", "vendre → vendeur", "La lettre faible du milieu devient ئ."]
+            ["طَلَبَ ← طالِب", "demander → celui qui demande le savoir, l'étudiant", ""],
+            ["ذَهَبَ ← ذاهِب", "partir → celui qui s'en va", ""],
+            ["باعَ ← بائِع", "vendre → celui qui vend, le vendeur", "La lettre faible du milieu devient ئ."]
           ] },
           { racine: ["u5-31", "x07", "u4-03", "u6-37"] },
           { p: "Le schème فاعِل est très courant dans le cours. Les nombres ordinaux le suivent aussi : [[ثالِث]] « troisième », [[رابِع]] « quatrième »." },
@@ -129,10 +129,10 @@ GRAMMAIRE.push({
           ] },
           { p: "Ici, l'avant-dernière lettre avait déjà une {{kasra}}. Ce n'est pas toujours le cas : dans [[يَتَأَخَّرُ]], elle a une {{fatha}}, et l'on obtient [[مُتَأَخِّر]], « en retard »." },
           { ex: [
-            ["يُسافِرُ ← مُسافِر", "il voyage → voyageur", ""],
-            ["يَسْتَأْجِرُ ← مُسْتَأْجِر", "il loue → locataire", ""],
-            ["يُؤَجِّرُ ← مُؤَجِّر", "il donne en location → bailleur", ""],
-            ["يُمَرِّضُ ← مُمَرِّض", "il soigne → infirmier", ""]
+            ["يُسافِرُ ← مُسافِر", "il voyage → celui qui voyage, le voyageur", ""],
+            ["يَسْتَأْجِرُ ← مُسْتَأْجِر", "il loue → celui qui loue, le locataire", ""],
+            ["يُؤَجِّرُ ← مُؤَجِّر", "il donne en location → celui qui donne en location, le bailleur", ""],
+            ["يُمَرِّضُ ← مُمَرِّض", "il soigne → celui qui soigne, l'infirmier", ""]
           ] },
           { scheme: "مُفَعِّل" },
           { regle: "{{ism-fail}} d'un verbe {{mazid}} : {{mudari}}, puis [[مُ]] au début, puis {{kasra}} sur l'avant-dernière lettre." }
@@ -141,13 +141,13 @@ GRAMMAIRE.push({
           { p: "Le {{ism-maful}} est le nom de celui ou de ce qui *subit l'action*. Il n'existe que pour un verbe {{mutaaddi}}, qui a un complément d'objet." },
           { p: "Pour un verbe {{thulathi}}, le schème est مَفْعول. Le cours n'en a pas encore ; en voici deux, faits avec des verbes connus." },
           { ex: [
-            ["كَتَبَ ← مَكْتوب", "écrire → écrit", ""],
-            ["طَلَبَ ← مَطْلوب", "demander → demandé", ""]
+            ["كَتَبَ ← مَكْتوب", "écrire → ce qui est écrit", ""],
+            ["طَلَبَ ← مَطْلوب", "demander → ce qui est demandé", ""]
           ] },
           { p: "Pour un verbe {{mazid}}, c'est la même recette, avec une seule différence : une {{fatha}} sur l'avant-dernière lettre." },
           { ex: [
-            ["يُدَرِّسُ ← مُدَ*رَّ*س", "il enseigne → enseigné", ""],
-            ["يُحَرِّمُ ← مُحَ*رَّ*م", "il rend sacré → rendu sacré", "Le nom du premier mois de l'année : [[مُحَرَّم]]."]
+            ["يُدَرِّسُ ← مُدَ*رَّ*س", "il enseigne → ce qui est enseigné", ""],
+            ["يُحَرِّمُ ← مُحَ*رَّ*م", "il rend sacré → ce qui est rendu sacré", "Le nom du premier mois de l'année : [[مُحَرَّم]]."]
           ] },
           { regle: "Même recette pour les deux : {{kasra}} pour celui qui agit, {{fatha}} pour celui qui subit." }
         ] },
@@ -157,7 +157,7 @@ GRAMMAIRE.push({
             ["مُدَ*رِّ*س · مُدَ*رَّ*س", "celui qui enseigne · ce qui est enseigné", ""],
             ["مُؤَ*جِّ*ر · مُؤَ*جَّ*ر", "le bailleur · ce qui est loué", ""]
           ] },
-          { p: "Le locataire et le bailleur viennent de la même racine. L'un suit la forme X, l'autre la forme II." },
+          { p: "Le locataire et le bailleur viennent de le même {{jidhr}}. L'un suit la forme X, l'autre la forme II." },
           { racine: ["u3-50", "u3-51"] }
         ] },
         { titre: "La {{sifa-mushabbaha}} : une qualité qui dure", blocs: [
@@ -193,7 +193,7 @@ GRAMMAIRE.push({
           pourquoi: "La {{fatha}} sur l'avant-dernière lettre marque le {{ism-maful}} : ce qui subit l'action d'enseigner." },
         { id: "s2b-6", q: "De quelle sorte est ce mot ?", ar: "مُسْتَأْجِر", fr: "locataire", choix: ["{{ism-fail}}", "{{ism-maful}}", "{{masdar}}", "{{sifa-mushabbaha}}"], bon: 0,
           pourquoi: "يَسْتَأْجِرُ devient [[مُسْتَأْجِر]] avec une {{kasra}} sur le ج : c'est celui qui fait l'action de louer." },
-        { id: "s2b-7", q: "Pourquoi le verbe [[ذَهَبَ]] n'a-t-il pas de {{ism-maful}} ?", choix: ["Il n'a pas de complément d'objet : il est {{lazim}}", "Parce qu'il a trois lettres", "Parce que sa racine a une lettre faible", "Parce qu'il est au {{madi}}"], bon: 0,
+        { id: "s2b-7", q: "Pourquoi le verbe [[ذَهَبَ]] n'a-t-il pas de {{ism-maful}} ?", choix: ["Il n'a pas de complément d'objet : il est {{lazim}}", "Parce qu'il a trois lettres", "Parce que son {{jidhr}} a une lettre faible", "Parce qu'il est au {{madi}}"], bon: 0,
           pourquoi: "On ne « part » personne. Sans objet, personne ne subit l'action, donc pas de {{ism-maful}}." },
         { id: "s2b-8", q: "Sur quel schème est ce mot ?", ar: "قَريب", fr: "proche", arChoix: true, choix: ["فَعيل", "فاعِل", "فَعّال", "مَفْعول"], bon: 0,
           pourquoi: "[[قَريب]] suit فَعيل, le schème le plus courant de la {{sifa-mushabbaha}}, comme [[كَبير]] et [[بَعيد]]." }
@@ -270,7 +270,7 @@ GRAMMAIRE.push({
           pourquoi: "Pour un verbe {{mazid}}, le nom de lieu prend le schème du {{ism-maful}} : مُسْتَفْعَل." },
         { id: "s2c-7", q: "Lequel de ces mots est un {{ism-ala}} ?", arChoix: true, choix: ["ثَلّاجَة", "مَطْبَخ", "طالِب", "مُسافِر"], bon: 0,
           pourquoi: "[[ثَلّاجَة]], sur le schème فَعّالَة, est l'outil qui refroidit. [[مَطْبَخ]] est un lieu, [[طالِب]] et [[مُسافِر]] des personnes." },
-        { id: "s2c-8", q: "Quelle est la racine de ce mot ?", ar: "مَطْبَخ", fr: "cuisine", arChoix: true, choix: ["ط ب خ", "م ط ب", "ط ب ق", "م ب خ"], bon: 0,
+        { id: "s2c-8", q: "Quel est le {{jidhr}} de ce mot ?", ar: "مَطْبَخ", fr: "cuisine", arChoix: true, choix: ["ط ب خ", "م ط ب", "ط ب ق", "م ب خ"], bon: 0,
           pourquoi: "Le م du début vient du schème مَفْعَل. Il reste ط ب خ, l'idée de cuisiner." }
       ]
     },
@@ -305,7 +305,7 @@ GRAMMAIRE.push({
           ] }
         ] },
         { titre: "Le {{jam-taksir}} : le mot change de l'intérieur", blocs: [
-          { p: "Dans le {{jam-taksir}}, le singulier est « cassé » : ses voyelles changent, et parfois des lettres s'ajoutent. Il n'y a *pas de règle* : on apprend le pluriel avec le mot. Les lettres de la racine, elles, restent." },
+          { p: "Dans le {{jam-taksir}}, le singulier est « cassé » : ses voyelles changent, et parfois des lettres s'ajoutent. Il n'y a *pas de règle* : on apprend le pluriel avec le mot. Les lettres du {{jidhr}}, elles, restent." },
           { ex: [
             ["رَجُل ← رِجال", "un homme → des hommes", ""],
             ["غُرْفَة ← غُرَف", "une pièce → des pièces", ""],
@@ -322,7 +322,7 @@ GRAMMAIRE.push({
           { scheme: "فُعول" }
         ] },
         { titre: "Masculin et féminin", blocs: [
-          { p: "Le plus souvent, le féminin se reconnaît au ة final, ajouté au masculin. C'est la même racine et le même schème, avec ة en plus." },
+          { p: "Le plus souvent, le féminin se reconnaît au ة final, ajouté au masculin. C'est le même {{jidhr}} et le même schème, avec ة en plus." },
           { ex: [
             ["طالِب ← طالِب*َة*", "étudiant → étudiante", ""],
             ["طَبيب ← طَبيب*َة*", "médecin → médecin (femme)", ""],

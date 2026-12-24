@@ -42,7 +42,7 @@ GRAMMAIRE.push({
             ["*تَ*دْرُسُ", "« tu étudies » ou « elle étudie »", "[[تَـ]] : tu, ou elle"]
           ] },
           { p: "Vous les avez déjà rencontrées dans les unités : [[أُريدُ]] « je veux », [[تُريدُ]] « tu veux », [[يَسْكُنُ]] « il habite »." },
-          { p: "Attention : un {{madi}} peut aussi commencer par l'une de ces lettres. Dans [[أَكَلَ]] « il a mangé » ou [[نَظَرَ]] « il a regardé », le [[أ]] et le [[ن]] font partie de la {{jidhr}}. Regardez la fin : [[أَكَلَ]] finit par une {{fatha}}, [[يَأْكُلُ]] par une {{damma}}." }
+          { p: "Attention : un {{madi}} peut aussi commencer par l'une de ces lettres. Dans [[أَكَلَ]] « il a mangé » ou [[نَظَرَ]] « il a regardé », le [[أ]] et le [[ن]] font partie du {{jidhr}}. Regardez la fin : [[أَكَلَ]] finit par une {{fatha}}, [[يَأْكُلُ]] par une {{damma}}." }
         ] },
         { titre: "[[يَـ]] ou [[يُـ]] ?", blocs: [
           { p: "La lettre du {{mudari}} porte le plus souvent une {{fatha}}. Mais attention : quand le {{madi}} a *une seule lettre ajoutée*, le {{mudari}} commence par une {{damma}}." },
@@ -76,7 +76,7 @@ GRAMMAIRE.push({
       ],
       questions: [
         { id: "s3a-1", q: "À quelle {{sigha}} est ce verbe ?", ar: "نَظَرَ", fr: "il a regardé", choix: ["Au {{madi}}", "Au {{mudari}}", "À l'{{amr}}"], bon: 0,
-          pourquoi: "Le [[ن]] fait partie de la {{jidhr}} ن ظ ر, et le mot finit par une {{fatha}}. Son {{mudari}} est [[يَنْظُرُ]]." },
+          pourquoi: "Le [[ن]] fait partie du {{jidhr}} formé par ن ظ ر, et le mot finit par une {{fatha}}. Son {{mudari}} est [[يَنْظُرُ]]." },
         { id: "s3a-2", q: "À quelle {{sigha}} est ce verbe ?", ar: "تُريدُ", fr: "tu veux", choix: ["Au {{mudari}}", "Au {{madi}}", "À l'{{amr}}"], bon: 0,
           pourquoi: "Le [[تُـ]] du début est la lettre du {{mudari}} : ici, « tu ». Le {{madi}} est [[أَرادَ]]." },
         { id: "s3a-3", q: "À quelle {{sigha}} est ce verbe ?", ar: "اُدْخُلْ", fr: "entre !", choix: ["À l'{{amr}}", "Au {{mudari}}", "Au {{madi}}"], bon: 0,
@@ -84,10 +84,10 @@ GRAMMAIRE.push({
         { id: "s3a-4", q: "Qui fait l'action ?", ar: "نَدْرُسُ", choix: ["Nous", "Je", "Il", "Tu"], bon: 0,
           pourquoi: "La lettre du {{mudari}} est [[نَـ]] : « nous étudions »." },
         { id: "s3a-5", q: "Lequel de ces verbes est au {{mudari}} ?", arChoix: true, choix: ["يَكْتُبُ", "كَتَبَ", "اُكْتُبْ", "أَكَلَ"], bon: 0,
-          pourquoi: "[[يَكْتُبُ]] commence par [[يَـ]] et finit par une {{damma}}. Le [[أ]] de [[أَكَلَ]] fait partie de la {{jidhr}} : c'est un {{madi}}." },
+          pourquoi: "[[يَكْتُبُ]] commence par [[يَـ]] et finit par une {{damma}}. Le [[أ]] de [[أَكَلَ]] fait partie du {{jidhr}} : c'est un {{madi}}." },
         { id: "s3a-6", q: "Quel est l'{{amr}} de [[يَجْلِسُ]] ?", arChoix: true, choix: ["اِجْلِسْ", "اُجْلُسْ", "جَلِسْ", "يَجْلِسْ"], bon: 0,
           pourquoi: "On enlève [[يَـ]], on met un {{sukun}} à la fin : [[جْلِسْ]]. Il commence par un {{sukun}}, on ajoute une hamza. Le [[ل]] porte une {{kasra}}, donc [[اِ]]." },
-        { id: "s3a-7", q: "Pourquoi [[يُدَرِّسُ]] commence-t-il par [[يُـ]] et non par [[يَـ]] ?", choix: ["Son {{madi}} [[دَرَّسَ]] a une seule lettre ajoutée", "Son {{madi}} [[دَرَّسَ]] n'a aucune lettre ajoutée", "Son {{madi}} [[دَرَّسَ]] a deux lettres ajoutées", "Sa {{jidhr}} commence par la lettre [[د]]"], bon: 0,
+        { id: "s3a-7", q: "Pourquoi [[يُدَرِّسُ]] commence-t-il par [[يُـ]] et non par [[يَـ]] ?", choix: ["Son {{madi}} [[دَرَّسَ]] a une seule lettre ajoutée", "Son {{madi}} [[دَرَّسَ]] n'a aucune lettre ajoutée", "Son {{madi}} [[دَرَّسَ]] a deux lettres ajoutées", "Son {{jidhr}} commence par la lettre [[د]]"], bon: 0,
           pourquoi: "C'est la règle : quand le {{madi}} a une seule lettre ajoutée, le {{mudari}} commence par une {{damma}}." },
         { id: "s3a-8", q: "Quel est l'{{amr}} de [[يَتَفَضَّلُ]] ?", arChoix: true, choix: ["تَفَضَّلْ", "اِتَفَضَّلْ", "تَفَضَّلَ", "يَتَفَضَّلْ"], bon: 0,
           pourquoi: "Sans [[يَـ]], le mot commence par [[تَ]], qui porte une voyelle : pas besoin de hamza. On met le {{sukun}} à la fin : [[تَفَضَّلْ]]." }
@@ -96,8 +96,8 @@ GRAMMAIRE.push({
     {
       id: "s3b", titre: "Verbe {{mujarrad}} et verbe {{mazid}}", resume: "Les dix formes du verbe et l'idée que chacune ajoute",
       pages: [
-        { titre: "Des lettres ajoutées à la {{jidhr}}", blocs: [
-          { p: "Prenez le {{madi}} avec « il ». S'il n'a que les lettres de sa {{jidhr}}, il est {{mujarrad}}. S'il a des lettres en plus, il est {{mazid}}." },
+        { titre: "Des lettres ajoutées au {{jidhr}}", blocs: [
+          { p: "Prenez le {{madi}} avec « il ». S'il n'a que les lettres de son {{jidhr}}, il est {{mujarrad}}. S'il a des lettres en plus, il est {{mazid}}." },
           { racine: ["u7-27", "u8-14"] },
           { p: "[[دَرَسَ]] « étudier » n'a que ses trois lettres : il est {{mujarrad}}. [[دَرَّسَ]] « enseigner » redouble le [[ر]] : il a une lettre ajoutée, il est {{mazid}}. Le signe ـّ compte pour une lettre." },
           { racine: ["u7-16", "u6-31"] },
@@ -117,7 +117,7 @@ GRAMMAIRE.push({
           { formes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
         ] },
         { titre: "L'idée ajoutée", blocs: [
-          { p: "Chaque {{wazn}} {{mazid}} ajoute une idée au sens de la {{jidhr}}. La forme {{mujarrad}} n'en ajoute aucune." },
+          { p: "Chaque {{wazn}} {{mazid}} ajoute une idée au sens du {{jidhr}}. La forme {{mujarrad}} n'en ajoute aucune." },
           { ex: [
             ["أَفْعَلَ", "Faire faire l'action.", "IV"],
             ["فَعَّلَ", "L'action faite avec intensité.", "II"],
@@ -145,7 +145,7 @@ GRAMMAIRE.push({
         ] }
       ],
       questions: [
-        { id: "s3b-1", q: "Ce verbe est-il {{mujarrad}} ou {{mazid}} ?", ar: "دَرَسَ", fr: "il a étudié", choix: ["{{mujarrad}} : il n'a que les trois lettres de sa {{jidhr}}", "{{mazid}} : il a une lettre en plus de sa {{jidhr}}", "{{mazid}} : il a deux lettres en plus de sa {{jidhr}}", "{{mazid}} : il a trois lettres en plus de sa {{jidhr}}"], bon: 0,
+        { id: "s3b-1", q: "Ce verbe est-il {{mujarrad}} ou {{mazid}} ?", ar: "دَرَسَ", fr: "il a étudié", choix: ["{{mujarrad}} : il n'a que les trois lettres de son {{jidhr}}", "{{mazid}} : il a une lettre en plus de son {{jidhr}}", "{{mazid}} : il a deux lettres en plus de son {{jidhr}}", "{{mazid}} : il a trois lettres en plus de son {{jidhr}}"], bon: 0,
           pourquoi: "[[دَرَسَ]] n'a que د ر س : il est {{mujarrad}}. Son voisin [[دَرَّسَ]] est {{mazid}}." },
         { id: "s3b-2", q: "Quelle lettre est ajoutée dans [[دَرَّسَ]] ?", choix: ["Un second [[ر]], marqué par le signe ـّ", "Un [[ا]] après la première lettre", "Un [[أ]] au début", "Aucune : il est {{mujarrad}}"], bon: 0,
           pourquoi: "Le signe ـّ redouble le [[ر]]. Ce second [[ر]] est la lettre ajoutée : [[دَرَّسَ]] suit [[فَعَّلَ]]." },
@@ -165,12 +165,12 @@ GRAMMAIRE.push({
       id: "s3c", titre: "Reconnaître la forme d'un verbe", resume: "Retrouver le {{wazn}} d'un verbe du cours",
       pages: [
         { titre: "La méthode", blocs: [
-          { p: "Devant un verbe, on cherche sa {{jidhr}}. Tout ce qui reste est ajouté. Puis on compare au {{wazn}}, lettre par lettre." },
+          { p: "Devant un verbe, on cherche son {{jidhr}}. Tout ce qui reste est ajouté. Puis on compare au {{wazn}}, lettre par lettre." },
           { ex: [
-            ["يُدَ*رِّ*سُ", "{{jidhr}} د ر س, le [[ر]] redoublé.", "[[يُفَعِّلُ]] : forme II"],
-            ["يُش*ا*هِدُ", "{{jidhr}} ش ه د, un [[ا]] après la première lettre.", "[[يُفاعِلُ]] : forme III"],
-            ["يَنْ*تَ*ظِرُ", "{{jidhr}} ن ظ ر, un [[ت]] après la première lettre.", "[[يَفْتَعِلُ]] : forme VIII"],
-            ["يَ*سْتَ*يْقِظُ", "{{jidhr}} ي ق ظ, [[سْتَ]] devant.", "[[يَسْتَفْعِلُ]] : forme X"]
+            ["يُدَ*رِّ*سُ", "{{jidhr}} du mot : د ر س, le [[ر]] redoublé.", "[[يُفَعِّلُ]] : forme II"],
+            ["يُش*ا*هِدُ", "{{jidhr}} du mot : ش ه د, un [[ا]] après la première lettre.", "[[يُفاعِلُ]] : forme III"],
+            ["يَنْ*تَ*ظِرُ", "{{jidhr}} du mot : ن ظ ر, un [[ت]] après la première lettre.", "[[يَفْتَعِلُ]] : forme VIII"],
+            ["يَ*سْتَ*يْقِظُ", "{{jidhr}} du mot : ي ق ظ, [[سْتَ]] devant.", "[[يَسْتَفْعِلُ]] : forme X"]
           ] },
           { p: "Au {{mudari}}, mettez d'abord de côté la lettre du {{mudari}}. Elle ne fait pas partie de la forme : [[يَـ]], [[تَـ]], [[أَ]] ou [[نَـ]]." }
         ] },
@@ -181,31 +181,31 @@ GRAMMAIRE.push({
             ["يَتَـ", "Un [[تَـ]] après la lettre du {{mudari}}.", "forme V ou VI"],
             ["يَسْتَـ", "[[سْتَ]] après la lettre du {{mudari}}.", "forme X"]
           ] },
-          { p: "Pour départager II, III et IV, regardez ce qui suit la première lettre de la {{jidhr}} : un redoublement (II), un [[ا]] (III), ou un {{sukun}} (IV)." },
+          { p: "Pour départager II, III et IV, regardez ce qui suit la première lettre du {{jidhr}} : un redoublement (II), un [[ا]] (III), ou un {{sukun}} (IV)." },
           { scheme: "يُفَعِّلُ" },
-          { p: "Méfiez-vous des lettres de la {{jidhr}} qui ressemblent à des lettres ajoutées. [[يَسْكُنُ]] commence par [[يَسْ]], mais sa {{jidhr}} est س ك ن : il est {{mujarrad}}. [[يَنْتَظِرُ]] commence par [[يَنْ]], mais le [[ن]] appartient à ن ظ ر : il suit [[يَفْتَعِلُ]], pas [[يَنْفَعِلُ]]." },
+          { p: "Méfiez-vous des lettres du {{jidhr}} qui ressemblent à des lettres ajoutées. [[يَسْكُنُ]] commence par [[يَسْ]], mais son {{jidhr}} est س ك ن : il est {{mujarrad}}. [[يَنْتَظِرُ]] commence par [[يَنْ]], mais le [[ن]] appartient à ن ظ ر : il suit [[يَفْتَعِلُ]], pas [[يَنْفَعِلُ]]." },
           { scheme: "يَفْتَعِلُ" },
           { scheme: "يَسْتَفْعِلُ" },
-          { regle: "Cherchez d'abord la {{jidhr}}. Une lettre de la {{jidhr}} n'est jamais une lettre ajoutée, même si elle y ressemble." }
+          { regle: "Cherchez d'abord le {{jidhr}}. Une lettre du {{jidhr}} n'est jamais une lettre ajoutée, même si elle y ressemble." }
         ] }
       ],
       questions: [
         { id: "s3c-1", q: "De quelle forme est ce verbe ?", ar: "يُدَرِّسُ", fr: "il enseigne", choix: ["II, [[فَعَّلَ]]", "III, [[فاعَلَ]]", "IV, [[أَفْعَلَ]]", "I, [[فَعَلَ]]"], bon: 0,
-          pourquoi: "{{jidhr}} د ر س, avec le [[ر]] redoublé : [[يُفَعِّلُ]]. C'est la forme II, [[دَرَّسَ]]." },
+          pourquoi: "{{jidhr}} du mot : د ر س, avec le [[ر]] redoublé : [[يُفَعِّلُ]]. C'est la forme II, [[دَرَّسَ]]." },
         { id: "s3c-2", q: "De quelle forme est ce verbe ?", ar: "يَنْتَظِرُ", fr: "il attend", choix: ["VIII, [[اِفْتَعَلَ]]", "VII, [[اِنْفَعَلَ]]", "X, [[اِسْتَفْعَلَ]]", "V, [[تَفَعَّلَ]]"], bon: 0,
-          pourquoi: "Le [[ن]] appartient à la {{jidhr}} ن ظ ر. La lettre ajoutée est le [[ت]] qui le suit : [[يَفْتَعِلُ]], forme VIII." },
+          pourquoi: "Le [[ن]] appartient au {{jidhr}} formé par ن ظ ر. La lettre ajoutée est le [[ت]] qui le suit : [[يَفْتَعِلُ]], forme VIII." },
         { id: "s3c-3", q: "De quelle forme est ce verbe ?", ar: "يَسْتَيْقِظُ", fr: "il se réveille", choix: ["X, [[اِسْتَفْعَلَ]]", "VIII, [[اِفْتَعَلَ]]", "V, [[تَفَعَّلَ]]", "I, [[فَعَلَ]]"], bon: 0,
-          pourquoi: "{{jidhr}} ي ق ظ, et [[سْتَ]] devant : [[يَسْتَفْعِلُ]], forme X." },
+          pourquoi: "{{jidhr}} du mot : ي ق ظ, et [[سْتَ]] devant : [[يَسْتَفْعِلُ]], forme X." },
         { id: "s3c-4", q: "De quelle forme est ce verbe ?", ar: "يُشاهِدُ", fr: "il regarde", choix: ["III, [[فاعَلَ]]", "II, [[فَعَّلَ]]", "IV, [[أَفْعَلَ]]", "VI, [[تَفاعَلَ]]"], bon: 0,
           pourquoi: "[[يُـ]] annonce une seule lettre ajoutée. C'est le [[ا]] après le [[ش]] : [[يُفاعِلُ]], forme III." },
         { id: "s3c-5", q: "De quelle forme est ce verbe ?", ar: "يَتَوَضَّأُ", fr: "il fait ses ablutions", choix: ["V, [[تَفَعَّلَ]]", "VI, [[تَفاعَلَ]]", "II, [[فَعَّلَ]]", "VIII, [[اِفْتَعَلَ]]"], bon: 0,
-          pourquoi: "{{jidhr}} و ض ء. Un [[تَـ]] après la lettre du {{mudari}}, et le [[ض]] redoublé : [[يَتَفَعَّلُ]], forme V." },
+          pourquoi: "{{jidhr}} du mot : و ض ء. Un [[تَـ]] après la lettre du {{mudari}}, et le [[ض]] redoublé : [[يَتَفَعَّلُ]], forme V." },
         { id: "s3c-6", q: "De quelle forme est ce verbe ?", ar: "أُريدُ", fr: "je veux", choix: ["IV, [[أَفْعَلَ]]", "I, [[فَعَلَ]]", "II, [[فَعَّلَ]]", "X, [[اِسْتَفْعَلَ]]"], bon: 0,
           pourquoi: "Ici [[أُ]] est la lettre du {{mudari}} : « je ». Sa {{damma}} annonce une seule lettre ajoutée. Le {{madi}} est [[أَرادَ]], forme IV." },
         { id: "s3c-7", q: "De quelle forme est ce verbe ?", ar: "يَسْكُنُ", fr: "il habite", choix: ["I, [[فَعَلَ]]", "X, [[اِسْتَفْعَلَ]]", "VII, [[اِنْفَعَلَ]]", "VIII, [[اِفْتَعَلَ]]"], bon: 0,
-          pourquoi: "Le [[س]] fait partie de la {{jidhr}} س ك ن. Rien n'est ajouté : [[سَكَنَ]] est {{mujarrad}}." },
+          pourquoi: "Le [[س]] fait partie du {{jidhr}} formé par س ك ن. Rien n'est ajouté : [[سَكَنَ]] est {{mujarrad}}." },
         { id: "s3c-8", q: "Dans [[يَنْتَظِرُ]], quelle lettre est ajoutée par la forme ?", choix: ["Le [[ت]]", "Le [[ن]]", "Le [[ظ]]", "Le [[ر]]"], bon: 0,
-          pourquoi: "ن ظ ر est la {{jidhr}}. Le [[يَـ]] est la lettre du {{mudari}}, et le [[ت]] est ajouté par [[اِفْتَعَلَ]]." }
+          pourquoi: "ن ظ ر est le {{jidhr}}. Le [[يَـ]] est la lettre du {{mudari}}, et le [[ت]] est ajouté par [[اِفْتَعَلَ]]." }
       ]
     },
     {

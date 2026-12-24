@@ -406,11 +406,13 @@ function gBlock(b) {
   if (b.ex) {
     // « wazn du mot : فَعَلَ » : le mot et son schème prennent les mêmes couleurs (racine en orange, lettres ajoutées en bleu)
     const W = /\{\{wazn\}\} du mot : \[\[([^\]]+)\]\]/, avecWazn = b.ex.some(e => W.test(e[2] || ""));
+    // « … · جِذْر du mot : د ر س » : le جِذْر passe à la ligne, sinon les deux mots arabes se suivent et le « · » change de côté
+    const note2 = n => n.split(/ · (?=\{\{jidhr\}\} du mot)/).map(x => gText(x)).join("<br>");
     const ligne = ([ar, fr, note]) => {
       const m = (note || "").match(W);
-      if (!m) return `<div><span class="ar" lang="ar" dir="rtl">${gMark(ar)}</span><span>${gText(fr)}${note ? `<small>${gText(note)}</small>` : ""}</span></div>`;
+      if (!m) return `<div><span class="ar${/←| · /.test(ar) ? " nw" : ""}" lang="ar" dir="rtl">${gMark(ar)}</span><span>${gText(fr)}${note ? `<small>${note2(note)}</small>` : ""}</span></div>`;
       const rac = (m[1].match(/ل/g) || []).length > 1 ? "ف ع ل ل" : "ف ع ل", [avant, apres] = [note.slice(0, m.index), note.slice(m.index + m[0].length)];
-      return `<div><span class="ar" lang="ar" dir="rtl">${gMarkLettres(ar.split("*"), "gfixe")}</span><span>${gText(fr)}<small>${gText(avant)}${gTermHtml("wazn")} du mot : <span class="ar gi" lang="ar" dir="rtl">${sMotRacine(m[1], rac, true)}</span>${gText(apres)}</small></span></div>`;
+      return `<div><span class="ar" lang="ar" dir="rtl">${gMarkLettres(ar.split("*"), "gfixe")}</span><span>${gText(fr)}<small>${gText(avant)}${gTermHtml("wazn")} du mot : <span class="ar gi" lang="ar" dir="rtl">${sMotRacine(m[1], rac, true)}</span>${note2(apres)}</small></span></div>`;
     };
     return `<div class="gex">${b.ex.map(ligne).join("")}</div>${avecWazn ? S_LEGENDE : ""}`;
   }
@@ -471,17 +473,17 @@ const sRacineAr = r => `<span class="ar rac" lang="ar" dir="rtl">${esc(r)}</span
 const sUniques = ws => ws.filter((w, i, a) => a.findIndex(x => x.ar === w.ar) === i).sort((a, b) => a.l - b.l);
 const sSansFin = t => String(t || "").replace(/[\u064B-\u0652]+$/, "");
 const S_FORMES = {
-  1: ["فَعَلَ", "يَفْعُلُ", "le sens de base de la racine"], 2: ["فَعَّلَ", "يُفَعِّلُ", "faire faire, renforcer l'action"],
+  1: ["فَعَلَ", "يَفْعُلُ", "le sens de base du {{jidhr}}"], 2: ["فَعَّلَ", "يُفَعِّلُ", "faire faire, renforcer l'action"],
   3: ["فاعَلَ", "يُفاعِلُ", "agir avec quelqu'un ou envers lui"], 4: ["أَفْعَلَ", "يُفْعِلُ", "faire faire, rendre"],
   5: ["تَفَعَّلَ", "يَتَفَعَّلُ", "l'action que l'on reçoit de la forme II"], 6: ["تَفاعَلَ", "يَتَفاعَلُ", "agir les uns avec les autres"],
   7: ["اِنْفَعَلَ", "يَنْفَعِلُ", "subir l'action"], 8: ["اِفْتَعَلَ", "يَفْتَعِلُ", "agir pour soi"],
   9: ["اِفْعَلَّ", "يَفْعَلُّ", "prendre une couleur ou un défaut"], 10: ["اِسْتَفْعَلَ", "يَسْتَفْعِلُ", "demander, chercher à obtenir"] };
 // Sous un schème : ce que veulent dire les deux couleurs
-const S_LEGENDE = `<p class="slegende"><span class="gmark">la racine</span> · <span class="gfixe">les lettres qui ne bougent pas</span></p>`;
+const S_LEGENDE = `<p class="slegende"><span class="gmark">le <span class="ar gi" lang="ar" dir="rtl">جِذْر</span>&lrm;</span> · <span class="gfixe">les lettres qui ne bougent pas</span></p>`;
 const S_ROMAIN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 function sBlock(b) {
   if (b.racine) return `<div class="gex sarf">${b.racine.map(id => BY_ID[id]).filter(Boolean).map(w => { const f = sLex(w.id) || {};
-    return sLigne(w, f.racine ? `Racine ${sRacineAr(f.racine)}${RACINES[f.racine] ? " · " + esc(RACINES[f.racine]) : ""}` : ""); }).join("")}</div>`;
+    return sLigne(w, f.racine ? `${gTermHtml("jidhr")} du mot : ${sRacineAr(f.racine)}${RACINES[f.racine] ? " · " + esc(RACINES[f.racine]) : ""}` : ""); }).join("")}</div>`;
   if (b.famille) { const ws = sUniques(WORDS.filter(w => (sLex(w.id) || {}).racine === b.famille));
     return `<div class="sfam"><p>${sRacineAr(b.famille)}${RACINES[b.famille] ? ` porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(RACINES[b.famille]) ? "d'" : "de "}<b>${esc(RACINES[b.famille])}</b>.` : ""}</p>
       <div class="gex sarf">${ws.map(w => sLigne(w, esc(lessonNum(w.l)))).join("")}</div></div>`; }
@@ -489,7 +491,7 @@ function sBlock(b) {
     return `<div class="sfam"><p class="sscheme"><span class="ar" lang="ar" dir="rtl">${sMotRacine(b.scheme, "ف ع ل", true)}</span></p>${S_LEGENDE}
       ${ws.length ? `<div class="gex sarf">${ws.map(w => sLigne(w, "", true)).join("")}</div>` : `<p class="muted">Pas encore de mot du cours sur ce schème.</p>`}</div>`; }
   if (b.formes) return S_LEGENDE + `<div class="sformes">${b.formes.map(n => { const [p, m, sens] = S_FORMES[n] || [], v = sUniques(WORDS.filter(w => { const f = sLex(w.id); return f && f.nature === "verbe" && f.forme === n; }))[0];
-    return `<div class="sforme"><b>Forme ${S_ROMAIN[n]}</b><span class="ar" lang="ar" dir="rtl">${sMotRacine(p, "ف ع ل", true)} · ${sMotRacine(m, "ف ع ل", true)}</span><small>${esc(sens)}</small>
+    return `<div class="sforme"><b>Forme ${S_ROMAIN[n]}</b><span class="ar" lang="ar" dir="rtl">${sMotRacine(p, "ف ع ل", true)} · ${sMotRacine(m, "ف ع ل", true)}</span><small>${gText(sens)}</small>
       ${v ? `<span class="sex">${sMotAr(v, true)} ${esc(v.fr)}</span>` : ""}</div>`; }).join("")}</div>`;
   return "";
 }
@@ -534,7 +536,7 @@ function viewGrammar() {
       <div class="seg"><button data-act="g-mode" data-m="auto" aria-pressed="${mode === "auto"}">Progressif</button><button data-act="g-mode" data-m="fr" aria-pressed="${mode === "fr"}">Toujours traduit</button><button data-act="g-mode" data-m="ar" aria-pressed="${mode === "ar"}">Arabe seul</button></div>
       ${showGlo ? `<p class="muted">Les mots des livres et des poèmes</p>${terms("texte")}<p class="muted">Les mots de la phrase</p>${terms("grammaire")}${terms("sarf") ? `<p class="muted">Les mots du ṣarf</p>${terms("sarf")}` : ""}` : ""}</section>`;
   const partSeg = `<div class="seg gpart"><button data-act="g-part" data-p="sarf" aria-pressed="${part === "sarf"}">Le mot <span class="ar" lang="ar" dir="rtl">صَرْف</span></button><button data-act="g-part" data-p="nahw" aria-pressed="${part === "nahw"}">La phrase <span class="ar" lang="ar" dir="rtl">نَحْو</span></button></div>`;
-  const troisieme = part === "sarf" ? `<div><b>${Object.keys(typeof RACINES !== "undefined" ? RACINES : {}).length}</b>racines dans le cours</div>` : `<div><b>${learned}</b>${gText("{{bayt:pl}}", true)} appris</div>`;
+  const troisieme = part === "sarf" ? `<div><b>${Object.keys(typeof RACINES !== "undefined" ? RACINES : {}).length}</b>${gText("{{jidhr:pl}}", true)} dans le cours</div>` : `<div><b>${learned}</b>${gText("{{bayt:pl}}", true)} appris</div>`;
   return `<section class="card"><h3>Grammaire</h3>${partSeg}
       <div class="tiles"><div><b>${done} / ${lessons.length}</b>leçons faites</div><div><b>${due + dueV}</b>à revoir</div>${troisieme}</div>
       ${due ? `<button class="btn gold" data-act="g-review" data-w="q">Réviser ${due > 15 ? "15 questions sur " + due : plural(due, "question")}</button>` : ""}
