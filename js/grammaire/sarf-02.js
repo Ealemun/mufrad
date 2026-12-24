@@ -372,12 +372,26 @@ GRAMMAIRE.push({
             ["فَضْل ← *أَ*فْضَل", "mérite → meilleur", "un mot du cours"],
             ["الأُولى", "la première", "Féminin de [[أَوَّل]], sur le {{wazn}} [[فُعْلى]]."]
           ] },
-          { p: "Deux mots très courants ont perdu leur alif : [[خَيْر]], « meilleur », et [[شَرّ]], « pire »." },
-          { p: "Dans la phrase, le {{tafdil}} se place entre ce qu'on compare et la préposition [[مِنْ]]." },
+          { p: "Trois mots ont perdu le [[أَ]] du début. Ils gardent le sens d'un {{tafdil}}." },
           { ex: [
-            ["البَيْتُ *أَكْبَرُ* مِنَ الشَّقَّةِ", "La maison est plus grande que l'appartement.", "Même modèle : [[مُحَمَّدٌ أَكْبَرُ مِنْ زَيْدٍ]]."]
+            ["خَيْر", "meilleur", "À la place de [[أَخْيَر]]"],
+            ["شَرّ", "pire", "À la place de [[أَشَرّ]]"],
+            ["حَبّ", "plus aimé", "À la place de [[أَحَبّ]], qu'on emploie bien plus souvent"]
+          ] }
+        ] },
+        { titre: "La phrase de comparaison", blocs: [
+          { p: "« Mohammed est plus grand que Zayd. » La phrase a trois parts. Le {{tafdil}} est au milieu, et [[مِنْ]] annonce ce à quoi on compare." },
+          { ex: [
+            ["*مُحَمَّدٌ* أَكْبَرُ مِنْ زَيْدٍ", "[[المُفَضَّل]] : celui qu'on met au-dessus", "Ici Mohammed"],
+            ["مُحَمَّدٌ *أَكْبَرُ* مِنْ زَيْدٍ", "Le {{tafdil}} : la qualité comparée", "Ici « plus grand »"],
+            ["مُحَمَّدٌ أَكْبَرُ مِنْ *زَيْدٍ*", "[[المُفَضَّلُ عَلَيْهِ]] : celui à qui on le compare", "Ici Zayd, juste après [[مِنْ]]"]
           ] },
-          { p: "Le {{tafdil}} se forme sur un verbe {{thulathi}} qui ne désigne ni une couleur ni un défaut, et dont l'action peut être plus ou moins forte. On ne dit pas « plus mort »." }
+          { p: "D'autres phrases suivent le même modèle." },
+          { ex: [
+            ["البَيْتُ *أَكْبَرُ* مِنَ الشَّقَّةِ", "La maison est plus grande que l'appartement.", ""],
+            ["الطّائِرَةُ *أَسْرَعُ* مِنَ السَّيّارَةِ", "L'avion est plus rapide que la voiture.", "[[أَسْرَع]] vient de [[سَريع]], « rapide »."]
+          ] },
+          { p: "Le {{tafdil}} se forme sur un verbe {{thulathi}} qui ne désigne ni une couleur ni un défaut, et dont l'action peut être plus ou moins forte. On ne dit pas « plus mort ». La dernière page de la leçon donne toutes les conditions." }
         ] },
         { titre: "Le lieu et le moment de l'action", blocs: [
           { p: "Le {{ism-makan}} désigne le lieu où se fait l'action. Pour un verbe {{thulathi}} {{mujarrad}}, il a trois {{wazn:pl}}, et le verbe décide lequel. On apprend chaque mot." },
@@ -390,28 +404,56 @@ GRAMMAIRE.push({
         { titre: "Lieu et temps d'un verbe {{mazid}}", blocs: [
           { p: "Quand le verbe a des lettres ajoutées, le {{ism-makan}} et le {{ism-zaman}} prennent *le {{wazn}} du {{ism-maful}}*." },
           { ex: [
+            ["أَخْرَجَ ← مُخْرَج", "faire sortir → lieu d'où l'on fait sortir", "À ne pas confondre avec [[مَخْرَج]], « la sortie », qui vient de [[خَرَجَ]]."],
+            ["اِجْتَمَعَ ← مُجْتَمَع", "se réunir → lieu de réunion", "Le mot veut aussi dire « la société »."],
             ["اِسْتَشْفى ← مُسْتَشْفى", "se faire soigner → hôpital", ""],
             ["اِخْتَبَرَ ← مُخْتَبَر", "tester → laboratoire", ""],
             ["صَلّى ← مُصَلّى", "prier → salle de prière", ""]
           ] },
           { p: "Ces mots ont donc la même forme qu'un {{ism-maful}}. C'est la phrase qui dit si [[مُخْتَبَر]] est le laboratoire ou ce qui est testé." }
         ] },
-        { titre: "Le {{ism-ala}}, l'outil", blocs: [
-          { p: "Le {{ism-ala}} désigne l'outil qui sert à faire l'action. Ses {{wazn:pl}} anciens commencent par [[مِ]]." },
+        { titre: "Un seul mot, quatre sens", blocs: [
+          { p: "Pour un verbe {{mazid}}, quatre noms se partagent le même {{wazn}}. Le verbe [[اِسْتَخْرَجَ]], « extraire », donne une seule forme, [[مُسْتَخْرَج]], qui peut avoir quatre sens." },
           { ex: [
-            ["مِصْعَد", "ascenseur", "Sur le {{wazn}} [[مِفْعَل]]"],
-            ["مِفْتاح", "clé", "Sur le {{wazn}} [[مِفْعال]]"],
-            ["مِلْعَقَة", "cuillère", "Sur le {{wazn}} [[مِفْعَلَة]]"]
+            ["*مُسْتَ*خْرَج", "le lieu où l'on extrait", "{{ism-makan}}"],
+            ["*مُسْتَ*خْرَج", "le moment où l'on extrait", "{{ism-zaman}}"],
+            ["*مُسْتَ*خْرَج", "ce qui est extrait", "{{ism-maful}}"],
+            ["*مُسْتَ*خْرَج", "le fait d'extraire", "[[المَصْدَرُ المِيمِيّ]], un {{masdar}} qui commence par [[م]]"]
           ] },
-          { p: "D'autres {{wazn:pl}}, plus récents, servent aussi pour les outils. Deux mots du cours en viennent : [[ثَلّاجَة]] et [[سَخّان]]." },
+          { regle: "Verbe {{mazid}} : {{ism-makan}}, {{ism-zaman}}, {{ism-maful}} et {{masdar}} en [[م]] ont la même forme.\nLe {{ism-fail}} reste à part, avec sa {{kasra}} : [[مُسْتَخْرِج]], « celui qui extrait »." }
+        ] },
+        { titre: "Le {{ism-ala}}, l'outil", blocs: [
+          { p: "Le {{ism-ala}} désigne l'outil qui sert à faire l'action. Ses trois {{wazn:pl}} anciens commencent par [[مِ]]." },
           { ex: [
-            ["ثَلّاجَة", "réfrigérateur", "Sur le {{wazn}} [[فَعّالَة]]. Son {{jidhr}} est formé par [[ث ل ج]], la glace."],
-            ["سَخّان", "chauffe-eau", "Sur le {{wazn}} [[فَعّال]]. Son {{jidhr}} est formé par [[س خ ن]], chauffer."],
-            ["حاسوب", "ordinateur", "Sur le {{wazn}} [[فاعول]]. Son {{jidhr}} est formé par [[ح س ب]], compter."]
+            ["*مِ*صْعَد", "ascenseur", "1. Sur le {{wazn}} [[مِفْعَل]]. Aussi [[مِقَصّ]], « ciseaux », où les deux [[ص]] n'en font plus qu'un."],
+            ["*مِ*فْت*ا*ح", "clé", "2. Sur le {{wazn}} [[مِفْعال]]"],
+            ["*مِ*لْعَقَ*ة*", "cuillère", "3. Sur le {{wazn}} [[مِفْعَلَة]]"]
+          ] },
+          { p: "Cinq autres {{wazn:pl}}, plus récents, servent aussi pour les outils et les machines." },
+          { ex: [
+            ["ح*ا*سِبَ*ة*", "calculatrice", "4. Sur le {{wazn}} [[فاعِلَة]]. Aussi [[طائِرَة]], « avion », un mot du cours."],
+            ["حِز*ا*م", "ceinture", "5. Sur le {{wazn}} [[فِعال]]"],
+            ["ن*ا*ق*و*ر", "cor, trompe", "6. Sur le {{wazn}} [[فاعول]]. Aussi [[حاسوب]], « ordinateur », dont le {{jidhr}} est formé par [[ح س ب]], compter."],
+            ["ثَلّ*ا*جَ*ة*", "réfrigérateur", "7. Sur le {{wazn}} [[فَعّالَة]]. Son {{jidhr}} est formé par [[ث ل ج]], la glace. Aussi [[سَيّارَة]], « voiture »."],
+            ["سَخّ*ا*ن", "chauffe-eau", "8. Sur le {{wazn}} [[فَعّال]]. Son {{jidhr}} est formé par [[س خ ن]], chauffer."]
           ] },
           { racine: ["u3-31", "u3-32", "u7-05"] },
           { p: "Le {{wazn}} [[فَعّالَة]] donne d'autres mots du cours. Il met sur la piste, et c'est le sens qui dit si le mot est vraiment un outil." },
           { scheme: "فَعّالَة" }
+        ] },
+        { titre: "Pour aller plus loin : les huit conditions du {{tafdil}}", blocs: [
+          { p: "On forme un {{tafdil}} directement sur un verbe seulement s'il remplit huit conditions. En face de chacune, des verbes qui ne la remplissent pas." },
+          { ex: [
+            ["اِرْتَفَعَ، اِسْتَعْمَلَ", "1. Verbe {{thulathi}}", "« monter », « utiliser » : ils ont des lettres ajoutées."],
+            ["يَعْرِفُ، اِقْرَأْ", "2. Verbe pris au {{madi}}", "« il sait », « lis ! » : on part de [[عَرَفَ]] et de [[قَرَأَ]]."],
+            ["عَرِجَ، خَضِرَ", "3. Ni défaut ni couleur", "« boiter », « être vert »"],
+            ["ما عَلِمَ", "4. Verbe à la forme affirmative", "« il n'a pas su » : le verbe est nié."],
+            ["كانَ وَأَخَواتُها", "5. Verbe complet", "[[كانَ]] et les verbes qui lui ressemblent ont besoin d'un attribut."],
+            ["ماتَ، هَلَكَ", "6. Action plus ou moins forte", "« mourir », « périr » : on ne meurt pas plus qu'un autre."],
+            ["عُلِمَ", "7. Verbe dont on connaît l'auteur", "« il a été su » : on ne dit pas qui sait."],
+            ["عَسى، لَيْسَ، بِئْسَ، نِعْمَ", "8. Verbe qui se conjugue", "Ces verbes gardent une seule forme."]
+          ] },
+          { p: "Pour un verbe {{mazid}}, une couleur ou un défaut, on passe par [[أَكْثَر]] ou [[أَشَدّ]] suivi du {{masdar}} : [[أَكْثَرُ اسْتِعْمالاً]], « plus utilisé », [[أَشَدُّ خُضْرَةً]], « plus vert »." }
         ] }
       ],
       questions: [
@@ -430,7 +472,39 @@ GRAMMAIRE.push({
         { id: "s2c-7", q: "Lequel de ces mots est un {{ism-ala}} ?", arChoix: true, choix: ["ثَلّاجَة", "مَطْبَخ", "طالِب", "مُسافِر"], bon: 0,
           pourquoi: "[[ثَلّاجَة]], sur le {{wazn}} [[فَعّالَة]], est l'outil qui refroidit. [[مَطْبَخ]] est un lieu, [[طالِب]] et [[مُسافِر]] des personnes." },
         { id: "s2c-8", q: "Quel est le {{jidhr}} de ce mot ?", ar: "مَطْبَخ", fr: "cuisine", arChoix: true, choix: ["ط ب خ", "م ط ب", "ط ب ق", "م ب خ"], bon: 0,
-          pourquoi: "Le [[م]] du début vient du {{wazn}} [[مَفْعَل]]. Il reste [[ط ب خ]], l'idée de cuisiner." }
+          pourquoi: "Le [[م]] du début vient du {{wazn}} [[مَفْعَل]]. Il reste [[ط ب خ]], l'idée de cuisiner." },
+        { id: "s2c-9", q: "Quel mot veut dire « meilleur » ?", arChoix: true, choix: ["خَيْر", "شَرّ", "حَبّ", "كُبْرى"], bon: 0,
+          pourquoi: "[[خَيْر]] tient la place de [[أَخْيَر]]. [[شَرّ]] veut dire « pire », [[حَبّ]] « plus aimé », et [[كُبْرى]] est le féminin de [[أَكْبَر]]." },
+        { id: "s2c-10", q: "Que veut dire ce {{tafdil}} ?", ar: "شَرّ", fr: "", choix: ["Pire", "Meilleur", "Plus aimé", "Plus grand"], bon: 0,
+          pourquoi: "[[شَرّ]] tient la place de [[أَشَرّ]], « pire ». Son contraire est [[خَيْر]], « meilleur »." },
+        { id: "s2c-11", q: "Ce mot a perdu son [[أَ]]. Quelle est sa forme complète ?", ar: "حَبّ", fr: "plus aimé", arChoix: true, choix: ["أَحَبّ", "حَبيب", "مَحْبوب", "مُحِبّ"], bon: 0,
+          pourquoi: "Le {{tafdil}} suit [[أَفْعَل]] : [[حَبّ]] est [[أَحَبّ]] sans son [[أَ]], et [[أَحَبّ]] reste la forme courante." },
+        { id: "s2c-12", q: "Dans cette phrase, quel mot désigne celui qu'on met au-dessus, [[المُفَضَّل]] ?", ar: "مُحَمَّدٌ أَكْبَرُ مِنْ زَيْدٍ", fr: "Mohammed est plus grand que Zayd.", arChoix: true, choix: ["مُحَمَّدٌ", "أَكْبَرُ", "زَيْدٍ", "مِنْ"], bon: 0,
+          pourquoi: "[[مُحَمَّدٌ]] vient en tête : c'est lui qu'on met au-dessus. [[أَكْبَرُ]] est le {{tafdil}}, [[زَيْدٍ]] celui à qui on le compare." },
+        { id: "s2c-13", q: "Dans cette phrase, quel mot désigne ce à quoi on compare, [[المُفَضَّلُ عَلَيْهِ]] ?", ar: "الطّائِرَةُ أَسْرَعُ مِنَ السَّيّارَةِ", fr: "L'avion est plus rapide que la voiture.", arChoix: true, choix: ["السَّيّارَةِ", "الطّائِرَةُ", "أَسْرَعُ", "مِنَ"], bon: 0,
+          pourquoi: "[[السَّيّارَةِ]] vient juste après [[مِنَ]] : c'est ce à quoi on compare. [[الطّائِرَةُ]] est [[المُفَضَّل]]." },
+        { id: "s2c-14", q: "Quel mot vient juste avant ce à quoi on compare ?", arChoix: true, choix: ["مِنْ", "في", "إِلى", "عَلى"], bon: 0,
+          pourquoi: "On dit [[أَكْبَرُ مِنْ زَيْدٍ]], « plus grand que Zayd » : [[مِنْ]] se traduit ici par « que »." },
+        { id: "s2c-15", q: "Pourquoi ne forme-t-on pas de {{tafdil}} sur ce verbe ?", ar: "اِسْتَعْمَلَ", fr: "il a utilisé", choix: ["Il a des lettres ajoutées", "Il désigne une couleur", "Il est à la forme niée", "Il ne se conjugue pas"], bon: 0,
+          pourquoi: "Le {{tafdil}} se forme sur un verbe {{thulathi}}. [[اِسْتَعْمَلَ]] est {{mazid}}, alors on dit [[أَكْثَرُ اسْتِعْمالاً]], « plus utilisé »." },
+        { id: "s2c-16", q: "Pourquoi ne forme-t-on pas de {{tafdil}} sur ce verbe ?", ar: "ماتَ", fr: "il est mort", choix: ["Son action ne peut pas être plus forte", "Il a des lettres ajoutées", "Il désigne un défaut", "Il ne se conjugue pas"], bon: 0,
+          pourquoi: "On meurt ou on ne meurt pas : l'action ne se mesure pas. C'est pareil pour [[هَلَكَ]], « périr »." },
+        { id: "s2c-17", q: "Lequel de ces verbes donne un {{tafdil}} ?", arChoix: true, choix: ["كَبُرَ", "عَرِجَ", "لَيْسَ", "اِرْتَفَعَ"], bon: 0,
+          pourquoi: "[[كَبُرَ]], « grandir », remplit les huit conditions et donne [[أَكْبَر]]. [[عَرِجَ]] est un défaut, [[لَيْسَ]] ne se conjugue pas, [[اِرْتَفَعَ]] a des lettres ajoutées." },
+        { id: "s2c-18", q: "Quel sens ce mot ne peut-il pas avoir ?", ar: "مُسْتَخْرَج", fr: "", choix: ["Celui qui extrait", "Le lieu où l'on extrait", "Ce qui est extrait", "Le fait d'extraire"], bon: 0,
+          pourquoi: "Celui qui extrait se dit [[مُسْتَخْرِج]], avec une {{kasra}}. [[مُسْتَخْرَج]] peut être le lieu, le moment, ce qui est extrait ou le fait d'extraire." },
+        { id: "s2c-19", q: "Pour un verbe {{mazid}}, quel nom n'a pas la même forme que le {{ism-makan}} ?", choix: ["Le {{ism-fail}}", "Le {{ism-zaman}}", "Le {{ism-maful}}", "Le {{masdar}} en [[م]]"], bon: 0,
+          pourquoi: "Le {{ism-fail}} a une {{kasra}} sous l'avant-dernière lettre : [[مُسْتَخْرِج]]. Les trois autres se disent tous [[مُسْتَخْرَج]]." },
+        { id: "s2c-20", q: "Ce mot désigne un lieu. De quel verbe vient-il ?", ar: "مُجْتَمَع", fr: "lieu de réunion", arChoix: true, choix: ["اِجْتَمَعَ", "جَمَعَ", "جَمَّعَ", "تَجَمَّعَ"], bon: 0,
+          pourquoi: "[[مُجْتَمَع]] a la forme du {{ism-maful}} de [[اِجْتَمَعَ]], « se réunir ». [[جَمَعَ]] donnerait [[مَجْمَع]], [[تَجَمَّعَ]] donnerait [[مُتَجَمَّع]]." },
+        { id: "s2c-21", q: "Sur quel {{wazn}} est ce mot ?", ar: "حِزام", fr: "ceinture", arChoix: true, choix: ["فِعال", "فاعِل", "فَعّال", "مِفْعال"], bon: 0,
+          pourquoi: "[[حِزام]] a une {{kasra}} sur la 1re lettre et un [[ا]] avant la dernière, sans [[مِ]] au début : [[فِعال]]." },
+        { id: "s2c-22", q: "Sur quel {{wazn}} est ce mot ?", ar: "ناقور", fr: "cor, trompe", arChoix: true, choix: ["فاعول", "فَعول", "فاعِل", "مِفْعال"], bon: 0,
+          pourquoi: "[[ناقور]] a un [[ا]] après la 1re lettre et un [[و]] avant la dernière, comme [[حاسوب]] : [[فاعول]]." },
+        { id: "s2c-23", q: "Quel outil est sur le {{wazn}} [[مِفْعال]] ?", arChoix: true, choix: ["مِفْتاح", "مِصْعَد", "مِلْعَقَة", "ناقور"], bon: 0,
+          pourquoi: "[[مِفْتاح]], « clé », a le [[مِ]] du début et un [[ا]] avant la dernière lettre. [[مِصْعَد]] est sur [[مِفْعَل]], [[مِلْعَقَة]] sur [[مِفْعَلَة]]." },
+        { id: "s2c-24", q: "Comment dit-on « calculatrice » ?", arChoix: true, choix: ["حاسِبَة", "حاسوب", "مُحاسِب", "حِساب"], bon: 0,
+          pourquoi: "[[حاسِبَة]], sur le {{wazn}} [[فاعِلَة]], est la calculatrice. [[حاسوب]] est l'ordinateur, [[مُحاسِب]] le comptable et [[حِساب]] le calcul." }
       ]
     },
 
