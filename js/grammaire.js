@@ -317,6 +317,20 @@ function gNext() {
   }
 }
 
+// Où en est-on : le باب et le numéro de la leçon, puis la page du cours ou le numéro et la sorte de l'exercice.
+// Pendant une révision, la leçon est retrouvée à partir de la question.
+function gOuLecon(l) {
+  const c = l && l.chap;                            // gLessons() range chaque leçon avec son chapitre
+  return c ? `${gText("{{bab}}", true)} ${c.domaine === "sarf" ? c.n - 100 : c.n} · Leçon ${c.lecons.findIndex(x => x.id === l.id) + 1}` : "";
+}
+function gSessInfo() {
+  const st = gs.steps[gs.i], pages = gs.steps.filter(x => x.t !== "q"), qs = gs.steps.filter(x => x.t === "q");
+  const l = gs.lesson || (st.t === "q" ? gLessons().find(x => gQuestions(x).some(q => q.id === st.q.id)) : null);
+  const sorte = q => q.verse ? "vers à compléter" : q.type === "ecrit" ? "mot à écrire" : "à choix";
+  const ou = st.t === "q" ? `Exercice ${qs.indexOf(st) + 1} sur ${qs.length}, ${sorte(st.q)}` : `Page ${pages.indexOf(st) + 1} sur ${pages.length}`;
+  // chaque morceau reste entier : la ligne ne se coupe qu'entre deux morceaux
+  return [gOuLecon(l) || (gs.kind === "lesson" ? "" : gText(gs.title, true)), ou].filter(Boolean).map(x => `<span>${x}</span>`).join(" · ");
+}
 // --- Affichage d'une séance (prend tout l'écran de l'onglet Grammaire). Renvoie vrai si elle a tout dessiné.
 function gramRender(r) {
   if (!gs || r !== "grammaire") return false;
@@ -325,7 +339,7 @@ function gramRender(r) {
   $top.innerHTML = gs.over ? "" : `<div class="sess-head"><button class="icon" data-act="g-quit" aria-label="Quitter la leçon">✕</button>
     <button class="icon" data-act="g-back" aria-label="Écran précédent" ${gs.i > 0 && !gs.checked && gs.steps[gs.i - 1].t !== "q" ? "" : "disabled"}>‹</button>
     <button class="ecrire-haut ${S.crayonVu ? "" : "pulse"}" data-act="t-open" aria-label="Ouvrir le tableau pour écrire">✎ Écrire</button>
-    <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div></div>`;
+    <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div></div><p class="sess-info">${gSessInfo()}</p>`;
   if (gs.over) {
     $view.innerHTML = `<p class="ask"><small>${gText(gs.title, true)}</small>${gs.kind === "lesson" ? "Leçon terminée" : gs.kind === "train" ? "Entraînement terminé" : "Révision terminée"}</p>
       <div class="tiles"><div><b>${gs.right} / ${gs.asked}</b>bonnes réponses</div><div><b>${streak()}</b>${streak() > 1 ? "jours de suite" : "jour de suite"}</div></div>

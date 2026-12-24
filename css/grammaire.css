@@ -38,7 +38,7 @@
 .gmark { color: var(--vif-ex); }
 .gfixe { color: var(--mid); }   /* lettres fixes d'un schème (le مـ de مَفْعَل) */
 .slegende { font-size: 14px; font-weight: 600; margin: 4px 0 8px; text-align: center; }
-.gex small .ar { white-space: nowrap; }
+.gex small .ar { white-space: nowrap; line-height: 1.9; }   /* l'arabe grossi (1.9em) prend sa hauteur : deux lignes ne se chevauchent plus */
 .gex .ar.nw { white-space: nowrap; }   /* « ذَهَبَ ← ذاهِب » reste sur une ligne, la flèche ne part pas seule */   /* une racine « ز ل ز ل » ne se coupe pas en fin de ligne */
 /* Voyelle seule en couleur : le texte entier en orange dessous, le même texte sans la voyelle par-dessus (voir gMark).
    Pas de passage à la ligne dans le mot, sinon les deux couches ne se recouvriraient plus. */

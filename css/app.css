@@ -120,6 +120,9 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 
 /* Séance */
 .sess-head { display: flex; align-items: center; gap: 10px; padding: 12px 18px 0; }
+/* Sous la barre d'une séance de grammaire : leçon, page ou exercice */
+.sess-info { margin: 6px 18px 0; font-size: 14px; color: var(--muted); text-align: center; line-height: 1.6; }
+.sess-info > span { white-space: nowrap; }
 .icon { font: inherit; font-size: 24px; line-height: 1; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 12px; }
 .icon:disabled { opacity: .3; cursor: default; }
 /* Engrenage des séances, au bout de la barre de progression, et ses réglages déroulés sous l'en-tête */
