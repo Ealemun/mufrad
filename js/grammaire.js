@@ -403,7 +403,17 @@ const gOrdre = blocs => [...blocs.filter(b => !b.matn), ...blocs.filter(b => b.m
 function gBlock(b) {
   if (b.p) return `<p>${gText(b.p)}</p>`;
   if (b.matn) return `<blockquote class="matn"><span class="matn-tete">Ce qu'en dit le texte d'origine</span><span class="ar" lang="ar" dir="rtl">${esc(b.matn)}</span><p>${gText(b.fr)}</p><cite>${esc(b.source || "Ibn Ājurrūm, al-Ājurrūmiyya")}</cite></blockquote>`;
-  if (b.ex) return `<div class="gex">${b.ex.map(([ar, fr, note]) => `<div><span class="ar" lang="ar" dir="rtl">${gMark(ar)}</span><span>${gText(fr)}${note ? `<small>${gText(note)}</small>` : ""}</span></div>`).join("")}</div>`;
+  if (b.ex) {
+    // « wazn du mot : فَعَلَ » : le mot et son schème prennent les mêmes couleurs (racine en orange, lettres ajoutées en bleu)
+    const W = /\{\{wazn\}\} du mot : \[\[([^\]]+)\]\]/, avecWazn = b.ex.some(e => W.test(e[2] || ""));
+    const ligne = ([ar, fr, note]) => {
+      const m = (note || "").match(W);
+      if (!m) return `<div><span class="ar" lang="ar" dir="rtl">${gMark(ar)}</span><span>${gText(fr)}${note ? `<small>${gText(note)}</small>` : ""}</span></div>`;
+      const rac = (m[1].match(/ل/g) || []).length > 1 ? "ف ع ل ل" : "ف ع ل", [avant, apres] = [note.slice(0, m.index), note.slice(m.index + m[0].length)];
+      return `<div><span class="ar" lang="ar" dir="rtl">${gMarkLettres(ar.split("*"), "gfixe")}</span><span>${gText(fr)}<small>${gText(avant)}${gTermHtml("wazn")} du mot : <span class="ar gi" lang="ar" dir="rtl">${sMotRacine(m[1], rac, true)}</span>${gText(apres)}</small></span></div>`;
+    };
+    return `<div class="gex">${b.ex.map(ligne).join("")}</div>${avecWazn ? S_LEGENDE : ""}`;
+  }
   // Une règle nouvelle : cadre rouge vif et étiquette « Nouveau · Règle » posée dessus, pour la distinguer d'un paragraphe
   if (b.regle) return `<div class="regle"><span class="regle-tag">★ Nouveau · Règle</span><p>${gText(b.regle)}</p></div>`;
   return sBlock(b);
