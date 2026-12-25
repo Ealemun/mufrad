@@ -660,7 +660,8 @@ const translit = it => S.translit && it.tr ? `<span class="tr">${esc(it.tr)}</sp
 const lessonHtml = l => esc(lessonNum(l)) + " · <bdi>" + esc(LESSON_TITLE[l]) + "</bdi>";   // numéro affiché : voir lessonNum
 const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
 
-function route() { return (location.hash || "#accueil").slice(1); }
+// Le lien de connexion revient avec ses jetons dans l'adresse (#access_token=…) : c'est le parcours, le temps que la base les lise
+function route() { const h = (location.hash || "#accueil").slice(1); return /(^|&)(access_token|error)=/.test(h) ? "accueil" : h; }
 let sheet = null; // panneau ouvert sur le parcours : numéro de leçon, "choix" pour « Réviser au choix », "alphabet" pour les 28 lettres
 
 const TABS = [["accueil", "Parcours"], ["mots", "Glossaire"], ["grammaire", "Grammaire"], ["voix", "Voix"], ["reglages", "Réglages"]];
@@ -1692,7 +1693,13 @@ async function signIn(email) {
   sbMsg = r.error ? "Envoi impossible : " + r.error.message : "Lien envoyé. Ouvrez le courriel sur cet appareil et touchez le lien pour vous connecter.";
   refresh();
 }
-async function signOut() { if (sb) { await sb.auth.signOut(); sbMsg = ""; } }
+// Déconnexion sur cet appareil seulement (sans appel au serveur, qui pouvait échouer sans rien dire, en version d'essai
+// surtout). La version principale et les versions d'essai partagent la même connexion dans ce navigateur.
+async function signOut() {
+  if (!sb) return;
+  try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+  sbMsg = ""; await onSession(null);
+}
 
 // Accord électronique : rattaché au compte, daté, retirable à tout moment
 async function signConsent(training) {
