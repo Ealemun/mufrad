@@ -141,13 +141,9 @@ function accueilPlacer() {
   const cible = accueilCible(), r = cible ? cible.getBoundingClientRect() : null;
   // Spot : un cadre un peu plus grand que la cible ; son ombre immense assombrit tout le reste de l'écran
   const m = 6, spot = r ? `<div class="ac-spot" style="left:${r.left - m}px;top:${r.top - m}px;width:${r.width + 2 * m}px;height:${r.height + 2 * m}px"></div>` : "";
-  // Bulle : sous la cible s'il y a la place, sinon au-dessus ; centrée sur elle sans sortir de l'écran
+  // Bulle : centrée sur la cible sans sortir de l'écran ; d'abord dessous, la hauteur est réglée une fois dessinée (plus bas)
   const W = window.innerWidth, H = window.innerHeight, larg = Math.min(360, W - 24);
-  let pos = "";
-  if (r) {
-    const gauche = Math.max(12, Math.min(W - larg - 12, r.left + r.width / 2 - larg / 2));
-    pos = r.bottom + 220 < H || r.top < H / 2 ? `left:${gauche}px;top:${r.bottom + m + 12}px` : `left:${gauche}px;bottom:${H - r.top + m + 12}px`;
-  }
+  const pos = r ? `left:${Math.max(12, Math.min(W - larg - 12, r.left + r.width / 2 - larg / 2))}px;top:${r.bottom + m + 12}px` : "";
   // Rien n'a bougé (défilement, clavier du téléphone qui s'ouvre sur la carte du milieu) : on ne redessine pas,
   // sinon l'adresse en cours de frappe et le curseur seraient perdus
   const sig = [accueilEnCours.i, accueilMsg, accueilEnvoye, typeof me !== "undefined" && Boolean(me), W, r ? [r.left, r.top, r.width, r.height, H].map(Math.round).join(",") : ""].join("|");
@@ -159,12 +155,23 @@ function accueilPlacer() {
   const nouveau = document.getElementById("ac-email");
   if (nouveau && tape) nouveau.value = tape;
   if (nouveau && focus) nouveau.focus();
+  // Hauteur réelle de la bulle : dessous si elle y tient, sinon au-dessus, sinon collée en bas de l'écran
+  // par-dessus la cible (cible très haute, comme la carte du haut une fois connecté)
+  const bulle = calque.querySelector(".ac-bulle");
+  if (r && bulle) {
+    const h = bulle.offsetHeight, bas = r.bottom + m + 12, haut = r.top - m - 12;
+    if (bas + h > H - 12) {
+      bulle.style.top = "";
+      bulle.style.bottom = (haut - h >= 12 ? H - haut : 12) + "px";
+    }
+  }
 }
 
 // Amène la cible de l'étape à l'écran (le lien « Je connais déjà » peut être plus bas dans le parcours), puis replace le calque
 function accueilMontrer() {
   const c = accueilCible();
-  if (c && c.scrollIntoView) c.scrollIntoView({ block: "center" });
+  // Cible plus haute que la moitié de l'écran : en haut, pour laisser la place à la bulle dessous
+  if (c && c.scrollIntoView) c.scrollIntoView({ block: c.getBoundingClientRect().height > window.innerHeight / 2 ? "start" : "center" });
   accueilPlacer();
 }
 
