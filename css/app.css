@@ -161,12 +161,15 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .prompt .fr { font-size: 28px; font-weight: 600; text-wrap: balance; }
 .tr { font-style: italic; color: var(--muted); font-size: 17px; }
 .opts { display: grid; gap: 10px; }
-/* Exercices : la phrase de consigne, dans un encadré teinté à barre dorée, pour qu'on la lise et pas seulement le mot du milieu */
-.consigne { display: block; margin-top: 6px; padding: 10px 14px; border-left: 4px solid var(--gold); border-radius: 4px 12px 12px 4px;
-  background: color-mix(in srgb, var(--gold) 22%, transparent); }
-/* Exercices : une ligne dorée, plus vive au centre, sépare l'énoncé des réponses pour qu'on le lise avant de choisir */
-.fin-enonce::after { content: ""; display: block; align-self: stretch; height: 3px; margin-top: 14px; border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); }
+/* Exercices : la consigne dans une bulle aux couleurs inversées, dont la pointe désigne ce qu'il faut regarder (le cadre dessous),
+   pour qu'on lise la phrase et pas seulement le mot du milieu. vers-choix : pas de mot à regarder, la pointe va vers les réponses */
+.consigne { position: relative; display: block; width: fit-content; max-width: 100%; margin: 8px auto 0; padding: 8px 14px; border-radius: 14px;
+  background: var(--ink); color: var(--paper); text-align: center; line-height: 1.3; }
+.consigne::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
+.consigne .gloss { color: color-mix(in srgb, var(--paper) 62%, var(--ink)); }
+.ask:has(.vers-choix) { margin-bottom: 18px; }
+/* Ce que désigne la bulle : un cadre, juste sous la pointe */
+.prompt.cadre { margin-top: 14px; padding: 8px 12px 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .opts.two { grid-template-columns: 1fr 1fr; align-items: start; }
 .opt { font: inherit; font-weight: 500; text-align: center; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; padding: 12px 14px; min-height: 60px; cursor: pointer; }
 /* Réponses en arabe : de la place au-dessus (hamza et voyelle empilées, ex. أَنْتَ, montent jusqu'à 11 px hors de la boîte) et dessous */
