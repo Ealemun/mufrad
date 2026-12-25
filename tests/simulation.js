@@ -11,6 +11,14 @@ const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)),
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
+// Hors ligne : tout ce que charge index.html doit être copié à l'installation du service worker, et chaque fichier listé doit exister
+{
+  const sw = lire("sw.js"), base = JSON.parse(sw.slice(sw.indexOf("const BASE = ") + 13, sw.indexOf("];", sw.indexOf("const BASE = ")) + 1));
+  const charges = [...lire("index.html").matchAll(/(?:src|href)="([^"#:]+)"/g)].map(m => m[1]);
+  assert.deepStrictEqual(charges.filter(f => !base.includes(f)), [], "fichiers chargés par index.html absents de la copie hors ligne (BASE de sw.js)");
+  assert.deepStrictEqual(base.filter(f => f !== "./" && !fs.existsSync(path.join(__dirname, "..", f))), [], "fichiers de BASE (sw.js) introuvables");
+  assert.ok(sw.includes(lire("index.html").match(/src="(https:[^"]+supabase[^"]+)"/)[1]), "la bibliothèque de la base chargée par index.html est celle que garde le service worker");
+}
 
 // Faux environnement de navigateur, réduit à ce que l'application utilise
 const store = {};
