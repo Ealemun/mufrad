@@ -222,7 +222,9 @@ const gJoue = rate => { let n = 0; while (gs && !gs.over && n < 500) { n++; rend
   if (st.t === "q") { if (st.q.type === "ecrit") gs.typed = rate && n % 3 === 0 ? "خطا" : gBare(st.q.answer); else gs.picked = rate && n % 3 === 0 ? (st.q.bon + 1) % st.q.opts.length : st.q.bon; gCheck(); render(); } gNext(); } render(); return gs.asked; };
 gStartLesson("g1a"); out.gramEtapes = gs.steps.map(s => s.t[0]).join(""); out.gramPosees = gJoue(false); gs = null;
 out.termesAppris = ["ism", "fil", "harf", "kalam", "bayt", "ajuz"].every(id => S.connus[id]) && !S.connus.tanwin;
-out.gramFaite = gDone(gLessons()[0]); out.gramCartes = Object.keys(S.cards).filter(k => /^[gn]/.test(k)).length; out.gramSerie = streak();
+out.gramFaite = gDone(gLessons()[0]); out.gramCartes = Object.keys(S.cards).filter(k => /^[gn]/.test(k) && !k.startsWith("gt-")).length;
+// Les termes de la leçon ont reçu leur carte, à revoir à partir de demain
+out.cartesTermes = gTermsOf(gLessons()[0]).every(id => S.cards["gt-" + id] && S.cards["gt-" + id].due > today()) && !S.cards["gt-tanwin"]; out.gramSerie = streak();
 S.offset = (S.offset || 0) + 3; out.gramDues = gramDue().length; gStartReview(); out.gramRevues = gJoue(true); gs = null; S.offset -= 3;
 // Mot manquant : pour chaque vers et chaque forme, la question est bien formée ; l'écriture sans voyelles est acceptée
 out.trous = NAZM.filter(v => { const a = gVerseQuestion(v, "trou"), b = gVerseQuestion(v, "ecrit");
@@ -357,6 +359,36 @@ for (let k = 0; k < 400; k++) {
   const g = gGenerated(), txt = g.opts.map(o => o.html.replace(/<[^>]+>/g, "")), mots = g.prompt ? [] : txt.map(t => WORDS.find(w => w.ar === t));
   const cible = (g.ask.match(/\{\{([a-z]+)\}\}/) || [])[1];
   if (new Set(txt).size !== txt.length || g.bon < 0 || (mots.length && mots.filter(w => gNatureOf(w) === cible).length !== 1)) out.ambigues.push(g.ask + " " + txt.join(" / "));
+}
+// Questions sur les termes du glossaire : pour chaque terme et chaque sorte, sur plusieurs tirages,
+// quatre choix de lettres et de traductions toutes différentes, un seul bon, aucun jumeau montré sans traduction,
+// et jamais une définition qui donne la réponse.
+out.termesQ = []; out.termesSortes = {};
+GLOSSAIRE.forEach(t => { for (let k = 0; k < 6; k++) ["fr", "ar", "def", "contraire"].forEach(sorte => {
+  const g = gTermQuestion(t, sorte), txt = g.opts.map(o => gNorm(o.html)), faute = m => out.termesQ.push(t.id + " " + g.sorte + " : " + m);
+  out.termesSortes[g.sorte] = (out.termesSortes[g.sorte] || 0) + 1;
+  if (g.opts.length !== 4) faute(g.opts.length + " choix");
+  if (new Set(txt).size !== txt.length) faute("choix en double " + txt.join(" / "));
+  if (g.bon < 0 || g.bon >= g.opts.length) faute("pas de bon choix");
+  if (g.opts.some(o => o.ar && gTwins(o.html).length)) faute("jumeau sans traduction");
+  const termesOpts = g.opts.map(o => GLOSSAIRE.find(x => (o.ar ? x.ar : esc(x.fr)) === o.html)), bonT = termesOpts[g.bon];
+  if (termesOpts.some(x => x && bonT && x !== bonT && (gNorm(x.fr).includes(gNorm(bonT.ar)) || gNorm(bonT.fr).includes(gNorm(x.ar))))) faute("un mauvais choix renvoie à la réponse");
+  if (g.sorte === "def" && (g.prompt.includes(t.ar) || t.def.includes("{{" + t.id + "}}") || t.def.includes("{{" + t.id + ":"))) faute("la définition donne la réponse");
+  if (g.sorte === "contraire" && !gContrairesIds(t).includes((GLOSSAIRE.find(x => x.ar === (g.opts[g.bon] || {}).html) || {}).id)) faute("le bon choix n'est pas un contraire");
+  if (g.sorte === "contraire" && g.opts.filter(o => gContrairesIds(t).some(id => gTermOf(id).ar === o.html)).length !== 1) faute("deux contraires proposés");
+}); });
+// Entraînement et révision des termes : dix questions sur les termes connus, la révision ne reprend que les termes dus
+{
+  const gardeC = S.cards, gardeK = S.connus;
+  S.cards = {}; S.connus = { ism: true, fil: true, harf: true };
+  gStartTraining("t"); out.termesTrainPeu = gs === null || !gs.steps.length;
+  S.connus = { ism: true, fil: true, harf: true, kalam: true, bayt: true, sadr: true, ajuz: true };
+  gStartTraining("t"); out.termesTrain = gs.steps.length === 10 && gs.steps.every(st => st.q.id.startsWith("gt-") && S.connus[st.q.id.slice(3)]) && gs.kind === "train";
+  gs = null; const n = gTermCards(), demain = addDays(today(), 1);
+  out.termesCartes = n === 7 && gramDueT().length === 0 && Object.values(S.cards).filter(c => c.due === demain).length === 5 && gTermCards() === 0;
+  S.cards["gt-ism"].due = today(); S.cards["gt-sadr"].due = today();
+  gStartReview("t"); out.termesRevue = gs.steps.map(st => st.q.id).sort().join(",") === "gt-ism,gt-sadr" && gramDueQ().includes("gt-ism");
+  gs = null; S.cards = gardeC; S.connus = gardeK;
 }
 // Vers : pour chaque vers et chaque forme, les choix sont tous différents une fois les voyelles retirées, et un seul est le bon
 NAZM.forEach(v => { for (let k = 0; k < 12; k++) ["trou", "ajuz", "suite"].forEach(kind => {
@@ -951,8 +983,14 @@ assert.deepStrictEqual(r.contrairesFaux, [], "glossaire : contraire qui ne nomme
 assert.ok(r.contraireFiche, "la fiche d'un terme donne son contraire, cliquable, dans les deux sens");
 assert.ok(r.termeAvant && r.termeApres && r.termeFr && r.termeAr && r.termeFiche, "un terme est traduit à la première rencontre, puis reste seul, selon le réglage");
 assert.ok(r.termesAppris, "les termes d'une leçon terminée sont tenus pour connus, pas ceux des leçons suivantes");
+assert.deepStrictEqual(r.termesQ, [], "termes : question de glossaire mal formée");
+assert.ok(["fr", "ar", "def", "contraire"].every(k => r.termesSortes[k] > 0), "termes : les quatre sortes de questions sont posées");
+assert.ok(r.termesTrainPeu && r.termesTrain, "termes : l'entraînement demande quatre termes connus et pose dix questions sur eux");
+assert.ok(r.termesCartes, "termes : un terme connu reçoit sa carte, cinq par jour au plus, à partir de demain");
+assert.ok(r.termesRevue, "termes : la révision des termes reprend les termes dus, qui comptent aussi dans la révision de grammaire");
+assert.ok(r.cartesTermes, "une leçon terminée donne une carte à chacun de ses termes, pas à ceux des leçons suivantes");
 assert.ok(/^p+vq+$/.test(r.gramEtapes), "une leçon enchaîne les pages, les vers, puis les questions");
-assert.ok(r.gramPosees === 11 && r.gramFaite && r.gramCartes === 11 && r.gramSerie === 1, "la leçon faite crée une carte par question et par vers, et compte pour la série");
+assert.ok(r.gramPosees === 19 && r.gramFaite && r.gramCartes === 19 && r.gramSerie === 1, "la leçon faite crée une carte par question et par vers, et compte pour la série");
 assert.ok(r.gramDues > 0 && r.gramRevues === Math.min(15, r.gramDues), "les cartes de grammaire reviennent en révision");
 assert.deepStrictEqual(r.trous, [], "mot manquant : question mal formée pour ce vers");
 assert.ok(r.ecritOk && r.ecritFaux, "un mot écrit sans voyelles est accepté, un mot faux est refusé");
@@ -998,7 +1036,7 @@ assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: 
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
-assert.deepStrictEqual(r.babConnu, [true, 24, 7, true], "un bab validé sans le faire entre en entier en révision");
+assert.deepStrictEqual(r.babConnu, [true, 36, 7, true], "un bab validé sans le faire entre en entier en révision");
 assert.deepStrictEqual([...new Set(r.ambigues)], [], "question fabriquée ambiguë");
 assert.deepStrictEqual([...new Set(r.jumeauxEcrits)], [], "un mot qui a un jumeau est demandé à l'écrit sans voyelles");
 assert.deepStrictEqual([...new Set(r.jumeauxChoix)], [], "un mot qui a un jumeau figure dans un choix sans traduction");

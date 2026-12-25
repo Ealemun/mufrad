@@ -10,10 +10,10 @@
 GLOSSAIRE.push(
   { id: "sigha", groupe: "sarf", ar: "صيغَة", pl: "صِيَغ", genre: "f", fr: "forme du verbe", frPl: "formes du verbe", def: "La forme que prend un verbe selon ce qu'il exprime. Le verbe a trois {{sigha:pl}} de base : le {{madi}}, le {{mudari}} et l'{{amr}}." },
   { id: "amr", groupe: "sarf", ar: "أَمْر", genre: "m", fr: "impératif", def: "Le verbe qui donne un ordre : اُدْخُلْ, « entre ! ». On le fabrique à partir du {{mudari}}." },
-  { id: "lazim", groupe: "sarf", ar: "لازِم", genre: "m", fr: "intransitif", def: "Le verbe qui n'a pas de complément d'objet : نامَ, « il a dormi »." },
-  { id: "mutaaddi", groupe: "sarf", ar: "مُتَعَدٍّ", genre: "m", fr: "transitif", def: "Le verbe qui a un complément d'objet, parfois plus : أَكَلَ الطَّعامَ, « il a mangé la nourriture »." },
-  { id: "malum", groupe: "sarf", ar: "مَعْلوم", genre: "m", fr: "voix active", def: "Le verbe dont celui qui agit est nommé : كَتَبَ, « il a écrit ». Son nom complet est المَبْنِيُّ لِلْمَعْلومِ." },
-  { id: "majhul", groupe: "sarf", ar: "مَجْهول", genre: "m", fr: "voix passive", def: "Le verbe dont celui qui agit n'est pas nommé : كُتِبَ, « il a été écrit ». Son nom complet est المَبْنِيُّ لِلْمَجْهولِ." },
+  { id: "lazim", groupe: "sarf", ar: "لازِم", genre: "m", fr: "intransitif", def: "Le verbe qui n'a pas de complément d'objet : نامَ, « il a dormi ».", contraire: ["mutaaddi"] },
+  { id: "mutaaddi", groupe: "sarf", ar: "مُتَعَدٍّ", genre: "m", fr: "transitif", def: "Le verbe qui a un complément d'objet, parfois plus : أَكَلَ الطَّعامَ, « il a mangé la nourriture ».", contraire: ["lazim"] },
+  { id: "malum", groupe: "sarf", ar: "مَعْلوم", genre: "m", fr: "voix active", def: "Le verbe dont celui qui agit est nommé : كَتَبَ, « il a écrit ». Son nom complet est المَبْنِيُّ لِلْمَعْلومِ.", contraire: ["majhul"] },
+  { id: "majhul", groupe: "sarf", ar: "مَجْهول", genre: "m", fr: "voix passive", def: "Le verbe dont celui qui agit n'est pas nommé : كُتِبَ, « il a été écrit ». Son nom complet est المَبْنِيُّ لِلْمَجْهولِ.", contraire: ["malum"] },
   { id: "damir", groupe: "sarf", ar: "ضَمير", pl: "ضَمائِر", genre: "m", fr: "pronom", frPl: "pronoms", def: "Un mot qui remplace un nom : هُوَ « il ». Beaucoup de pronoms sont des lettres collées au mot, comme le ي de كِتابي « mon livre »." },
   { id: "salim", groupe: "sarf", ar: "سالِم", pl: "سالِمَة", genre: "m", fr: "intact", frPl: "intacts", frF: "intacte", frFPl: "intactes", def: "Un {{jidhr}} qui est {{sahih}}, sans hamza ni lettre redoublée, comme كَتَبَ ou دَرَسَ. Ses trois lettres restent en place à toutes les personnes." },
   { id: "shadda", groupe: "sarf", ar: "شَدَّة", genre: "f", fr: "redoublement", def: "Le signe ـّ posé sur une lettre qu'on dit deux fois : دَرَّسَ « enseigner ». Il compte pour une lettre." },
@@ -110,7 +110,9 @@ GRAMMAIRE.push({
         { id: "s3a-7", q: "Pourquoi [[يُدَرِّسُ]] commence-t-il par [[يُـ]] et non par [[يَـ]] ?", choix: ["Au {{madi}}, [[دَرَّسَ]] a une seule lettre ajoutée", "Au {{madi}}, [[دَرَّسَ]] n'a aucune lettre ajoutée", "Au {{madi}}, [[دَرَّسَ]] a deux lettres ajoutées", "Son {{jidhr}} commence par la lettre [[د]]"], bon: 0,
           pourquoi: "Quand le {{madi}} a une seule lettre ajoutée, le {{mudari}} commence par une {{damma}}. Ici, la lettre ajoutée est le second [[ر]]." },
         { id: "s3a-8", q: "Quel est l'{{amr}} de [[يَتَفَضَّلُ]] ?", arChoix: true, choix: ["تَفَضَّلْ", "اِتَفَضَّلْ", "تَفَضَّلَ", "يَتَفَضَّلْ"], bon: 0,
-          pourquoi: "Sans [[يَـ]], le mot commence par [[تَ]], qui porte une voyelle, donc pas besoin de hamza. On met le {{sukun}} à la fin, ce qui donne [[تَفَضَّلْ]]." }
+          pourquoi: "Sans [[يَـ]], le mot commence par [[تَ]], qui porte une voyelle, donc pas besoin de hamza. On met le {{sukun}} à la fin, ce qui donne [[تَفَضَّلْ]]." },
+        { id: "s3a-9", q: "Le {{madi}}, le {{mudari}} et l'{{amr}} sont les trois formes de base du verbe. Comment appelle-t-on chacune d'elles ?", arChoix: true, choix: ["صيغَة", "وَزْن", "جِذْر", "مَصْدَر"], bon: 0,
+          pourquoi: "Chacune est une {{sigha}}, au pluriel [[صِيَغ]]." }
       ]
     },
     {
@@ -379,7 +381,13 @@ GRAMMAIRE.push({
         { id: "s3d-16", q: "Dans cette phrase, quel mot n'est pas un complément d'objet ?", ar: "أَعْلَمَ مُحَمَّدٌ زَيْدًا العِلْمَ نورًا", arChoix: true, choix: ["مُحَمَّدٌ", "زَيْدًا", "العِلْمَ", "نورًا"], bon: 0,
           pourquoi: "[[مُحَمَّدٌ]] est celui qui fait savoir, il garde sa {{damma}}. Les trois autres mots sont les objets." },
         { id: "s3d-17", q: "Que veut dire cette phrase ?", ar: "ظَنَّ مُحَمَّدٌ الطَّعامَ لَذيذًا", choix: ["Mohammed a pensé que la nourriture était bonne.", "Mohammed a mangé une bonne nourriture.", "Mohammed a appris que la nourriture était bonne.", "On a pensé que la nourriture était bonne."], bon: 0,
-          pourquoi: "[[ظَنَّ]] veut dire « penser ». Ses deux objets forment la phrase [[الطَّعامُ لَذيذٌ]], ce que Mohammed pense." }
+          pourquoi: "[[ظَنَّ]] veut dire « penser ». Ses deux objets forment la phrase [[الطَّعامُ لَذيذٌ]], ce que Mohammed pense." },
+        { id: "s3d-18", q: "Comment s'appelle un verbe dont celui qui agit n'est pas nommé, comme [[كُتِبَ]] ?", arChoix: true, choix: ["مَجْهول", "مَعْلوم", "لازِم", "مُتَعَدٍّ"], bon: 0,
+          pourquoi: "[[كُتِبَ]], « il a été écrit », est {{majhul}}. [[كَتَبَ]], « il a écrit », est {{malum}}." },
+        { id: "s3d-19", q: "Quel terme s'oppose au {{majhul}} ?", arChoix: true, choix: ["مَعْلوم", "لازِم", "مُتَعَدٍّ", "مُضارِع"], bon: 0,
+          pourquoi: "Le verbe {{malum}} nomme celui qui agit, le verbe {{majhul}} le tait." },
+        { id: "s3d-20", q: "Quel terme s'oppose au {{lazim}} ?", arChoix: true, choix: ["مُتَعَدٍّ", "مَعْلوم", "مَجْهول", "ماضٍ"], bon: 0,
+          pourquoi: "Le verbe {{lazim}} n'a pas de complément d'objet, le verbe {{mutaaddi}} en a un." }
       ]
     },
     // --- Leçon 5 : livre p. 46 (PDF 48), les pronoms collés (أَسْماءُ الضَّمائِرِ)
@@ -465,7 +473,11 @@ GRAMMAIRE.push({
         { id: "s3e-14", q: "Que désigne la [[ياءُ المُخاطَبَةِ]] ?", choix: ["La femme à qui l'on parle", "Celui qui parle", "Un groupe de femmes", "L'homme dont on parle"], bon: 0,
           pourquoi: "[[المُخاطَبَة]], c'est la femme à qui l'on s'adresse : [[تَدْرُسينَ]] « tu étudies »." },
         { id: "s3e-15", q: "Comment s'appelle le [[هُ]] de [[كِتابُهُ]] ?", arChoix: true, choix: ["هاءُ الغائِبِ", "هاءُ الغائِبَةِ", "كافُ المُخاطَبِ", "ياءُ المُتَكَلِّمِ"], bon: 0,
-          pourquoi: "[[هُ]] désigne l'homme dont on parle, [[الغائِب]] : « son livre », à lui." }
+          pourquoi: "[[هُ]] désigne l'homme dont on parle, [[الغائِب]] : « son livre », à lui." },
+        { id: "s3e-16", q: "Comment s'appelle le [[كِ]] de [[كِتابُكِ]], « ton livre », dit à une femme ?", arChoix: true, choix: ["كافُ المُخاطَبَةِ", "كافُ المُخاطَبِ", "هاءُ الغائِبَةِ", "ياءُ المُخاطَبَةِ"], bon: 0,
+          pourquoi: "C'est la {{kaf-mukhataba}}. Seule la {{kasra}} la sépare de la {{kaf-mukhatab}}, [[كَ]]." },
+        { id: "s3e-17", q: "Comment s'appelle le [[م]] de [[كِتابُكُمْ]], « votre livre » ?", arChoix: true, choix: ["ميمُ الجَمْعِ", "نونُ النِّسْوَةِ", "واوُ الجَماعَةِ", "نا الفاعِلينَ"], bon: 0,
+          pourquoi: "C'est la {{mim-jam}} : ajoutée après [[كُـ]] ou [[هُـ]], elle fait passer au pluriel." }
       ]
     },
     // --- Leçon 6 : livre p. 47 (PDF 49), الفِعْلُ الصَّحيحُ السّالِمُ, colonne du ماضي

@@ -78,6 +78,9 @@
 .gprompt .ar { font-size: 40px; }
 .gprompt .verse .ar { font-size: 26px; }
 .gprompt .tr { font-size: 16px; color: var(--muted); }
+/* définition d'un terme, posée en question : du texte courant, l'arabe à peine plus grand */
+.gprompt .gdef { display: block; font-size: 17px; line-height: 1.55; text-align: start; }
+.gprompt .gdef .ar { font-size: 1.3em; }
 .opt.gopt { font-size: 24px; line-height: 1.7; padding: 6px 12px 8px; }
 
 /* Ligne d'une leçon dans l'onglet */

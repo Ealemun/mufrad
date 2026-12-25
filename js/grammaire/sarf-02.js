@@ -6,10 +6,10 @@
    Explications rédigées pour Mufrad, exemples pris dans le vocabulaire du cours (js/unites, js/lexique.js) ;
    quand le cours n'a pas d'exemple, on prend celui du livre. À relire par un enseignant. */
 GLOSSAIRE.push(
-  { id: "jamid", groupe: "sarf", ar: "جامِد", genre: "m", fr: "mot figé", def: "Un nom qui ne sort d'aucun {{jidhr}} par un {{wazn}}. Certains ne donnent aucun dérivé, comme les mots venus d'autres langues. Le {{masdar}} est aussi un {{jamid}}, et c'est de lui que sortent les dérivés." },
+  { id: "jamid", groupe: "sarf", ar: "جامِد", genre: "m", fr: "mot figé", def: "Un nom qui ne sort d'aucun {{jidhr}} par un {{wazn}}. Certains ne donnent aucun dérivé, comme les mots venus d'autres langues. Le {{masdar}} est aussi un {{jamid}}, et c'est de lui que sortent les dérivés.", contraire: ["mushtaqq"] },
   { id: "jamid-dhati", groupe: "sarf", ar: "جامِد ذاتِيّ", genre: "m", fr: "figé en soi", def: "Un {{jamid}} qui ne sort d'aucun mot et n'en donne aucun : les noms propres, comme [[مَكَّة]], et les mots venus d'autres langues, comme [[شاي]].", contraire: ["jamid-manawi"] },
   { id: "jamid-manawi", groupe: "sarf", ar: "جامِد مَعْنَوِيّ", genre: "m", fr: "figé dans le sens", def: "Un {{jamid}} qui ne sort d'aucun mot, mais d'où sortent tous les dérivés : c'est le {{masdar}}, comme [[كِتابَة]]." },
-  { id: "mushtaqq", groupe: "sarf", ar: "مُشْتَقّ", pl: "مُشْتَقّات", genre: "m", fr: "mot dérivé", frPl: "mots dérivés", def: "Un mot fait avec les lettres d'un {{jidhr}} posées dans un {{wazn}}. Il porte le sens des deux. Le {{jidhr}} formé par [[د ر س]] donne [[مَدْرَسَة]], le lieu où l'on étudie. Le {{wazn}} de ce mot est [[مَفْعَلَة]]." },
+  { id: "mushtaqq", groupe: "sarf", ar: "مُشْتَقّ", pl: "مُشْتَقّات", genre: "m", fr: "mot dérivé", frPl: "mots dérivés", def: "Un mot fait avec les lettres d'un {{jidhr}} posées dans un {{wazn}}. Il porte le sens des deux. Le {{jidhr}} formé par [[د ر س]] donne [[مَدْرَسَة]], le lieu où l'on étudie. Le {{wazn}} de ce mot est [[مَفْعَلَة]].", contraire: ["jamid"] },
   { id: "masdar", groupe: "sarf", ar: "مَصْدَر", pl: "مَصادِر", genre: "m", fr: "nom d'action", frPl: "noms d'action", def: "Le nom qui désigne l'action elle-même, sans personne et sans temps : [[دِراسَة]], « les études, le fait d'étudier ». Pour un verbe {{thulathi}} et {{mujarrad}}, il s'apprend par cœur. Pour un verbe {{mazid}}, il suit un {{wazn}} fixe. Un verbe {{thulathi}} et {{mujarrad}} peut en avoir plusieurs, comme [[غَفَرَ]] : [[مَغْفِرَة]] et [[غُفْران]]. Un verbe {{mazid}} en a en général un seul, sauf [[فاعَلَ]], qui en a deux." },
   { id: "samai", groupe: "sarf", ar: "سَماعِيّ", genre: "m", fr: "connu par l'usage", def: "Se dit d'une forme qu'aucune règle ne donne : on la connaît parce qu'on l'a entendue, et on l'apprend mot par mot. Le {{masdar}} d'un verbe {{thulathi}} et {{mujarrad}} est {{samai}} : [[دَرَسَ]] donne [[دِراسَة]].", contraire: ["qiyasi"] },
   { id: "qiyasi", groupe: "sarf", ar: "قِياسِيّ", genre: "m", fr: "régulier", def: "Se dit d'une forme qui suit un {{wazn}} fixe : on peut la former soi-même, par analogie. Le {{masdar}} d'un verbe {{mazid}} est {{qiyasi}} : [[أَرْسَلَ]] donne [[إِرْسال]].", contraire: ["samai"] },
@@ -27,8 +27,8 @@ GLOSSAIRE.push(
   { id: "muthanna", groupe: "sarf", ar: "مُثَنّى", genre: "m", fr: "duel", def: "Le nom qui désigne deux personnes ou deux choses. On ajoute [[ـانِ]] ou [[ـَيْنِ]] au singulier : [[طالِبانِ]], « deux étudiants »." },
   { id: "jam", groupe: "sarf", ar: "جَمْع", pl: "جُموع", genre: "m", fr: "pluriel", frPl: "pluriels", def: "Le nom qui désigne plus de deux personnes ou choses. Le {{jam}} sain ajoute une fin au singulier ([[ـونَ]], [[ـينَ]], [[ـات]]). Le {{jam-taksir}} change le mot à l'intérieur." },
   { id: "jam-taksir", groupe: "sarf", ar: "جَمْعُ التَّكْسير", genre: "m", fr: "pluriel brisé", def: "Le pluriel qui change les voyelles ou les lettres à l'intérieur du mot : [[غُرْفَة]] donne [[غُرَف]]. Aucune règle unique ne le donne, on l'apprend avec chaque mot." },
-  { id: "jam-qilla", groupe: "sarf", ar: "جَمْعُ القِلَّة", genre: "m", fr: "pluriel de petit nombre", def: "Le {{jam-taksir}} qui sert pour trois à dix. Il a quatre {{wazn:pl}} : [[أَفْعُل]], [[أَفْعال]], [[أَفْعِلَة]] et [[فِعْلَة]], comme dans [[أَشْهُر]], « quelques mois »." },
-  { id: "jam-kathra", groupe: "sarf", ar: "جَمْعُ الكَثْرَة", genre: "m", fr: "pluriel de grand nombre", def: "Le {{jam-taksir}} qui sert pour un grand nombre. Il a vingt-trois {{wazn:pl}}, dont [[فُعول]] : [[شُهور]], « des mois »." },
+  { id: "jam-qilla", groupe: "sarf", ar: "جَمْعُ القِلَّة", genre: "m", fr: "pluriel de petit nombre", def: "Le {{jam-taksir}} qui sert pour trois à dix. Il a quatre {{wazn:pl}} : [[أَفْعُل]], [[أَفْعال]], [[أَفْعِلَة]] et [[فِعْلَة]], comme dans [[أَشْهُر]], « quelques mois ».", contraire: ["jam-kathra"] },
+  { id: "jam-kathra", groupe: "sarf", ar: "جَمْعُ الكَثْرَة", genre: "m", fr: "pluriel de grand nombre", def: "Le {{jam-taksir}} qui sert pour un grand nombre. Il a vingt-trois {{wazn:pl}}, dont [[فُعول]] : [[شُهور]], « des mois ».", contraire: ["jam-qilla"] },
   { id: "ism-jins", groupe: "sarf", ar: "اِسْمُ الجِنْس", genre: "m", fr: "nom de catégorie", def: "Un nom qui désigne une matière ou toute une espèce. Pour une matière, comme [[ماء]], « eau », on le dit [[إِفْرادِيّ]]. Pour un groupe dont un seul se dit avec [[ة]] ou [[ـِيّ]], comme [[شَجَر]], « des arbres », et [[شَجَرَة]], « un arbre », on le dit [[جَمْعِيّ]]." },
   { id: "ism-jam", groupe: "sarf", ar: "اِسْمُ الجَمْع", genre: "m", fr: "nom de pluriel", def: "Un nom qui a le sens d'un pluriel sans avoir de singulier fait de ses lettres : [[قَوْم]], « des gens », [[نِساء]], « des femmes »." }
 );
@@ -175,7 +175,13 @@ GRAMMAIRE.push({
         { id: "s2a-22", q: "Un verbe {{thulathi}} et {{mujarrad}} a-t-il un seul {{masdar}} ?", choix: ["Pas toujours : [[غَفَرَ]] donne [[مَغْفِرَة]] et [[غُفْران]]", "Oui, toujours un seul", "Non, toujours deux", "Il n'en a aucun"], bon: 0,
           pourquoi: "Le {{masdar}} d'un verbe {{mujarrad}} s'apprend par cœur, et certains verbes en ont plusieurs. On les apprend ensemble, avec le verbe." },
         { id: "s2a-23", q: "Quel verbe {{mazid}} a deux {{wazn:pl}} de {{masdar}} ?", arChoix: true, choix: ["فاعَلَ", "أَفْعَلَ", "فَعَّلَ", "اِسْتَفْعَلَ"], bon: 0,
-          pourquoi: "[[فاعَلَ]] donne [[مُفاعَلَة]] ou [[فِعال]]. Les autres n'ont en général qu'un seul {{wazn}} de {{masdar}}." }
+          pourquoi: "[[فاعَلَ]] donne [[مُفاعَلَة]] ou [[فِعال]]. Les autres n'ont en général qu'un seul {{wazn}} de {{masdar}}." },
+        { id: "s2a-24", q: "Comment dit-on d'une forme qu'on peut former soi-même, en suivant un {{wazn}} fixe ?", arChoix: true, choix: ["قِياسِيّ", "سَماعِيّ", "جامِد", "مَصْدَر"], bon: 0,
+          pourquoi: "Elle est {{qiyasi}}. Une forme {{samai}} s'apprend mot par mot, parce qu'aucune règle ne la donne." },
+        { id: "s2a-25", q: "Quel terme s'oppose au {{qiyasi}} ?", arChoix: true, choix: ["سَماعِيّ", "مُشْتَقّ", "مَصْدَر", "جامِد"], bon: 0,
+          pourquoi: "Une forme {{qiyasi}} suit une règle ; une forme {{samai}} se connaît par l'usage. Le {{masdar}} d'un verbe {{mazid}} est {{qiyasi}}, celui d'un verbe {{mujarrad}} est {{samai}}." },
+        { id: "s2a-26", q: "Quel terme s'oppose au {{jamid}} ?", arChoix: true, choix: ["مُشْتَقّ", "مَصْدَر", "قِياسِيّ", "سَماعِيّ"], bon: 0,
+          pourquoi: "Le {{mushtaqq}} sort d'un {{jidhr}} par un {{wazn}} ; le {{jamid}} n'en sort pas." }
       ]
     },
 
@@ -740,7 +746,11 @@ GRAMMAIRE.push({
         { id: "s2d-25", q: "Pourquoi [[بَنونَ]] est-il seulement rattaché au {{jam}} sain ?", choix: ["Son singulier [[اِبْن]] ne reste pas entier", "Il désigne des femmes", "Il n'a pas la fin [[ـونَ]]", "C'est un {{muthanna}}"], bon: 0,
           pourquoi: "Dans [[بَنونَ]], le [[اِ]] de [[اِبْن]] a disparu. Le singulier change, le pluriel n'est donc pas un vrai {{jam}} sain." },
         { id: "s2d-26", q: "Pourquoi [[عَرَفات]] est-il rattaché au {{jam}} sain féminin ?", choix: ["C'est le nom d'un seul lieu", "Il n'a pas la fin [[ـات]]", "Il désigne des hommes", "Son singulier finit par [[ة]]"], bon: 0,
-          pourquoi: "[[عَرَفات]] a la fin [[ـات]], mais il désigne un seul lieu, près de La Mecque." }
+          pourquoi: "[[عَرَفات]] a la fin [[ـات]], mais il désigne un seul lieu, près de La Mecque." },
+        { id: "s2d-27", q: "Comment s'appelle le {{jam-taksir}} qui sert pour un grand nombre ?", arChoix: true, choix: ["جَمْعُ الكَثْرَة", "جَمْعُ القِلَّة", "اِسْمُ الجَمْع", "اِسْمُ الجِنْس"], bon: 0,
+          pourquoi: "C'est le {{jam-kathra}}, comme [[شُهور]]. Pour trois à dix, on emploie le {{jam-qilla}}, comme [[أَشْهُر]]." },
+        { id: "s2d-28", q: "Quel terme s'oppose au {{jam-qilla}} ?", arChoix: true, choix: ["جَمْعُ الكَثْرَة", "مُثَنّى", "اِسْمُ الجَمْع", "مُفْرَد"], bon: 0,
+          pourquoi: "Le {{jam-qilla}} sert pour trois à dix, le {{jam-kathra}} pour un grand nombre." }
       ]
     },
 
@@ -856,7 +866,9 @@ GRAMMAIRE.push({
         { id: "s2e-17", q: "Quelle sorte de nom a pour {{wazn}} : [[مِفْعال]] ?", choix: ["Le {{ism-ala}}", "Le {{ism-makan}}", "Le {{tafdil}}", "La {{mubalagha}}"], bon: 0,
           pourquoi: "[[مِفْعال]] donne [[مِفْتاح]], la clé : un {{ism-ala}}. Le {{ism-makan}} commence par [[مَ]], avec une {{fatha}}." },
         { id: "s2e-18", q: "Lequel de ces mots est un {{jamid}} ?", arChoix: true, choix: ["مَكَّة", "كاتِب", "مَكْتوب", "مَكْتَب"], bon: 0,
-          pourquoi: "[[مَكَّة]] ne sort d'aucun {{wazn}}. [[كاتِب]], [[مَكْتوب]] et [[مَكْتَب]] viennent du {{jidhr}} formé par [[ك ت ب]]." }
+          pourquoi: "[[مَكَّة]] ne sort d'aucun {{wazn}}. [[كاتِب]], [[مَكْتوب]] et [[مَكْتَب]] viennent du {{jidhr}} formé par [[ك ت ب]]." },
+        { id: "s2e-19", q: "Comment s'appelle l'adjectif fait avec [[ـِيّ]], comme [[مِصْرِيّ]], « égyptien » ?", arChoix: true, choix: ["النِّسْبَة", "التَّصْغير", "اِسْمُ التَّفْضيل", "اِسْمُ المَكان"], bon: 0,
+          pourquoi: "C'est la {{nisba}} : [[مِصْر]] donne [[مِصْرِيّ]]. Le {{tasghir}} rend un nom plus petit." }
       ]
     }
   ]

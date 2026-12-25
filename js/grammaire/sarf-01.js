@@ -12,12 +12,12 @@ GLOSSAIRE.push(
   { id: "asli", groupe: "sarf", ar: "حَرْف أَصْلِيّ", pl: "حُروف أَصْلِيَّة", genre: "m", fr: "lettre de la racine", frPl: "lettres de la racine", def: "Une des lettres de base d'un mot. Ensemble, les {{asli:pl}} forment son {{jidhr}}. On les retrouve dans tous les mots de la même famille, comme [[د ر س]] dans [[دَرَسَ]], [[مَدْرَسَة]] et [[مُدَرِّس]]." },
   { id: "zaid", groupe: "sarf", ar: "حَرْف زائِد", pl: "حُروف زائِدَة", genre: "m", fr: "lettre ajoutée", frPl: "lettres ajoutées", def: "Une lettre ajoutée aux {{asli:pl}} pour former un mot, comme le [[م]] et le [[ة]] de [[مَدْرَسَة]]. C'est toujours l'une des dix lettres de [[سَأَلْتُمونيها]], le mot qui sert à les retenir, ou une lettre du {{jidhr}} écrite deux fois." },
   { id: "wazn", groupe: "sarf", ar: "وَزْن", pl: "أَوْزان", genre: "m", fr: "schème", frPl: "schèmes", def: "Le modèle sur lequel un mot est construit. On l'écrit avec [[ف ع ل]]. [[مَدْرَسَة]] et [[مَكْتَبَة]] sont construits sur le même, [[مَفْعَلَة]]. Il apporte son propre sens, qui s'ajoute à celui du {{jidhr}}. Le mot veut d'abord dire « poids »." },
-  { id: "mujarrad", groupe: "sarf", ar: "مُجَرَّد", fr: "sans lettre ajoutée", def: "Un verbe dont le passé n'a que les lettres de son {{jidhr}}, comme [[دَرَسَ]], dont le {{wazn}} est [[فَعَلَ]]." },
-  { id: "mazid", groupe: "sarf", ar: "مَزيد", fr: "augmenté", def: "Un verbe dont le passé a une, deux ou trois lettres ajoutées à son {{jidhr}} : [[دَرَّسَ]] ([[فَعَّلَ]]), [[اِنْتَظَرَ]] ([[اِفْتَعَلَ]]), [[اِسْتَيْقَظَ]] ([[اِسْتَفْعَلَ]])." },
-  { id: "thulathi", groupe: "sarf", ar: "ثُلاثِيّ", fr: "à racine de trois lettres", def: "Un mot dont le {{jidhr}} a trois lettres. Son {{wazn}} s'écrit avec [[ف ع ل]]. C'est le cas le plus courant." },
-  { id: "rubai", groupe: "sarf", ar: "رُباعِيّ", fr: "à racine de quatre lettres", def: "Un mot dont le {{jidhr}} a quatre lettres. Son {{wazn}} s'écrit avec un second [[ل]]. Le {{wazn}} de [[زَلْزَلَ]] est [[فَعْلَلَ]], celui de [[مُهَنْدِس]] est [[مُفَعْلِل]]." },
-  { id: "sahih", groupe: "sarf", ar: "صَحيح", pl: "صَحيحَة", genre: "m", fr: "sain", frPl: "sains", frF: "saine", frFPl: "saines", def: "Un {{jidhr}} sans lettre faible (ni [[و]] ni [[ي]]). Il peut être [[سالِم]] ([[كَتَبَ]]), {{mahmuz}} ([[أَكَلَ]]) ou {{mudaaf}} ([[مَدَّ]])." },
-  { id: "mutall", groupe: "sarf", ar: "مُعْتَلّ", pl: "مُعْتَلَّة", genre: "m", fr: "faible", frPl: "faibles", def: "Un {{jidhr}} qui contient une lettre faible, [[و]] ou [[ي]]. Le mot veut dire « malade ». Ses mots changent souvent de forme. La lettre faible devient un alif ou disparaît, comme dans [[قالَ]], du {{jidhr}} formé par [[ق و ل]]." },
+  { id: "mujarrad", groupe: "sarf", ar: "مُجَرَّد", fr: "sans lettre ajoutée", def: "Un verbe dont le passé n'a que les lettres de son {{jidhr}}, comme [[دَرَسَ]], dont le {{wazn}} est [[فَعَلَ]].", contraire: ["mazid"] },
+  { id: "mazid", groupe: "sarf", ar: "مَزيد", fr: "augmenté", def: "Un verbe dont le passé a une, deux ou trois lettres ajoutées à son {{jidhr}} : [[دَرَّسَ]] ([[فَعَّلَ]]), [[اِنْتَظَرَ]] ([[اِفْتَعَلَ]]), [[اِسْتَيْقَظَ]] ([[اِسْتَفْعَلَ]]).", contraire: ["mujarrad"] },
+  { id: "thulathi", groupe: "sarf", ar: "ثُلاثِيّ", fr: "à racine de trois lettres", def: "Un mot dont le {{jidhr}} a trois lettres. Son {{wazn}} s'écrit avec [[ف ع ل]]. C'est le cas le plus courant.", contraire: ["rubai"] },
+  { id: "rubai", groupe: "sarf", ar: "رُباعِيّ", fr: "à racine de quatre lettres", def: "Un mot dont le {{jidhr}} a quatre lettres. Son {{wazn}} s'écrit avec un second [[ل]]. Le {{wazn}} de [[زَلْزَلَ]] est [[فَعْلَلَ]], celui de [[مُهَنْدِس]] est [[مُفَعْلِل]].", contraire: ["thulathi"] },
+  { id: "sahih", groupe: "sarf", ar: "صَحيح", pl: "صَحيحَة", genre: "m", fr: "sain", frPl: "sains", frF: "saine", frFPl: "saines", def: "Un {{jidhr}} sans lettre faible (ni [[و]] ni [[ي]]). Il peut être [[سالِم]] ([[كَتَبَ]]), {{mahmuz}} ([[أَكَلَ]]) ou {{mudaaf}} ([[مَدَّ]]).", contraire: ["mutall"] },
+  { id: "mutall", groupe: "sarf", ar: "مُعْتَلّ", pl: "مُعْتَلَّة", genre: "m", fr: "faible", frPl: "faibles", def: "Un {{jidhr}} qui contient une lettre faible, [[و]] ou [[ي]]. Le mot veut dire « malade ». Ses mots changent souvent de forme. La lettre faible devient un alif ou disparaît, comme dans [[قالَ]], du {{jidhr}} formé par [[ق و ل]].", contraire: ["sahih"] },
   { id: "mahmuz", groupe: "sarf", ar: "مَهْموز", fr: "racine avec hamza", def: "Un {{jidhr}} qui contient une hamza, à la 1re, 2e ou 3e place : [[أَكَلَ]] ([[ء ك ل]]), [[سَأَلَ]] ([[س ء ل]]), [[بَدَأَ]] ([[ب د ء]]). Il est {{sahih}}." },
   { id: "mudaaf", groupe: "sarf", ar: "مُضَعَّف", fr: "racine redoublée", def: "Un {{jidhr}} dont la 2e et la 3e lettre sont la même : [[مَدَّ]] ([[م د د]]), [[أَحَبَّ]] ([[ح ب ب]]). Les deux lettres s'écrivent souvent une seule fois, avec le signe [[ـّ]]." },
   { id: "mithal", groupe: "sarf", ar: "مِثال", fr: "racine à 1re lettre faible", def: "Un {{jidhr}} dont la 1re lettre est faible : [[وَجَدَ]] ([[و ج د]]), [[وَضَعَ]] ([[و ض ع]])." },
@@ -107,7 +107,13 @@ GRAMMAIRE.push({
         { id: "s1a-7", q: "Combien de lettres a le {{jidhr}} de ce mot ?", ar: "مُهَنْدِس", fr: "ingénieur", choix: ["Quatre : [[ه ن د س]]", "Trois : [[ه ن د]]", "Trois : [[ن د س]]", "Cinq : [[م ه ن د س]]"], bon: 0,
           pourquoi: "Le [[مُـ]] du début est ajouté. Restent quatre lettres, [[ه ن د س]] : le {{jidhr}} est {{rubai}}, et le {{wazn}} du mot est [[مُفَعْلِل]]." },
         { id: "s1a-8", q: "Lequel de ces mots n'a pas le {{jidhr}} formé par [[د ر س]] ?", arChoix: true, choix: ["مَدينَة", "مُدَرِّس", "دِراسَة", "يَدْرُسُ"], bon: 0,
-          pourquoi: "[[مَدينَة]] contient bien un [[د]], mais son {{jidhr}}, formé par [[م د ن]], porte l'idée de ville. Les trois autres portent l'idée d'étudier." }
+          pourquoi: "[[مَدينَة]] contient bien un [[د]], mais son {{jidhr}}, formé par [[م د ن]], porte l'idée de ville. Les trois autres portent l'idée d'étudier." },
+        { id: "s1a-9", q: "Comment s'appelle la science qui étudie la forme des mots ?", arChoix: true, choix: ["صَرْف", "نَحْو", "مِيزان", "جِذْر"], bon: 0,
+          pourquoi: "C'est le {{sarf}}. Le {{nahw}} étudie la fin des mots dans la phrase." },
+        { id: "s1a-10", q: "Comment dit-on d'un mot dont le {{jidhr}} a trois lettres ?", arChoix: true, choix: ["ثُلاثِيّ", "رُباعِيّ", "حَرْف زائِد", "حَرْف أَصْلِيّ"], bon: 0,
+          pourquoi: "Trois lettres font un mot {{thulathi}}, quatre un mot {{rubai}}." },
+        { id: "s1a-11", q: "Quel terme s'oppose à {{thulathi}} ?", arChoix: true, choix: ["رُباعِيّ", "حَرْف أَصْلِيّ", "مِيزان", "وَزْن"], bon: 0,
+          pourquoi: "Un {{jidhr}} a trois lettres ({{thulathi}}) ou quatre ({{rubai}})." }
       ]
     },
     {
@@ -180,7 +186,9 @@ GRAMMAIRE.push({
         { id: "s1b-7", q: "Que donne un {{jidhr}} combiné à un {{wazn}} ?", choix: ["Un mot qui porte le sens des deux", "Un mot qui garde seulement le sens du {{jidhr}}", "Un mot qui garde seulement le sens du {{wazn}}", "Toujours un {{fil}}"], bon: 0,
           pourquoi: "{{jidhr}} + {{wazn}} = mot. Dans [[مَدْرَسَة]], le {{jidhr}} apporte l'étude et son {{wazn}}, [[مَفْعَلَة]], apporte l'idée de lieu." },
         { id: "s1b-8", q: "Quel mot obtient-on en mettant le {{jidhr}} formé par [[ك ت ب]] sur ce {{wazn}} : [[فاعِل]] ?", arChoix: true, choix: ["كاتِب", "كِتاب", "مَكْتَب", "كُتُب"], bon: 0,
-          pourquoi: "On remplace [[ف ع ل]] par [[ك ت ب]] : [[كاتِب]], celui qui écrit. Le {{wazn}} de [[كِتاب]] est [[فِعال]], et le {{wazn}} de [[مَكْتَب]] est [[مَفْعَل]]." }
+          pourquoi: "On remplace [[ف ع ل]] par [[ك ت ب]] : [[كاتِب]], celui qui écrit. Le {{wazn}} de [[كِتاب]] est [[فِعال]], et le {{wazn}} de [[مَكْتَب]] est [[مَفْعَل]]." },
+        { id: "s1b-9", q: "Quel terme s'oppose à {{mujarrad}} ?", arChoix: true, choix: ["مَزيد", "ثُلاثِيّ", "رُباعِيّ", "حَرْف أَصْلِيّ"], bon: 0,
+          pourquoi: "Le verbe {{mujarrad}} n'a que les lettres de son {{jidhr}}. Le verbe {{mazid}} a des lettres ajoutées." }
       ]
     },
     {
@@ -324,7 +332,9 @@ GRAMMAIRE.push({
         { id: "s1d-9", q: "[[وَقى]], « il a protégé », vient du {{jidhr}} formé par [[و ق ي]]. De quelle sorte est-il ?", choix: ["{{lafif-mafruq}}", "{{lafif-maqrun}}", "{{mithal}} seulement", "{{naqis}} seulement"], bon: 0,
           pourquoi: "La 1re et la 3e lettre, [[و]] et [[ي]], sont faibles, et le [[ق]] les sépare. C'est un {{lafif-mafruq}}, « séparé »." },
         { id: "s1d-10", q: "Lequel de ces verbes est {{lafif-maqrun}} ?", arChoix: true, choix: ["رَوى", "وَقى", "وَجَدَ", "دَعا"], bon: 0,
-          pourquoi: "[[رَوى]] vient du {{jidhr}} formé par [[ر و ي]], où les deux lettres faibles se suivent. Dans [[و ق ي]], le [[ق]] les sépare : [[وَقى]] est {{lafif-mafruq}}. Les {{jidhr:pl}} de [[وَجَدَ]] et de [[دَعا]] n'ont qu'une lettre faible." }
+          pourquoi: "[[رَوى]] vient du {{jidhr}} formé par [[ر و ي]], où les deux lettres faibles se suivent. Dans [[و ق ي]], le [[ق]] les sépare : [[وَقى]] est {{lafif-mafruq}}. Les {{jidhr:pl}} de [[وَجَدَ]] et de [[دَعا]] n'ont qu'une lettre faible." },
+        { id: "s1d-11", q: "Quel terme s'oppose au {{sahih}} ?", arChoix: true, choix: ["مُعْتَلّ", "مَهْموز", "مُضَعَّف", "مُجَرَّد"], bon: 0,
+          pourquoi: "Un {{jidhr}} sans lettre faible est {{sahih}}, un {{jidhr}} qui contient [[و]] ou [[ي]] est {{mutall}}. Le {{mahmuz}} et le {{mudaaf}} sont des cas de {{sahih}}." }
       ]
     }
   ]

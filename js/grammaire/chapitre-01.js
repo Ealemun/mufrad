@@ -73,7 +73,23 @@ GRAMMAIRE.push({
         { id: "g1a-06", nature: "ism", mot: "w30", pourquoi: "[[هُوَ]] est un pronom, et les pronoms sont des {{ism:pl}}." },
         { id: "g1a-07", nature: "ism", mot: "u3-11", pourquoi: "[[جَميلَة]] est un adjectif, et l'adjectif est un {{ism}}." },
         { id: "g1a-08", nature: "harf", mot: "w16", pourquoi: "[[هَلْ]] sert seulement à poser la question : c'est un {{harf}}." },
-        { id: "g1a-09", nature: "fil", mot: "u6-05", pourquoi: "[[وَضَعَ]] désigne une action accomplie dans le passé : c'est un {{fil}}." }
+        { id: "g1a-09", nature: "fil", mot: "u6-05", pourquoi: "[[وَضَعَ]] désigne une action accomplie dans le passé : c'est un {{fil}}." },
+        { id: "g1a-10", q: "Comment s'appelle le texte court qu'on apprend par cœur, comme celui d'Ibn Ājurrūm ?", arChoix: true, choix: ["مَتْن", "نَظْم", "باب"], bon: 0,
+          pourquoi: "C'est un {{matn}}. Mis en vers, il devient un {{nazm}}." },
+        { id: "g1a-11", q: "Des savants ont mis l'Ājurrūmiyya en vers. Comment s'appelle ce texte ?", arChoix: true, choix: ["نَظْم", "مَتْن", "كَلام"], bon: 0,
+          pourquoi: "Un texte de science mis en vers est un {{nazm}}. Le texte de départ, en prose, est le {{matn}}." },
+        { id: "g1a-12", q: "Comment s'appelle chacune des parties du {{matn}} ?", arChoix: true, choix: ["باب", "بَيْت", "عَجُز"], bon: 0,
+          pourquoi: "Le {{matn}} est découpé en {{bab:pl}}. Le mot veut d'abord dire « porte »." },
+        { id: "g1a-13", q: "Comment s'appelle une ligne du poème ?", arChoix: true, choix: ["بَيْت", "باب", "صَدْر"], bon: 0,
+          pourquoi: "Une ligne du poème est un {{bayt}}, au pluriel [[أَبْيات]]. Le {{sadr}} n'en est que la première moitié." },
+        { id: "g1a-14", q: "Comment s'appelle la première moitié d'un {{bayt}}, celle de droite ?", arChoix: true, choix: ["صَدْر", "عَجُز", "باب"], bon: 0,
+          pourquoi: "On lit d'abord le {{sadr}}, à droite. Le {{ajuz}} termine la ligne, à gauche." },
+        { id: "g1a-15", q: "Quel terme s'oppose au {{sadr}} ?", arChoix: true, choix: ["عَجُز", "بَيْت", "نَظْم"], bon: 0,
+          pourquoi: "Le {{sadr}} ouvre le {{bayt}} et le {{ajuz}} le termine : ce sont ses deux moitiés." },
+        { id: "g1a-16", q: "Comment s'appelle un énoncé d'au moins deux mots qui donne un sens complet ?", arChoix: true, choix: ["كَلام", "نَحْو", "حَرْف"], bon: 0,
+          pourquoi: "C'est le {{kalam}}, la première définition du {{matn}}. Le {{harf}} est une sorte de mot." },
+        { id: "g1a-17", q: "Quelle science étudie la fin des mots et la construction des phrases ?", arChoix: true, choix: ["نَحْو", "كَلام", "مَتْن"], bon: 0,
+          pourquoi: "C'est le {{nahw}}, la grammaire de la phrase." }
       ]
     },
     {
@@ -124,7 +140,9 @@ GRAMMAIRE.push({
         { id: "g1b-06", q: "Lequel de ces mots peut recevoir [[ال]] ?", arChoix: true, choix: ["مَسْجِد", "يَذْهَب", "في"], bon: 0,
           pourquoi: "Seul un {{ism}} accepte [[ال]] : [[المَسْجِد]]. [[يَذْهَب]] est un {{fil}} et [[في]] un {{harf}}." },
         { id: "g1b-07", q: "Quel rôle joue le [[وَ]] au début ?", ar: "وَاللهِ", fr: "par Allah !", choix: ["C'est le [[وَ]] du {{qasam}} : le {{ism}} se met au {{khafd}}", "Il veut dire « et »", "C'est la première lettre du mot"], bon: 0,
-          pourquoi: "C'est le [[وَ]] du {{qasam}}, cité avec [[بِـ]] et [[تَـ]]. Le {{ism}} qui suit prend la {{kasra}}." }
+          pourquoi: "C'est le [[وَ]] du {{qasam}}, cité avec [[بِـ]] et [[تَـ]]. Le {{ism}} qui suit prend la {{kasra}}." },
+        { id: "g1b-08", q: "Quel autre nom donne-t-on au {{khafd}} ?", arChoix: true, choix: ["جَرّ", "تَنْوين", "قَسَم"], bon: 0,
+          pourquoi: "Le {{khafd}} s'appelle aussi {{jarr}}. Les deux noms désignent le même état du {{ism}}." }
       ]
     },
     {
@@ -133,6 +151,7 @@ GRAMMAIRE.push({
       pages: [
         { titre: "Les signes du {{fil}}", blocs: [
           { matn: "وَالفِعْلُ يُعْرَفُ بِقَدْ وَالسّينِ وَسَوْفَ وَتاءِ التَّأْنيثِ السّاكِنَةِ", fr: "Le {{fil}} se reconnaît à [[قَدْ]], au [[سَـ]], à [[سَوْفَ]] et à la {{ta-tanith}} portant un {{sukun}}." },
+          { p: "Le {{sukun}} est le petit rond qui dit qu'une lettre ne porte pas de voyelle. À l'inverse, une lettre qui porte une voyelle brève a une {{haraka}} : la {{fatha}}, la {{kasra}} ou la {{damma}}." },
           { p: "Trois de ces signes se placent *avant* le {{fil}}, le quatrième s'accroche *à la fin*. Ils dépendent de son temps : le {{madi}} ou le {{mudari}}." },
           { ex: [
             ["قَدْ وَضَعَ", "[[قَدْ]] devant le {{madi}} : l'action a bien eu lieu.", "« il a bel et bien posé »"],
@@ -166,7 +185,13 @@ GRAMMAIRE.push({
         { id: "g1c-06", q: "Comment reconnaît-on un {{harf}} ?", choix: ["Il n'accepte aucun signe du {{ism}} ni du {{fil}}", "Il porte toujours [[ال]]", "Il se termine par un {{tanwin}}"], bon: 0,
           pourquoi: "C'est la définition même d'Ibn Ājurrūm : on le reconnaît par élimination." },
         { id: "g1c-07", nature: "fil", mot: "u6-06", pourquoi: "On peut dire [[قَدْ يَسْمَعُ]], [[سَيَسْمَعُ]], [[سَوْفَ يَسْمَعُ]] : il accepte les signes du {{fil}}." },
-        { id: "g1c-08", nature: "ism", mot: "u4-28", pourquoi: "On peut dire [[كِتابٌ]] et [[الكِتابُ]] : il accepte le {{tanwin}} et [[ال]], c'est un {{ism}}." }
+        { id: "g1c-08", nature: "ism", mot: "u4-28", pourquoi: "On peut dire [[كِتابٌ]] et [[الكِتابُ]] : il accepte le {{tanwin}} et [[ال]], c'est un {{ism}}." },
+        { id: "g1c-09", q: "Comment s'appelle la voyelle brève posée sur une lettre, comme la {{kasra}} ?", arChoix: true, choix: ["حَرَكَة", "سُكون", "تَنْوين"], bon: 0,
+          pourquoi: "La {{kasra}} est une {{haraka}}. Le {{sukun}} dit au contraire que la lettre n'a pas de voyelle." },
+        { id: "g1c-10", q: "Quel terme s'oppose à la {{haraka}} ?", arChoix: true, choix: ["سُكون", "كَسْرَة", "تَنْوين"], bon: 0,
+          pourquoi: "Une lettre porte une {{haraka}} ou un {{sukun}}, jamais les deux. La {{kasra}} est une {{haraka}}." },
+        { id: "g1c-11", q: "Quel terme s'oppose au {{madi}} ?", arChoix: true, choix: ["مُضارِع", "تَنْوين", "حَرْف"], bon: 0,
+          pourquoi: "Le {{madi}} dit une action accomplie, le {{mudari}} une action en cours ou à venir." }
       ]
     }
   ]

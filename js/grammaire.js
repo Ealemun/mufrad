@@ -30,7 +30,10 @@ const gIsKnown = id => Boolean(gCard(id)) && gCard(id).s >= 7 && gCard(id).due >
 const gQuestions = l => l.questions.filter(q => !q.mot || BY_ID[q.mot]);
 const gDone = l => gQuestions(l).every(q => gCard(q.id));
 // Ce qui est à revoir aujourd'hui. La grammaire et le poème se révisent séparément.
-const gramDueQ = () => gLessons().flatMap(l => gQuestions(l).map(q => q.id)).filter(gIsDue);
+// Les termes du glossaire ont aussi leur carte, « gt-<id> », et reviennent avec les questions de grammaire.
+const G_TERME = "gt-";
+const gramDueT = () => GLOSSAIRE.map(t => G_TERME + t.id).filter(gIsDue);
+const gramDueQ = () => [...gLessons().flatMap(l => gQuestions(l).map(q => q.id)).filter(gIsDue), ...gramDueT()];
 const gramDueV = () => (gNazmOn() ? NAZM.map(v => v.id).filter(gIsDue) : []);
 const gramDue = () => [...gramDueQ(), ...gramDueV()];
 const gWrite = () => S.ecrire !== false;                              // écrire certaines réponses au clavier arabe : oui par défaut
@@ -114,6 +117,43 @@ function gContraires(t, balise) {
   if (!ids.length) return "";
   const b = balise || "p";
   return `<${b} class="gcontraire">Par opposition à : ${ids.map(id => gText(`{{${id}}}`)).join(", ")}</${b}>`;
+}
+// Termes rencontrés : ceux d'une leçon terminée ou d'un bab validé, et ceux qui ont déjà leur carte
+const gTermesConnus = () => GLOSSAIRE.filter(t => (S.connus && S.connus[t.id]) || gCard(G_TERME + t.id));
+// Un terme connu sans carte en reçoit une. Pour ne pas noyer la révision (un bab validé d'un coup,
+// ou des termes connus avant l'arrivée de ces cartes), cinq au plus arrivent chaque jour, à partir de demain.
+function gTermCards() {
+  const t = today(), ids = GLOSSAIRE.filter(x => S.connus && S.connus[x.id] && !gCard(G_TERME + x.id)).map(x => x.id);
+  ids.forEach((id, k) => { S.cards[G_TERME + id] = { ...schedule(undefined, 3, t), due: addDays(t, 1 + Math.floor(k / 5)) }; });
+  return ids.length;
+}
+const gContrairesIds = t => [...new Set([...(t.contraire || []), ...GLOSSAIRE.filter(x => (x.contraire || []).includes(t.id)).map(x => x.id)])].filter(id => id !== t.id && gTermOf(id));
+// Une question sur un terme du glossaire, d'une de ces quatre sortes, tirée au hasard parmi celles qui sont possibles :
+//   "fr" : le sens d'un terme montré en arabe ; "ar" : le terme arabe d'un sens ;
+//   "def" : le terme d'une définition (jamais quand elle contient le terme lui-même) ; "contraire" : le terme opposé.
+// Les mauvais choix viennent d'abord du même groupe, puis des termes connus. Jamais deux choix de mêmes lettres
+// ni deux traductions identiques ; un terme qui a un jumeau n'est jamais montré en arabe sans traduction.
+function gTermQuestion(t, sorte) {
+  gSeen = {};
+  const seul = x => !gTwins(x.ar).length, opp = gContrairesIds(t).map(gTermOf).filter(seul);
+  const nommes = new Set((t.def.match(/\{\{[a-z-]+/g) || []).map(m => m.slice(2)));
+  const defOk = !nommes.has(t.id) && !gNorm(t.def).includes(gNorm(t.ar)) && !gNorm(t.def).includes(gNorm(t.ar).replace(/^ال/, ""));
+  const sortes = ["fr", ...(seul(t) ? ["ar"] : []), ...(seul(t) && defOk ? ["def"] : []), ...(opp.length ? ["contraire", "contraire"] : [])];
+  if (!sortes.includes(sorte)) sorte = gMix(sortes)[0];
+  const bon = sorte === "contraire" ? gMix(opp)[0] : t;
+  const exclus = new Set([t.id, bon.id, ...(sorte === "contraire" ? gContrairesIds(t) : []), ...(sorte === "def" ? nommes : [])]);
+  const connu = x => Number(Boolean(S.connus && S.connus[x.id]));
+  // un terme dont la traduction nomme la réponse (« autre nom du خفض ») n'est pas un mauvais choix, ni l'inverse
+  const renvoie = (x, y) => gNorm(x.fr).includes(gNorm(y.ar));
+  const cands = gMix(GLOSSAIRE.filter(x => !exclus.has(x.id) && (sorte === "fr" || seul(x)) && !renvoie(x, bon) && !renvoie(bon, x)))
+    .sort((a, b) => Number(b.groupe === bon.groupe) - Number(a.groupe === bon.groupe) || connu(b) - connu(a));
+  const pris = [bon];
+  cands.forEach(x => { if (pris.length < 4 && !pris.some(y => gNorm(y.ar) === gNorm(x.ar) || y.fr === x.fr)) pris.push(x); });
+  const opts = gMix(pris), enFr = sorte === "fr";
+  const ask = { fr: "Que veut dire ce terme ?", ar: `Quel terme arabe veut dire « ${bon.fr} » ?`, def: "Quel terme a cette définition ?", contraire: "Quel terme s'oppose à celui-ci ?" }[sorte];
+  const prompt = sorte === "fr" ? AR(t.ar) : sorte === "def" ? `<span class="gdef">${gText(t.def, true)}</span>` : sorte === "contraire" ? AR(t.ar) + `<span class="tr">${esc(t.fr)}</span>` : "";
+  const why = sorte === "contraire" ? `[[${t.ar}]], « ${t.fr} », s'oppose à [[${bon.ar}]], « ${bon.fr} ».` : `[[${t.ar}]] veut dire « ${t.fr} ».`;
+  return { id: G_TERME + t.id, sorte, ask, prompt, opts: opts.map(x => ({ html: esc(enFr ? x.fr : x.ar), ar: !enFr })), bon: opts.indexOf(bon), why };
 }
 // Définition d'un terme, ouverte par un appui sur lui
 // Genre du terme en arabe : c'est lui qui décide de « le » ou « la » devant le mot arabe, pas le genre de sa traduction
@@ -278,6 +318,7 @@ function gMarkKnown(n) {
     [...gQuestions(l).map(q => q.id), ...(gNazmOn() ? l.vers || [] : [])].forEach(id => { if (!gCard(id)) S.cards[id] = { ...schedule(undefined, 4, t), due: t }; });
     gTermsOf(l).forEach(id => { S.connus[id] = true; });
   });
+  gTermCards();
   saveState();
 }
 
@@ -303,23 +344,29 @@ function gSession(kind, title, steps, extra) {
 const gStats = () => ({ l: gs.lesson ? gs.lesson.id : gs.what || null, q: gs.asked, justes: gs.right, duree_s: Math.round((Date.now() - gs.t0) / 1000) });
 // Révision des cartes dues : which = "q" (grammaire), "v" (poème), ou les deux si rien n'est précisé
 function gStartReview(which) {
-  const ids = which === "q" ? gramDueQ() : which === "v" ? gramDueV() : gramDue(), byId = {};
+  const ids = which === "q" ? gramDueQ() : which === "v" ? gramDueV() : which === "t" ? gramDueT() : gramDue(), byId = {};
   gLessons().forEach(l => gQuestions(l).forEach(q => { byId[q.id] = q; }));
-  const steps = gMix(ids.slice(0, 15)).map(id => byId[id] ? { t: "q", q: gBuildQuestion(byId[id]) } : { t: "q", q: gVerseQuestion(gVerse(id), gVerseKind(gVerse(id))) });
-  if (steps.length) gs = gSession("review", which === "v" ? "Révision du {{nazm}}" : "Révision de grammaire", steps);
+  const steps = gMix(ids.slice(0, 15)).map(id => byId[id] ? { t: "q", q: gBuildQuestion(byId[id]) }
+    : id.startsWith(G_TERME) ? { t: "q", q: gTermQuestion(gTermOf(id.slice(G_TERME.length))) }
+    : { t: "q", q: gVerseQuestion(gVerse(id), gVerseKind(gVerse(id))) });
+  if (steps.length) gs = gSession("review", which === "v" ? "Révision du {{nazm}}" : which === "t" ? "Révision des termes" : "Révision de grammaire", steps);
 }
 // Entraînement libre : dix questions, autant de fois qu'on veut, sans toucher au calendrier des révisions.
-// what = "q" : questions des leçons faites et questions fabriquées avec le vocabulaire ; what = "v" : les vers appris, sous toutes les formes.
+// what = "q" : questions des leçons faites et questions fabriquées avec le vocabulaire ; what = "v" : les vers appris, sous toutes les formes ;
+// what = "t" : les termes du glossaire déjà rencontrés (il en faut au moins quatre).
 function gStartTraining(what) {
   let steps = [];
   if (what === "v") {
     const learned = NAZM.filter(v => gCard(v.id)), kinds = gWrite() ? ["trou", "ecrit", "ajuz", "suite", "trou", "ecrit"] : ["trou", "ajuz", "suite", "trou"];
     steps = Array.from({ length: learned.length ? 10 : 0 }, (x, k) => ({ t: "q", q: gVerseQuestion(gMix(learned)[0], kinds[k % kinds.length]) }));
+  } else if (what === "t") {
+    const connus = gTermesConnus();
+    steps = connus.length >= 4 ? [...gMix(connus), ...gMix(connus)].slice(0, 10).map(x => ({ t: "q", q: gTermQuestion(x) })) : [];
   } else {
     const written = gMix(gLessons().filter(gDone).flatMap(gQuestions)).slice(0, 4).map(q => ({ t: "q", q: gBuildQuestion(q) }));
     steps = gMix([...written, ...Array.from({ length: 10 - written.length }, () => ({ t: "q", q: gGenerated() }))]);
   }
-  if (steps.length) gs = gSession("train", what === "v" ? "Entraînement sur le {{nazm}}" : "Entraînement de grammaire", steps, { what });
+  if (steps.length) gs = gSession("train", what === "v" ? "Entraînement sur le {{nazm}}" : what === "t" ? "Entraînement sur les termes" : "Entraînement de grammaire", steps, { what });
 }
 // La réponse donnée est-elle la bonne ? (choix touché, ou mot écrit comparé sans les voyelles)
 // Avec l'option « voyelles », le mot doit être juste lettres et voyelles comprises.
@@ -347,7 +394,7 @@ function gNext() {
   gs.i++; gs.picked = null; gs.typed = ""; gs.checked = false; gs.tq = Date.now();
   if (gs.i >= gs.steps.length) {
     gs.over = true;
-    if (gs.kind === "lesson") { S.connus = S.connus || {}; gTermsOf(gs.lesson).forEach(id => { S.connus[id] = true; }); saveState(); }
+    if (gs.kind === "lesson") { S.connus = S.connus || {}; gTermsOf(gs.lesson).forEach(id => { S.connus[id] = true; }); gTermCards(); saveState(); }
     if (gs.asked > 0) { dayRec(today()).done = true; saveState(); }   // la séance compte pour la série de jours
     if (typeof noter === "function") noter("g_fin", gs.kind, gStats());   // statistiques
     sfx("done");
@@ -366,7 +413,8 @@ function gSessInfo() {
   const sorte = q => q.verse ? "vers à compléter" : q.type === "ecrit" ? "mot à écrire" : "à choix";
   const ou = st.t === "q" ? `Exercice ${qs.indexOf(st) + 1} sur ${qs.length}, ${sorte(st.q)}` : `Page ${pages.indexOf(st) + 1} sur ${pages.length}`;
   // chaque morceau reste entier : la ligne ne se coupe qu'entre deux morceaux
-  return [gOuLecon(l) || (gs.kind === "lesson" ? "" : gText(gs.title, true)), ou].filter(Boolean).map(x => `<span>${x}</span>`).join(" · ");
+  const terme = st.t === "q" && String(st.q.id).startsWith(G_TERME) ? "Terme du glossaire" : "";
+  return [gOuLecon(l) || terme || (gs.kind === "lesson" ? "" : gText(gs.title, true)), ou].filter(Boolean).map(x => `<span>${x}</span>`).join(" · ");
 }
 // --- Affichage d'une séance (prend tout l'écran de l'onglet Grammaire). Renvoie vrai si elle a tout dessiné.
 function gramRender(r) {
@@ -563,6 +611,7 @@ function sBlock(b) {
 // --- Onglet Grammaire : où j'en suis, les chapitres et leurs leçons, le poème, les sources
 function viewGrammar() {
   gSeen = {};
+  if (gTermCards()) saveState();                    // termes connus avant l'arrivée de leurs cartes
   // Deux parties dans l'onglet : la phrase (naḥw) et le mot (ṣarf). Les révisions mélangent les deux.
   const part = gPart(), dePart = c => (c.domaine || "nahw") === part;
   const lessons = gLessons().filter(l => dePart(l.chap)), done = lessons.filter(gDone).length, due = gramDueQ().length, dueV = gramDueV().length;
@@ -593,11 +642,13 @@ function viewGrammar() {
       ${showSrc ? `<p>Le plan et les définitions suivent <b>al-Ājurrūmiyya</b> d'Ibn Ājurrūm (m. 723 H), cité en arabe dans chaque leçon. Les vers sont ceux du <b>nazm</b> de ’Ubayd Rabbih ash-Shinqiti, recopiés de l'édition établie sur manuscrits par ’Abdallah al-Hakami (1427 H). Les explications en français sont rédigées pour Mufrad à partir des commentaires classiques du texte ; les exemples viennent du vocabulaire des unités.</p>
         ${SOURCES.map(x => `<button class="glesson" data-act="g-src" data-id="${x.id}" data-p="${x.debut}"><span><b>${esc(x.titre)} ${AR(x.ar)}</b><small>${esc(x.auteur)} — ${esc(x.edition)}</small></span><span class="pill learn">ouvrir</span></button>`).join("")}` : ""}</section>`;
   // Glossaire : les termes arabes, leur définition, et le réglage de leur traduction
-  const showGlo = gOpen.glo === true, mode = gTermMode();
+  const showGlo = gOpen.glo === true, mode = gTermMode(), dueT = gramDueT().length, nbT = gTermesConnus().length;
   const terms = grp => GLOSSAIRE.filter(t => t.groupe === grp).map(t => `<div class="gterm"><span class="ar" lang="ar" dir="rtl">${t.ar}</span><span><b>${esc(t.fr)}</b>${gGenre(t)}<small>${gText(t.def)}</small>${gContraires(t, "small")}</span></div>`).join("");
   const glossary = `<section class="panel"><button class="lhead" data-act="g-fold" data-k="glo" aria-expanded="${showGlo}"><span>Glossaire · ${GLOSSAIRE.length} termes</span><span class="muted">${showGlo ? "▾" : "▸"}</span></button>
       <p class="muted">Les termes de grammaire sont donnés en arabe. Chacun est traduit à sa première rencontre, puis reste seul : un appui dessus rouvre sa définition.</p>
       <div class="seg"><button data-act="g-mode" data-m="auto" aria-pressed="${mode === "auto"}">Progressif</button><button data-act="g-mode" data-m="fr" aria-pressed="${mode === "fr"}">Toujours traduit</button><button data-act="g-mode" data-m="ar" aria-pressed="${mode === "ar"}">Arabe seul</button></div>
+      ${dueT ? `<button class="btn gold" data-act="g-review" data-w="t">Réviser ${plural(dueT, "terme")}</button>` : ""}
+      ${nbT >= 4 ? `<button class="btn ghost" data-act="g-train" data-w="t">S'entraîner sur les termes</button><p class="muted">${plural(nbT, "terme")} déjà ${nbT > 1 ? "rencontrés" : "rencontré"} sur ${GLOSSAIRE.length}. Ils reviennent aussi dans la révision de grammaire.</p>` : ""}
       ${showGlo ? `<p class="muted">Les mots des livres et des poèmes</p>${terms("texte")}<p class="muted">Les mots de la phrase</p>${terms("grammaire")}${terms("sarf") ? `<p class="muted">Les mots du ṣarf</p>${terms("sarf")}` : ""}` : ""}</section>`;
   const partSeg = `<div class="seg gpart"><button data-act="g-part" data-p="sarf" aria-pressed="${part === "sarf"}">Le mot <span class="ar" lang="ar" dir="rtl">صَرْف</span></button><button data-act="g-part" data-p="nahw" aria-pressed="${part === "nahw"}">La phrase <span class="ar" lang="ar" dir="rtl">نَحْو</span></button></div>`;
   const troisieme = part === "sarf" ? `<div><b>${Object.keys(typeof RACINES !== "undefined" ? RACINES : {}).length}</b>${gText("{{jidhr:pl}}", true)} dans le cours</div>` : `<div><b>${learned}</b>${gText("{{bayt:pl}}", true)} appris</div>`;
