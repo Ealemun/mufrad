@@ -340,9 +340,18 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
     accueilInscrire(); t.compte = t.compte && /adresse complète/.test(accueilMsg);
     accueilEnvoye = true; const e = accueilBulle();
     t.compte = t.compte && e.includes("Ouvrez vos courriels") && e.includes(">Suivant<") && !e.includes('id="ac-email"');
-    me = { id: "x" }; accueilOuvrir(); document.dispatchClic("ac-suivant"); t.compte = t.compte && accueilEnCours.i === 2;
+    // Connecté pendant la visite (lien ouvert dans un autre onglet) : la carte l'annonce et « Suivant » revient
+    accueilEnvoye = false; me = { id: "x", email: "a@b.c" }; const c = accueilBulle();
+    t.compte = t.compte && c.includes("Vous êtes connecté avec a@b.c") && c.includes(">Suivant<") && !c.includes('id="ac-email"') && c.includes("Étape 2 sur");
+    // L'étape atteinte est gardée : un nouvel onglet sans progression reprend la visite là
+    delete S.accueilVu; S.cards = {}; location.hash = ""; S.accueilEtape = 3; accueilEnCours = null; accueilSiPremier();
+    t.compte = t.compte && accueilEnCours.i === 3;
+    document.dispatchClic("ac-passer"); t.compte = t.compte && S.accueilEtape === undefined;
+    me = { id: "x" }; accueilOuvrir(); document.dispatchClic("ac-suivant"); t.compte = t.compte && accueilEnCours.i === 2 && S.accueilEtape === 2;
     sb = gardeSb; me = gardeMe; accueilOuvrir(); document.dispatchClic("ac-suivant");
   }
+  // Le lien de connexion revient avec ses jetons dans l'adresse : c'est toujours le parcours
+  { const h = location.hash; location.hash = "#access_token=abc&type=magiclink"; t.jetons = route() === "accueil"; location.hash = h; }
   // Chaque bulle dit ce que c'est ; « Précédent » ramène à l'étape d'avant, et n'existe pas sur la première
   t.precedent = accueilBulle().includes("Découvrir Mufrad") && accueilBulle().includes("ac-precedent");
   document.dispatchClic("ac-precedent"); t.precedent = t.precedent && accueilEnCours.i === 0 && !accueilBulle().includes("ac-precedent");
@@ -1049,7 +1058,7 @@ assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: 
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
-assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, compte: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
+assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, compte: true, jetons: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
 assert.deepStrictEqual(r.babConnu, [true, 36, 7, true], "un bab validé sans le faire entre en entier en révision");
 assert.deepStrictEqual([...new Set(r.ambigues)], [], "question fabriquée ambiguë");
 assert.deepStrictEqual([...new Set(r.jumeauxEcrits)], [], "un mot qui a un jumeau est demandé à l'écrit sans voyelles");

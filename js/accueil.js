@@ -5,7 +5,10 @@
 //   (le panneau de la leçon s'ouvre comme d'habitude).
 // Juste après la bienvenue, si l'élève n'a pas de compte, une carte l'invite à s'inscrire tout de suite : un champ pour
 // son adresse apparaît, avec en petit « M'inscrire plus tard » pour continuer sans compte. Une fois le lien envoyé,
-// une enveloppe animée l'invite à ouvrir ses courriels ; la visite continue en attendant.
+// une enveloppe animée l'invite à ouvrir ses courriels ; la visite continue en attendant. S'il se connecte pendant la
+// visite (le lien ouvert dans un autre onglet), la carte le dit et Suivant revient. L'étape atteinte est gardée
+// (S.accueilEtape) : l'onglet ouvert par le lien reprend la visite là où elle en était.
+// Version d'essai : la carte reste visible même connecté, avec « Simuler l'envoi », pour tester chaque étape.
 // « Passer » est toujours là. On le revoit depuis les Réglages (« Revoir l'accueil »). Vu : S.accueilVu.
 // Les boutons portent des actions « ac-… », traitées ici par accueilClick (appelé par js/app.js).
 // Le calque est un élément à part, posé sur la page (#accueil-calque) : il est replacé après chaque affichage du parcours,
@@ -19,9 +22,9 @@ const ACCUEIL = [
     texte: `Ici, on apprend du vocabulaire arabe, puis on le révise pour ne pas l'oublier. Le nom vient de
       <span class="ar" lang="ar">مُفْرَد</span>, qui veut dire singulier. Son pluriel, <span class="ar" lang="ar">مُفْرَدات</span>,
       désigne les mots de vocabulaire.` },
-  // Compte : seulement si la base est joignable et que l'élève n'est pas déjà connecté
+  // Compte : seulement si la base est joignable et que l'élève n'est pas déjà connecté (toujours montrée en version d'essai)
   { titre: "Gardez votre progression", cible: null, compte: true,
-    saute: () => typeof sb === "undefined" || !sb || Boolean(me),
+    saute: () => typeof sb === "undefined" || !sb || (Boolean(me) && !ESSAI),
     texte: "Avec un compte, vous retrouvez votre progression sur vos autres appareils. Pas de mot de passe : vous recevez un lien de connexion par courriel." },
   { cible: "main section.card",
     texte: "Cette barre se remplit à mesure que vous apprenez. Dès demain, un bouton Révision du jour apparaîtra ici avec les mots à revoir. Ceux que vous ratez reviennent vite, ceux que vous savez reviennent de plus en plus tard." },
@@ -47,8 +50,16 @@ const accueilSaute = i => Boolean(ACCUEIL[i].saute && ACCUEIL[i].saute());
 const accueilAbsente = i => accueilSaute(i) || Boolean(ACCUEIL[i].cible && typeof document.querySelector === "function" && !accueilCible(i));
 
 // Au tout premier lancement (aucune progression sur l'appareil, accueil jamais vu), sur le parcours, hors séance
+// Une visite commencée puis interrompue (lien de connexion ouvert dans un nouvel onglet) reprend à l'étape atteinte.
 function accueilSiPremier() {
-  if (!accueilEnCours && !S.accueilVu && !Object.keys(S.cards).length && route() === "accueil" && !sess) accueilOuvrir();
+  if (accueilEnCours || S.accueilVu || Object.keys(S.cards).length || route() !== "accueil" || sess) return;
+  accueilOuvrir();
+  const i = S.accueilEtape;
+  if (Number.isInteger(i) && i > 0 && i < ACCUEIL.length) accueilEnCours.i = i;
+}
+// Garde l'étape atteinte (sans écrire si rien n'a changé)
+function accueilNoter() {
+  if (accueilEnCours && S.accueilEtape !== accueilEnCours.i) { S.accueilEtape = accueilEnCours.i; saveState(); }
 }
 // Ouvre l'accueil à sa première étape. L'unité de la leçon en cours est dépliée dans le parcours : sinon son rond
 // et son lien « Je connais déjà » ne seraient pas à l'écran, et les dernières bulles n'auraient rien à montrer.
@@ -59,7 +70,7 @@ function accueilOuvrir() {
 // Fin de l'accueil (dernière étape ou « Passer ») : noté comme vu, il ne revient plus de lui-même
 function accueilFermer() {
   if (!accueilEnCours) return;
-  accueilEnCours = null; S.accueilVu = true; saveState();
+  accueilEnCours = null; S.accueilVu = true; delete S.accueilEtape; saveState();
 }
 
 // L'élément éclairé de l'étape en cours, s'il est à l'écran (null pour la carte du milieu, ou s'il manque)
@@ -72,12 +83,13 @@ function accueilCible(i) {
 // Contenu de la bulle (ou de la carte du milieu)
 function accueilBulle() {
   const e = ACCUEIL[accueilEnCours.i], dernier = accueilEnCours.i === ACCUEIL.length - 1;
-  // Les points ne comptent que les étapes montrées (la carte du compte disparaît pour un élève connecté)
-  const montrees = ACCUEIL.map((_, k) => k).filter(k => !accueilSaute(k));
+  // Les points ne comptent que les étapes montrées (la carte du compte disparaît pour un élève connecté),
+  // plus l'étape affichée : connecté pendant la visite, on reste sur la carte du compte, qui annonce la connexion
+  const montrees = ACCUEIL.map((_, k) => k).filter(k => k === accueilEnCours.i || !accueilSaute(k));
   const points = montrees.map(k => `<i class="${k === accueilEnCours.i ? "on" : ""}"></i>`).join("");
   const texte = typeof e.texte === "function" ? e.texte() : e.texte;
   // Carte du compte : tant que le lien n'est pas parti, « M'inscrire plus tard » tient lieu de « Suivant »
-  const compte = e.compte ? accueilCompte() : "", suivant = !dernier && !(e.compte && !accueilEnvoye);
+  const compte = e.compte ? accueilCompte() : "", suivant = !dernier && !(e.compte && !accueilEnvoye && !accueilConnecte());
   return `<p class="tag">Découvrir Mufrad</p>${e.titre ? `<h2 id="ac-titre">${e.titre}</h2>` : ""}<p>${texte}</p>${compte}
     <div class="ac-points" aria-label="Étape ${montrees.indexOf(accueilEnCours.i) + 1} sur ${montrees.length}">${points}</div>
     <div class="row between ac-nav"><button class="linkbtn" data-act="ac-passer">Passer</button>
@@ -85,8 +97,11 @@ function accueilBulle() {
       ${suivant ? `<button class="btn small" data-act="ac-suivant">Suivant</button>` : ""}</span></div>`;
 }
 
+// Connecté pour de bon (en version d'essai, la carte reste un formulaire à tester même connecté)
+const accueilConnecte = () => typeof me !== "undefined" && Boolean(me) && !ESSAI;
 // Champ de l'adresse, bouton d'envoi et, en petit, le lien pour continuer sans compte
 function accueilCompte() {
+  if (accueilConnecte()) return `<p class="ac-msg" role="status">Vous êtes connecté${me.email ? " avec " + esc(me.email) : ""}. Votre progression est gardée sur votre compte.</p>`;
   if (accueilEnvoye) return `<div class="ac-courrier" aria-hidden="true"><svg viewBox="0 0 64 48" width="72" height="54">
       <rect x="3" y="7" width="58" height="38" rx="6" fill="var(--surface)" stroke="var(--gold)" stroke-width="3"/>
       <path d="M5 11 L32 30 L59 11" fill="none" stroke="var(--gold)" stroke-width="3" stroke-linejoin="round"/>
@@ -100,7 +115,10 @@ function accueilCompte() {
       <button class="btn" data-act="ac-inscrire">Recevoir mon lien</button>
       <p class="ac-cgu">En créant un compte, vous acceptez les <a href="confidentialite.html">conditions d'utilisation</a>.</p></div>`;
   accueilSurgi = true;
-  return champ + msg + `<button class="linkbtn ac-plus-tard" data-act="ac-suivant">M'inscrire plus tard</button>`;
+  // Version d'essai : montrer l'écran « lien envoyé » sans envoyer de courriel
+  const essai = ESSAI ? `<p class="ac-essai">Essai${me ? " : vous êtes déjà connecté, la carte reste là pour être testée" : ""}.
+      <button class="linkbtn" data-act="ac-simuler">Simuler l'envoi</button></p>` : "";
+  return champ + msg + `<button class="linkbtn ac-plus-tard" data-act="ac-suivant">M'inscrire plus tard</button>` + essai;
 }
 
 // Envoi du lien depuis la carte du compte (même connexion que dans les Réglages : signIn, js/app.js)
@@ -132,7 +150,7 @@ function accueilPlacer() {
   }
   // Rien n'a bougé (défilement, clavier du téléphone qui s'ouvre sur la carte du milieu) : on ne redessine pas,
   // sinon l'adresse en cours de frappe et le curseur seraient perdus
-  const sig = [accueilEnCours.i, accueilMsg, accueilEnvoye, W, r ? [r.left, r.top, r.width, r.height, H].map(Math.round).join(",") : ""].join("|");
+  const sig = [accueilEnCours.i, accueilMsg, accueilEnvoye, typeof me !== "undefined" && Boolean(me), W, r ? [r.left, r.top, r.width, r.height, H].map(Math.round).join(",") : ""].join("|");
   if (calque.dataset.sig === sig && calque.firstChild) return;
   calque.dataset.sig = sig;
   const champ = document.getElementById("ac-email"), tape = champ ? champ.value : "", focus = champ && document.activeElement === champ;
@@ -157,15 +175,16 @@ function accueilClick(act, el, e) {
     // Étape sans objet (compte déjà ouvert) ou élément absent de l'écran (ex. « Je connais déjà » quand toute l'unité est vue) :
     // on passe à la suivante
     while (accueilEnCours.i < ACCUEIL.length - 1 && accueilAbsente(accueilEnCours.i)) accueilEnCours.i++;
-    render(); accueilMontrer(); return;
+    accueilNoter(); render(); accueilMontrer(); return;
   }
   if (act === "ac-precedent" && accueilEnCours && accueilEnCours.i > 0) {
     accueilEnCours.i--;
     // Même règle qu'en avançant
     while (accueilEnCours.i > 0 && accueilAbsente(accueilEnCours.i)) accueilEnCours.i--;
-    render(); accueilMontrer(); return;
+    accueilNoter(); render(); accueilMontrer(); return;
   }
   if (act === "ac-inscrire") { accueilInscrire(); return; }
+  if (act === "ac-simuler" && ESSAI) { accueilEnvoye = true; accueilMsg = ""; accueilPlacer(); return; }
   if (act === "ac-passer") { accueilFermer(); render(); return; }
   if (act === "ac-revoir") { accueilOuvrir(); sheet = null; location.hash = "#accueil"; render(); return; }   // depuis les Réglages
   if (act === "ac-fond" && accueilEnCours && ACCUEIL[accueilEnCours.i].fin) {
