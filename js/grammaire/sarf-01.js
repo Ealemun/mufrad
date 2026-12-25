@@ -24,8 +24,8 @@ GLOSSAIRE.push(
   { id: "ajwaf", groupe: "sarf", ar: "أَجْوَف", fr: "racine creuse", def: "Un {{jidhr}} dont la 2e lettre, celle du milieu, est faible : [[قالَ]] ([[ق و ل]]), [[باعَ]] ([[ب ي ع]]), [[نامَ]] ([[ن و م]]). Le mot veut dire « creux »." },
   { id: "naqis", groupe: "sarf", ar: "ناقِص", fr: "racine à 3e lettre faible", def: "Un {{jidhr}} dont la 3e lettre est faible : [[دَعا]] ([[د ع و]]), [[رَمى]] ([[ر م ي]]). Le mot veut dire « incomplet », parce que cette dernière lettre tombe souvent." },
   { id: "lafif", groupe: "sarf", ar: "لَفيف", fr: "racine à deux lettres faibles", def: "Un {{jidhr}} qui contient deux lettres faibles. Quand elles se suivent, il est [[مَقْرون]], comme [[رَوى]] ([[ر و ي]]). Quand une autre lettre les sépare, il est [[مَفْروق]], comme [[وَقى]] ([[و ق ي]])." },
-  { id: "lafif-maqrun", groupe: "sarf", ar: "لَفيف مَقْرون", genre: "m", fr: "aux lettres faibles jointes", def: "Un {{lafif}} dont les deux lettres faibles se suivent, comme [[رَوى]] ([[ر و ي]]).", contraire: ["lafif-mafruq"] },
-  { id: "lafif-mafruq", groupe: "sarf", ar: "لَفيف مَفْروق", genre: "m", fr: "aux lettres faibles séparées", def: "Un {{lafif}} dont les deux lettres faibles sont séparées par une autre lettre, comme [[وَقى]] ([[و ق ي]])." }
+  { id: "lafif-maqrun", groupe: "sarf", ar: "لَفيف مَقْرون", genre: "m", fr: "aux lettres faibles jointes", def: "Un {{lafif}} dont les deux lettres faibles se suivent : ce sont la 2e et la 3e lettre, comme dans [[رَوى]] ([[ر و ي]]). La première lettre faible reste à sa place dans tout le verbe : [[يَرْوي]].", contraire: ["lafif-mafruq"] },
+  { id: "lafif-mafruq", groupe: "sarf", ar: "لَفيف مَفْروق", genre: "m", fr: "aux lettres faibles séparées", def: "Un {{lafif}} dont les deux lettres faibles sont séparées par une autre lettre : ce sont la 1re et la 3e lettre, comme dans [[وَقى]] ([[و ق ي]]). La première lettre faible tombe au {{mudari}} : [[يَقي]].", contraire: ["lafif-maqrun"] }
 );
 
 GRAMMAIRE.push({
@@ -303,7 +303,7 @@ GRAMMAIRE.push({
             ["*وَقى*", "{{lafif-mafruq}} : deux lettres faibles séparées", "[[و ق ي]], l'idée de protéger"]
           ] },
           { p: "[[أَجْوَف]] veut dire « creux » : c'est le milieu qui est faible. [[ناقِص]] veut dire « incomplet » : la dernière lettre tombe souvent, comme dans l'ordre [[اُدْعُ]], « appelle ! »." },
-          { p: "Pour le {{lafif}}, on dit où sont les deux lettres faibles. Quand elles se suivent, comme dans [[رَوى]], c'est un {{lafif-maqrun}}, « joint ». Quand une autre lettre les sépare, comme dans [[وَقى]], c'est un {{lafif-mafruq}}, « séparé »." },
+          { p: "Pour le {{lafif}}, on dit où sont les deux lettres faibles. Quand elles se suivent, comme dans [[رَوى]], c'est un {{lafif-maqrun}}. Quand une autre lettre les sépare, comme dans [[وَقى]], c'est un {{lafif-mafruq}}." },
           { regle: "1re lettre faible : {{mithal}}.\n2e lettre faible : {{ajwaf}}.\n3e lettre faible : {{naqis}}.\nDeux lettres faibles côte à côte : {{lafif-maqrun}}.\nDeux lettres faibles séparées : {{lafif-mafruq}}." }
         ] },
         { titre: "Dans le cours", blocs: [
@@ -322,7 +322,7 @@ GRAMMAIRE.push({
         { id: "s1d-4", q: "De quelle sorte est le {{jidhr}} de [[أَحَبَّ]], « il a aimé » ?", choix: ["{{mudaaf}}", "{{mahmuz}}", "{{ajwaf}}", "{{naqis}}"], bon: 0,
           pourquoi: "Le {{jidhr}} est formé par [[ح ب ب]] : la 2e et la 3e lettre sont la même. Le [[أَ]] du début est une lettre ajoutée (le {{wazn}} du verbe est [[أَفْعَلَ]]), et le {{jidhr}} n'est donc pas {{mahmuz}}." },
         { id: "s1d-5", q: "[[يَكْوي]], « il repasse », vient du {{jidhr}} formé par [[ك و ي]]. De quelle sorte est-il ?", choix: ["{{lafif-maqrun}}", "{{lafif-mafruq}}", "{{ajwaf}} seulement", "{{naqis}} seulement"], bon: 0,
-          pourquoi: "La 2e et la 3e lettre, [[و]] et [[ي]], sont faibles et se suivent. C'est un {{lafif-maqrun}}, « joint », comme [[رَوى]]." },
+          pourquoi: "La 2e et la 3e lettre, [[و]] et [[ي]], sont faibles et se suivent. C'est un {{lafif-maqrun}}, comme [[رَوى]]." },
         { id: "s1d-6", q: "Lequel de ces {{jidhr:pl}} est {{sahih}} ?", arChoix: true, choix: ["ك ت ب", "ق و ل", "د ع و", "و ج د"], bon: 0,
           pourquoi: "[[ك ت ب]] n'a ni [[و]] ni [[ي]]. Les trois autres en ont un : au milieu ([[ق و ل]]), à la fin ([[د ع و]]) ou au début ([[و ج د]])." },
         { id: "s1d-7", q: "Pourquoi le {{jidhr}} de [[اِنْتَهى]], « il s'est terminé », est-il {{naqis}} ?", choix: ["Sa 3e lettre est faible : [[ن ه ي]]", "Il commence par [[ن]]", "Le verbe a des lettres ajoutées", "Sa 2e lettre est faible"], bon: 0,
@@ -330,7 +330,7 @@ GRAMMAIRE.push({
         { id: "s1d-8", q: "Un {{jidhr}} qui est {{mahmuz}}, où le range-t-on ?", choix: ["Parmi les {{jidhr:pl}} dits {{sahih:pl}}", "Parmi les {{jidhr:pl}} dits {{mutall:pl}}", "Avec le {{lafif}}", "Avec le {{rubai}}"], bon: 0,
           pourquoi: "On range sous {{sahih}} trois sortes : [[سالِم]], {{mahmuz}} et {{mudaaf}}. La hamza n'est pas une lettre faible." },
         { id: "s1d-9", q: "[[وَقى]], « il a protégé », vient du {{jidhr}} formé par [[و ق ي]]. De quelle sorte est-il ?", choix: ["{{lafif-mafruq}}", "{{lafif-maqrun}}", "{{mithal}} seulement", "{{naqis}} seulement"], bon: 0,
-          pourquoi: "La 1re et la 3e lettre, [[و]] et [[ي]], sont faibles, et le [[ق]] les sépare. C'est un {{lafif-mafruq}}, « séparé »." },
+          pourquoi: "La 1re et la 3e lettre, [[و]] et [[ي]], sont faibles, et le [[ق]] les sépare. C'est un {{lafif-mafruq}}." },
         { id: "s1d-10", q: "Lequel de ces verbes est {{lafif-maqrun}} ?", arChoix: true, choix: ["رَوى", "وَقى", "وَجَدَ", "دَعا"], bon: 0,
           pourquoi: "[[رَوى]] vient du {{jidhr}} formé par [[ر و ي]], où les deux lettres faibles se suivent. Dans [[و ق ي]], le [[ق]] les sépare : [[وَقى]] est {{lafif-mafruq}}. Les {{jidhr:pl}} de [[وَجَدَ]] et de [[دَعا]] n'ont qu'une lettre faible." },
         { id: "s1d-11", q: "Quel terme s'oppose au {{sahih}} ?", arChoix: true, choix: ["مُعْتَلّ", "مَهْموز", "مُضَعَّف", "مُجَرَّد"], bon: 0,

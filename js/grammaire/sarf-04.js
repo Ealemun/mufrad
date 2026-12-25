@@ -767,10 +767,10 @@ GRAMMAIRE.push({
     },
     // --- Leçon 29 : livre p. 60 (PDF 62), le verbe رَوى à toutes les personnes
     {
-      id: "s4i", titre: "Le verbe [[رَوى]] à toutes les personnes", resume: "Conjuguer « rapporter », un verbe {{lafif}} dont les lettres faibles se suivent",
+      id: "s4i", titre: "Le verbe [[رَوى]] à toutes les personnes", resume: "Conjuguer « rapporter », un verbe {{lafif-maqrun}} : ses deux lettres faibles se suivent",
       pages: [
         { titre: "Deux lettres faibles qui se suivent", blocs: [
-          { p: "[[رَوى]] « rapporter » (une parole, un récit) vient du {{jidhr}} formé par [[ر و ي]]. Il a deux lettres faibles : il est {{lafif}}. Elles se suivent, on le dit donc [[مَقْرون]], « réuni »." },
+          { p: "[[رَوى]] « rapporter » (une parole, un récit) vient du {{jidhr}} formé par [[ر و ي]]. Il a deux lettres faibles : il est {{lafif}}. Elles se suivent, à la 2e et à la 3e place : c'est un {{lafif-maqrun}}." },
           { ex: [
             ["رَوى", "« il a rapporté »", "{{madi}}"],
             ["يَرْوي", "« il rapporte »", "{{mudari}}"],
@@ -830,7 +830,7 @@ GRAMMAIRE.push({
           ] }
         ] },
         { titre: "Un autre verbe : [[كَوَى]]", blocs: [
-          { p: "[[كَوَى]] « repasser » ([[ك و ي]]) est lui aussi {{lafif}}, avec ses deux lettres faibles côte à côte. Il fait [[كَوَيْتُ]], [[يَكْوي]], [[اِكْوِ]]." },
+          { p: "[[كَوَى]] « repasser » ([[ك و ي]]) est lui aussi un {{lafif-maqrun}}, avec ses deux lettres faibles côte à côte. Il fait [[كَوَيْتُ]], [[يَكْوي]], [[اِكْوِ]]." },
           { racine: ["u4-26"] }
         ] }
       ],
@@ -843,10 +843,10 @@ GRAMMAIRE.push({
           pourquoi: "[[اِ]] devant, et le [[ي]] tombe : [[اِرْوِ]]. [[اِرْوي]] se dit à une femme." },
         { id: "s4i-4", q: "Que devient le [[و]] du {{jidhr}} de [[رَوى]] ?", choix: ["Il reste à sa place", "Il s'écrit [[ا]]", "Il tombe au {{mudari}}", "Il devient [[ي]]"], bon: 0,
           pourquoi: "Le [[و]] du milieu reste à sa place à toutes les formes. Seul le [[ي]] de la fin change." },
-        { id: "s4i-5", q: "Pourquoi dit-on que [[رَوى]] est [[مَقْرون]] ?", choix: ["Ses deux lettres faibles se suivent", "Il a une {{shadda}}", "Il commence par [[و]]", "Il n'a pas de {{mudari}}"], bon: 0,
-          pourquoi: "Dans [[ر و ي]], les deux lettres faibles sont côte à côte." },
-        { id: "s4i-6", q: "De quelle sorte est le {{jidhr}} de [[رَوى]] ?", choix: ["{{lafif}}", "{{ajwaf}}", "{{mithal}}", "{{mudaaf}}"], bon: 0,
-          pourquoi: "Il a deux lettres faibles : [[و]] et [[ي]]." },
+        { id: "s4i-5", q: "Pourquoi dit-on que [[رَوى]] est un {{lafif-maqrun}} ?", choix: ["Ses deux lettres faibles se suivent", "Une autre lettre sépare ses deux lettres faibles", "Il commence par [[و]]", "Il n'a pas de {{mudari}}"], bon: 0,
+          pourquoi: "Dans [[ر و ي]], les deux lettres faibles sont côte à côte, en 2e et 3e position." },
+        { id: "s4i-6", q: "De quelle sorte est le {{jidhr}} de [[رَوى]] ?", choix: ["{{lafif-maqrun}}", "{{lafif-mafruq}}", "{{ajwaf}} seulement", "{{mudaaf}}"], bon: 0,
+          pourquoi: "Il a deux lettres faibles, [[و]] et [[ي]], et elles se suivent." },
         { id: "s4i-7", q: "Comment dit-on « ils rapportent », eux tous ?", arChoix: true, choix: ["يَرْوونَ", "رَوَوْا", "يَرْوِيانِ", "اِرْووا"], bon: 0,
           pourquoi: "Comme [[يَرْمونَ]] : le [[ي]] tombe et il reste [[ـونَ]]." },
         { id: "s4i-8", q: "Comment dit-on « je repasse » ?", arChoix: true, choix: ["أَكْوي", "كَوَيْتُ", "يَكْوي", "اِكْوِ"], bon: 0,
@@ -855,10 +855,10 @@ GRAMMAIRE.push({
     },
     // --- Leçon 30 : livre p. 61 (PDF 63), le verbe وَقى à toutes les personnes
     {
-      id: "s4j", titre: "Le verbe [[وَقى]] à toutes les personnes", resume: "Conjuguer « protéger », un verbe {{lafif}} dont les lettres faibles sont séparées",
+      id: "s4j", titre: "Le verbe [[وَقى]] à toutes les personnes", resume: "Conjuguer « protéger », un verbe {{lafif-mafruq}} : ses deux lettres faibles sont séparées",
       pages: [
         { titre: "Deux lettres faibles séparées", blocs: [
-          { p: "[[وَقى]] « protéger, préserver » vient du {{jidhr}} formé par [[و ق ي]]. Il a deux lettres faibles : il est {{lafif}}. Le [[ق]] les sépare, on le dit donc [[مَفْروق]], « séparé »." },
+          { p: "[[وَقى]] « protéger, préserver » vient du {{jidhr}} formé par [[و ق ي]]. Il a deux lettres faibles : il est {{lafif}}. Elles sont à la 1re et à la 3e place, et le [[ق]] les sépare : c'est un {{lafif-mafruq}}." },
           { ex: [
             ["وَقى", "« il a protégé »", "{{madi}}"],
             ["يَقي", "« il protège »", "{{mudari}}"],
@@ -930,14 +930,18 @@ GRAMMAIRE.push({
           pourquoi: "[[ـوا]] derrière le [[ق]]. [[قينَ]] se dit à des femmes." },
         { id: "s4j-5", q: "Quelles lettres du {{jidhr}} tombent dans [[قِ]] ?", choix: ["Le [[و]] et le [[ي]]", "Seulement le [[و]]", "Seulement le [[ي]]", "Aucune"], bon: 0,
           pourquoi: "Le {{jidhr}} est [[و ق ي]]. À l'{{amr}}, pour un homme, il ne reste que le [[ق]]." },
-        { id: "s4j-6", q: "Pourquoi dit-on que [[وَقى]] est [[مَفْروق]] ?", choix: ["Le [[ق]] sépare ses deux lettres faibles", "Il a une {{shadda}}", "Il finit par [[ا]]", "Il n'a pas d'{{amr}}"], bon: 0,
+        { id: "s4j-6", q: "Pourquoi dit-on que [[وَقى]] est un {{lafif-mafruq}} ?", choix: ["Le [[ق]] sépare ses deux lettres faibles", "Ses deux lettres faibles se suivent", "Il finit par [[ا]]", "Il n'a pas d'{{amr}}"], bon: 0,
           pourquoi: "Dans [[و ق ي]], le [[ق]] est entre les deux lettres faibles." },
         { id: "s4j-7", q: "Comment dit-on « tu protèges », à une femme ?", arChoix: true, choix: ["تَقينَ", "تَقي", "وَقَيْتِ", "قي"], bon: 0,
           pourquoi: "[[تَـ]] devant, le [[ي]] tombe, puis [[ـينَ]]. [[وَقَيْتِ]] veut dire « tu as protégé »." },
         { id: "s4j-8", q: "Avec quel verbe [[وَقى]] partage-t-il la chute du [[و]] au {{mudari}} ?", arChoix: true, choix: ["وَجَدَ", "رَوى", "قالَ", "دَعا"], bon: 0,
           pourquoi: "[[يَقي]] et [[يَجِدُ]] perdent tous deux leur [[و]]. Celui de [[رَوى]] reste : [[يَرْوي]]." },
         { id: "s4j-9", q: "Comment dit-on « ils protègent », eux deux ?", arChoix: true, choix: ["يَقِيانِ", "تَقِيانِ", "وَقَيا", "يَقونَ"], bon: 0,
-          pourquoi: "[[يَـ]] devant et [[ـانِ]] derrière. [[وَقَيا]] veut dire « ils ont protégé », eux deux." }
+          pourquoi: "[[يَـ]] devant et [[ـانِ]] derrière. [[وَقَيا]] veut dire « ils ont protégé », eux deux." },
+        { id: "s4j-10", q: "De quelle sorte est le {{jidhr}} de [[وَقى]] ?", choix: ["{{lafif-mafruq}}", "{{lafif-maqrun}}", "{{mithal}} seulement", "{{naqis}} seulement"], bon: 0,
+          pourquoi: "Ses deux lettres faibles, [[و]] et [[ي]], sont séparées par le [[ق]]." },
+        { id: "s4j-11", q: "Au {{mudari}}, que devient le [[و]] de [[رَوى]], et celui de [[وَقى]] ?", choix: ["Il reste dans [[يَرْوي]], il tombe dans [[يَقي]]", "Il tombe dans les deux", "Il reste dans les deux", "Il tombe dans [[يَرْوي]], il reste dans [[يَقي]]"], bon: 0,
+          pourquoi: "Dans un {{lafif-maqrun}} comme [[رَوى]], le [[و]] est au milieu et reste. Dans un {{lafif-mafruq}} comme [[وَقى]], il est au début et tombe, comme dans [[يَجِدُ]]." }
       ]
     }
   ]
