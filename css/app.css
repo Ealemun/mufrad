@@ -300,6 +300,8 @@ select.field { appearance: auto; }
 .racine-fiche p { margin: 4px 0; }
 .rfrere { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
 .rfrere .ar { font-size: 28px; flex: 0 0 40%; }
+/* Une paire de verbes parmi les mots de la même racine : la taille de la liste, pas celle de la fiche où le bloc est posé */
+.rfrere .ar.vpaire, .fiche .rfrere .ar.vpaire { font-size: 24px; white-space: normal; }
 .rfrere > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 /* Fiche d'un mot nouveau : sa racine et les mots déjà vus de même racine */
 .intro-racine { margin-top: 14px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; text-align: start; font-size: 15px; }
