@@ -66,7 +66,8 @@ function loadState() {
   } catch (e) {}
   return blankState();
 }
-function saveState() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+// Chaque enregistrement prévoit aussi l'envoi automatique vers le compte (voir prevoirSync)
+function saveState() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} prevoirSync(15000); }
 let S = loadState();
 // Thème clair ou sombre choisi dans les réglages : data-theme sur <html> (css/app.css et css/lecture.css le lisent).
 // Sans choix, rien n'est posé et les couleurs suivent l'appareil. La barre du navigateur prend la couleur du fond.
@@ -1470,8 +1471,8 @@ function viewSettings() {
       <p class="muted">Bruitages</p>
       <div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div></section>
     <section class="panel"><h3>Sauvegarde</h3>
-      ${sb && me ? `<p class="muted">Votre progression peut être gardée dans votre compte. Synchronisez sur chaque appareil : les réponses de tous vos appareils sont réunies, même celles faites hors ligne, sans rien effacer.</p>
-        <button class="btn" data-act="sync">Synchroniser avec mon compte</button>${syncMsg ? `<p role="status"><b>${esc(syncMsg)}</b></p>` : ""}`
+      ${sb && me ? `<p class="muted">Votre progression est sauvegardée dans votre compte automatiquement, sur chaque appareil où vous êtes connecté. Les réponses de tous vos appareils sont réunies, même celles faites hors ligne, sans rien effacer. Le bouton envoie tout de suite, sans attendre.</p>
+        <button class="btn" data-act="sync">Synchroniser maintenant</button>${syncMsg ? `<p role="status"><b>${esc(syncMsg)}</b></p>` : ""}`
         : sb ? `<p class="muted">Connectez-vous (plus haut) pour garder une copie de votre progression dans votre compte.</p>` : ""}
       <p class="muted">Sans compte, la progression est gardée dans ce navigateur seulement. Pour la transférer, copiez ce texte et collez-le sur l'autre appareil.</p>
       <label for="io" class="muted">Données de progression</label>
@@ -1606,6 +1607,7 @@ async function onSession(session) {
   await loadVoices();
   await loadContent();
   refresh();
+  prevoirSync(1000);   // dès la connexion (ou l'ouverture, déjà connecté) : progression réunie avec le compte
 }
 
 // Lit les voix et prépare, pour chaque élément, la liste des lecteurs qui l'ont enregistré
@@ -1656,18 +1658,37 @@ async function setName(nom) {
 // (voir mergeProgress), puis on renvoie le résultat et on le garde aussi sur l'appareil.
 // Si un autre appareil a écrit entre notre lecture et notre écriture, la version ne correspond plus :
 // l'écriture est refusée, et on recommence avec la copie à jour.
-let syncMsg = "";
-async function syncAccount() {
+// Sauvegarde automatique : une fois connecté, la progression part dans le compte sans qu'on ait à y penser,
+// à l'ouverture, au retour du réseau, quand l'application passe en arrière-plan et 15 s après la dernière réponse.
+// En automatique, rien ne s'affiche et l'écran n'est pas redessiné (un exercice en cours n'est pas dérangé) ;
+// seul un échec reste écrit dans Réglages. Le bouton garde son rôle : forcer l'envoi tout de suite.
+let syncMsg = "", syncMinuteur = null, syncEnCours = false;
+function prevoirSync(ms) {
+  try {
+    if (ESSAI || syncEnCours || !sb || !me || typeof setTimeout === "undefined") return;
+    clearTimeout(syncMinuteur); syncMinuteur = setTimeout(() => syncAccount(true), ms);
+  } catch (e) {}   // appelé avant que la base soit déclarée (au tout premier chargement) : rien à envoyer
+}
+async function syncAccount(auto) {
   if (ESSAI) return;   // une version d'essai n'écrit jamais dans la sauvegarde du compte
-  if (!sb || !me) return;
-  syncMsg = "Synchronisation en cours…"; refresh();
+  if (!sb || !me || syncEnCours) return;
+  if (auto && typeof navigator !== "undefined" && navigator.onLine === false) return;   // hors ligne : on réessaiera au retour du réseau
+  clearTimeout(syncMinuteur); syncEnCours = true;
+  try { await syncFaire(auto); } finally { syncEnCours = false; }
+}
+async function syncFaire(auto) {
+  const montrer = () => { if (!auto) refresh(); };
+  if (!auto) { syncMsg = "Synchronisation en cours…"; refresh(); }
   try {
     for (let essai = 0; essai < 3; essai++) {
       const lu = await sb.from("sauvegardes").select("donnees,version").eq("utilisateur", me.id).maybeSingle();
       if (lu.error) { syncMsg = "Synchronisation indisponible : la base n'a pas encore reçu le fichier supabase/0004_sauvegarde.sql."; break; }
       const compte = lu.data ? lu.data.donnees : {}, avant = S.log.length, avantCompte = (compte.log || []).length;
       const m = mergeProgress(S, compte), donnees = { cards: m.cards, log: m.log, days: m.days };
-      const w = lu.data
+      // Le compte a déjà tout ce que sait l'appareil : pas besoin de le réécrire
+      const taille = d => [(d.log || []).length, Object.keys(d.cards || {}).length, Object.values(d.days || {}).filter(j => j.done).length].join("|");
+      const inutile = lu.data && taille(donnees) === taille(compte);
+      const w = inutile ? { data: [lu.data] } : lu.data
         ? await sb.from("sauvegardes").update({ donnees, version: lu.data.version + 1, maj_le: new Date().toISOString() }).eq("utilisateur", me.id).eq("version", lu.data.version).select("version")
         : await sb.from("sauvegardes").insert({ donnees }).select("version");
       // Seul « copie déjà créée par un autre appareil » (code 23505) mérite de relire ; toute autre erreur est un vrai échec
@@ -1679,12 +1700,17 @@ async function syncAccount() {
       syncMsg = "Synchronisé." + (recus ? " " + plural(recus, "réponse") + " d'un autre appareil récupérée" + (recus > 1 ? "s." : ".") : "")
         + (envoyes ? " " + plural(envoyes, "réponse") + " de cet appareil envoyée" + (envoyes > 1 ? "s." : ".") : "")
         + (recus || envoyes ? "" : " Rien de nouveau.");
-      refresh(); return;
+      if (auto) syncMsg = "";
+      montrer(); return;
     }
+    if (auto) { prevoirSync(60000); return; }   // un autre appareil écrivait : nouvel essai dans une minute
     if (syncMsg === "Synchronisation en cours…") syncMsg = "Un autre appareil synchronise en même temps : réessayez dans un instant.";
-  } catch (e) { syncMsg = "Synchronisation impossible : vérifiez le réseau, puis réessayez. Rien n'a été perdu."; }
-  refresh();
+  } catch (e) { syncMsg = auto ? "La dernière sauvegarde automatique n'a pas abouti. Elle sera retentée, rien n'a été perdu." : "Synchronisation impossible : vérifiez le réseau, puis réessayez. Rien n'a été perdu."; }
+  montrer();
 }
+// Déclencheurs de la sauvegarde automatique : retour du réseau, passage en arrière-plan
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("online", () => prevoirSync(2000));
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") syncAccount(true); });
 
 // Connexion par lien reçu par courriel : pas de mot de passe
 async function signIn(email) {
