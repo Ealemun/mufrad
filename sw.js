@@ -7,7 +7,7 @@
 // le nom de la copie porte celui de la branche, pour que les versions ne s'effacent pas l'une l'autre.
 const ESSAI = (self.location.pathname.match(/\/essai\/([^/]+)\//) || [])[1] || "";
 const PREFIXE = "mufrad-" + (ESSAI ? "essai-" + ESSAI + "-" : "") + "v";
-const CACHE = PREFIXE + "166";
+const CACHE = PREFIXE + "168";
 const ATTENTE = 3000;
 // Tout ce que charge index.html, pour que l'application s'ouvre hors ligne dès la première visite
 // (le test vérifie que rien n'y manque).

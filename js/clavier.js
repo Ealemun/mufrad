@@ -119,12 +119,12 @@ function ktClick(act) {
 // La saisie que le clavier remplit en ce moment, ou null s'il n'y en a pas :
 //  { obj } : l'objet dont on complète le champ « typed » ; { valider } : ce que fait la touche Entrée.
 //  - dans l'onglet Grammaire : la question écrite en cours (gs) ;
-//  - ailleurs : la question « écrire le mot » de la séance de vocabulaire en cours (sess.cur).
+//  - ailleurs : la question « écrire le mot » ou la dictée de la séance de vocabulaire en cours (sess.cur).
 function kbCible() {
   const q = route() === "grammaire" && gs && !gs.over && !gs.checked && gs.steps[gs.i] && gs.steps[gs.i].q;
   if (q && q.type === "ecrit") return { obj: gs, valider: gCheck };
   const t = sess && !sess.over && sess.peek === null && sess.tasks[sess.i];
-  return t && t.kind === "q" && t.ex === "ecrire" && sess.cur && !sess.cur.checked ? { obj: sess.cur, valider: verifier } : null;
+  return t && t.kind === "q" && (t.ex === "ecrire" || t.ex === "dictee") && sess.cur && !sess.cur.checked ? { obj: sess.cur, valider: verifier } : null;
 }
 const kbTaper = (c, k) => { if ([...c.obj.typed].length < 40) c.obj.typed += k; };     // 40 signes au plus
 const kbEffacer = c => { c.obj.typed = [...c.obj.typed].slice(0, -1).join(""); };   // retire le dernier signe (lettre ou voyelle)
