@@ -975,14 +975,14 @@ function viewQuestion(task, c, ro) {
     const attrs = optCls ? ' lang="ar" dir="rtl"' : "";
     return `<button class="${cls}"${attrs} data-act="pick" data-k="${k}" ${c.checked || ro ? "disabled" : ""}>${optLabel(o)}</button>`;
   }).join("");
-  return `<p class="ask"><small>${lessonHtml(it.l)}</small>${ask}</p><div class="prompt">${prompt}</div><div class="opts ${two ? "two" : ""}">${opts}</div>`;
+  return `<p class="ask"><small>${lessonHtml(it.l)}</small>${ask}</p><div class="prompt fin-enonce">${prompt}</div><div class="opts ${two ? "two" : ""}">${opts}</div>`;
 }
 
 // Écrire le mot au clavier arabe, à partir du français. Le champ montre ce qui est tapé ; le clavier disparaît une fois
 // la réponse vérifiée (ou quand on relit une carte déjà faite). Les voyelles s'affichent si la réponse les exige.
 function viewEcrire(it, c, ro) {
   const etat = c.checked ? (c.ok ? "right" : "wrong") : "";
-  return `<p class="ask"><small>${lessonHtml(it.l)}</small>Écrivez ce mot en arabe</p><div class="prompt"><span class="fr">${esc(it.fr)}</span></div>
+  return `<p class="ask"><small>${lessonHtml(it.l)}</small>Écrivez ce mot en arabe</p><div class="prompt fin-enonce"><span class="fr">${esc(it.fr)}</span></div>
     <div class="gfield ar ${etat}" lang="ar" dir="rtl" aria-live="polite" aria-label="Votre réponse">${esc(c.typed) || `<span class="muted">…</span>`}</div>
     ${c.checked || ro ? "" : gKeyboard(gTwins(it.ar).length > 0)}`;
 }
@@ -998,7 +998,7 @@ function viewMatch(c, ro) {
     const attrs = side === "L" ? ' lang="ar" dir="rtl"' : "";
     return `<button class="${cls}"${attrs} data-act="match" data-side="${side}" data-id="${id}" ${c.done[id] || ro ? "disabled" : ""}>${side === "L" ? esc(it.ar).replace(" / ", "<br>") : esc(it.fr)}</button>`;   // passé et présent l'un sous l'autre : la colonne est étroite
   }).join("");
-  return `<p class="ask"><small>${esc(sess.title)}</small>Associez les paires</p>
+  return `<p class="ask fin-enonce"><small>${esc(sess.title)}</small>Associez les paires</p>
     <div class="opts two assoc" style="grid-template-rows: repeat(${c.left.length}, auto)"><div class="opts">${col(c.left, "L")}</div><div class="opts">${col(c.right, "R")}</div></div>`;   // une ligne par paire : chaque mot face à une traduction de même hauteur
 }
 

@@ -161,6 +161,9 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .prompt .fr { font-size: 28px; font-weight: 600; text-wrap: balance; }
 .tr { font-style: italic; color: var(--muted); font-size: 17px; }
 .opts { display: grid; gap: 10px; }
+/* Exercices : une ligne dorée, plus vive au centre, sépare l'énoncé des réponses pour qu'on le lise avant de choisir */
+.fin-enonce::after { content: ""; display: block; align-self: stretch; height: 3px; margin-top: 14px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); }
 .opts.two { grid-template-columns: 1fr 1fr; align-items: start; }
 .opt { font: inherit; font-weight: 500; text-align: center; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; padding: 12px 14px; min-height: 60px; cursor: pointer; }
 /* Réponses en arabe : de la place au-dessus (hamza et voyelle empilées, ex. أَنْتَ, montent jusqu'à 11 px hors de la boîte) et dessous */
