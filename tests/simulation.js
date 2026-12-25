@@ -328,7 +328,21 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   const gardeCartes = S.cards, gardeHash = location.hash, t = {};
   accueilEnCours = null; delete S.accueilVu; S.cards = {}; location.hash = ""; sess = null;
   render(); t.premier = Boolean(accueilEnCours) && accueilEnCours.i === 0 && accueilBulle().includes("مُفْرَد") && accueilBulle().includes("singulier");
-  document.dispatchClic("ac-suivant"); t.suivant = accueilEnCours.i === 1 && !accueilBulle().includes("ac-titre");
+  // Sans base joignable, la carte du compte est sautée : « Suivant » mène droit à la bulle sur la barre de progression
+  document.dispatchClic("ac-suivant"); t.suivant = accueilEnCours.i === 2 && !accueilBulle().includes("ac-titre");
+  // Avec la base et sans compte, la carte du compte vient juste après la bienvenue : un champ pour l'adresse, et en petit
+  // « M'inscrire plus tard » à la place de « Suivant » ; une adresse incomplète est refusée ; une fois le lien envoyé,
+  // l'enveloppe invite à ouvrir ses courriels et « Suivant » revient. Pour un élève connecté, la carte n'existe pas.
+  {
+    const gardeSb = sb, gardeMe = me; sb = {}; me = null;
+    accueilOuvrir(); document.dispatchClic("ac-suivant"); const b = accueilBulle();
+    t.compte = accueilEnCours.i === 1 && b.includes('id="ac-email"') && b.includes("M'inscrire plus tard") && !b.includes(">Suivant<");
+    accueilInscrire(); t.compte = t.compte && /adresse complète/.test(accueilMsg);
+    accueilEnvoye = true; const e = accueilBulle();
+    t.compte = t.compte && e.includes("Ouvrez vos courriels") && e.includes(">Suivant<") && !e.includes('id="ac-email"');
+    me = { id: "x" }; accueilOuvrir(); document.dispatchClic("ac-suivant"); t.compte = t.compte && accueilEnCours.i === 2;
+    sb = gardeSb; me = gardeMe; accueilOuvrir(); document.dispatchClic("ac-suivant");
+  }
   // Chaque bulle dit ce que c'est ; « Précédent » ramène à l'étape d'avant, et n'existe pas sur la première
   t.precedent = accueilBulle().includes("Découvrir Mufrad") && accueilBulle().includes("ac-precedent");
   document.dispatchClic("ac-precedent"); t.precedent = t.precedent && accueilEnCours.i === 0 && !accueilBulle().includes("ac-precedent");
@@ -1035,7 +1049,7 @@ assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: 
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
-assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
+assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, compte: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
 assert.deepStrictEqual(r.babConnu, [true, 36, 7, true], "un bab validé sans le faire entre en entier en révision");
 assert.deepStrictEqual([...new Set(r.ambigues)], [], "question fabriquée ambiguë");
 assert.deepStrictEqual([...new Set(r.jumeauxEcrits)], [], "un mot qui a un jumeau est demandé à l'écrit sans voyelles");
