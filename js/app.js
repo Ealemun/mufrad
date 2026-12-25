@@ -991,7 +991,7 @@ function viewEcrire(it, c, ro) {
 function viewMatch(c, ro) {
   const col = (ids, side) => ids.map(id => {
     const it = BY_ID[id];
-    let cls = "opt" + (side === "L" ? " ar" : "");
+    let cls = "opt" + (side === "L" ? " ar" + (it.ar.includes(" / ") ? " paire" : "") : "");
     if (c.done[id]) cls += " locked";
     else if (c.sel && c.sel.side === side && c.sel.id === id) cls += " sel";
     else if (c.bad && c.bad.side === side && c.bad.id === id) cls += " wrong";
@@ -999,7 +999,7 @@ function viewMatch(c, ro) {
     return `<button class="${cls}"${attrs} data-act="match" data-side="${side}" data-id="${id}" ${c.done[id] || ro ? "disabled" : ""}>${side === "L" ? esc(it.ar).replace(" / ", "<br>") : esc(it.fr)}</button>`;   // passé et présent l'un sous l'autre : la colonne est étroite
   }).join("");
   return `<p class="ask"><small>${esc(sess.title)}</small>Associez les paires</p>
-    <div class="opts two"><div class="opts">${col(c.left, "L")}</div><div class="opts">${col(c.right, "R")}</div></div>`;
+    <div class="opts two assoc" style="grid-template-rows: repeat(${c.left.length}, auto)"><div class="opts">${col(c.left, "L")}</div><div class="opts">${col(c.right, "R")}</div></div>`;   // une ligne par paire : chaque mot face à une traduction de même hauteur
 }
 
 // Bilan de fin de séance

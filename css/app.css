@@ -172,10 +172,18 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .opt:disabled { cursor: default; color: var(--ink); }
 .fiche { align-items: center; text-align: center; }
 .fiche .ar { font-size: 56px; line-height: 1.8; }
-/* Un verbe au passé et au présent (كَنَسَ / يَكْنُسُ) : sur une seule ligne, un peu moins grand pour tenir sur un téléphone */
+/* Un verbe au passé et au présent (كَنَسَ / يَكْنُسُ) : sur une seule ligne, un peu moins grand pour tenir sur un téléphone.
+   La taille suit la largeur de l'écran : la paire la plus longue (اِسْتَيْقَظَ / يَسْتَيْقِظُ) fait environ 6,1 fois la taille
+   de la police, et la carte laisse à peu près 76 px de marges. Sans cela, elle déborde de la carte sous 360 px et n'est plus centrée. */
 .ar.vpaire { white-space: nowrap; }
-.prompt .ar.vpaire, .fiche .ar.vpaire { font-size: 46px; }
-.wrow .ar.vpaire { font-size: 24px; flex: 0 0 auto; }
+.prompt .ar.vpaire, .fiche .ar.vpaire { font-size: min(46px, calc((100vw - 76px) / 6.4)); }
+/* Dans la liste, la paire garde la même colonne que les autres mots (les traductions restent alignées)
+   et passe sur deux lignes, le passé au-dessus, quand elle ne tient pas sur une. */
+.wrow .ar.vpaire { font-size: 24px; white-space: normal; }
+/* Association des paires : passé et présent l'un sous l'autre, en plus petit, et les deux colonnes alignées ligne à ligne */
+.opts.two.assoc { grid-auto-flow: column; align-items: stretch; }
+.opts.two.assoc > .opts { display: contents; }
+.opt.ar.paire { font-size: 25px; line-height: 1.45; padding-top: .25em; padding-bottom: .3em; }
 .fiche .glyph { font-size: 108px; line-height: 1.2; padding-bottom: .36em; }
 .fiche .fr { font-size: 26px; font-weight: 600; }
 .fiche p .ar { font-size: 30px; }
