@@ -157,6 +157,32 @@ h3 .gi, small .gi, .muted .gi, .gloss .gi, .pill .gi { font-size: 1.9em; }
 .gkb-head .gear[aria-expanded="true"] { color: var(--gold); }
 .gkb-opts { margin-top: 8px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
 .gkb-opts .muted { margin: 4px 0; font-size: 14px; }
+/* Écran bas (petit téléphone, navigateur avec sa barre) : quand le clavier est à l'écran, tout se resserre pour que
+   le mot demandé, la réponse, le clavier entier et ses voyelles tiennent sans faire défiler. On retire le badge de la phase
+   et le nom de la leçon, on réduit les marges, les touches passent à 38 px de haut (44 px pour les voyelles). */
+@media (max-height: 800px) {
+  main:has(.gkb) { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+  main:has(.gkb) .phase, main:has(.gkb) .ask small { display: none; }
+  main:has(.gkb) .ask { font-size: 18px; }
+  main:has(.gkb) .consigne { margin-top: 0; padding: 6px 12px; }
+  main:has(.gkb) .prompt.cadre { margin-top: 6px; padding: 2px 12px 0; }
+  main:has(.gkb) .prompt .fr { font-size: 22px; }
+  main:has(.gkb) .gfield { min-height: 46px; margin-top: 0; padding: 2px 12px; font-size: 28px; line-height: 1.4; }
+  main:has(.gkb) .gkb-head { margin-top: 0; }
+  main:has(.gkb) .gkb-head .gear { width: 36px; height: 36px; }
+  main:has(.gkb) .gkb-note { font-size: 13px; }
+  .gkb { gap: 4px; margin-top: 0; }
+  .gkey { min-height: 38px; font-size: 22px; padding-bottom: 4px; border-radius: 10px; }
+  .gkey.haraka { min-height: 44px; font-size: 36px; padding-bottom: 20px; }
+  .app:has(.gkb) .act { padding-top: 8px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .app:has(.gkb) .act .btn { min-height: 46px; padding-top: 11px; padding-bottom: 11px; }
+}
+/* Écran encore plus bas : touches de 34 px (40 px pour les voyelles) */
+@media (max-height: 560px) {
+  .gkey { min-height: 34px; font-size: 21px; }
+  .gkey.haraka { min-height: 40px; font-size: 34px; padding-bottom: 18px; }
+  main:has(.gkb) .prompt .fr { font-size: 20px; }
+}
 /* Tuto du clavier (js/clavier.js, ktVue) : une carte au milieu de l'écran, au-dessus de tout (panneaux, onglets, messages).
    Les exemples reprennent l'allure des touches du clavier ; l'arabe y est plus grand que le texte pour bien se lire. */
 .gkb-opts .kt-revoir { display: block; margin: 6px auto 0; }
