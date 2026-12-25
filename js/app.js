@@ -191,19 +191,27 @@ function reviewExercise(it) {
   if (it.type === "letter") return letterEx(it, Math.random() < 0.5 ? 1 : 2);
   if (canListen(it.id) && Math.random() < 0.3) return "listen";
   if (!(isSeen(it) && S.cards[it.id].s >= 7)) return "ar2fr";
-  // Mot bien installé : le produire, une fois sur deux en l'écrivant au clavier arabe (si l'apprenant écrit, voir gWrite)
+  // Mot bien installé et enregistré par une voix : parfois en dictée (on l'entend, on l'écrit au clavier)
+  if (peutDicter(it) && Math.random() < 0.3) return "dictee";
+  // Sinon le produire, une fois sur deux en l'écrivant au clavier arabe (si l'apprenant écrit, voir gWrite)
   return peutEcrire(it) && Math.random() < 0.5 ? "ecrire" : "fr2ar";
 }
 // Un mot peut être demandé à l'écrit : un seul mot (le clavier n'a pas d'espace), pas trop long, et l'apprenant écrit.
 const peutEcrire = it => it.type === "word" && gWrite() && !/\s/.test(it.ar.trim()) && gBare(it.ar).length <= 12;
+// Dictée : seulement pour un mot qu'une voix a enregistré (pas la voix de synthèse de l'appareil)
+const peutDicter = it => peutEcrire(it) && canListen(it.id);
+// Questions où l'on écrit au clavier arabe : à partir du français, ou sous la dictée
+const auClavier = ex => ex === "ecrire" || ex === "dictee";
 // Les voyelles sont exigées si l'apprenant l'a choisi, ou si le mot a un jumeau qui ne diffère que par elles (مِنْ / مَنْ)
 const voyellesExigees = it => gHarakat() || gTwins(it.ar).length > 0;
 // Le mot écrit est-il juste ? Sans les voyelles, on compare les lettres seules (formes de l'alif et ى / ي confondus).
 const ecritJuste = (it, typed) => (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar));
-const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr" };
+const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr", dictee: "ar2fr" };
 function otherWay(task) {
   const it = BY_ID[task.id];
   if (it.type === "letter") return letterEx(it, task.ex === "f2l" ? 1 : 2);
+  // Mot entendu et reconnu parmi quatre : la seconde question le fait écrire sous la dictée, une fois sur deux
+  if (task.ex === "listen" && peutDicter(it) && Math.random() < 0.5) return "dictee";
   // Mot reconnu une première fois : la seconde question le fait produire, une fois sur deux en l'écrivant au clavier
   if (FLIP[task.ex] === "fr2ar" && peutEcrire(it) && Math.random() < 0.5) return "ecrire";
   return FLIP[task.ex];
@@ -365,7 +373,9 @@ function showTask() {
   const task = sess.tasks[sess.i];
   if (task.kind === "q") {
     sess.cur = { opts: shuffle([BY_ID[task.id], ...distractors(BY_ID[task.id], task.ex)]), picked: null, checked: false, t0: Date.now() };
-    if (task.ex === "ecrire") sess.cur.typed = "";   // mot à écrire au clavier arabe : le champ part vide
+    if (auClavier(task.ex)) sess.cur.typed = "";   // mot à écrire au clavier arabe : le champ part vide
+    // Dictée : la voix se fait entendre d'elle-même à l'arrivée de la carte (le bouton « Écouter » la rejoue)
+    if (task.ex === "dictee") setTimeout(() => { if (sess && sess.tasks[sess.i] === task && !sess.cur.checked) speak(task.id, "dictee"); }, 300);
     // Pour la question sur les formes, on tire une fois pour toutes la forme montrée (jamais la forme isolée)
     if (task.ex === "f2l") { const f = formsOf(BY_ID[task.id]); sess.cur.form = shuffle([f.debut, f.milieu, f.fin].filter(x => x !== f.isolee))[0]; }
   }
@@ -417,7 +427,7 @@ function noterReponse(task, ok, ms, choix, st) {
 //    (s'entraîner en avance ne doit pas gonfler artificiellement la maîtrise).
 function finalize(task, st, ms) {
   const card = S.cards[task.id], t = today();
-  const production = task.ex === "fr2ar" || task.ex === "n2l" || task.ex === "ecrire";
+  const production = task.ex === "fr2ar" || task.ex === "n2l" || auClavier(task.ex);
   if (!card) {
     S.cards[task.id] = schedule(undefined, st.err ? 1 : 3, t);
     dayRec(t).newIds.push(task.id); sess.learned++;
@@ -446,7 +456,7 @@ function finishSession() {
 function verifier() {
   const task = sess.tasks[sess.i], c = sess.cur;
   if (sess.peek !== null || c.checked) return false;
-  if (task.ex === "ecrire") {
+  if (auClavier(task.ex)) {
     if (!c.typed) return false;
     c.checked = true; c.ok = ecritJuste(BY_ID[task.id], c.typed);
     sfx(c.ok ? "ok" : "ko");
@@ -909,12 +919,12 @@ function sessFoot() {
   const { task, cur } = snapshot(), ro = sess.peek !== null;
   let verdict = "", tone = "";
   if (task.kind === "q" && cur.checked) {
-    const it = BY_ID[task.id], ok = task.ex === "ecrire" ? cur.ok : cur.opts[cur.picked].id === it.id;
+    const it = BY_ID[task.id], ok = auClavier(task.ex) ? cur.ok : cur.opts[cur.picked].id === it.id;
     const detail = it.type === "letter" ? `${AR(it.ar)} ${esc(it.name)}` : `${AR(it.ar)} ${S.translit ? `<span class="tr">${esc(it.tr)}</span>` : ""} · ${esc(it.fr)}`;
     tone = ok ? "ok" : "ko";
     // Le verdict est porté par un signe et un texte, pas seulement par la couleur
     // Mot écrit faux par ses seules voyelles : on le dit, pour qu'on ne cherche pas l'erreur dans les lettres
-    const presque = task.ex === "ecrire" && !ok && gNorm(cur.typed) === gNorm(it.ar);
+    const presque = auClavier(task.ex) && !ok && gNorm(cur.typed) === gNorm(it.ar);
     verdict = `<div class="verdict" role="status"><b>${ok ? "✓ Bien joué" : presque ? "✗ Les lettres sont justes, revoyez les voyelles :" : "✗ Bonne réponse :"}</b><span>${detail}</span></div>`;
   }
   let button;
@@ -922,7 +932,7 @@ function sessFoot() {
   else if (task.kind === "intro") button = `<button class="btn" data-act="next">Continuer</button>`;
   else if (task.kind === "match") button = `<button class="btn" data-act="next" ${cur.left.every(id => cur.done[id]) ? "" : "disabled"}>Continuer</button>`;
   else if (cur.checked) button = `<button class="btn ${tone === "ok" ? "good" : "bad"}" data-act="next">Continuer</button>`;
-  else button = `<button class="btn" data-act="check" ${(task.ex === "ecrire" ? !cur.typed : cur.picked === null) ? "disabled" : ""}>Vérifier</button>`;
+  else button = `<button class="btn" data-act="check" ${(auClavier(task.ex) ? !cur.typed : cur.picked === null) ? "disabled" : ""}>Vérifier</button>`;
   // Fiche (découverte ou rappel) : rien à répondre, le bouton du tableau se place au-dessus de « Continuer »
   const ecrire = task.kind === "intro" ? `<button class="btn ghost ecrire-bas ${S.crayonVu ? "" : "pulse"}" data-act="t-open">✎ Écrire au tableau</button>` : "";
   return `<div class="act ${tone}">${verdict}${ecrire}${button}</div>`;
@@ -960,7 +970,7 @@ function viewIntro(it) {
 // Question à quatre choix : on sélectionne, puis on vérifie
 function viewQuestion(task, c, ro) {
   const it = BY_ID[task.id], ex = task.ex;
-  if (ex === "ecrire") return viewEcrire(it, c, ro);
+  if (auClavier(ex)) return viewEcrire(it, c, ro, ex === "dictee");
   let prompt, optLabel, optCls = "", two = false, ask;
   if (ex === "ar2fr")  { ask = "Que signifie ce mot ?";             prompt = AR(it.ar) + translit(it) + speakBtn(it.id);  optLabel = o => esc(o.fr); }
   if (ex === "fr2ar")  { ask = "Comment le dit-on en arabe ?";      prompt = `<span class="fr">${esc(it.fr)}</span>`; optLabel = o => esc(o.ar); optCls = "ar"; }
@@ -980,11 +990,14 @@ function viewQuestion(task, c, ro) {
   return `<p class="ask"><small>${lessonHtml(it.l)}</small><span class="consigne">${ask}</span></p><div class="prompt cadre">${prompt}</div><div class="opts ${two ? "two" : ""}">${opts}</div>`;
 }
 
-// Écrire le mot au clavier arabe, à partir du français. Le champ montre ce qui est tapé ; le clavier disparaît une fois
-// la réponse vérifiée (ou quand on relit une carte déjà faite). Les voyelles s'affichent si la réponse les exige.
-function viewEcrire(it, c, ro) {
+// Écrire le mot au clavier arabe, à partir du français, ou sous la dictée (dictee : on n'a que la voix enregistrée).
+// Le champ montre ce qui est tapé ; le clavier disparaît une fois la réponse vérifiée (ou quand on relit une carte déjà faite).
+// Les voyelles s'affichent si la réponse les exige.
+function viewEcrire(it, c, ro, dictee) {
   const etat = c.checked ? (c.ok ? "right" : "wrong") : "";
-  return `<p class="ask"><small>${lessonHtml(it.l)}</small><span class="consigne">Écrivez ce mot en arabe</span></p><div class="prompt cadre"><span class="fr">${esc(it.fr)}</span></div>
+  const consigne = dictee ? "Écrivez ce que vous entendez" : "Écrivez ce mot en arabe";
+  const prompt = dictee ? speakBtn(it.id, "Écouter") : `<span class="fr">${esc(it.fr)}</span>`;
+  return `<p class="ask"><small>${lessonHtml(it.l)}</small><span class="consigne">${consigne}</span></p><div class="prompt cadre">${prompt}</div>
     <div class="gfield ar ${etat}" lang="ar" dir="rtl" aria-live="polite" aria-label="Votre réponse">${esc(c.typed) || `<span class="muted">…</span>`}</div>
     ${c.checked || ro ? "" : gKeyboard(gTwins(it.ar).length > 0)}`;
 }
