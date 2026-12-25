@@ -455,7 +455,7 @@ function gramRender(r) {
       ? `<div class="gfield ar ${gs.checked ? (gs.ok ? "right" : "wrong") : ""}" lang="ar" dir="rtl" aria-live="polite" aria-label="Votre réponse">${esc(gs.typed) || `<span class="muted">…</span>`}</div>${gs.checked ? "" : gKeyboard()}`
       : `<div class="opts">${opts}</div>`;
     // La ligne qui clôt l'énoncé (fin-enonce) va sous le texte à lire, ou sous la consigne s'il n'y en a pas
-    $view.innerHTML = `<p class="ask${prompt ? "" : " fin-enonce"}"><small>${gText(gs.title, true)}</small>${gText(q.ask)}</p>${prompt ? `<div class="prompt gprompt fin-enonce">${prompt}</div>` : ""}${body}`;
+    $view.innerHTML = `<p class="ask${prompt ? "" : " fin-enonce"}"><small>${gText(gs.title, true)}</small><span class="consigne">${gText(q.ask)}</span></p>${prompt ? `<div class="prompt gprompt fin-enonce">${prompt}</div>` : ""}${body}`;
     if (gs.checked) {
       // Mot écrit et faux : on dit si seules les voyelles sont en cause, et on montre le mot attendu
       const ok = gs.ok, why = q.type === "ecrit" && !ok ? (gNorm(gs.typed) === gNorm(q.answer) ? "Les lettres sont justes, ce sont les voyelles à revoir : " : "Il fallait écrire ") + `[[${q.answer}]].` : q.why;

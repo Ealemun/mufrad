@@ -161,6 +161,9 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .prompt .fr { font-size: 28px; font-weight: 600; text-wrap: balance; }
 .tr { font-style: italic; color: var(--muted); font-size: 17px; }
 .opts { display: grid; gap: 10px; }
+/* Exercices : la phrase de consigne, dans un encadré teinté à barre dorée, pour qu'on la lise et pas seulement le mot du milieu */
+.consigne { display: block; margin-top: 6px; padding: 10px 14px; border-left: 4px solid var(--gold); border-radius: 4px 12px 12px 4px;
+  background: color-mix(in srgb, var(--gold) 22%, transparent); }
 /* Exercices : une ligne dorée, plus vive au centre, sépare l'énoncé des réponses pour qu'on le lise avant de choisir */
 .fin-enonce::after { content: ""; display: block; align-self: stretch; height: 3px; margin-top: 14px; border-radius: 2px;
   background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent); }
