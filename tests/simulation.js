@@ -330,6 +330,15 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   out.vocabEcrit.touches = sess.cur.typed === gBare(sans.ar); document.dispatchClic("check"); out.vocabEcrit.corrige = sess.cur.checked && sess.cur.ok && sessFoot().includes("Bien joué");
   sess = null;
 }
+// Après une erreur écrite, le bandeau annonce « La bonne réponse était : », pour qu'on ne lise pas « Bonne réponse » comme un succès
+{
+  const mot = WORDS.find(w => peutEcrire(w));
+  sess = blankSession("daily", "Révision du jour"); sess.st[mot.id] = { need: 1, err: false }; sess.tasks.push({ kind: "q", id: mot.id, ex: "ecrire" }); sess.n = 1; showTask();
+  [...gBare("ث")].forEach(k => document.dispatchClic("kb-key", { k }));   // une lettre seule ne peut pas être le mot écrit demandé
+  document.dispatchClic("check");
+  out.mauvaiseReponse = sess.cur.checked && !sess.cur.ok && sessFoot().includes("La bonne réponse était :") && !sessFoot().includes("✗ Bonne réponse :");
+  sess = null;
+}
 // Accueil guidé : il s'ouvre au tout premier lancement (aucune progression), pas pour qui a déjà commencé ni après l'avoir vu ;
 // « Suivant » avance, « Passer » le termine et le note vu ; à la dernière étape, toucher le premier rond le termine ; Réglages le rouvre
 {
@@ -1065,6 +1074,7 @@ assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'o
 assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: true, vu: true, jumeau: true, jumeauVu: true, avecVoyelles: true,
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
+assert.ok(r.mauvaiseReponse, "après une erreur, le bandeau dit « La bonne réponse était : », pas « Bonne réponse : »");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, compte: true, jetons: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
 assert.deepStrictEqual(r.babConnu, [true, 36, 7, true], "un bab validé sans le faire entre en entier en révision");
