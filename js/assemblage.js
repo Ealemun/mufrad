@@ -23,8 +23,11 @@ const LESSON_TITLE = Object.fromEntries(UNITS.flatMap(u => u.lessons));
 // ou en ajouter une à la fin, renumérote l'affichage tout seul, sans toucher aux numéros internes.
 const rangsLecons = units => Object.fromEntries(units.flatMap(u => u.lessons.map(([l], k) => [l, { u: u.n, k: k + 1 }])));
 const LESSON_POS = rangsLecons(UNITS);
-// « Alphabet 3 » ou « Unité 2 · Leçon 3 » (numéro interne inconnu : affiché tel quel)
-const lessonNum = l => !LESSON_POS[l] ? "Leçon " + l : isAlpha(l) ? "Alphabet " + LESSON_POS[l].k : "Unité " + LESSON_POS[l].u + " · Leçon " + LESSON_POS[l].k;
+// « Alphabet 3 » ou « Unité 2 · Leçon 1 — manuel : leçon 10 » (numéro interne inconnu : affiché tel quel).
+// Le numéro affiché est le rang dans l'unité, suivi du numéro du manuel : le numéro interne EST le numéro du manuel.
+// Les leçons de l'alphabet (101-107) ne viennent pas du manuel : aucun numéro de manuel ne leur est affiché.
+const lessonNum = l => !LESSON_POS[l] ? "Leçon " + l : isAlpha(l) ? "Alphabet " + LESSON_POS[l].k
+  : "Unité " + LESSON_POS[l].u + " · Leçon " + LESSON_POS[l].k + " — manuel : leçon " + l;
 // Version courte pour les étiquettes : « A3 » ou « 2.3 »
 const lessonShort = l => !LESSON_POS[l] ? String(l) : isAlpha(l) ? "A" + LESSON_POS[l].k : LESSON_POS[l].u + "." + LESSON_POS[l].k;
 const lessonLabel = l => lessonNum(l) + " · " + LESSON_TITLE[l];
