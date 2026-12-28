@@ -115,6 +115,7 @@ function tableauOpen() {
   const pret = () => { if (!tbl) return; tbl.path = null; tbDrawGuide(); if (tbl.ctx.lettre && tbl.modele) tbPlay(); };
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(pret); else pret();
   if (typeof noter === "function") noter("tableau", ctx.contexte);
+  gererPanneau();   // le tableau est un panneau comme les autres : focus dedans, Échap et Tab comme partout
 }
 function tableauClose() {
   if (!tbl) return;
@@ -124,6 +125,7 @@ function tableauClose() {
   tbl.root.remove(); tbl = null;
   // Fermé autrement que par le retour : on retire l'étape ajoutée à l'ouverture, pour qu'un retour plus tard quitte bien l'écran
   if (!parRetour && history.state && history.state.tableau) history.back();
+  gererPanneau();   // focus rendu à l'élément qui avait ouvert le tableau
 }
 // Quitter sans « Terminé » (croix, appui au-dessus du tableau, retour du téléphone) : le tracé est gardé comme avec « Terminé ».
 // Les statistiques comptent ces sorties avec la croix ; « par » précise laquelle.
