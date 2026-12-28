@@ -66,8 +66,17 @@ function loadState() {
   } catch (e) {}
   return blankState();
 }
-// Chaque enregistrement prévoit aussi l'envoi automatique vers le compte (voir prevoirSync)
-function saveState() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} prevoirSync(15000); }
+// Chaque enregistrement prévoit aussi l'envoi automatique vers le compte (voir prevoirSync).
+// Si le navigateur refuse d'écrire (quota atteint, navigation privée), la progression ne part
+// pas en silence : on le dit au-dessus des onglets, jusqu'à la prochaine écriture qui réussit.
+let stockageHs = false;   // dernier enregistrement en échec : le bandeau « Progression non enregistrée » s'affiche
+function saveState() {
+  let ecrit = true;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { ecrit = false; }
+  const hs = !ecrit;   // écriture refusée : le bandeau « Progression non enregistrée » doit s'afficher
+  if (hs !== stockageHs) { stockageHs = hs; refresh(); }   // l'état a changé : redessiner le bandeau (refresh ne dérange jamais une séance en cours)
+  prevoirSync(15000);
+}
 let S = loadState();
 // Thème clair ou sombre choisi dans les réglages : data-theme sur <html> (css/app.css et css/lecture.css le lisent).
 // Sans choix, rien n'est posé et les couleurs suivent l'appareil. La barre du navigateur prend la couleur du fond.
@@ -864,7 +873,7 @@ function render() {
       const go = document.querySelector ? document.querySelector(".go") : null;
       if (go && go.scrollIntoView) go.scrollIntoView({ block: "center" });
     }
-    $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "voix" && (r === "partage" || r === "enregistrer")) || (h === "reglages" && (r === "statistiques" || r === "avance")) || (h === "accueil" && !TABS.some(t => t[0] === r) && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance") ? 'aria-current="page"' : ""}>${label}${h === "voix" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
+    $foot.innerHTML = etatPiedHtml() + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "voix" && (r === "partage" || r === "enregistrer")) || (h === "reglages" && (r === "statistiques" || r === "avance")) || (h === "accueil" && !TABS.some(t => t[0] === r) && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance") ? 'aria-current="page"' : ""}>${label}${h === "voix" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
   }
   accueilPlacer();   // calque de l'accueil guidé : replacé sur l'écran qu'on vient de dessiner, ou retiré
 }
@@ -1786,6 +1795,7 @@ async function setName(nom) {
 // En automatique, rien ne s'affiche et l'écran n'est pas redessiné (un exercice en cours n'est pas dérangé) ;
 // seul un échec reste écrit dans Réglages. Le bouton garde son rôle : forcer l'envoi tout de suite.
 let syncMsg = "", syncMinuteur = null, syncEnCours = false;
+let syncOk = null;   // dernière sauvegarde vers le compte : true a réussi, false a échoué, null jamais aboutie (jamais connecté, ou pas encore tenté)
 function prevoirSync(ms) {
   try {
     if (ESSAI || syncEnCours || !sb || !me || typeof setTimeout === "undefined") return;
@@ -1805,7 +1815,7 @@ async function syncFaire(auto) {
   try {
     for (let essai = 0; essai < 3; essai++) {
       const lu = await sb.from("sauvegardes").select("donnees,version").eq("utilisateur", me.id).maybeSingle();
-      if (lu.error) { syncMsg = "Synchronisation indisponible : la base n'a pas encore reçu le fichier supabase/0004_sauvegarde.sql."; break; }
+      if (lu.error) { syncMsg = "Synchronisation indisponible : la base n'a pas encore reçu le fichier supabase/0004_sauvegarde.sql."; syncOk = false; break; }
       const compte = lu.data ? lu.data.donnees : {}, avant = S.log.length, avantCompte = (compte.log || []).length;
       const m = mergeProgress(S, compte), donnees = { cards: m.cards, log: m.log, days: m.days };
       // Le compte a déjà tout ce que sait l'appareil : pas besoin de le réécrire
@@ -1824,16 +1834,34 @@ async function syncFaire(auto) {
         + (envoyes ? " " + plural(envoyes, "réponse") + " de cet appareil envoyée" + (envoyes > 1 ? "s." : ".") : "")
         + (recus || envoyes ? "" : " Rien de nouveau.");
       if (auto) syncMsg = "";
+      syncOk = true;
       montrer(); return;
     }
     if (auto) { prevoirSync(60000); return; }   // un autre appareil écrivait : nouvel essai dans une minute
     if (syncMsg === "Synchronisation en cours…") syncMsg = "Un autre appareil synchronise en même temps : réessayez dans un instant.";
-  } catch (e) { syncMsg = auto ? "La dernière sauvegarde automatique n'a pas abouti. Elle sera retentée, rien n'a été perdu." : "Synchronisation impossible : vérifiez le réseau, puis réessayez. Rien n'a été perdu."; }
+  } catch (e) { syncOk = false; syncMsg = auto ? "La dernière sauvegarde automatique n'a pas abouti. Elle sera retentée, rien n'a été perdu." : "Synchronisation impossible : vérifiez le réseau, puis réessayez. Rien n'a été perdu."; }
   montrer();
 }
 // Déclencheurs de la sauvegarde automatique : retour du réseau, passage en arrière-plan
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("online", () => prevoirSync(2000));
 if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") syncAccount(true); });
+
+// --- États dégradés visibles : un seul message discret au-dessus des onglets, le plus urgent d'abord.
+// Stockage en échec (des données sont en jeu) > réseau coupé (rassurer) > message bref d'une action > compte pas à jour.
+// Rien ne s'affiche quand tout va bien ; une séance en cours n'est jamais dérangée (garde de refresh).
+let horsLigne = typeof navigator !== "undefined" && navigator.onLine === false;
+function etatPiedHtml() {
+  if (stockageHs) return `<div class="etat-pied stockage" role="status"><b>Progression non enregistrée sur cet appareil.</b> Le stockage est plein ou refusé (navigation privée ?) : copie-la depuis la section Sauvegarde des Réglages avant de fermer la page.</div>`;
+  if (horsLigne) return `<div class="etat-pied reseau" role="status"><b>Hors ligne.</b> Ta progression est gardée sur cet appareil ; rien n'est perdu.</div>`;
+  if (toastMsg) return `<div class="toast" role="status">${esc(toastMsg)}</div>`;
+  if (me && syncOk === false) return `<div class="etat-pied sync-ko" role="status"><b>Non synchronisé.</b> La dernière sauvegarde n'a pas abouti ; elle sera retentée toute seule, rien n'est perdu.</div>`;
+  if (me && syncOk === true) return `<div class="etat-pied sync-ok" role="status"><b>Synchronisé.</b> Ta progression est à jour dans ton compte.</div>`;
+  return "";
+}
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("offline", () => { horsLigne = true; refresh(); });
+  window.addEventListener("online", () => { horsLigne = false; refresh(); });
+}
 
 // Connexion par lien reçu par courriel : pas de mot de passe
 async function signIn(email) {

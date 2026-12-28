@@ -44,10 +44,13 @@ global.document = { getElementById: el, querySelectorAll: () => [], addEventList
   dispatchSaisie: (type, cible) => (ecouteurs[type] || []).forEach(f => f({ target: cible })),   // input / change d'un curseur ou d'un champ
   dispatchClic: (act, data) => (ecouteurs.click || []).forEach(f => f({ target: { closest: () => ({ dataset: { act, ...(data || {}) } }) } })),
   dispatchChange: target => (ecouteurs.change || []).forEach(f => f({ target })) };   // choix de fichiers, menus
-global.window = { addEventListener() {} };
+// Les écouteurs de fenêtre sont gardés eux aussi (online / offline) : la coupure réseau se simule ensuite
+global.ecouteursFenetre = {};
+global.window = { addEventListener(t, f) { (global.ecouteursFenetre[t] = global.ecouteursFenetre[t] || []).push(f); } };
+global.dispatchFenetre = t => (global.ecouteursFenetre[t] || []).forEach(f => f({}));
 global.location = { hash: "" };
 global.speechSynthesis = { getVoices: () => [] };
-global.navigator = {};
+global.navigator = { onLine: true };
 global.indexedDB = { open() { throw new Error("absent"); } };
 global.URL = { createObjectURL: () => "blob:x", revokeObjectURL() {} };
 // Images des makhārij présentes dans le dépôt : le test vérifie que chaque lettre a la sienne
@@ -943,6 +946,37 @@ out.statsProgressif = async () => {
   ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
   return res;
 };
+  // --- États dégradés : l'échec d'enregistrement est annoncé, le réseau et le compte sont signalés
+  {
+    const etats = {};
+    const sauf = { sess, editForm, sb, me };   // état calme : ni séance, ni formulaire, ni base (refresh ne redessine pas pendant une séance)
+    sess = null; editForm = null; sb = null; me = null;
+    // 1) Le navigateur refuse d'écrire : on le dit, puis on le retire dès que l'écriture repasse
+    const setItemAvant = global.localStorage.setItem;
+    global.localStorage.setItem = () => { throw new Error("QuotaExceededError"); };
+    saveState();
+    etats.plein = stockageHs === true && $foot.innerHTML.includes("Progression non enregistrée");
+    global.localStorage.setItem = setItemAvant;
+    saveState();
+    etats.repris = stockageHs === false && !$foot.innerHTML.includes("Progression non enregistrée");
+    // 2) Réseau coupé puis rétabli : le bandeau « Hors ligne » suit les événements online / offline
+    global.navigator.onLine = false;
+    global.dispatchFenetre("offline");
+    etats.horsLigne = horsLigne === true && $foot.innerHTML.includes("Hors ligne");
+    global.navigator.onLine = true;
+    global.dispatchFenetre("online");
+    etats.retour = horsLigne === false && !$foot.innerHTML.includes("Hors ligne");
+    // 3) Compte connecté : « Synchronisé » / « Non synchronisé », et le message bref passe devant
+    me = { id: "test" }; syncOk = true; refresh();
+    etats.syncOk = $foot.innerHTML.includes("Synchronisé");
+    syncOk = false; refresh();
+    etats.syncKo = $foot.innerHTML.includes("Non synchronisé");
+    toastMsg = "Message bref"; refresh();
+    etats.priorite = $foot.innerHTML.includes("Message bref") && !$foot.innerHTML.includes("Non synchronisé");
+    toastMsg = ""; me = null; syncOk = null; refresh();
+    ({ sess, editForm, sb, me } = sauf);
+    out.etats = etats;
+  }
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1154,6 +1188,8 @@ assert.deepStrictEqual(r.tableauFiche, ["w37", null, 240, "exo:fr2ar", false, 2]
 assert.deepStrictEqual(r.retirees, { liste: "a", bouton: true }, "Voix retirées : seules celles qui n'ont pas été remplacées peuvent être remises");
 assert.deepStrictEqual(r.remettre, { local: true, sansLocal: true, admin: true, sansAccord: true }, "Onglet Voix : remettre dans le partage un enregistrement retiré");
 assert.ok(r.toast, "Message bref visible après une action sur les voix");
+assert.deepStrictEqual(r.etats, { plein: true, repris: true, horsLigne: true, retour: true, syncOk: true, syncKo: true, priorite: true },
+  "états dégradés : échec d'enregistrement annoncé en pied, réseau et compte signalés, message bref prioritaire");
 assert.deepStrictEqual(r.guide, { ordre: true, micro: true, choix: true, garde: true, suite: true }, "Enregistrement guidé : ordre, micro, choix, garder un seul mot, mot suivant");
 assert.ok(r.guideFin, "Enregistrement guidé : écran de fin");
 assert.ok(r.guideEdit, "Enregistrement guidé : « Éditer l'audio » ouvre la piste et le rognage");

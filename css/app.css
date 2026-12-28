@@ -395,6 +395,12 @@ button.vstat { cursor: pointer; box-shadow: 0 3px 0 var(--line-deep); }   /* pas
 /* Message bref après une action, collé au-dessus de la barre d'onglets */
 .foot { position: relative; }
 .toast { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 8px); background: var(--ink); color: var(--paper); border-radius: 14px; padding: 12px 16px; font-weight: 500; z-index: 4; box-shadow: 0 4px 0 rgba(0, 0, 0, .2); }
+/* États dégradés (stockage refusé, réseau coupé, compte pas à jour) : même place que le toast,
+   aspect plus léger. Tronc de couleur + texte : jamais la couleur seule pour porter l'information. */
+.etat-pied { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 8px); background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-left: 6px solid var(--mid); border-radius: 12px; padding: 8px 14px; font-size: 14px; z-index: 4; box-shadow: 0 3px 0 rgba(0, 0, 0, .12); }
+.etat-pied.stockage { border-left-color: var(--bad); }
+.etat-pied.sync-ko { border-left-color: var(--bad); }
+.etat-pied.sync-ok { border-left-color: var(--good); }
 
 /* Écran « Statistiques » (administrateurs) */
 .st-scroll { overflow-x: auto; }
