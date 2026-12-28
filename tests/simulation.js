@@ -22,7 +22,7 @@ unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "in
 
 // Faux environnement de navigateur, réduit à ce que l'application utilise
 const store = {};
-const el = () => ({ innerHTML: "", textContent: "", setAttribute() {}, removeAttribute() {}, dataset: {} });
+const el = () => ({ innerHTML: "", textContent: "", setAttribute() {}, removeAttribute() {}, dataset: {}, focus() { document.activeElement = this; }, querySelector: () => null });
 global.localStorage = { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } };
 // Les écouteurs posés par l'application sont gardés, pour pouvoir simuler un appui sur un bouton (data-act)
 const ecouteurs = {};
@@ -329,6 +329,17 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   [...gBare(sans.ar)].forEach(k => document.dispatchClic("kb-key", { k })); document.dispatchClic("kb-key", { k: "ب" }); document.dispatchClic("kb-del");
   out.vocabEcrit.touches = sess.cur.typed === gBare(sans.ar); document.dispatchClic("check"); out.vocabEcrit.corrige = sess.cur.checked && sess.cur.ok && sessFoot().includes("Bien joué");
   sess = null;
+}
+// Le focus clavier suit le changement d'écran : il est porté par la nouvelle vue (son titre, ou la zone principale),
+// pas perdu en haut du document ; rester sur le même écran ne le déplace pas.
+{
+  document.activeElement = null;
+  placeEcran("focus-test", 0);
+  out.focusEcran = { pose: document.activeElement === $view };
+  document.activeElement = null;
+  placeEcran("focus-test", 0);            // même clé : le focus ne bouge pas
+  out.focusEcran.memeEcran = document.activeElement === null;
+  placeEcran(null, 0);                     // on remet l'état d'origine (écran « accueil »)
 }
 // Accueil guidé : il s'ouvre au tout premier lancement (aucune progression), pas pour qui a déjà commencé ni après l'avoir vu ;
 // « Suivant » avance, « Passer » le termine et le note vu ; à la dernière étape, toucher le premier rond le termine ; Réglages le rouvre
@@ -1065,6 +1076,7 @@ assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'o
 assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: true, vu: true, jumeau: true, jumeauVu: true, avecVoyelles: true,
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
+assert.deepStrictEqual(r.focusEcran, { pose: true, memeEcran: true }, "le focus suit le changement d'écran (nouvelle vue ciblée) et reste en place quand l'écran ne change pas");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, compte: true, jetons: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
 assert.deepStrictEqual(r.babConnu, [true, 36, 7, true], "un bab validé sans le faire entre en entier en révision");

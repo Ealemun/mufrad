@@ -689,7 +689,9 @@ function cleEcran(r, inSess) {
   return r;
 }
 function placeEcran(cle, avant) {
+  gererPanneau();   // ouverture/fermeture d'un panneau depuis le dernier rendu : focus dedans, ou focus rendu à l'opener
   if (cle === ecranCle) return;
+  const etait = ecranCle;   // l'écran quitté : null au tout premier rendu, qui n'est pas un « changement de vue »
   if (ecranCle) ecranPos[ecranCle] = avant;   // position de l'écran qu'on quitte, lue avant de le redessiner
   ecranCle = cle;
   const pos = cle === "grammaire" || cle === "mots" ? ecranPos[cle] || 0 : 0;
@@ -701,7 +703,112 @@ function placeEcran(cle, avant) {
     $view.style.overflowY = "hidden";
     setTimeout(() => { $view.style.overflowY = ""; if (ecranCle === cle) $view.scrollTop = pos; }, 60);   // pas si on a déjà changé d'écran
   }
+  // Le focus clavier suit les changements de vue : au clavier ou au lecteur d'écran, on atterrit sur
+  // le titre de la nouvelle vue (ou sur la zone principale quand la vue n'a pas de titre), et non plus
+  // en haut du document à re-tabuler depuis le début. Le tout premier rendu n'est pas un changement de
+  // vue (on ouvre l'application) : il ne déplace pas le focus. preventScroll laisse le défilement géré
+  // ci-dessus ; tabindex="-1" rend le titre recevable au focus sans l'ajouter à l'ordre de Tab.
+  if (etait !== null) {
+    const titre = $view.querySelector("h1, h2, h3");
+    const cible = titre || $view;
+    cible.setAttribute("tabindex", "-1");
+    cible.focus({ preventScroll: true });
+  }
 }
+
+// --- Panneaux ouverts : le même comportement partout ----------------------------------------
+// Les feuilles (.sheet : leçon, alphabet, révision au choix, formulaire d'un mot), la visionneuse
+// d'édition de référence (.gsrc), le tableau d'écriture (.tb) et les réglages de séance (.sess-opts)
+// partagent le même comportement au clavier :
+//   - à l'ouverture, le focus va dans le panneau, qui annonce son nom (aria-label) et sa modalité ;
+//   - Échap le ferme, comme son bouton « Fermer » ;
+//   - Tab tourne en dedans : premier → dernier → premier ;
+//   - à la fermeture, le focus revient sur l'élément qui l'avait ouvert.
+// (L'accueil guidé, js/accueil.js, et le tutoriel du clavier, js/clavier.js, ont déjà leur propre
+// gestion d'Échap et du focus ; ils ne passent pas par ici.)
+
+let panneauAvant = null;    // identifiant du panneau au dernier passage : permet de savoir s'il vient de s'ouvrir ou de se fermer
+let openerPanneau = null;   // l'élément qui a ouvert le panneau, et sa description : pour lui rendre le focus
+let dernierClic = null;     // dernier bouton touché — le rendu suivant remplace l'élément, sa description non
+
+// Un panneau se reconnaît par sa classe et son nom annoncé : ces deux-ci survivent aux rendus,
+// l'élément lui-même est remplacé à chaque fois.
+const clePanneau = p => p.className + "|" + (p.getAttribute("aria-label") || "");
+// Décrire un bouton par sa balise, sa première classe et ses données identifiables (data-*) : la
+// première classe (« node », « term », « icon »…) et les identifiants (data-act, data-id, data-l…)
+// restent stables d'un rendu à l'autre, contrairement aux classes d'état et à l'aria-label. Les
+// données « libres » — celles dont la valeur renferme des guillemets, des barres ou des obliques
+// (data-esp : mesures de police) — ne servent pas à reconnaître le bouton et sont laissées de côté :
+// elles sont de plus changeantes d'un rendu à l'autre.
+const descriptionBouton = el => ({
+  tag: el.tagName.toLowerCase(),
+  classe: typeof el.className === "string" && el.className.trim() ? el.className.trim().split(/\s+/)[0] : "",
+  donnees: [...el.attributes].filter(a => a.name.startsWith("data-") && !/["'|\\]/.test(a.value)).map(a => [a.name, a.value]),
+});
+// Retrouver à l'écran le bouton décrit : on compare en JavaScript (et non par un sélecteur CSS,
+// dont certaines valeurs sont impossibles à échapper). Premier bouton de la même balise, de la même
+// première classe et portant les mêmes données.
+function retrouverDecrit(d) {
+  if (!d) return null;
+  for (const el of document.getElementsByTagName(d.tag)) {
+    if (d.classe && !(typeof el.className === "string" && el.className.trim().split(/\s+/)[0] === d.classe)) continue;
+    if (d.donnees.every(([k, v]) => el.getAttribute(k) === v)) return el;
+  }
+  return null;
+}
+// Le panneau le plus au-dessus à l'écran, ou rien : le tableau est ajouté au document après tout le
+// reste, et entre deux feuilles c'est la dernière dessinée qui recouvre l'autre.
+function panneauSommet() {
+  const tous = document.querySelectorAll(".tb, .sheet, .gsrc, .sess-opts");
+  return tous.length ? tous[tous.length - 1] : null;
+}
+// Un panneau doit pouvoir recevoir le focus et annoncer sa modalité ; ces deux attributs sont remis
+// à chaque rendu, qui remplace l'élément.
+function ancrePanneau(p) {
+  p.setAttribute("tabindex", "-1");
+  if (p.getAttribute("role") === "dialog") p.setAttribute("aria-modal", "true");
+}
+function gererPanneau() {
+  const p = panneauSommet(), id = p ? clePanneau(p) : null;
+  if (id === panneauAvant) { if (p) ancrePanneau(p); return; }   // le même panneau, redessiné : le focus reste où il est
+  if (!p) {
+    // Panneau fermé : le focus revient sur l'élément qui l'avait ouvert — lui-même s'il est encore
+    // à l'écran (le tableau n'a pas redessiné la page), sinon l'équivalent retrouvé par sa description.
+    const b = openerPanneau && (openerPanneau.el.isConnected ? openerPanneau.el : retrouverDecrit(openerPanneau.desc));
+    openerPanneau = null; panneauAvant = null;
+    if (b) b.focus({ preventScroll: true });
+    return;
+  }
+  // Panneau qui s'ouvre (ou remplacé par un autre) : on retient qui l'a ouvert, et le focus va dedans
+  openerPanneau = dernierClic ? { el: dernierClic, desc: descriptionBouton(dernierClic) } : null;
+  ancrePanneau(p);
+  p.focus({ preventScroll: true });
+  panneauAvant = id;
+}
+// Le dernier bouton touché, capturé avant que l'application ne redessine : sa description retrouvera
+// l'équivalent à l'écran, pour y rendre le focus quand le panneau qu'il ouvre se ferme.
+document.addEventListener("click", e => { dernierClic = e.target.closest("[data-act], [data-tb]"); }, true);
+// Échap ferme le panneau affiché comme le fait son bouton « Fermer » ; Tab y reste piégé.
+document.addEventListener("keydown", e => {
+  const p = panneauSommet();
+  if (!p) return;
+  if (e.key === "Escape") {
+    // Sa croix ou son « Fermer », ou l'ombre cliquable derrière la feuille (selon les panneaux)
+    const b = p.querySelector('[data-act$="-close"], [data-act="s-opts"], [data-tb="close"]')
+      || (p.previousElementSibling && p.previousElementSibling.matches(".scrim") ? p.previousElementSibling : null);
+    if (b) { e.preventDefault(); b.click(); }
+    return;
+  }
+  if (e.key !== "Tab") return;
+  // Piège à Tab : premier → dernier → premier, et le focus est ramené dedans s'il s'est échappé.
+  const pis = [...p.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")]
+    .filter(x => x.tabIndex >= 0 && !x.disabled && x.getClientRects().length);
+  if (!pis.length) return;
+  const cur = document.activeElement;
+  if (!p.contains(cur)) { e.preventDefault(); (e.shiftKey ? pis[pis.length - 1] : pis[0]).focus(); }
+  else if (e.shiftKey && (cur === pis[0] || cur === p)) { e.preventDefault(); pis[pis.length - 1].focus(); }
+  else if (!e.shiftKey && cur === pis[pis.length - 1]) { e.preventDefault(); pis[0].focus(); }
+});
 
 // Phase de l'écran pendant une séance : « decouverte » (on lit et on écoute pour retenir, rien à répondre)
 // ou « exercice » (on répond). L'attribut data-phase de la zone centrale permet au style de changer tout l'écran,
