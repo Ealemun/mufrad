@@ -878,6 +878,18 @@ let wantScroll = true;  // au prochain affichage du parcours, amener la leçon e
 function nextLesson() {
   return UNITS.flatMap(u => u.lessons.map(x => x[0])).find(l => { const s = lessonStats(l); return s.seen < s.total; });
 }
+// Le prochain pas du parcours, en une seule action : d'abord les leçons de l'alphabet, puis la lecture
+// (la première planche non terminée), puis les leçons des unités. Une planche est terminée quand toutes ses
+// syllabes ont été lues à voix haute et validées (S.plLu et S.lu, js/lecture.js). Renvoie null quand tout est fait.
+function nextStep() {
+  const l = nextLesson(), u0 = UNITS.find(u => u.n === 0);
+  if (l !== undefined && u0.lessons.some(([k]) => k === l)) return { type: "lecon", l };
+  if (typeof PLANCHES !== "undefined" && PLANCHES.length) {
+    const p = PLANCHES.find(x => !plFinie(x));
+    if (p) return { type: "lecture", id: p.id };
+  }
+  return l !== undefined ? { type: "lecon", l } : null;
+}
 // Une unité est dépliée si l'apprenant l'a demandé ; sinon, seule l'unité de la leçon en cours l'est
 function isOpen(u, next) {
   if (S.fold && u.n in S.fold) return !S.fold[u.n];
@@ -904,23 +916,34 @@ function voixCarte() {
 function viewHome() {
   const all = ITEMS.length, known = ITEMS.filter(isKnown).length, seen = ITEMS.filter(isSeen).length, due = ITEMS.filter(isDue).length;
   const next = nextLesson();
-  const daily = due
-    ? `<p><b>${plural(due, "élément")} à revoir aujourd'hui.</b></p>`
-    : `<p class="muted">${seen ? "Aucune révision due aujourd'hui." : "Touchez la première leçon pour commencer."}</p>`;
-  // Révision du jour et révision au choix côte à côte (la seconde seule s'il n'y a rien de dû)
-  const revs = `<div class="row duo">${due ? `<button class="btn gold" data-act="daily">Révision du jour</button>` : ""}<button class="btn ghost" data-act="pick-open">${due ? "Au choix" : "Réviser au choix"}</button></div>`;
+  const step = nextStep();   // la seule action principale du parcours : leçon, lecture, ou rien si tout est fait
+  // Le héros : le prochain pas, calculé tout seul (alphabet, puis lecture, puis unités). Son geste réutilise les
+  // routes existantes : « node » ouvre le panneau de la leçon, « g-pl-g-open » la lecture guidée. Ce n'est pas une
+  // section.card : le tour de bienvenue cible la première section.card de la page (js/accueil.js).
+  let hero = "";
+  if (step && step.type === "lecture") {
+    const p = PLANCHES.find(x => x.id === step.id), lues = plLues(p);
+    hero = `<div class="hero"><button class="btn gold" data-act="g-pl-g-open" data-id="${p.id}">${lues ? "Continuer" : "Commencer"} la lecture — ${AR(p.ar)}</button>
+      <p class="hero-sub muted">${lues} / ${plSyllabes(p).length} syllabes lues · ${esc(p.fr)}</p></div>`;
+  } else if (step) {
+    hero = `<div class="hero"><button class="btn gold" data-act="node" data-l="${step.l}">${lessonStats(step.l).seen ? "Continuer" : "Commencer"} : ${lessonHtml(step.l)}</button></div>`;
+  } else if (due) {
+    hero = `<div class="hero"><button class="btn gold" data-act="daily">Révision du jour — ${plural(due, "élément")} à revoir</button></div>`;
+  }
   // Leçon quittée en cours de route (la plus récente s'il y en a plusieurs) : on la reprend d'un appui, à la carte où l'on s'était arrêté
   const repr = derniereReprise();
-  const reprendre = repr !== undefined ? `<button class="btn ${due ? "ghost" : ""}" data-act="resume" data-l="${repr}">Reprendre : ${lessonHtml(repr)}</button>` : "";
-  // Raccourci vers la leçon en cours : pas besoin de faire défiler le parcours (remplacé par « Reprendre » si c'est la même leçon)
-  const resume = reprendre + (next !== undefined && next !== repr ? `<button class="btn ${due || repr !== undefined ? "ghost" : ""}" data-act="node" data-l="${next}">${lessonStats(next).seen ? "Continuer" : "Commencer"} : ${lessonHtml(next)}</button>` : "");
+  const reprendre = repr !== undefined ? `<div class="hero-reprise"><button class="btn ghost" data-act="resume" data-l="${repr}">Reprendre : ${lessonHtml(repr)}</button></div>` : "";
+  // Le reste se replie en liens discrets : la révision du jour (si des éléments sont dus et que le héros n'y invite
+  // pas déjà) et le choix libre des leçons. L'accès libre au parcours reste possible mais caché : unités repliées
+  // par défaut, « Tout déplier », page « Lire l'arabe » (#lire), panneaux des leçons.
+  const liens = `<p class="hero-liens">${step && due ? `<button class="linkbtn" data-act="daily">Révision du jour (${plural(due, "élément")})</button> · ` : ""}<button class="linkbtn" data-act="pick-open">Réviser au choix</button></p>`;
   const OFF = [0, 46, 70, 46, 0, -46, -70, -46]; // décalages qui font serpenter le parcours
   const path = UNITS.map(u => {
     const its = ITEMS.filter(it => it.u === u.n), uk = its.filter(isKnown).length, us = its.filter(isSeen).length, ud = its.filter(isDue).length;
-    const open = isOpen(u, next);
+    const open = isOpen(u, step && step.type === "lecon" ? step.l : next);
     const banner = `<button class="unit-banner ${us === 0 ? "todo" : ""}" data-act="fold" data-u="${u.n}" aria-expanded="${open}">
         <span class="ub-n">${unitName(u)} <i class="chev">${open ? "▾" : "▸"}</i></span><span class="ub-t"><b>${esc(u.fr)}</b>${AR(u.ar)}</span>
-        <span class="ub-s">${uk} / ${its.length} acquis${ud ? " · " + ud + " à revoir" : ""}${us === its.length ? "" : " · " + (its.length - us) + " à découvrir"}${u.relu ? "" : " · contenu à relire"}</span></button>`;
+        <span class="ub-s">${uk} / ${its.length} acquis${ud ? " · " + ud + " à revoir" : ""}</span></button>`;
     if (!open) return banner;
     let k = 0;
     const stops = u.lessons.map(([l, title]) => {
@@ -942,10 +965,10 @@ function viewHome() {
   // « Lire l'arabe » vient juste après l'alphabet (unité 0), que celui-ci soit replié ou non (js/lecture.js)
   }).map((h, i) => (UNITS[i].n === 0 && typeof lectureParcours === "function" ? h + lectureParcours() : h)).join("");
   const anyOpen = UNITS.some(u => isOpen(u, next));
-  return `<section class="card"><h3>Ce que je connais</h3>
+  return `${hero}${reprendre}${liens}
+    <section class="card"><h3>Ce que je connais</h3>
       <div class="tri" role="img" aria-label="${known} acquis, ${seen - known} en cours, ${all - seen} à découvrir"><span class="a" style="width:${100 * known / all}%"></span><span class="b" style="width:${100 * (seen - known) / all}%"></span></div>
       <div class="legend"><span class="a"><i></i>${known} acquis</span><span class="b"><i></i>${seen - known} en cours</span><span><i></i>${all - seen} à découvrir</span></div>
-      ${daily}${revs}${resume}
       ${gramDue().length ? `<a class="btn ghost" href="#grammaire">Grammaire : ${plural(gramDue().length, "carte")} à revoir</a>` : ""}</section>
     ${voixCarte()}
     <div class="row between"><h3>Parcours</h3><button class="linkbtn" data-act="${anyOpen ? "fold-all" : "unfold-all"}">${anyOpen ? "Tout replier" : "Tout déplier"}</button></div>
@@ -2250,7 +2273,7 @@ let minuterieMesure = null;
 let versionApp = "";      // numéro de la copie hors ligne en service (sw.js), lu au démarrage
 let actifDepuis = Date.now(), cacheDepuis = 0;   // pour le temps actif d'une visite
 let erreursNotees = 0;    // au plus 10 erreurs par visite, pour ne pas inonder la base
-const CLICS_MUETS = ["pick", "check", "next", "match", "g-pick", "g-check", "g-next", "kb-key", "kb-del", "ac-fond"];   // ac-fond : appui à côté du spot, pendant l'accueil
+const CLICS_MUETS = ["pick", "check", "next", "match", "g-pick", "g-check", "g-next", "kb-key", "kb-del", "ac-fond", "g-pl-g-lu"];   // ac-fond : appui à côté du spot, pendant l'accueil ; g-pl-g-lu : un appui par syllabe en lecture guidée, comme « next »
 
 // Identifiant de l'appareil pour aujourd'hui ; un nouveau est tiré au premier besoin de chaque jour
 function appareilId() {

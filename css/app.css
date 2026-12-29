@@ -215,6 +215,14 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .speak:active { transform: translateY(4px); box-shadow: none; }
 .speak svg { width: 22px; height: 22px; }
 
+/* Accueil simplifié : une seule action principale (« le prochain pas », calculée tout seul), le reste en liens discrets */
+.hero { margin: 6px 0 10px; }
+.hero .btn { width: 100%; min-height: 54px; font-size: 16px; }
+.hero .btn .ar { font-size: 22px; }
+.hero-sub { margin: 6px 0 0; text-align: center; font-size: 14px; }
+.hero-reprise { margin: 0 0 8px; }
+.hero-reprise .btn { width: 100%; }
+.hero-liens { margin: 0 0 14px; text-align: center; }
 /* Pied : onglets, ou bouton de la séance et bandeau de correction */
 .foot { border-top: 2px solid var(--line); background: var(--surface); }
 /* Barre d'onglets haute (64 px) pour un pouce ; sur iPhone, on la remonte au-dessus de la barre de geste du système

@@ -976,6 +976,32 @@ out.statsProgressif = async () => {
   out.gpl = gpl;
   S.lu = g.lu; S.plLu = g.plLu; pl = g.planche; location.hash = g.hash;
 }
+// ── Accueil simplifié : une seule action principale, calculée tout seule (alphabet → lecture → unités) ──
+{
+  const g = { cards: S.cards, fold: S.fold, lu: S.lu, plLu: S.plLu, plVu: S.plVu, reprise: S.reprise, hash: location.hash };
+  const simplifie = {};
+  sheet = null;
+  // Débutant : une seule action principale (la première leçon de l'alphabet), une seule unité dépliée, plus de jargon
+  S.cards = {}; S.fold = {}; S.lu = {}; S.plLu = {}; S.plVu = {}; S.reprise = {};
+  const home0 = viewHome();
+  simplifie.hero = home0.includes('<div class="hero"><button class="btn gold" data-act="node"') && (home0.match(/class="btn gold"/g) || []).length === 1;
+  simplifie.uneSeuleCarte = (home0.match(/class="path"/g) || []).length === 1;
+  // Plus de jargon dans les bannières d'unité (« · N à découvrir », « contenu à relire »), qui restent courtes.
+  // 9 bannières : l'alphabet (unité 0) plus les 8 unités du manuel — le décompte mesuré par la fiche 13.
+  const band = home0.split('<button class="unit-banner').slice(1).map(b => b.split("</button>")[0]);
+  simplifie.pasDeJargon = band.length === 9 && !band.some(b => b.includes("découvrir") || b.includes("relire"));
+  simplifie.cibleTour = home0.includes('<section class="card"><h3>Ce que je connais</h3>') && home0.indexOf('class="hero"') < home0.indexOf('<section class="card">');
+  // nextStep : alphabet → lecture → unités, dans cet ordre
+  simplifie.pas1 = nextStep().type === "lecon" && nextStep().l === nextLesson();
+  markKnown(ITEMS.filter(it => it.u === 0));
+  simplifie.pas2 = nextStep().type === "lecture" && nextStep().id === "pl1";
+  plSyllabes(PLANCHES[0]).forEach(id => { S.plLu[id] = 1; });
+  simplifie.pas3 = nextStep().id === "pl2";
+  plSyllabes(PLANCHES[1]).forEach(id => { S.plLu[id] = 1; });
+  simplifie.pas4 = nextStep().type === "lecon";
+  out.parcours = simplifie;
+  S.cards = g.cards; S.fold = g.fold; S.lu = g.lu; S.plLu = g.plLu; S.plVu = g.plVu; S.reprise = g.reprise; location.hash = g.hash;
+}
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1088,6 +1114,8 @@ assert.deepStrictEqual(r.intro, { premier: true, troisieme: true, apresIntro: tr
 assert.deepStrictEqual(r.lecture, { lireVu: true }, "Lire l'arabe : le bloc s'affiche sous l'alphabet avec une carte par planche, sans leçon rédigée");
 assert.deepStrictEqual(r.gpl, { ouvert: true, ecran: true, validees: true, revoir: true, libre: true, finie: true, quiz: true, garde: true, pageLire: true },
   "Lecture guidée : ouverture à la première syllabe non lue, validation une par une, « À revoir » sans effet, planche terminée puis quiz d'écoute, le tout sauvegardé");
+assert.deepStrictEqual(r.parcours, { hero: true, uneSeuleCarte: true, pasDeJargon: true, cibleTour: true, pas1: true, pas2: true, pas3: true, pas4: true },
+  "Accueil simplifié : une seule action principale calculée tout seule (alphabet → lecture → unités), bannières sans jargon, tour de bienvenue intact");
 assert.deepStrictEqual(r.phase, { ambDefaut: "sable", reglages: true, phCours: "decouverte", bandeauCours: true, sansRejouer: true, phQuestion: "exercice", bandeauQ: true, horsSeance: true },
   "Phase : bandeau « Je découvre » sur le cours, « Je m'exerce » sur les questions, animé seulement quand la phase change");
 assert.deepStrictEqual(r.gramDoubles, [],"grammaire : identifiant en double");

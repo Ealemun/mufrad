@@ -27,7 +27,7 @@ const ACCUEIL = [
     saute: () => typeof sb === "undefined" || !sb || (Boolean(me) && !ESSAI),
     texte: "Avec un compte, vous retrouvez votre progression sur vos autres appareils. Pas de mot de passe : vous recevez un lien de connexion par courriel." },
   { cible: "main section.card",
-    texte: "Cette barre se remplit à mesure que vous apprenez. Dès demain, un bouton Révision du jour apparaîtra ici avec les mots à revoir. Ceux que vous ratez reviennent vite, ceux que vous savez reviennent de plus en plus tard." },
+    texte: "Cette barre se remplit à mesure que vous apprenez. Dès demain, un lien Révision du jour apparaîtra au-dessus, avec les mots à revoir. Ceux que vous ratez reviennent vite, ceux que vous savez reviennent de plus en plus tard." },
   { cible: ".top .stat.flame",
     texte: "La flamme compte vos jours de suite. Une révision dans la journée suffit pour la garder." },
   { cible: '.tabs a[href="#voix"]',
