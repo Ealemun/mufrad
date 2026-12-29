@@ -1034,9 +1034,11 @@ function sessFoot() {
     const detail = it.type === "letter" ? `${AR(it.ar)} ${esc(it.name)}` : `${AR(it.ar)} ${S.translit ? `<span class="tr">${esc(it.tr)}</span>` : ""} · ${esc(it.fr)}`;
     tone = ok ? "ok" : "ko";
     // Le verdict est porté par un signe et un texte, pas seulement par la couleur
+    // Réponse sauvée par la tolérance d'écriture (ة/ه, hamza/alif, harakat) : on annonce la graphie
+    // correcte au lieu du simple « Bien joué » — l'acceptation n'est jamais silencieuse
     // Mot écrit faux par ses seules voyelles : on le dit, pour qu'on ne cherche pas l'erreur dans les lettres
     const presque = auClavier(task.ex) && !ok && gNorm(cur.typed) === gNorm(it.ar);
-    verdict = `<div class="verdict" role="status"><b>${ok ? "✓ Bien joué" : presque ? "✗ Les lettres sont justes, revoyez les voyelles :" : "✗ La bonne réponse était :"}</b><span>${detail}</span></div>`;
+    verdict = `<div class="verdict" role="status"><b>${ok ? (cur.note ? "✓ Accepté, mais " + esc(cur.note) : "✓ Bien joué") : presque ? "✗ Les lettres sont justes, revoyez les voyelles :" : "✗ La bonne réponse était :"}</b><span>${detail}</span></div>`;
   }
   let button;
   if (ro) button = `<button class="btn ${tone === "ko" ? "bad" : tone === "ok" ? "good" : ""}" data-act="fwd">${sess.peek === sess.hist.length - 1 ? "Revenir à la carte en cours" : "Carte suivante"}</button>`;
