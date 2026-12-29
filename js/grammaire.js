@@ -202,6 +202,18 @@ function gVocal(t) {
     .replace(/\u064E(?=[اى])/g, "").replace(/\u0650(?=ي(?![\u064B-\u0651]))/g, "").replace(/\u064F(?=و(?![\u064B-\u0651]))/g, "")
     .replace(/ى/g, "ي").replace(/\u0670/g, "");
 }
+// Forme tolérée pour la correction : comme gNorm, unifie les formes de l'alif (avec ou sans hamza),
+// le ى final du ي, et confond la ta marbūṭa (ة) avec le ha (ه) — deux graphies que le clavier ne
+// distingue pas à l'usage. Retire les harakat (sauf la shadda) : celle-ci n'est pas une voyelle,
+// elle double la consonne et change le mot (دَرَسَ « il a étudié » et دَرَّسَ « il a enseigné »
+// n'ont le même squelette consonantique que sans elle). Le « اا » qui naît d'une hamza après un alif
+// (ماء → ماا) se réduit : c'est la hamza en trop que l'apprenant omet, pas une lettre de plus.
+const gTolere = t => String(t)
+  .replace(/[\u064B-\u0650\u0652\u0670\u0640«»،؛:.!؟\s]/g, "")
+  .replace(/[\u0621\u0622\u0623\u0625\u0671]/g, "ا")
+  .replace(/اا/g, "ا")
+  .replace(/ة/g, "ه")
+  .replace(/ى/g, "ي");
 // Jumeaux : des mots qui ont les mêmes lettres mais des voyelles différentes, donc un autre sens (مِنْ / مَنْ, نَعَمْ / نِعَم).
 // On les cherche dans tout ce que l'application connaît : le vocabulaire des unités et les mots du poème.
 // Règle : un mot qui a un jumeau n'est jamais demandé là où les voyelles ne comptent pas ou ne se voient pas.
@@ -217,6 +229,18 @@ function gTwins(word) {
   return [...(gTwinTable[gNorm(word)] || [])].filter(k => gVocal(k) !== vo);
 }
 const gCore = w => w.replace(/^[«»،؛:.!؟]+|[«»،؛:.!؟]+$/g, "").replace(/^كَـ«|»$/g, "");   // le mot sans la ponctuation qui l'entoure
+// Les voyelles sont exigées si l'apprenant l'a choisi, ou si le mot a un jumeau qui ne diffère que par elles (مِنْ / مَنْ)
+const voyellesExigees = it => gHarakat() || gTwins(it.ar).length > 0;
+// Le mot écrit est-il juste ? Comparaison stricte d'abord (gVocal ou gNorm), puis tolérance d'écriture :
+// ة/ه, hamza/alif, harakat omises ou ajoutées sont acceptés — mais jamais en silence : la note
+// « on écrit … » montre la graphie correcte. La shadda n'est jamais tolérée, et les mots jumeaux
+// gardent la comparaison stricte : là, les voyelles portent le sens (من tapé pour مِنْ pourrait être مَنْ).
+function tolereEcrit(it, typed) {
+  if (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar)) return { ok: true, note: null };
+  if (gTwins(it.ar).length > 0) return { ok: false, note: null };
+  if (gTolere(typed) === gTolere(it.ar)) return { ok: true, note: "on écrit " + it.ar };
+  return { ok: false, note: null };
+}
 // Les mots d'un vers qu'on peut cacher : au moins trois lettres, pour que le trou ait un intérêt
 function gHoles(v) {
   const out = [];

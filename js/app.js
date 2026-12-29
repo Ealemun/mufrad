@@ -202,10 +202,10 @@ const peutEcrire = it => it.type === "word" && gWrite() && !/\s/.test(it.ar.trim
 const peutDicter = it => peutEcrire(it) && canListen(it.id);
 // Questions où l'on écrit au clavier arabe : à partir du français, ou sous la dictée
 const auClavier = ex => ex === "ecrire" || ex === "dictee";
-// Les voyelles sont exigées si l'apprenant l'a choisi, ou si le mot a un jumeau qui ne diffère que par elles (مِنْ / مَنْ)
-const voyellesExigees = it => gHarakat() || gTwins(it.ar).length > 0;
-// Le mot écrit est-il juste ? Sans les voyelles, on compare les lettres seules (formes de l'alif et ى / ي confondus).
-const ecritJuste = (it, typed) => (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar));
+// Le mot écrit est-il juste ? Strictement, ou sauvé par la tolérance d'écriture (ة/ه, hamza/alif,
+// harakat facultatives) : voir tolereEcrit dans js/grammaire.js, qui rend une note « on écrit … »
+// quand une variante a sauvé la réponse — jamais de silence, la graphie correcte est montrée.
+const ecritJuste = (it, typed) => tolereEcrit(it, typed).ok;
 const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr", dictee: "ar2fr" };
 function otherWay(task) {
   const it = BY_ID[task.id];
@@ -458,7 +458,8 @@ function verifier() {
   if (sess.peek !== null || c.checked) return false;
   if (auClavier(task.ex)) {
     if (!c.typed) return false;
-    c.checked = true; c.ok = ecritJuste(BY_ID[task.id], c.typed);
+    const corr = tolereEcrit(BY_ID[task.id], c.typed);
+    c.checked = true; c.ok = corr.ok; c.note = corr.note;
     sfx(c.ok ? "ok" : "ko");
     answer(task, c.ok, Date.now() - c.t0, null);
     return true;
