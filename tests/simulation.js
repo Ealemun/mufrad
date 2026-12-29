@@ -999,6 +999,18 @@ assert.deepStrictEqual(r.arc, { coran: true, ye: true, cls: true }, "écriture d
   assert.ok(lire("css/polices/OFL.txt").includes("SIL Open Font License"), "licence des polices absente");
   assert.ok(lire("css/polices/OFL-Scheherazade.txt").includes("SIL Open Font License"), "licence de Scheherazade New absente");
 }
+// Polices de l'interface (Fredoka, Scheherazade New) : servies avec l'application, plus rien chez Google
+{
+  const sw = lire("sw.js"), css = lire("css/app.css");
+  ["fredoka-latin", "fredoka-latin-ext", "scheherazade-arabe", "scheherazade-latin", "scheherazade-latin-ext", "scheherazade-gras-arabe", "scheherazade-gras-latin", "scheherazade-gras-latin-ext"].forEach(n => {
+    const f = "css/polices/" + n + ".woff2";
+    assert.ok(fs.statSync(path.join(__dirname, "..", f)).size > 1500, f + " absente ou vide");
+    assert.ok(sw.includes('"' + f + '"'), f + " n'est pas gardée hors ligne (sw.js)");
+    assert.ok(css.includes("url(polices/" + n + ".woff2)"), f + " n'est pas déclarée dans css/app.css");
+  });
+  ["index.html", "confidentialite.html"].forEach(p => assert.ok(!/fonts\.(googleapis|gstatic)/.test(lire(p)), p + " charge encore des polices chez Google"));
+  assert.ok(lire("css/polices/OFL-Fredoka.txt").includes("SIL Open Font License"), "licence de Fredoka absente");
+}
 // Tout fichier gardé hors ligne doit être mis en ligne : la mise en ligne (.github/workflows/site.yml) ne copie que certains
 // fichiers et dossiers, pour le site comme pour les versions d'essai. Un fichier ailleurs donnerait une erreur 404 en ligne.
 {
