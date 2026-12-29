@@ -199,7 +199,7 @@ function viewPlancheGuide(p) {
     <div class="pl-actions"><button class="btn" data-act="g-pl-quiz">✎ Je m'exerce</button>${plSuivante(p) ? `<button class="btn ghost" data-act="g-pl-g-open" data-id="${plSuivante(p).id}">Planche suivante ›</button>` : ""}</div>
     <p class="muted"><button class="linkbtn" data-act="g-pl-g-libre">Voir la planche entière</button></p></div>`;
   const e = BY_ID[id], enCours = pl.rec && pl.rec.id === id;
-  return `${entete}<p class="muted">Syllabe ${lues + 1} / ${ids.length} · ${lues} lues</p>
+  return `${entete}<p class="muted">Syllabe ${lues + 1} / ${ids.length} · ${lues === 1 ? "1 lue" : lues + " lues"}</p>
     <div class="pl-guide"><p class="pl-signe">${AR(e.ar)}</p><p class="muted">${esc(e.fr)}</p>
       <div class="pl-pied">
         <button class="btn small ghost" data-act="g-pl-modele" ${AUDIO[id] ? "" : "disabled"} aria-label="Écouter le modèle">${ICON_SPEAK} Modèle</button>
