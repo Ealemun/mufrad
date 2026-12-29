@@ -1002,10 +1002,13 @@ function sessHead() {
     <button class="icon gear-sess" data-act="s-opts" aria-expanded="${sessOpts}" aria-label="Réglages de la séance">${ICON_GEAR}</button></div>
     ${sessOpts ? reglagesSeance() : ""}`;
 }
-// Engrenage de la séance : les réglages qu'on change sur le moment, sans quitter la séance. D'autres pourront s'y ajouter.
+// Engrenage de la séance : les réglages qu'on change sur le moment, sans quitter la séance, dans un panneau en bas d'écran. D'autres pourront s'y ajouter.
 let sessOpts = false;
 function reglagesSeance() {
-  return `<div class="sess-opts" role="group" aria-label="Réglages de la séance">
+  // Panneau posé en bas de l'écran, par-dessus la carte : l'exercice et « Vérifier » ne bougent pas pendant qu'on règle
+  return `<button class="scrim" data-act="s-opts" aria-label="Fermer les réglages"></button>
+    <div class="sess-opts" role="dialog" aria-label="Réglages de la séance">
+    <h2>Réglages de la séance</h2>
     <p class="muted">Volume</p>${volumeCurseur()}
     <p class="muted">Bruitages</p><div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div>
     <p class="muted">Affichage</p><div class="seg"><button data-act="translit" data-on="1" aria-pressed="${S.translit}">Avec translittération</button><button data-act="translit" data-on="0" aria-pressed="${!S.translit}">Arabe seul</button></div>

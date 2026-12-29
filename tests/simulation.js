@@ -258,6 +258,8 @@ out.clavierVoyelles = gKeyboard().includes("fatha") && gKeyboard().includes('cla
   startDrill(WORDS.filter(w => w.l === 1), "Leçon 1");
   out.volume.engrenage = sessHead().includes('data-act="s-opts"') && !sessHead().includes('class="sess-opts"');
   document.dispatchClic("s-opts"); out.volume.ouvert = sessHead().includes('class="sess-opts"') && curseur(sessHead());
+  // Panneau en bas d'écran, avec un voile qui le referme au toucher, au lieu d'un bloc qui pousse la carte vers le bas
+  out.volume.panneau = sessHead().includes('<button class="scrim" data-act="s-opts"') && sessHead().includes('class="sess-opts" role="dialog"');
   // Faux moteur audio : compte les notes réellement lancées
   let notes = 0; const gardeCtx = window.AudioContext, gardeActx = actx;
   window.AudioContext = function () { this.currentTime = 0; this.state = "running"; this.destination = {};
@@ -1060,7 +1062,7 @@ assert.ok(r.ecritOk && r.ecritFaux, "un mot écrit sans voyelles est accepté, u
 assert.ok(r.vocalOk && r.vocalFaux && r.vocalShadda, "avec les voyelles : l'écriture courante est acceptée, une voyelle fausse est refusée");
 assert.ok(r.clavierVoyelles && r.clavierSans, "la rangée des voyelles suit le réglage");
 assert.deepStrictEqual(r.ecoute, { synthese: true, enregistree: true }, "pas de question d'écoute sans voix enregistrée");
-assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, glisse: true, relache: true, borne: true, coupe: true, silence: true, referme: true }, "réglage du volume");
+assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true, ouvert: true, panneau: true, glisse: true, relache: true, borne: true, coupe: true, silence: true, referme: true }, "réglage du volume ; réglages de séance dans un panneau en bas d'écran");
 // Textes arabes : l'encre ne doit pas déborder de sa boîte (sinon elle recouvre ce qui suit : boutons de réponse, translittération…).
 // Mesures de Scheherazade New, en em : montée de la police 1,343, descente 0,694 ; encre la plus basse d'une lettre seule (ي final) 0,574,
 // la plus haute 0,833 ; avec hamza et voyelle empilées (أَ, ex. الأُولى) 1,41. Une boîte d'interligne L offre, au-dessus de la ligne de base,
