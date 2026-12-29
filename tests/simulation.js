@@ -20,6 +20,20 @@ unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "in
   assert.ok(sw.includes(lire("index.html").match(/src="(https:[^"]+supabase[^"]+)"/)[1]), "la bibliothèque de la base chargée par index.html est celle que garde le service worker");
 }
 
+// Audit du lexique (outils/audit-lexique.js) : aucune erreur bloquante (identifiant en double, champ vide, leçon inconnue,
+// mot écrit deux fois). Le reste du rapport est à relire par un humain et ne bloque pas.
+{
+  const { chargerUnites, auditer } = require("../outils/audit-lexique.js");
+  const audit = auditer(chargerUnites());
+  assert.deepStrictEqual(audit.erreurs, [], "audit du lexique : erreurs bloquantes");
+  assert.ok(audit.total > 300 && audit.relire.memeSens.some(x => x.mots.some(m => m.startsWith("x08 "))), "audit du lexique : les doublons de sens sont repérés");
+  // L'audit voit bien ce qu'on lui demande de voir, sur des mots inventés
+  const essai = auditer([{ n: 1, lecons: [[1, "a"]], mots: [
+    { id: "t1", l: 1, ar: "بَيْت", fr: "maison" }, { id: "t1", l: 2, ar: "دار", fr: "maison" }, { id: "t3", l: 1, ar: "الشَمْس", fr: "" }] }]);
+  assert.deepStrictEqual([essai.erreurs.length, essai.relire.sansVoyelles.length, essai.relire.shadda.filter(x => x.article).length, essai.relire.memeSens.length],
+    [3, 1, 1, 1], "audit du lexique : double identifiant, champ vide, leçon inconnue, mot sans voyelles, shadda perdue après l'article, même sens");
+}
+
 // Faux environnement de navigateur, réduit à ce que l'application utilise
 const store = {};
 const el = () => ({ innerHTML: "", textContent: "", setAttribute() {}, removeAttribute() {}, dataset: {}, focus() { document.activeElement = this; }, querySelector: () => null });
