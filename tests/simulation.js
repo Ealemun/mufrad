@@ -943,6 +943,39 @@ out.statsProgressif = async () => {
   ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
   return res;
 };
+// ── Lecture guidée : une syllabe à la fois, validée une par une, puis la planche entière ──────────
+{
+  const g = { lu: S.lu, plLu: S.plLu, hash: location.hash, planche: pl };
+  const gpl = {};
+  // La boucle guidée, sur une planche neuve : ouvrir, valider trois syllabes, « À revoir » sans effet, puis la grille libre
+  S.lu = {}; S.plLu = {};
+  document.dispatchClic("g-pl-g-open", { id: "pl1" });
+  gpl.ouvert = pl.guide === true && pl.choisi === plSyllabes(PLANCHES[0])[0] && location.hash === "#planche";
+  const guide = viewPlanche();
+  gpl.ecran = guide.includes("Syllabe 1 / 84") && guide.includes("Je l'ai lue") && guide.includes("À revoir");
+  document.dispatchClic("g-pl-g-lu"); document.dispatchClic("g-pl-g-lu"); document.dispatchClic("g-pl-g-lu");
+  gpl.validees = Object.keys(S.plLu).length === 3 && pl.choisi === plSyllabes(PLANCHES[0])[3];
+  document.dispatchClic("g-pl-g-rev");
+  gpl.revoir = pl.msg !== "" && Object.keys(S.plLu).length === 3 && pl.choisi === plSyllabes(PLANCHES[0])[3];
+  document.dispatchClic("g-pl-g-libre");
+  gpl.libre = pl.guide === false && viewPlanche().includes("pl-grille");
+  // Toute la planche validée : écran de fin, quiz d'écoute, clé S.lu, et tout est sauvegardé
+  document.dispatchClic("g-pl-g-open", { id: "pl1" });
+  let garde = 0;
+  while (pl.choisi && garde++ < 200) document.dispatchClic("g-pl-g-lu");
+  gpl.finie = S.lu && S.lu.pl1 === true && pl.choisi === null && viewPlanche().includes("Planche lue") && viewPlanche().includes("Je m'exerce");
+  document.dispatchClic("g-pl-quiz");
+  gpl.quiz = Boolean(pl.quiz) && viewPlanche().includes("pl-score");
+  document.dispatchClic("g-pl-q-fin", {});
+  saveState();
+  const brut = JSON.parse(localStorage.getItem(KEY));
+  gpl.garde = Boolean(brut.lu && brut.lu.pl1 === true && Object.keys(brut.plLu).length === 84);
+  // Page « Lire l'arabe » : le bouton principal ouvre le guidé, la grille libre reste en lien secondaire
+  location.hash = "#lire"; const lire2 = viewLire();
+  gpl.pageLire = lire2.includes('data-act="g-pl-g-open" data-id="pl2"') && lire2.includes('data-act="g-pl-open" data-id="pl1"') && lire2.includes("Voir la planche entière");
+  out.gpl = gpl;
+  S.lu = g.lu; S.plLu = g.plLu; pl = g.planche; location.hash = g.hash;
+}
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1053,6 +1086,8 @@ assert.ok(lire("sw.js").includes('"js/lecture/graphies.js"') && lire("index.html
 assert.deepStrictEqual(r.intro, { premier: true, troisieme: true, apresIntro: true, vue: true, sansIntro: true, rouverte: true, muet: true },
   "Explication : trois écrans avant la planche à la première ouverture, plus ensuite, réouverts par le bouton, muets sans voix");
 assert.deepStrictEqual(r.lecture, { lireVu: true }, "Lire l'arabe : le bloc s'affiche sous l'alphabet avec une carte par planche, sans leçon rédigée");
+assert.deepStrictEqual(r.gpl, { ouvert: true, ecran: true, validees: true, revoir: true, libre: true, finie: true, quiz: true, garde: true, pageLire: true },
+  "Lecture guidée : ouverture à la première syllabe non lue, validation une par une, « À revoir » sans effet, planche terminée puis quiz d'écoute, le tout sauvegardé");
 assert.deepStrictEqual(r.phase, { ambDefaut: "sable", reglages: true, phCours: "decouverte", bandeauCours: true, sansRejouer: true, phQuestion: "exercice", bandeauQ: true, horsSeance: true },
   "Phase : bandeau « Je découvre » sur le cours, « Je m'exerce » sur les questions, animé seulement quand la phase change");
 assert.deepStrictEqual(r.gramDoubles, [],"grammaire : identifiant en double");

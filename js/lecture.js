@@ -3,12 +3,18 @@
    Pas de cours à lire : on touche une syllabe, on entend la voix enregistrée, on répète, puis on s'éprouve à l'oreille.
    Les planches sont inscrites dans l'ordre par js/lecture/planche-NN.js. */
 
-// Bloc du parcours, juste sous l'alphabet : une seule carte, qui ouvre la page des leçons (#lire)
+// Bloc du parcours, juste sous l'alphabet : le prochain pas de lecture (la première planche non terminée) s'ouvre
+// étape par étape ; la page des leçons (#lire) reste accessible, et la carte renvoie vers elle une fois tout lu.
 function lectureParcours() {
   if (!PLANCHES.length) return "";
-  const n = PLANCHES.reduce((t, p) => t + plSyllabes(p).length, 0), v = PLANCHES.reduce((t, p) => t + plVues(p), 0);
-  return `<section class="panel lecture"><a class="glesson" href="#lire"><span><b>Lire l'arabe</b>${AR("القاعِدَةُ النّورانِيَّة")}</span>
-    <span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></a></section>`;
+  const n = PLANCHES.reduce((t, p) => t + plSyllabes(p).length, 0), v = PLANCHES.reduce((t, p) => t + plLues(p), 0);
+  const p = PLANCHES.find(x => !plFinie(x));
+  const carte = p
+    ? `<button class="glesson" data-act="g-pl-g-open" data-id="${p.id}"><span><b>Lire l'arabe</b>${AR("القاعِدَةُ النّورانِيَّة")}</span>
+    <span class="pill ${v ? "learn" : ""}">${v} / ${n} lues</span></button><a class="lire-livre" href="#lire">Toutes les leçons ›</a>`
+    : `<a class="glesson" href="#lire"><span><b>Lire l'arabe</b>${AR("القاعِدَةُ النّورانِيَّة")}</span>
+    <span class="pill known">${v} / ${n}</span></a>`;
+  return `<section class="panel lecture">${carte}</section>`;
 }
 // Arabe écrit comme dans le livre, en Amiri Quran ; un texte qui contient ے passe tout entier en Amiri, qui l'a (voir css/lecture.css)
 const ARC = (txt, cls) => AR(txt, "coran" + (txt.includes("\u06D2") ? " ye" : "") + (cls ? " " + cls : ""));
@@ -22,8 +28,9 @@ function viewLire() {
     const p = PLANCHES.find(x => x.lecon === l.n), num = `<span class="lire-num">${AR(l.dernier ? "الأَخير" : chiffresAr(l.n))}</span>`;
     const titre = `<span class="lire-titre">${AR(l.ar)}<small>${esc(l.fr)}</small></span>`;
     const g = GRAPHIES[l.n], adresse = l.n === 2 ? "#graphies" : "#graphies-" + l.n;
-    if (p) { const n = plSyllabes(p).length, v = plVues(p);
-      return `<button class="glesson lire-lecon ${v >= n ? "done" : ""}" data-act="g-pl-open" data-id="${p.id}">${num}${titre}<span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></button>`
+    if (p) { const n = plSyllabes(p).length, v = plLues(p);
+      return `<button class="glesson lire-lecon ${plFinie(p) ? "done" : ""}" data-act="g-pl-g-open" data-id="${p.id}">${num}${titre}<span class="pill ${plFinie(p) ? "known" : v ? "learn" : ""}">${v} / ${n} lues</span></button>`
+        + `<a class="lire-livre" data-act="g-pl-open" data-id="${p.id}">Voir la planche entière</a>`
         + (g ? `<a class="lire-livre" href="${adresse}">${ICON_LIVRE}${AR(g.signe)} ›</a>` : ""); }
     // La leçon 1 (les lettres seules) est déjà l'alphabet du parcours : elle ouvre le panneau des 28 lettres
     if (l.n === 1) return `<button class="glesson lire-lecon" data-act="g-pl-alpha">${num}${titre}<span class="pill known">Alphabet ›</span></button>`;
@@ -67,6 +74,11 @@ function planchesInscrire() {
   }));
 }
 const plVues = p => plSyllabes(p).filter(id => S.plVu && S.plVu[id]).length;
+// Lecture guidée : une syllabe est « lue » quand l'élève l'a entendue ou lue à voix haute, puis validée —
+// auto-évaluation binaire, sans reconnaissance vocale. S.plLu s'initialise à la première écriture, comme S.plVu ;
+// la planche terminée est notée dans S.lu, clé réservée à cet emploi dans blankState (js/app.js).
+const plLues = p => plSyllabes(p).filter(id => S.plLu && S.plLu[id]).length;
+const plFinie = p => plLues(p) >= plSyllabes(p).length;
 // Cartes des planches dans le bloc « Lire l'arabe » du parcours
 function planchesParcours() {
   return PLANCHES.map(p => { const n = plSyllabes(p).length, v = plVues(p);
@@ -86,6 +98,7 @@ function viewPlanche() {
         return `<h3 class="pl-groupe">${AR(makhrajById(m).ar)}</h3>${grille(part)}`; }).join("")
     : grille(ids);
   if (pl.quiz) return viewPlancheQuiz(p);
+  if (pl.guide) return viewPlancheGuide(p);
   if (pl.intro != null && p.intro) return viewPlancheIntro(p);
   const id = pl.choisi, enCours = pl.rec && pl.rec.id === id;
   // Le pied : la syllabe touchée en grand, le modèle, puis mon essai
@@ -174,6 +187,37 @@ async function plExporter(p) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+// --- Lecture guidée : une syllabe à la fois, dans l'ordre du livre — la voir, l'entendre, la lire à voix haute, la valider.
+// La boucle des leçons de l'alphabet appliquée à la planche : un seul bouton pour avancer, un feedback sonore, la
+// progression est gardée (S.plLu, puis S.lu pour la planche terminée). Une syllabe sans voix reste muette : l'élève
+// la lit à voix haute, puis s'auto-évalue — rien n'est enregistré ni envoyé (même choix que la grille libre).
+function viewPlancheGuide(p) {
+  const ids = plSyllabes(p), lues = plLues(p), id = pl.choisi;
+  const entete = `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#lire">‹ Leçons</a></div>`;
+  if (!id) return `${entete}<div class="pl-guide"><p class="pl-score">${lues} / ${ids.length}</p>
+    <p><b>Planche lue.</b> ${ids.length} syllabes, lues à voix haute et validées une par une.</p>
+    <div class="pl-actions"><button class="btn" data-act="g-pl-quiz">✎ Je m'exerce</button>${plSuivante(p) ? `<button class="btn ghost" data-act="g-pl-g-open" data-id="${plSuivante(p).id}">Planche suivante ›</button>` : ""}</div>
+    <p class="muted"><button class="linkbtn" data-act="g-pl-g-libre">Voir la planche entière</button></p></div>`;
+  const e = BY_ID[id], enCours = pl.rec && pl.rec.id === id;
+  return `${entete}<p class="muted">Syllabe ${lues + 1} / ${ids.length} · ${lues} lues</p>
+    <div class="pl-guide"><p class="pl-signe">${AR(e.ar)}</p><p class="muted">${esc(e.fr)}</p>
+      <div class="pl-pied">
+        <button class="btn small ghost" data-act="g-pl-modele" ${AUDIO[id] ? "" : "disabled"} aria-label="Écouter le modèle">${ICON_SPEAK} Modèle</button>
+        ${canRecord() ? `<button class="btn small ${enCours ? "bad" : ""}" data-act="g-pl-rec" aria-label="${enCours ? "Arrêter" : "M'enregistrer"}">${enCours ? "■ Arrêter" : ICON_MIC + " À moi"}</button>` : ""}
+        ${pl.moi[id] && !enCours ? `<button class="btn small ghost" data-act="g-pl-moi" aria-label="Réécouter mon essai">${ICON_SPEAK} Ma voix</button>` : ""}
+      </div>
+      ${AUDIO[id] ? "" : `<p class="muted">Cette syllabe n'a pas encore de voix : lisez-la à voix haute.</p>`}
+      <div class="pl-guide-suivant">
+        <button class="btn" data-act="g-pl-g-lu">Je l'ai lue ✓</button>
+        <button class="btn ghost" data-act="g-pl-g-rev">À revoir</button>
+      </div>
+      ${pl.msg ? `<p role="status"><b>${esc(pl.msg)}</b></p>` : ""}
+      <p class="muted"><button class="linkbtn" data-act="g-pl-g-libre">Voir la planche entière</button></p>
+    </div>`;
+}
+// La planche écrite suivante dans l'ordre du livre, s'il en reste une
+const plSuivante = p => PLANCHES.find(x => x.lecon > p.lecon) || null;
+
 // --- Écrans d'explication avant la planche : un signe par écran, en très grand, avec son nom arabe, une phrase courte,
 // et la même lettre avec chaque signe (on touche pour entendre ; sans voix, la case reste muette). Vus une fois, ils ne
 // reviennent plus d'eux-mêmes : le bouton en haut de la planche les rouvre.
@@ -246,6 +290,32 @@ function plClick(act, el) {
     case "g-pl-i-suiv": pl.intro++; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;
     case "g-pl-i-prec": pl.intro--; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;
     case "g-pl-i-fin": pl.intro = null; S.plIntro = S.plIntro || {}; S.plIntro[pl.id] = 1; saveState(); break;
+    // Lecture guidée : la planche s'ouvre à sa première syllabe non lue, et le modèle s'entend tout seul
+    case "g-pl-g-open": {
+      const p = PLANCHES.find(x => x.id === el.dataset.id);
+      pl = { id: el.dataset.id, guide: true, choisi: plSyllabes(p).find(x => !(S.plLu && S.plLu[x])) || null, moi: {}, rec: null, msg: "" };
+      if (pl.choisi && AUDIO[pl.choisi]) speak(pl.choisi, "planche");
+      location.hash = "#planche"; break;
+    }
+    // « Je l'ai lue » : la syllabe est validée (S.plLu), la suivante s'affiche et son modèle s'entend ;
+    // la dernière validée termine la planche (S.lu, clé réservée à cet emploi dans js/app.js)
+    case "g-pl-g-lu": {
+      const p = PLANCHES.find(x => x.id === pl.id);
+      S.plLu = S.plLu || {}; S.plLu[pl.choisi] = 1;
+      const suivante = plSyllabes(p).find(x => !S.plLu[x]);
+      if (!suivante) { S.lu = S.lu || {}; S.lu[p.id] = true; }
+      pl.choisi = suivante || null; pl.msg = "";
+      if (suivante && AUDIO[suivante]) speak(suivante, "planche");
+      sfx("ok"); saveState();
+      break;
+    }
+    // « À revoir » : on reste sur la même syllabe, le modèle est rejoué
+    case "g-pl-g-rev":
+      pl.msg = AUDIO[pl.choisi] ? "Écoutez le modèle, puis relisez-la à voix haute." : "Relisez-la à voix haute, puis validez.";
+      if (AUDIO[pl.choisi]) speak(pl.choisi, "planche");
+      break;
+    // Retour à la grille libre, avec toutes les cases
+    case "g-pl-g-libre": pl.guide = false; break;
     // Écouter et choisir
     case "g-pl-quiz": plQuizStart(PLANCHES.find(x => x.id === pl.id)); break;
     case "g-pl-q-ecoute": plQuizDire(); break;

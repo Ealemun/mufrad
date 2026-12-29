@@ -98,6 +98,12 @@
 .pl-nav .btn { flex: 1; margin: 0; }
 .pl-nav .pl-prec { flex: 0 0 64px; }
 .pl-revoir .ar { font-size: 26px; line-height: 1; }
+/* Lecture guidée : une syllabe à la fois, un bouton principal pour avancer (js/lecture.js viewPlancheGuide) */
+.pl-guide { text-align: center; }
+.pl-guide .pl-signe .ar { font-size: 96px; }
+.pl-guide .pl-pied { justify-content: center; margin-top: 10px; }
+.pl-guide-suivant { display: flex; gap: 8px; max-width: 420px; margin: 16px auto 0; }
+.pl-guide-suivant .btn { flex: 1; }
 .lire-lecon .pill .ar { font-size: 18px; }
 
 /* Couleurs des pages du livre. Thème clair : papier crème et couleurs du livre. Thème sombre : papier bleu nuit, encre claire et couleurs
