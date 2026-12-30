@@ -248,14 +248,19 @@ function startLearn(l, redo) {
   showTask();
 }
 
-// Reprise d'une leçon quittée en cours de route (bouton ✕, onglet changé, application fermée).
-// À chaque carte, la séance « apprendre » est recopiée dans la progression : la liste des cartes, le point où l'on en est
-// et ce qui reste à réussir pour chaque élément. Les choix proposés ne sont pas gardés : ils sont retirés à la reprise.
+// Reprise d'une séance quittée en cours de route (bouton ✕, onglet changé, application fermée) : une leçon
+// « apprendre » ou une révision (au choix, du jour, éléments en difficulté). À chaque carte, la séance est recopiée
+// dans la progression : la liste des cartes, le point où l'on en est et ce qui reste à réussir pour chaque élément.
+// Les choix proposés ne sont pas gardés : ils sont retirés à la reprise.
 // i = carte à montrer à la reprise (la suivante dès qu'on a répondu, pour ne pas poser deux fois la même question).
+// Une leçon est rangée sous son numéro ; une révision ne dépend d'aucune leçon, elle est rangée sous la clé « seance »
+// (la plus récente : une révision qui commence en efface une autre interrompue).
 function gardeSeance(i) {
-  if (!sess || sess.kind !== "learn" || sess.over) return;
+  if (!sess || sess.over) return;
   S.reprise = S.reprise || {};
-  S.reprise[sess.l] = { redo: sess.redo, tasks: sess.tasks, st: sess.st, i, n: sess.n, answers: sess.answers, correct: sess.correct, learned: sess.learned, quand: Date.now() };
+  if (sess.kind === "learn") S.reprise[sess.l] = { redo: sess.redo, tasks: sess.tasks, st: sess.st, i, n: sess.n, answers: sess.answers, correct: sess.correct, learned: sess.learned, quand: Date.now() };
+  else if (sess.kind === "drill" || sess.kind === "daily") S.reprise.seance = { kind: sess.kind, title: sess.title, tasks: sess.tasks, st: sess.st, i, n: sess.n, answers: sess.answers, correct: sess.correct, learned: sess.learned, quand: Date.now() };
+  else return;   // les fiches ne se reprennent pas : aucune question n'y a été posée
   saveState();
 }
 // Leçon quittée le plus récemment, pour le bouton « Reprendre » du parcours (undefined s'il n'y en a pas)
@@ -271,6 +276,17 @@ function resumeLearn(l) {
   if (!ok) { if (S.reprise) delete S.reprise[l]; saveState(); return startLearn(l); }
   sess = blankSession("learn", lessonLabel(l), l);
   Object.assign(sess, { redo: Boolean(r.redo), tasks: r.tasks, st: r.st, i: r.i, n: r.n, answers: r.answers, correct: r.correct, learned: r.learned });
+  showTask();
+}
+// Reprend la révision (au choix, du jour, éléments en difficulté) quittée en cours de route, à la carte où l'on
+// s'était arrêté. Même règle que pour une leçon : si un élément n'existe plus (vocabulaire corrigé entre-temps),
+// la reprise est abandonnée et le parcours reste tel quel.
+function resumeSeance() {
+  const r = (S.reprise || {}).seance;
+  const ok = r && r.tasks.every(t => (t.ids || [t.id]).every(id => BY_ID[id]));
+  if (!ok) { if (S.reprise) delete S.reprise.seance; saveState(); render(); return; }
+  sess = blankSession(r.kind, r.title);
+  Object.assign(sess, { tasks: r.tasks, st: r.st, i: r.i, n: r.n, answers: r.answers, correct: r.correct, learned: r.learned });
   showTask();
 }
 
@@ -443,6 +459,7 @@ function finishSession() {
   // Revue de fiches : pas de bilan (aucune réponse), retour direct au panneau d'où l'on vient
   if (sess.kind === "fiches") { noter("seance_fin", sess.kind, sessStats()); sess = null; render(); return; }
   if (sess.kind === "learn" && S.reprise) delete S.reprise[sess.l];   // leçon menée au bout : plus rien à reprendre
+  if ((sess.kind === "drill" || sess.kind === "daily") && S.reprise) delete S.reprise.seance;   // révision menée au bout : plus rien à reprendre
   if (sess.answers > 0) dayRec(today()).done = true;
   saveState();
   noter("seance_fin", sess.kind, { ...sessStats(), appris: sess.learned });   // statistiques
@@ -912,6 +929,9 @@ function viewHome() {
   // Leçon quittée en cours de route (la plus récente s'il y en a plusieurs) : on la reprend d'un appui, à la carte où l'on s'était arrêté
   const repr = derniereReprise();
   const reprendre = repr !== undefined ? `<button class="btn ${due ? "ghost" : ""}" data-act="resume" data-l="${repr}">Reprendre : ${lessonHtml(repr)}</button>` : "";
+  // Révision (au choix, du jour, éléments en difficulté) quittée en cours de route : on la reprend d'un appui, à la carte où l'on s'était arrêté
+  const rs = (S.reprise || {}).seance;
+  const reprendreSeance = rs ? `<button class="btn ghost" data-act="resume-seance">Reprendre la révision : ${esc(rs.title)} (${Math.min(rs.i + 1, rs.tasks.length)} / ${rs.tasks.length})</button>` : "";
   // Raccourci vers la leçon en cours : pas besoin de faire défiler le parcours (remplacé par « Reprendre » si c'est la même leçon)
   const resume = reprendre + (next !== undefined && next !== repr ? `<button class="btn ${due || repr !== undefined ? "ghost" : ""}" data-act="node" data-l="${next}">${lessonStats(next).seen ? "Continuer" : "Commencer"} : ${lessonHtml(next)}</button>` : "");
   const OFF = [0, 46, 70, 46, 0, -46, -70, -46]; // décalages qui font serpenter le parcours
@@ -945,7 +965,7 @@ function viewHome() {
   return `<section class="card"><h3>Ce que je connais</h3>
       <div class="tri" role="img" aria-label="${known} acquis, ${seen - known} en cours, ${all - seen} à découvrir"><span class="a" style="width:${100 * known / all}%"></span><span class="b" style="width:${100 * (seen - known) / all}%"></span></div>
       <div class="legend"><span class="a"><i></i>${known} acquis</span><span class="b"><i></i>${seen - known} en cours</span><span><i></i>${all - seen} à découvrir</span></div>
-      ${daily}${revs}${resume}
+      ${daily}${revs}${reprendreSeance}${resume}
       ${gramDue().length ? `<a class="btn ghost" href="#grammaire">Grammaire : ${plural(gramDue().length, "carte")} à revoir</a>` : ""}</section>
     ${voixCarte()}
     <div class="row between"><h3>Parcours</h3><button class="linkbtn" data-act="${anyOpen ? "fold-all" : "unfold-all"}">${anyOpen ? "Tout replier" : "Tout déplier"}</button></div>
@@ -2438,6 +2458,7 @@ document.addEventListener("click", e => {
     case "daily": startDaily(); return;
     case "learn": sheet = null; startLearn(Number(el.dataset.l)); return;
     case "resume": sheet = null; resumeLearn(Number(el.dataset.l)); return;   // reprendre une leçon quittée en cours de route
+    case "resume-seance": sheet = null; resumeSeance(); return;               // reprendre une révision (au choix ou du jour) quittée en cours de route
     case "redo": sheet = null; startLearn(Number(el.dataset.l), true); return;   // refaire une leçon déjà vue, fiches comprises
     case "review": { const l = Number(el.dataset.l); sheet = null; startDrill(itemsOf(l).filter(isSeen), lessonLabel(l)); return; }
     case "cram": { const l = Number(el.dataset.l); sheet = null; startDrill(itemsOf(l), lessonLabel(l)); return; }
