@@ -137,6 +137,19 @@ applyContent([{ element: "w01", champ: "traduction", valeur: "essai", etat: "pub
 out.voc = [BY_ID.w01.fr, BY_ID.w02.fr !== "ignoré", ITEMS.length - nbAvant, itemsOf(1).length - nbLecon, Boolean(BY_ID["m-abc"])];
 viewWords(); viewHome();
 applyContent([], []); out.vocDefait = [BY_ID.w01.fr === frAvant, ITEMS.length === nbAvant, !BY_ID["m-abc"]];
+// memeSens (audit UX Q6) : faux positifs corrigés — deux prépositions seules ne font pas un sens commun —
+// et faux négatifs corrigés — singulier et pluriel d'un même mot, liés dans le lexique, redeviennent le même sens
+out.sens = {
+  finAvecX33: memeSens(BY_ID["u4-09"], BY_ID.x33),      // عِنْدَ «à, au moment de, chez» et إِلى «vers, à» : « à » seul ne les jumèle plus
+  finAvecW13: memeSens(BY_ID.w13, BY_ID["u7-45"]),      // مِنْ «de (provenance)» et عَنْ «de, loin de» : « de » seul ne les jumèle plus
+  finGHurfa: memeSens(BY_ID.x27, BY_ID["u3-12"]),       // غُرْفَة «pièce, chambre» et غُرَف «pièces, chambres» (liés dans le lexique)
+  finEnfant: memeSens(BY_ID["u8-17"], BY_ID["u8-18"]),  // طِفْل «enfant» et أَطْفال «enfants»
+  finJour: memeSens(BY_ID["u5-19"], BY_ID["u7-18"]),    // يَوْم «le jour» et أَيّام «jours» (lien dans un seul sens dans le lexique)
+  finHeure: memeSens(BY_ID["u8-04"], BY_ID["u8-05"]),   // ساعَة «montre, horloge ; heure» et ساعات «heures»
+  pereReste: memeSens(BY_ID.x05, BY_ID.x16),            // « père » partagé : وَالِد et أَب restent le même sens
+  toiReste: memeSens(BY_ID.w10, BY_ID.w11),             // « toi » partagé : أَنْتَ et أَنْتِ restent le même sens
+  moiPasMois: memeSens(BY_ID.w12, BY_ID["u7-20"])       // garde-fou : « moi » (أَنا) n'est pas « mois » (شَهْر)
+};
 // Liste des mots : seule la leçon en cours est dépliée ; la recherche ignore voyelles, accents et majuscules
 S.cards = {}; S.fold = {}; listOpen = {};
 out.listeRepliee = (wordList().match(/class="wrow"/g) || []).length;
@@ -978,6 +991,11 @@ assert.strictEqual(r.voixRepli, 2, "si aucun lecteur choisi n'a enregistré l'é
 assert.ok(r.maVoixDabord === "local" && r.boutonAutre, "sa propre voix passe d'abord ; le bouton « autre voix » n'apparaît que s'il y en a plusieurs");
 assert.deepStrictEqual(r.voc, ["essai", true, 1, 1, true], "seuls les corrections et les mots publiés s'appliquent, dans une leçon qui existe");
 assert.deepStrictEqual(r.vocDefait, [true, true, true], "retirer une correction ou un mot remet le contenu d'origine");
+assert.deepStrictEqual(r.sens, {
+  finAvecX33: false, finAvecW13: false,
+  finGHurfa: true, finEnfant: true, finJour: true, finHeure: true,
+  pereReste: true, toiReste: true, moiPasMois: false
+}, "memeSens : عِنْدَ/إِلى et مِنْ/عَنْ ne sont plus le même sens par une préposition seule ; غُرْفَة/غُرَف, طِفْل/أَطْفال, يَوْم/أَيّام et ساعَة/ساعات redeviennent le même sens (singulier/pluriel liés dans le lexique) ; « père » et « toi » restent le même sens ; « moi » n'est pas « mois »");
 assert.strictEqual(r.listeRepliee, 4, "sans progression, la liste ne déroule que le premier groupe de lettres");
 assert.ok(r.rechercheAr && r.rechercheFr, "la recherche trouve un mot sans ses voyelles ni ses accents");
 assert.deepStrictEqual(r.fusion, { rienPerdu: true, cartes: true, plusRecente: true, ordre: true, stable: true },

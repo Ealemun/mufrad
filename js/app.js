@@ -339,9 +339,19 @@ function frProche(a, b) {
 // ne vont pas ensemble dans une même question, sinon deux réponses seraient justes.
 const frSens = fr => new Set(fr.toLowerCase().replace(/\(.*?\)/g, "").split(/[,;/]| ou /)
   .map(x => x.trim().replace(/^(le |la |les |l'|un |une |des )/, "")).filter(Boolean));
+// Une préposition seule ne fait pas un sens commun : مِنْ «de (provenance)» et عَنْ «de, loin de» ne sont pas le même mot,
+// ni عِنْدَ «à, au moment de, chez» et إِلى «vers, à (direction)» jumeautés par le « à » de leurs traductions.
+const MOTS_VIDES = new Set(["à", "au", "aux", "de", "du", "des", "d'", "en", "par", "pour", "sans", "sous", "sur", "vers", "chez", "avec", "dans", "ou", "où", "ès", "hormis", "sauf", "selon"]);
+// Singulier et pluriel d'un même mot, liés dans le lexique (غُرْفَة / غُرَف) : c'est le même sens, jamais pièges l'un de l'autre
+function memeLemme(a, b) {
+  const L = typeof LEXIQUE !== "undefined" && LEXIQUE;
+  return !!(L && ((L[a] && (L[a].mot_pluriel === b || L[a].singulier === b)) || (L[b] && (L[b].mot_pluriel === a || L[b].singulier === a))));
+}
 function memeSens(a, b) {
   if (gNorm(a.ar) === gNorm(b.ar) && gVocal(a.ar) === gVocal(b.ar)) return true;
-  const sa = frSens(a.fr); return [...frSens(b.fr)].some(x => sa.has(x));
+  if (memeLemme(a.id, b.id)) return true;
+  const sa = frSens(a.fr);
+  return [...frSens(b.fr)].some(x => sa.has(x) && !MOTS_VIDES.has(x));   // le sens partagé doit être un mot plein, pas une préposition
 }
 // Note de ressemblance d'une mauvaise réponse o avec l'élément it, selon ce que la question montre et fait choisir
 function ressemblance(it, o, ex) {
