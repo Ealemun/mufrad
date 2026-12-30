@@ -609,6 +609,17 @@ function sBlock(b) {
   return "";
 }
 
+// --- Chapitres repliables (défilement) : celui de la leçon suivante est déplié d'office, les
+// autres sont repliés — même règle que les unités du Parcours. Un choix fait à la main (gOpen)
+// l'emporte et est retenu jusqu'à la fermeture de l'onglet. Replier cache les leçons, pas la
+// progression : le titre garde le compte des leçons faites.
+const gBabCle = c => "bab-" + c.n;
+function gBabDefaut(c) {
+  const part = gPart(), l = gLessons().find(x => (x.chap.domaine || "nahw") === part && !gDone(x));
+  return !!l && l.chap.n === c.n;
+}
+const gBabOuvert = c => { const k = gBabCle(c); return k in gOpen ? gOpen[k] === true : gBabDefaut(c); };
+
 // --- Onglet Grammaire : où j'en suis, les chapitres et leurs leçons, le poème, les sources
 function viewGrammar() {
   gSeen = {};
@@ -618,7 +629,10 @@ function viewGrammar() {
   const lessons = gLessons().filter(l => dePart(l.chap)), done = lessons.filter(gDone).length, due = gramDueQ().length, dueV = gramDueV().length;
   const next = lessons.find(l => !gDone(l));
   const learned = NAZM.filter(v => gCard(v.id)).length;
-  const chapters = GRAMMAIRE.filter(dePart).sort((a, b) => a.n - b.n).map(c => `<section class="panel"><h3>${gText("{{bab}}", true)} ${c.domaine === "sarf" ? c.n - 100 : c.n} · ${gText(c.titre, true)}</h3>
+  const chapters = GRAMMAIRE.filter(dePart).sort((a, b) => a.n - b.n).map(c => {
+    const k = gBabCle(c), ouvert = gBabOuvert(c), faites = c.lecons.filter(gDone).length;
+    const tete = `<button class="lhead" data-act="g-fold" data-k="${k}" aria-expanded="${ouvert}"><span>${gText("{{bab}}", true)} ${c.domaine === "sarf" ? c.n - 100 : c.n} · ${gText(c.titre, true)}</span><span class="muted">${faites} / ${c.lecons.length} ${ouvert ? "▾" : "▸"}</span></button>`;
+    return `<section class="panel">${tete}${ouvert ? `
       <div class="row between"><span class="muted">${esc(c.conseil || "")}</span><span class="ar gbabname" lang="ar" dir="rtl">${esc(c.ar)}</span></div>
       ${c.lecons.map(l => { const qs = gQuestions(l), ok = qs.filter(q => gIsKnown(q.id)).length, d = gDone(l);
         return `<button class="glesson ${d ? "done" : ""}" data-act="g-lesson" data-id="${l.id}"><span><b>${gText(l.titre, true)}</b><small>${gText(l.resume, true)}</small></span>
@@ -626,7 +640,8 @@ function viewGrammar() {
       ${c.lecons.every(gDone) ? "" : String(gKnown) === String(c.n)
         ? `<div class="row center"><button class="btn small" data-act="g-known-yes" data-n="${c.n}">Oui, tout passer en révision</button><button class="btn small ghost" data-act="g-known-no">Annuler</button></div>`
         : `<button class="linkbtn" data-act="g-known" data-n="${c.n}">${gText("Je connais déjà ce {{bab}}", true)}</button>`}
-      ${c.relu ? "" : `<p class="muted">Contenu à relire par un enseignant.</p>`}</section>`).join("");
+      ${c.relu ? "" : `<p class="muted">Contenu à relire par un enseignant.</p>`}` : ""}</section>`;
+  }).join("");
   const showPoem = gOpen.poem === true;
   const poem = `<section class="panel"><button class="lhead" data-act="g-fold" data-k="poem" aria-expanded="${showPoem}"><span>${gText("Le {{nazm}}", true)} · ${learned} / ${NAZM.length} ${gText("{{bayt:pl}}", true)} appris</span><span class="muted">${showPoem ? "▾" : "▸"}</span></button>
       <p class="muted">Nazm al-Ājurrūmiyya, de ’Ubayd Rabbih Muhammad b. Ābbah ash-Shinqiti : la grammaire d'Ibn Ājurrūm mise en vers pour être retenue. Les vers s'apprennent au fil des leçons.</p>
@@ -695,7 +710,7 @@ function gramClick(act, el) {
     case "g-next": gNext(); break;
     case "g-pick": { const k = Number(el.dataset.k); gs.picked = gs.picked === k ? null : k; sfx("tap"); break; }
     case "g-check": if (gs.picked !== null || gs.typed) gCheck(); break;
-    case "g-fold": gOpen[el.dataset.k] = !(gOpen[el.dataset.k] === true); break;
+    case "g-fold": { const k = el.dataset.k, bab = k.startsWith("bab-") ? GRAMMAIRE.find(c => gBabCle(c) === k) : null; gOpen[k] = !(bab ? gBabOuvert(bab) : gOpen[k] === true); break; }   // chapitres : le repli par défaut est celui de la leçon suivante
     case "g-nazm": S.nazm = el.dataset.on === "1"; saveState(); break;
     case "g-src": gSrc = { id: el.dataset.id, p: Number(el.dataset.p) || 1, zoom: false }; noter("source", el.dataset.id, { p: gSrc.p }); break;
     case "g-src-close": gSrc = null; break;

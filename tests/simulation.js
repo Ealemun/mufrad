@@ -955,6 +955,24 @@ out.statsProgressif = async () => {
   $view.scrollTop = 0;
   ({ sess, editForm } = sauf); location.hash = sauf.hash;
 }
+// Défilement (Q8) : les chapitres de Grammaire se replient — celui de la leçon suivante est
+// déplié d'office, les autres repliés ; un appui déplie, la progression (X / Y) reste au titre
+{
+  const sauf = { sess, editForm, gs, gOpen: Object.assign({}, gOpen), hash: location.hash };
+  sess = null; editForm = null; gs = null; location.hash = "#grammaire";
+  const chapitres = GRAMMAIRE.filter(c => (c.domaine || "nahw") === gPart()).sort((a, b) => a.n - b.n);
+  const vgAvant = viewGrammar();
+  const prochaine = gLessons().find(l => (l.chap.domaine || "nahw") === gPart() && !gDone(l));
+  const replie = chapitres.find(c => !gBabOuvert(c));
+  out.bab = { tetes: vgAvant.split('data-act="g-fold" data-k="bab-').length === chapitres.length + 1,
+    defaut: prochaine === undefined || gBabOuvert(prochaine.chap),
+    replie: replie === undefined || !vgAvant.includes('data-act="g-lesson" data-id="' + replie.lecons[0].id + '"') };
+  const unBab = chapitres[0], ouvertAvant = gBabOuvert(unBab);
+  document.dispatchClic("g-fold", { k: "bab-" + unBab.n });
+  out.bab.bascule = gBabOuvert(unBab) === !ouvertAvant && viewGrammar().includes('data-k="bab-' + unBab.n + '" aria-expanded="' + (!ouvertAvant) + '"');
+  gOpen = sauf.gOpen;
+  ({ sess, editForm, gs } = sauf); location.hash = sauf.hash;
+}
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1007,6 +1025,8 @@ assert.deepStrictEqual(r.defilement, { hautLecon: 0, resteLa: 300, pageSuivante:
   "Défilement : chaque nouvel écran s'ouvre en haut, la liste de grammaire se retrouve à sa place en revenant");
 assert.deepStrictEqual(r.haut, { seuil: [false, true, true], bouton: true, retour: true },
   "Défilement : le bouton « Haut du parcours » n'apparaît qu'une fois qu'on s'est éloigné du haut, et y ramène d'un appui");
+assert.deepStrictEqual(r.bab, { tetes: true, defaut: true, replie: true, bascule: true },
+  "Défilement : les chapitres de Grammaire se replient, celui de la leçon suivante est déplié, un appui les déplie et la progression reste au titre");
 assert.deepStrictEqual(r.planche, { n: 84, uniques: 84, premieres: "أَ إِ أُ هَ هِ هُ", dernieres: "مَ مِ مُ", horsRevision: true, cases: 84, muette: true, comptee: true, choisie: true, carte: true },
   "Planche de lecture : 84 syllabes dans l'ordre d'al-Qāʿida an-Nūrāniyya, muettes sans enregistrement");
 assert.deepStrictEqual(r.planche2, { n: 48, uniques: 48, distinctes: true, premieres: "أَبْ إِبْ أُبْ أَتْ إِتْ أُتْ", seizieme: "أَظْ إِظْ أُظْ", dernieres: "أَظْ إِظْ أُظْ",
