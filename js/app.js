@@ -1237,7 +1237,8 @@ function viewWords() {
   return viewContentRecos() +
     `<div class="row between"><h3>Tous les mots</h3><button class="linkbtn" data-act="${UNITS.some(u => isOpen(u, nextLesson())) ? "fold-all" : "unfold-all"}">${UNITS.some(u => isOpen(u, nextLesson())) ? "Tout replier" : "Tout déplier"}</button></div>
     <label class="vh" for="wq">Chercher un mot</label><input type="search" id="wq" class="field" placeholder="Chercher un mot ou un terme, en arabe ou en français" value="${esc(wordQuery)}" data-wq="1">
-    <div id="wlist">${wordList()}</div>` + viewEditForm() + (typeof gTermSheet === "function" ? gTermSheet() : "");
+    ${motsOk ? `<div class="row"><button class="btn small ghost" data-act="rafale-open">Ajouter en rafale</button></div>` : ""}
+    <div id="wlist">${wordList()}</div>` + viewEditForm() + viewRafale() + (typeof gTermSheet === "function" ? gTermSheet() : "");
 }
 
 // --- Voix : enregistrer soi-même les lettres et les mots, à la place de la voix de l'appareil.
@@ -2102,6 +2103,14 @@ let motsOk = true;        // faux si la table des mots ajoutés n'existe pas enc
 let editForm = null;      // formulaire ouvert : { id } pour corriger un mot, { l } pour en ajouter un à une leçon
 let vocMsg = "";          // dernier message de cette partie
 
+// Ajout en rafale : l'état du formulaire d'ajout multiple (voir plus bas)
+let rafale = null;                                // formulaire ouvert : { l } leçon visée, null s'il est fermé
+let rafaleSaisie = { ar: "", tr: "", fr: "" };    // les trois champs, gardés entre deux rendus
+let rafaleFile = [];                              // mots en attente d'envoi : { ar, tr, fr }
+let rafaleCsv = "";                               // texte collé, gardé entre deux rendus
+let rafaleApercu = null;                          // aperçu du collage : { lignes: [...] } ou null
+let rafaleMsg = "";                               // dernier message du formulaire
+
 // Remet le contenu d'origine, puis applique les mots ajoutés et les corrections publiés
 function applyContent(corrs, mots) {
   // 1. on retire les mots ajoutés lors d'un passage précédent
@@ -2227,6 +2236,151 @@ function viewContentRecos() {
       ${motsOk ? "" : `<p class="muted">L'ajout de mots attend le fichier supabase/0003_ajout_de_mots.sql dans la base ; les corrections fonctionnent déjà.</p>`}
       ${msg}<div>${rows}</div></section>`;
 }
+
+/* ---------- AJOUT EN RAFALE ---------- */
+//
+// Ajouter plusieurs mots d'affilée sans quitter le clavier : trois champs (arabe, translittération, français),
+// la touche Entrée met le mot en file et remet le curseur sur le champ arabe ; un collage multi-lignes se
+// prévisualise, coché ligne à ligne, avant d'entrer dans la file. Tout part d'un coup vers la table « mots »
+// existante (supabase/0003_ajout_de_mots.sql) : aucune table ni colonne neuve, donc aucun script SQL à appliquer.
+// La file, la saisie et le collage vivent dans l'état, pas dans le DOM : un rendu imprévu ne perd rien.
+// En version d'essai, l'envoi est refusé par la base et la file reste affichée ; si la table « mots » n'existe
+// pas dans la base, l'envoi s'arrête proprement au premier refus et les mots restants sont gardés.
+
+function rafaleLecons() { return UNITS.flatMap(u => u.lessons.map(x => x[0])).filter(l => !isAlpha(l)); }
+
+function rafaleOuvrir(l) {
+  const lecons = rafaleLecons();
+  const dues = lecons.find(x => { const s = lessonStats(x); return s.seen < s.total; });
+  rafale = { l: lecons.includes(Number(l)) ? Number(l) : dues !== undefined ? dues : lecons[0] };
+  rafaleMsg = "";
+  // la file, la saisie et le collage survivent à une fermeture : rien ne se perd
+}
+
+function rafaleFermer() { rafale = null; }
+
+// Entrée dans l'un des trois champs : le mot part dans la file et le curseur revient en arabe.
+// Dans la zone de collage, Entrée tape à la ligne : c'est le bouton de prévisualisation qui enchaîne.
+function rafaleEntree(e) {
+  if (!rafale || e.key !== "Enter") return;
+  const id = e.target && e.target.id;
+  if (id !== "rf-ar" && id !== "rf-tr" && id !== "rf-fr") return;
+  e.preventDefault();
+  rafaleAjouter();
+}
+
+function rafaleAjouter() {
+  if (!rafale) return;
+  const m = { ar: rafaleSaisie.ar.trim(), tr: rafaleSaisie.tr.trim(), fr: rafaleSaisie.fr.trim() };
+  const err = !/[؀-ۿ]/.test(m.ar) ? "Écrivez le mot en arabe, avec ses voyelles." : !m.fr ? "Donnez la traduction." : "";
+  if (err) { rafaleMsg = err; render(); return; }
+  rafaleFile.push(m);
+  rafaleSaisie = { ar: "", tr: "", fr: "" };
+  rafaleMsg = "";
+  render();
+  const f = document.getElementById("rf-ar");
+  if (f && f.focus) f.focus();   // le curseur revient en arabe, prêt pour le mot suivant
+}
+
+// Le collage : une ligne par mot. Le séparateur se devine — tabulation d'abord, sinon point-virgule,
+// sinon virgule. Deux colonnes : arabe et traduction ; trois : arabe, translittération, traduction ;
+// les colonnes en trop se recollent dans la traduction (les textes français contiennent des virgules).
+function rafaleAnalyser(texte) {
+  const lignes = String(texte || "").split(/\r?\n/).map(l => l.trim()).filter(l => l).map(brut => {
+    const sep = brut.includes("\t") ? "\t" : brut.includes(";") ? ";" : ",";
+    const p = brut.split(sep).map(x => x.trim());
+    const x = { brut, ar: "", tr: "", fr: "", ok: true, coche: true, erreur: "" };
+    if (p.length >= 3) { x.ar = p[0]; x.tr = p[1]; x.fr = p.slice(2).join(sep); }
+    else if (p.length === 2) { x.ar = p[0]; x.fr = p[1]; }
+    else { x.ar = p[0]; }
+    if (!/[؀-ۿ]/.test(x.ar)) { x.ok = false; x.coche = false; x.erreur = "pas d'arabe dans la ligne"; }
+    else if (!x.fr) { x.ok = false; x.coche = false; x.erreur = "il manque la traduction"; }
+    return x;
+  });
+  return { lignes };
+}
+
+function rafaleApercuFaire() {
+  if (!rafale) return;
+  rafaleApercu = rafaleAnalyser(rafaleCsv);
+  rafaleMsg = "";
+}
+
+function rafaleAjouterCoches() {
+  if (!rafale || !rafaleApercu) return;
+  let n = 0;
+  rafaleApercu.lignes.forEach(x => {
+    if (x.ok && x.coche) { rafaleFile.push({ ar: x.ar, tr: x.tr, fr: x.fr }); n++; }
+  });
+  rafaleApercu = null;
+  rafaleCsv = "";
+  rafaleMsg = n ? plural(n, "mot") + " mis dans la file." : "Aucune ligne cochée : la file n'a pas bougé.";
+}
+
+// L'envoi : un insert par mot vers la table « mots » existante, avec la leçon visée.
+// À la première erreur (table absente, version d'essai…), l'envoi s'arrête proprement :
+// les mots restants restent dans la file, l'application ne casse pas.
+async function rafaleEnvoyer() {
+  if (!rafale || !rafaleFile.length) return;
+  if (!me) { rafaleMsg = "Connectez-vous pour envoyer la file."; render(); return; }
+  if (!sb) { rafaleMsg = "Pas de connexion à la base : la file attend, réessayez plus tard."; render(); return; }
+  let n = 0, etat = null, err = "";
+  while (rafaleFile.length) {
+    const m = rafaleFile[0];
+    const r = await sb.from("mots").insert({ lecon: rafale.l, arabe: m.ar, translitteration: m.tr, traduction: m.fr, note: "" }).select("etat").single();
+    if (r.error) { err = r.error.message; break; }
+    rafaleFile.shift();
+    n++;
+    etat = r.data && r.data.etat;
+  }
+  rafaleMsg = err
+    ? "Envoi arrêté : " + err + (n ? " — " + plural(n, "mot") + " partis, " + rafaleFile.length + " en attente." : "")
+    : plural(n, "mot") + " ajoutés à " + lessonNum(rafale.l) + ". " + sentMsg(etat);
+  if (!err) { rafaleSaisie = { ar: "", tr: "", fr: "" }; await loadContent(); }
+  render();
+}
+
+function viewRafale() {
+  if (!rafale) return "";
+  const ligne = m => `<bdi>${esc(m.ar)}</bdi>${m.tr ? " · " + esc(m.tr) : ""} — ${esc(m.fr)}`;
+  const file = rafaleFile.length
+    ? `<p class="muted">${plural(rafaleFile.length, "mot")} en attente d'envoi</p>` +
+      rafaleFile.map((m, i) => `<div class="avoice"><span>${ligne(m)}</span><button class="mini txt" data-act="rafale-oete" data-i="${i}">Retirer</button></div>`).join("")
+    : "";
+  const apercu = rafaleApercu
+    ? `<p class="muted">${rafaleApercu.lignes.filter(x => x.ok).length} mot(s) prêt(s) sur ${rafaleApercu.lignes.length} ligne(s)</p>` +
+      rafaleApercu.lignes.map((x, i) => x.ok
+        ? `<label class="check"><input type="checkbox" data-act="rafale-coche" data-i="${i}"${x.coche ? " checked" : ""}> <span>${ligne(x)}</span></label>`
+        : `<div class="muted">Ligne ${i + 1} : ${ligne(x)} — ${esc(x.erreur)}</div>`).join("") +
+      `<div class="row"><button class="btn small" data-act="rafale-cocher-tout" data-on="1">Tout cocher</button><button class="btn small ghost" data-act="rafale-cocher-tout" data-on="0">Tout décocher</button></div>` +
+      `<div class="row"><button class="btn" data-act="rafale-coches">Mettre les cochées dans la file</button></div>`
+    : "";
+  return `<button class="scrim" data-act="rafale-close" aria-label="Fermer"></button>
+    <div class="sheet form" role="dialog" aria-label="Ajouter en rafale">
+      <h3>Ajouter en rafale</h3>
+      <p class="muted">Un mot par appui sur Entrée : il part dans la file et le curseur revient en arabe.</p>
+      <label for="rf-l">Leçon visée</label>
+      <select id="rf-l" class="field" data-rflecon="1">${rafaleLecons().map(l => `<option value="${l}"${l === rafale.l ? " selected" : ""}>${lessonHtml(l)}</option>`).join("")}</select>
+      <label for="rf-ar">Arabe, avec toutes les voyelles</label>
+      <input type="text" id="rf-ar" class="field ar" lang="ar" dir="rtl" value="${esc(rafaleSaisie.ar)}" data-rf="ar" autocomplete="off">
+      <label for="rf-tr">Translittération (facultatif)</label>
+      <input type="text" id="rf-tr" class="field" value="${esc(rafaleSaisie.tr)}" data-rf="tr" autocomplete="off">
+      <label for="rf-fr">Français</label>
+      <input type="text" id="rf-fr" class="field" value="${esc(rafaleSaisie.fr)}" data-rf="fr" autocomplete="off">
+      ${rafaleMsg ? `<p role="status"><b>${esc(rafaleMsg)}</b></p>` : ""}
+      <div class="row"><button class="btn small ghost" data-act="rafale-ajoute">Mettre en file</button></div>
+      ${file}
+      <label for="rf-csv">Ou collez une liste : un mot par ligne, « arabe, translittération, français » — tabulation, point-virgule ou virgule</label>
+      <textarea id="rf-csv" data-rfcsv="1" placeholder="Un mot par ligne : arabe, translittération, français" spellcheck="false">${esc(rafaleCsv)}</textarea>
+      <div class="row"><button class="btn small ghost" data-act="rafale-apercu">Prévisualiser le collage</button></div>
+      ${apercu}
+      ${!me ? `<p class="muted">Connectez-vous pour envoyer la file.</p>` : ""}
+      ${rafaleFile.length ? `<button class="btn" data-act="rafale-envoyer"${me ? "" : " disabled"}>Tout envoyer (${rafaleFile.length})</button>` : ""}
+      <button class="btn ghost" data-act="rafale-close">Fermer</button>
+    </div>`;
+}
+
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("keydown", rafaleEntree);
 
 /* ---------- 11. STATISTIQUES D'USAGE ---------- */
 
@@ -2547,6 +2701,16 @@ document.addEventListener("click", e => {
     case "voc-edit": editForm = { id: el.dataset.id }; vocMsg = ""; break;
     case "voc-add": editForm = { l: Number(el.dataset.l) }; vocMsg = ""; break;
     case "voc-close": editForm = null; vocMsg = ""; break;
+    // Ajout en rafale : la file et le collage vivent dans l'état, les cases se rendent avec eux
+    case "rafale-open": rafaleOuvrir(el.dataset.l); break;
+    case "rafale-close": rafaleFermer(); break;
+    case "rafale-ajoute": rafaleAjouter(); return;    // lui-même redessine et remet le curseur en arabe
+    case "rafale-apercu": rafaleApercuFaire(); break;
+    case "rafale-coche": { const x = rafaleApercu && rafaleApercu.lignes[Number(el.dataset.i)]; if (x) x.coche = !x.coche; break; }
+    case "rafale-cocher-tout": if (rafaleApercu) rafaleApercu.lignes.forEach(x => { if (x.ok) x.coche = el.dataset.on !== "0"; }); break;
+    case "rafale-coches": rafaleAjouterCoches(); break;
+    case "rafale-oete": if (rafale) rafaleFile.splice(Number(el.dataset.i), 1); break;
+    case "rafale-envoyer": rafaleEnvoyer(); return;   // lui-même redessine après l'envoi
     case "racine": racineVue = racineVue === el.dataset.id ? "" : el.dataset.id; break;   // ouvrir ou fermer la racine d'un mot
     case "list-toggle": {                                  // plier ou déplier une leçon dans la liste des mots
       const l = Number(el.dataset.l); listOpen[l] = !(l in listOpen ? listOpen[l] : l === nextLesson()); break;
@@ -2596,6 +2760,7 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset && el.dataset.vol) { fixerVolume(el); return; }   // curseur de volume lâché : on garde et on fait entendre
   if (el.dataset && el.dataset.mic) { S.mic = el.value; saveState(); return; }   // choix du micro
+  if (rafale && el.dataset && el.dataset.rflecon) { rafale.l = Number(el.value); return; }   // leçon visée par la rafale : pas de rendu, le menu affiche déjà le choix
   if (el.dataset && el.dataset.adm) {                                               // filtres de la page Gestion des voix
     if (el.dataset.adm === "lesson") adminLesson = el.value;
     else if (el.dataset.adm === "state") adminState = el.value;
@@ -2625,6 +2790,9 @@ document.addEventListener("input", e => {
   if (e.target.dataset && e.target.dataset.vol) { glisserVolume(e.target); return; }   // curseur de volume en mouvement
   // Recherche dans la liste des mots : on ne redessine que la liste, pour garder le curseur dans le champ
   if (e.target.dataset && e.target.dataset.wq) { wordQuery = e.target.value; const box = document.getElementById("wlist"); if (box) box.innerHTML = wordList(); return; }
+  // Ajout en rafale : la saisie des champs et le collage sont gardés dans l'état, pour survivre aux rendus
+  if (rafale && e.target.dataset && e.target.dataset.rf) { const k = e.target.dataset.rf; if (rafaleSaisie[k] !== undefined) rafaleSaisie[k] = e.target.value; return; }
+  if (rafale && e.target.dataset && e.target.dataset.rfcsv) { rafaleCsv = e.target.value; return; }
   const el = e.target;
   if (!el.dataset || !el.dataset.trim) return;
   const p = pending.find(x => x.id === el.dataset.id); if (!p || !p.data) return;
