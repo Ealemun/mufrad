@@ -943,6 +943,39 @@ out.statsProgressif = async () => {
   ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
   return res;
 };
+// --- Glossaire dédié : recherche instantanée (#glosr), hors Contribuer ---
+out.glos = {};
+// Requête vide : comportement documenté — aucun résultat, message d'invitation affiché
+glosQuery = "";
+out.glos.vide = glosResultats().includes("Tape au moins une lettre") && glosFiltre("").termes.length === 0 && glosFiltre("").mots.length === 0;
+// Requête sans correspondance : message clair
+glosQuery = "zzzqqq";
+out.glos.rien = glosResultats().includes("Rien ne correspond");
+glosQuery = "";
+// Normale arabe pure : harakat, hamza, ta marbūṭa et alef maksura n'entrent pas dans la comparaison
+out.glos.norme = glosNorme("مَدْرَسَة") === glosNorme("مدرسه") && glosNorme("أَخ") === glosNorme("اخ")
+  && glosNorme("مُصَلّى") === glosNorme("مصلي") && glosNorme("إِلى") === glosNorme("الي");
+// Une requête courte trouve les mots arabes attendus
+const glosIds = q => glosFiltre(q).mots.map(w => w.id).join("|");
+out.glos.courte = glosIds("مدر").includes("u4-07");
+out.glos.salam = glosIds("سلام").includes("w01");            // harakat du mot ignorées
+out.glos.marbouta = glosIds("مدرسه").includes("u4-07");      // ta marbūṭa unifiée des deux côtés
+out.glos.maksura = glosIds("مصلي").includes("x20");           // alef maksura unifiée
+out.glos.hamza = glosIds("الي").includes("x33");              // hamza de la requête et du mot ignorés
+out.glos.hamzaMot = glosIds("اخ").includes("w32");            // hamza du mot (أَخ)
+// Français : insensible à la casse et aux accents
+out.glos.francais = glosIds("ECOLE").includes("u4-07") && glosIds("frere").includes("w32");
+// Termes de grammaire : cherchables en français comme en arabe
+out.glos.termes = glosFiltre("nom").termes.map(t => t.id).join("|").includes("ism")
+  && glosFiltre("اسم").termes.map(t => t.id).join("|").includes("ism");
+// L'écran dédié porte ses champs (gq/glist) sans collision avec l'onglet Glossaire (wq/wlist), intact
+const glosEcran = viewGlosRecherche();
+out.glos.ecran = glosEcran.includes("gq") && glosEcran.includes("glist") && !glosEcran.includes("wq")
+  && !glosEcran.includes("wlist") && viewWords().includes("wq") && viewWords().includes("wlist");
+// Frappe instantanée : le champ data-gq alimente glosQuery, la liste seule est redessinée
+document.dispatchSaisie("input", { dataset: { gq: "1" }, value: "مدر" });
+out.glos.frappe = glosQuery === "مدر";
+glosQuery = "";
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1185,6 +1218,12 @@ assert.strictEqual(r.dieu, false);
   }
   assert.deepStrictEqual(colles, [], "termes arabes collés, à séparer par du français");
 }
+assert.deepStrictEqual({ vide: r.glos.vide, rien: r.glos.rien, frappe: r.glos.frappe }, { vide: true, rien: true, frappe: true }, "Glossaire dédié : requête vide documentée (invitation), message « Rien ne correspond », frappe instantanée branchée sur data-gq");
+assert.strictEqual(r.glos.norme, true, "Glossaire : la normale arabe ignore harakat, hamza, ta marbūṭa et alef maksura");
+assert.deepStrictEqual({ courte: r.glos.courte, salam: r.glos.salam, marbouta: r.glos.marbouta, maksura: r.glos.maksura, hamza: r.glos.hamza, hamzaMot: r.glos.hamzaMot }, { courte: true, salam: true, marbouta: true, maksura: true, hamza: true, hamzaMot: true }, "Glossaire : une requête courte trouve les mots arabes attendus, formes et voyelles ignorées");
+assert.strictEqual(r.glos.francais, true, "Glossaire : la recherche française ignore la casse et les accents");
+assert.strictEqual(r.glos.termes, true, "Glossaire : les termes de grammaire sont cherchables en arabe comme en français");
+assert.strictEqual(r.glos.ecran, true, "Glossaire dédié : champs gq/glist sans collision avec wq/wlist, onglet Glossaire intact");
 console.log("Simulation réussie :", JSON.stringify({ elements: r.items, dus: r.dus, dusApres: r.dusApres, acquis: r.acquis }));
 r.statsLent().then(x => {
   assert.deepStrictEqual(x.facultative, { donnees: true, msg: true, tuile: true }, "Statistiques : la vue facultative « en ligne » peut manquer sans rien casser");
