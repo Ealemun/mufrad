@@ -850,7 +850,7 @@ function render() {
     $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>${enLigneHtml()}
       <span class="alpha">${ESSAI ? esc(etiquetteEssai()) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
     const sh = document.querySelector ? document.querySelector(".sheet") : null, shTop = sh ? sh.scrollTop : 0;
-    $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : viewHome();
+    $view.innerHTML = r === "mots" ? viewWords() : r === "glosr" ? viewGlosRecherche() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : viewHome();
     const sh2 = document.querySelector ? document.querySelector(".sheet") : null;
     if (sh2 && shTop) sh2.scrollTop = shTop;   // même panneau ouvert : on reste là où on était
     // Planche de lecture : l'explication et le tableau se découvrent, « Je m'exerce » prend l'ambiance des exercices
@@ -859,7 +859,7 @@ function render() {
     placeEcran(cle, avant);   // avant le recentrage du parcours sur la leçon en cours, qui passe après
     if (r === "voix" || r === "enregistrer") pending.forEach(drawWave);
     if (r.startsWith("graphies")) graphiesPlacer();   // pages du livre : chaque mot prend sa taille et sa place d'après son encre (js/lecture/graphies.js) // les pistes se dessinent une fois les éléments en place
-    if (wantScroll && !sheet && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
+    if (wantScroll && !sheet && r !== "mots" && r !== "glosr" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
       wantScroll = false;
       const go = document.querySelector ? document.querySelector(".go") : null;
       if (go && go.scrollIntoView) go.scrollIntoView({ block: "center" });
@@ -946,7 +946,8 @@ function viewHome() {
       <div class="tri" role="img" aria-label="${known} acquis, ${seen - known} en cours, ${all - seen} à découvrir"><span class="a" style="width:${100 * known / all}%"></span><span class="b" style="width:${100 * (seen - known) / all}%"></span></div>
       <div class="legend"><span class="a"><i></i>${known} acquis</span><span class="b"><i></i>${seen - known} en cours</span><span><i></i>${all - seen} à découvrir</span></div>
       ${daily}${revs}${resume}
-      ${gramDue().length ? `<a class="btn ghost" href="#grammaire">Grammaire : ${plural(gramDue().length, "carte")} à revoir</a>` : ""}</section>
+      ${gramDue().length ? `<a class="btn ghost" href="#grammaire">Grammaire : ${plural(gramDue().length, "carte")} à revoir</a>` : ""}
+      <a class="btn ghost" href="#glosr">Glossaire : chercher un mot ou un terme</a></section>
     ${voixCarte()}
     <div class="row between"><h3>Parcours</h3><button class="linkbtn" data-act="${anyOpen ? "fold-all" : "unfold-all"}">${anyOpen ? "Tout replier" : "Tout déplier"}</button></div>
     ${path}${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}`;
@@ -1238,6 +1239,55 @@ function viewWords() {
     `<div class="row between"><h3>Tous les mots</h3><button class="linkbtn" data-act="${UNITS.some(u => isOpen(u, nextLesson())) ? "fold-all" : "unfold-all"}">${UNITS.some(u => isOpen(u, nextLesson())) ? "Tout replier" : "Tout déplier"}</button></div>
     <label class="vh" for="wq">Chercher un mot</label><input type="search" id="wq" class="field" placeholder="Chercher un mot ou un terme, en arabe ou en français" value="${esc(wordQuery)}" data-wq="1">
     <div id="wlist">${wordList()}</div>` + viewEditForm() + (typeof gTermSheet === "function" ? gTermSheet() : "");
+}
+
+// --- Glossaire : écran dédié de recherche instantanée (#glosr), hors de la contribution.
+// Atteint depuis le parcours (un lien dans la carte « Ce que je connais »), pas depuis l'onglet Glossaire
+// qui porte l'encadré de contribution. Champ de recherche seul, liste recomposée à chaque frappe.
+let glosQuery = "";   // texte cherché dans l'écran Glossaire dédié
+// Normale de recherche : s'appuie sur plain() (voyelles, accents, casse, formes de l'alif) et complète
+// ce qui manque pour l'arabe — les marques de hamza que la décomposition NFD laisse derrière elle
+// (U+0653 à U+0655), la ta marbūṭa (ة → ه) et l'alef maksura (ى → ي). Les harakat sont déjà retirés
+// par plain() : ce ne sont pas des lettres de mot, on ne les cherche pas.
+// Écrit en trois lignes, chacune isolant une substitution : il suffit d'en commenter une
+// pour vérifier par le test que la recherche correspondante tombe (contrôle négatif).
+const glosNorme = t =>
+  plain(t)
+    .replace(/[\u0653-\u0655]/g, "")   // marques de hamza laissees par la decomposition NFD
+    .replace(/ة/g, "ه")                 // ta marbouta unifiee sur he
+    .replace(/ى/g, "ي");                // alef maksura unifiee sur ya
+// Filtre pur : termes de grammaire (GLOSSAIRE) puis mots du cours (WORDS). Requête vide → aucun résultat
+// (comportement documenté : l'écran affiche son message d'invitation). Les lettres de l'alphabet ne sont
+// pas cherchées ici : elles ont leur panneau dédié (viewAlphabet).
+function glosFiltre(q) {
+  const n = glosNorme(String(q || "").trim());
+  if (!n) return { termes: [], mots: [] };
+  const matche = champs => champs.some(c => c && glosNorme(c).includes(n));
+  const termes = GLOSSAIRE.filter(t => matche([t.ar, t.pl, t.fr, t.frPl, t.frF, t.frFPl]));
+  const mots = WORDS.filter(w => matche([w.ar, w.tr, w.fr, w.note]));
+  return { termes, mots };
+}
+// Ligne d'un mot du cours : arabe, translittération (quand elle existe), français, note, et la leçon pour
+// y aller — le bouton « node » existant ouvre le panneau de la leçon.
+const glosLigneMot = w => `<div class="wrow">${AR(w.ar)}<div class="txt"><b>${esc(w.fr)}</b>${w.tr ? ` <span class="tr">${esc(w.tr)}</span>` : ""}${w.note ? `<br><span class="muted">${esc(w.note)}</span>` : ""}<br><button class="mini txt" data-act="node" data-l="${w.l}">${lessonHtml(w.l)}</button></div></div>`;
+// Les résultats de la recherche en cours, recomposés à chaque frappe (le champ garde le focus).
+function glosResultats() {
+  const q = glosQuery.trim();
+  if (!q) return `<p class="muted">Tape au moins une lettre : la liste se remplit au fil de la frappe.</p>`;
+  const { termes, mots } = glosFiltre(q);
+  if (!termes.length && !mots.length) return `<p class="muted">Rien ne correspond à « ${esc(q)} ». Essaie sans les voyelles, ou avec moins de lettres.</p>`;
+  const secTermes = termes.length ? `<section class="panel"><h3>${plural(termes.length, "terme")} de grammaire</h3>${termes.map(gTermeLigne).join("")}</section>` : "";
+  const shown = mots.slice(0, 60);
+  const secMots = mots.length ? `<section class="panel"><h3>${plural(mots.length, "mot")}</h3><div>${shown.map(glosLigneMot).join("")}</div>${mots.length > 60 ? `<p class="muted">Seuls les 60 premiers sont affichés : précisez la recherche.</p>` : ""}</section>` : "";
+  return secTermes + secMots;
+}
+// L'écran dédié : un champ, une liste. Le panneau de définition d'un terme (gTermSheet) et celui d'une
+// leçon (viewSheet, ouvert par le bouton « node ») se greffent dessus, comme dans les autres vues.
+function viewGlosRecherche() {
+  return `<div class="row between"><h2>Glossaire : recherche</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
+    <p class="muted">Cherche un mot du cours ou un terme de grammaire, en arabe comme en français. La liste se remplit pendant que tu écris ; les voyelles arabes, la ta marbūṭa et l'alef maksura ne comptent pas.</p>
+    <label class="vh" for="gq">Chercher un mot ou un terme</label><input type="search" id="gq" class="field" placeholder="Mot ou terme, en arabe ou en français" value="${esc(glosQuery)}" data-gq="1" autocomplete="off">
+    <div id="glist">${glosResultats()}</div>` + (typeof gTermSheet === "function" ? gTermSheet() : "") + (typeof sheet === "number" ? viewSheet(sheet) : "");
 }
 
 // --- Voix : enregistrer soi-même les lettres et les mots, à la place de la voix de l'appareil.
@@ -2625,6 +2675,8 @@ document.addEventListener("input", e => {
   if (e.target.dataset && e.target.dataset.vol) { glisserVolume(e.target); return; }   // curseur de volume en mouvement
   // Recherche dans la liste des mots : on ne redessine que la liste, pour garder le curseur dans le champ
   if (e.target.dataset && e.target.dataset.wq) { wordQuery = e.target.value; const box = document.getElementById("wlist"); if (box) box.innerHTML = wordList(); return; }
+  // Recherche instantanée de l'écran Glossaire dédié : on ne redessine que la liste, pour garder le curseur dans le champ
+  if (e.target.dataset && e.target.dataset.gq) { glosQuery = e.target.value; const box = document.getElementById("glist"); if (box) box.innerHTML = glosResultats(); return; }
   const el = e.target;
   if (!el.dataset || !el.dataset.trim) return;
   const p = pending.find(x => x.id === el.dataset.id); if (!p || !p.data) return;
