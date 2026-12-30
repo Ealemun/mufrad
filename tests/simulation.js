@@ -976,6 +976,30 @@ out.glos.ecran = glosEcran.includes("gq") && glosEcran.includes("glist") && !glo
 document.dispatchSaisie("input", { dataset: { gq: "1" }, value: "مدر" });
 out.glos.frappe = glosQuery === "مدر";
 glosQuery = "";
+// --- Contribuer (#contribuer) : le dictionnaire redevient seul, la contribution a sa vue dédiée ---
+out.contrib = {};
+const saufContrib = { sb, me, myLevel, editForm, wordQuery, cards: S.cards, fold: S.fold, open: listOpen, hash: location.hash };
+sb = {}; me = { id: "test" }; myLevel = "contributeur"; editForm = null; wordQuery = "";
+// Alphabet replié, leçon 1 (des mots) dépliée : c'est la liste qu'un contributeur parcourt
+S.cards = {}; S.fold = { 0: true, 1: false }; listOpen = { 1: true };
+// Le dictionnaire (#mots) : plus d'encadré « Vocabulaire », ni bouton, ni formulaire — même connecté contributeur
+out.contrib.dicoSeul = !viewWords().includes("<h3>Vocabulaire") && !viewWords().includes("vf-ar") && !viewWords().includes('data-act="voc-');
+// La vue Contribuer (#contribuer) : encadré, boutons « Modifier » et « Ajouter un mot », formulaire ouvert
+editForm = { id: "w01" };
+const vueContrib = viewContribuer();
+out.contrib.contribVue = vueContrib.includes("<h3>Vocabulaire") && vueContrib.includes('data-act="voc-edit"') && vueContrib.includes('data-act="voc-add"')
+  && vueContrib.includes("Corriger un mot") && vueContrib.includes("vf-ar") && vueContrib.includes('data-act="voc-save"');
+// Un formulaire ouvert ne déborde pas dans le dictionnaire
+out.contrib.dicoSansForm = !viewWords().includes("vf-ar");
+// Lien clair depuis la carte d'accueil
+out.contrib.lienAccueil = viewHome().includes('href="#contribuer"');
+// Les routes : #contribuer dessine Contribuer, #mots redonne le dictionnaire seul
+location.hash = "#contribuer"; render();
+out.contrib.routeContrib = $view.innerHTML.includes("<h2>Contribuer</h2>") && $view.innerHTML.includes("<h3>Vocabulaire");
+location.hash = "#mots"; render();
+out.contrib.routeDico = $view.innerHTML.includes("Tous les mots") && !$view.innerHTML.includes("<h3>Vocabulaire") && !$view.innerHTML.includes("vf-ar");
+location.hash = saufContrib.hash;
+({ sb, me, myLevel, editForm, wordQuery } = saufContrib); S.cards = saufContrib.cards; S.fold = saufContrib.fold; listOpen = saufContrib.open;
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1224,6 +1248,9 @@ assert.deepStrictEqual({ courte: r.glos.courte, salam: r.glos.salam, marbouta: r
 assert.strictEqual(r.glos.francais, true, "Glossaire : la recherche française ignore la casse et les accents");
 assert.strictEqual(r.glos.termes, true, "Glossaire : les termes de grammaire sont cherchables en arabe comme en français");
 assert.strictEqual(r.glos.ecran, true, "Glossaire dédié : champs gq/glist sans collision avec wq/wlist, onglet Glossaire intact");
+assert.deepStrictEqual({ dicoSeul: r.contrib.dicoSeul, contribVue: r.contrib.contribVue, dicoSansForm: r.contrib.dicoSansForm, lienAccueil: r.contrib.lienAccueil, routeContrib: r.contrib.routeContrib, routeDico: r.contrib.routeDico },
+  { dicoSeul: true, contribVue: true, dicoSansForm: true, lienAccueil: true, routeContrib: true, routeDico: true },
+  "Contribuer (#contribuer) : le dictionnaire est seul — encadré, boutons « Modifier »/« Ajouter un mot » et formulaire vivent dans la vue Contribuer, liée depuis l'accueil");
 console.log("Simulation réussie :", JSON.stringify({ elements: r.items, dus: r.dus, dusApres: r.dusApres, acquis: r.acquis }));
 r.statsLent().then(x => {
   assert.deepStrictEqual(x.facultative, { donnees: true, msg: true, tuile: true }, "Statistiques : la vue facultative « en ligne » peut manquer sans rien casser");
