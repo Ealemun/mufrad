@@ -1072,6 +1072,14 @@ function introRacine(it) {
     ${deja.length ? `<p class="muted">Déjà vu avec cette racine :</p>${deja.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}</span></div>`).join("")}` : ""}</div>`;
 }
 
+// Synonymes alternatifs publiés pour ce mot (table synonymes_alt, supabase/0011_synonymes_alt.sql —
+// script non appliqué : sans la table, SYN_ALT reste vide et la fiche ne change pas)
+const SYN_ALT = {};
+function synHtml(it) {
+  const s = SYN_ALT[it.id];
+  return s && s.length ? `<p class="muted">Synonymes : ${s.map(esc).join(", ")}</p>` : "";
+}
+
 // Fiche de présentation d'un élément nouveau
 function viewIntro(it) {
   const body = it.type === "letter"
@@ -1080,7 +1088,7 @@ function viewIntro(it) {
        <div class="formes">${Object.entries({ "Seule": "isolee", "Début": "debut", "Milieu": "milieu", "Fin": "fin" }).map(([nom, k]) => `<div>${AR(formsOf(it)[k])}<span>${nom}</span></div>`).join("")}</div>
        ${it.join ? "" : `<p class="muted">Cette lettre ne s'attache jamais à la suivante.</p>`}
        <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`
-    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}${verbeDico(it.id) ? `<p class="intro-verbe">Le verbe ${AR(verbeDico(it.id), "vdic")}</p>` : ""}${introRacine(it)}`;
+    : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${synHtml(it)}${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}${verbeDico(it.id) ? `<p class="intro-verbe">Le verbe ${AR(verbeDico(it.id), "vdic")}</p>` : ""}${introRacine(it)}`;
   // Quand on refait une leçon ou qu'on revoit ses fiches, la fiche n'annonce pas une nouveauté : c'est un rappel
   const titre = sess && (sess.redo || sess.kind === "fiches") ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");
   return `<p class="ask"><small>${lessonHtml(it.l)}</small>${titre}</p>
@@ -2098,7 +2106,8 @@ function viewAccount() {
 
 // Le vocabulaire de départ vient des fichiers du dossier js/unites/. Par-dessus, la base garde :
 //   - des corrections : une nouvelle valeur pour un champ d'un mot (table « corrections ») ;
-//   - des mots ajoutés à une leçon (table « mots », créée par supabase/0003_ajout_de_mots.sql).
+//   - des mots ajoutés à une leçon (table « mots », créée par supabase/0003_ajout_de_mots.sql) ;
+//   - des synonymes alternatifs montrés sur la fiche (table « synonymes_alt », supabase/0011 — non appliquée).
 // Un contributeur ou un administrateur publie directement ; les autres envoient une recommandation.
 // Seul ce qui est publié est appliqué. La dernière version reçue est gardée sur l'appareil pour le hors ligne.
 const CONTENT_KEY = "mufrad-contenu-v1";
@@ -2109,11 +2118,12 @@ const ORIG = Object.fromEntries(WORDS.map(m => [m.id, { ar: m.ar, tr: m.tr, fr: 
 let corrRows = [];        // corrections que j'ai le droit de voir
 let motRows = [];         // mots ajoutés que j'ai le droit de voir
 let motsOk = true;        // faux si la table des mots ajoutés n'existe pas encore dans la base
+let synRows = [];         // synonymes alternatifs que j'ai le droit de voir (table synonymes_alt, supabase/0011 — non appliquée)
 let editForm = null;      // formulaire ouvert : { id } pour corriger un mot, { l } pour en ajouter un à une leçon
 let vocMsg = "";          // dernier message de cette partie
 
-// Remet le contenu d'origine, puis applique les mots ajoutés et les corrections publiés
-function applyContent(corrs, mots) {
+// Remet le contenu d'origine, puis applique les mots ajoutés, les corrections et les synonymes publiés
+function applyContent(corrs, mots, syns) {
   // 1. on retire les mots ajoutés lors d'un passage précédent
   for (let i = ITEMS.length - 1; i >= 0; i--) if (ITEMS[i].added) { delete BY_ID[ITEMS[i].id]; ITEMS.splice(i, 1); }
   for (let i = WORDS.length - 1; i >= 0; i--) if (WORDS[i].added) WORDS.splice(i, 1);
@@ -2128,12 +2138,16 @@ function applyContent(corrs, mots) {
   // 4. corrections, de la plus ancienne à la plus récente : la dernière publiée l'emporte
   corrs.filter(c => c.etat === "publie" && BY_ID[c.element] && BY_ID[c.element].type === "word" && CHAMPS[c.champ])
     .forEach(c => { BY_ID[c.element][CHAMPS[c.champ]] = c.valeur; });
+  // 5. synonymes alternatifs publiés (supabase/0011_synonymes_alt.sql, non appliqué : sans la table, rien ne s'affiche)
+  Object.keys(SYN_ALT).forEach(k => delete SYN_ALT[k]);
+  (syns || []).filter(s => s.etat === "publie" && BY_ID[s.element] && BY_ID[s.element].type === "word" && s.valeur && s.valeur.trim())
+    .forEach(s => { (SYN_ALT[s.element] = SYN_ALT[s.element] || []).push(s.valeur.trim()); });
 }
 // Au démarrage : le contenu reçu la dernière fois, avant même d'avoir du réseau
 function applyCached() {
-  try { const c = JSON.parse(localStorage.getItem(CONTENT_KEY) || "null"); if (c) applyContent(c.corrs || [], c.mots || []); } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem(CONTENT_KEY) || "null"); if (c) applyContent(c.corrs || [], c.mots || [], c.syns || []); } catch (e) {}
 }
-// Lit corrections et mots ajoutés dans la base, les applique et les garde pour le hors ligne
+// Lit corrections, mots ajoutés et synonymes alternatifs dans la base, les applique et les garde pour le hors ligne
 async function loadContent() {
   if (!sb) return;
   try {
@@ -2141,10 +2155,12 @@ async function loadContent() {
     if (c.error) return;
     const m = await sb.from("mots").select("id,lecon,arabe,translitteration,traduction,note,auteur,etat,cree_le").order("cree_le", { ascending: true });
     motsOk = !m.error;
+    const sy = await sb.from("synonymes_alt").select("id,element,valeur,auteur,etat,cree_le").order("cree_le", { ascending: true });
+    synRows = sy.error ? [] : sy.data;   // table pas encore posée : pas de synonymes, et rien ne casse
     corrRows = c.data; motRows = m.error ? [] : m.data;
-    applyContent(corrRows, motRows);
+    applyContent(corrRows, motRows, synRows);
     const pub = r => r.etat === "publie";
-    try { localStorage.setItem(CONTENT_KEY, JSON.stringify({ corrs: corrRows.filter(pub), mots: motRows.filter(pub) })); } catch (e) {}
+    try { localStorage.setItem(CONTENT_KEY, JSON.stringify({ corrs: corrRows.filter(pub), mots: motRows.filter(pub), syns: synRows.filter(pub) })); } catch (e) {}
     Object.keys(BY_ID).forEach(refreshAudio);
     refresh();
   } catch (e) {}

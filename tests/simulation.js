@@ -150,6 +150,13 @@ out.sens = {
   toiReste: memeSens(BY_ID.w10, BY_ID.w11),             // « toi » partagé : أَنْتَ et أَنْتِ restent le même sens
   moiPasMois: memeSens(BY_ID.w12, BY_ID["u7-20"])       // garde-fou : « moi » (أَنا) n'est pas « mois » (شَهْر)
 };
+// Synonymes alternatifs (supabase/0011, non appliqué) : publiés, ils s'affichent sur la fiche ;
+// recommandés ou visant un mot inconnu, ils sont ignorés ; tout se défait
+const ficheAvantSyn = viewIntro(BY_ID.x16);
+applyContent([], [], [{ element: "x16", valeur: "papa", etat: "publie" }, { element: "x16", valeur: "salon", etat: "recommande" }, { element: "inconnu", valeur: "zzz", etat: "publie" }]);
+const ficheAvecSyn = viewIntro(BY_ID.x16);
+out.syn = [ficheAvecSyn.includes("Synonymes"), ficheAvecSyn.includes("papa"), !ficheAvecSyn.includes("salon"), !ficheAvecSyn.includes("zzz")];
+applyContent([], [], []); out.synDefait = viewIntro(BY_ID.x16) === ficheAvantSyn;
 // Liste des mots : seule la leçon en cours est dépliée ; la recherche ignore voyelles, accents et majuscules
 S.cards = {}; S.fold = {}; listOpen = {};
 out.listeRepliee = (wordList().match(/class="wrow"/g) || []).length;
@@ -996,6 +1003,8 @@ assert.deepStrictEqual(r.sens, {
   finGHurfa: true, finEnfant: true, finJour: true, finHeure: true,
   pereReste: true, toiReste: true, moiPasMois: false
 }, "memeSens : عِنْدَ/إِلى et مِنْ/عَنْ ne sont plus le même sens par une préposition seule ; غُرْفَة/غُرَف, طِفْل/أَطْفال, يَوْم/أَيّام et ساعَة/ساعات redeviennent le même sens (singulier/pluriel liés dans le lexique) ; « père » et « toi » restent le même sens ; « moi » n'est pas « mois »");
+assert.deepStrictEqual(r.syn, [true, true, true, true], "synonymes alternatifs : seuls les synonymes publiés d'un mot du cours s'affichent sur sa fiche, en « Synonymes : … » ; les recommandés et ceux d'un mot inconnu sont ignorés");
+assert.strictEqual(r.synDefait, true, "sans synonyme publié, la fiche redevient celle du manuel");
 assert.strictEqual(r.listeRepliee, 4, "sans progression, la liste ne déroule que le premier groupe de lettres");
 assert.ok(r.rechercheAr && r.rechercheFr, "la recherche trouve un mot sans ses voyelles ni ses accents");
 assert.deepStrictEqual(r.fusion, { rienPerdu: true, cartes: true, plusRecente: true, ordre: true, stable: true },
