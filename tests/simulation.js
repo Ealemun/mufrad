@@ -137,6 +137,31 @@ applyContent([{ element: "w01", champ: "traduction", valeur: "essai", etat: "pub
 out.voc = [BY_ID.w01.fr, BY_ID.w02.fr !== "ignoré", ITEMS.length - nbAvant, itemsOf(1).length - nbLecon, Boolean(BY_ID["m-abc"])];
 viewWords(); viewHome();
 applyContent([], []); out.vocDefait = [BY_ID.w01.fr === frAvant, ITEMS.length === nbAvant, !BY_ID["m-abc"]];
+// « Mes mots » : un mot publié dont la leçon n'existe pas dans l'application (leçon inconnue, ou leçon
+// d'alphabet) n'est plus jeté en silence : il est rangé sur l'appareil, se retire pour de bon, et quitte la
+// liste quand il retrouve une leçon. Rien de tout cela n'écrit la base.
+localStorage.removeItem(MES_MOTS_KEY);
+applyContent([], [{ id: "orph1", lecon: 999, arabe: "مَجْهُولٌ", traduction: "inconnu", etat: "publie" },
+  { id: "orph2", lecon: 103, arabe: "سَرَابٌ", traduction: "mirage", etat: "publie" }]);
+out.mesMots = [lireMesMots().mots.length, lireMesMots().mots.map(x => x.id).join(","), ITEMS.some(it => it.id === "m-orph1")];
+applyContent([], [{ id: "orph1", lecon: 999, arabe: "مَجْهُولٌ", traduction: "inconnu", etat: "publie" }]);
+out.mesMotsDedup = lireMesMots().mots.filter(x => x.id === "orph1").length;
+retireMotLocal("orph1");
+applyContent([], [{ id: "orph1", lecon: 999, arabe: "مَجْهُولٌ", traduction: "inconnu", etat: "publie" }]);
+out.mesMotsRetire = [lireMesMots().mots.some(x => x.id === "orph1"), lireMesMots().effaces.includes("orph1")];
+ajouteMotLocal("مَدْرَسَةٌ", "madrasa", "school", "");
+out.mesMotsLocal = lireMesMots().mots.some(x => x.fr === "school" && x.lecon === null);
+mesMotsFormOuvert = true;
+const geiAvant = document.getElementById;
+document.getElementById = id => id === "mm-ar" ? { value: "   " } : id === "mm-fr" ? { value: "x" } : geiAvant(id);
+document.dispatchClic("mot-mes-enregistrer");
+document.getElementById = geiAvant;
+out.mesMotsRefus = mesMotsMsg.includes("arabe") && !lireMesMots().mots.some(x => x.fr === "x");
+mesMotsFormOuvert = false; mesMotsMsg = "";
+applyContent([], [{ id: "orph3", lecon: 1, arabe: "مَدْرَسَةٌ", traduction: "school", etat: "publie" }]);
+out.mesMotsPlace = [lireMesMots().mots.some(x => x.fr === "school"), Boolean(BY_ID["m-orph3"]), lireMesMots().mots.length];
+out.mesMotsVue = [viewWords().includes("Mes mots"), viewWords().includes("سَرَابٌ")];
+applyContent([], []); localStorage.removeItem(MES_MOTS_KEY);
 // Liste des mots : seule la leçon en cours est dépliée ; la recherche ignore voyelles, accents et majuscules
 S.cards = {}; S.fold = {}; listOpen = {};
 out.listeRepliee = (wordList().match(/class="wrow"/g) || []).length;
@@ -980,6 +1005,13 @@ assert.deepStrictEqual(r.voc, ["essai", true, 1, 1, true], "seuls les correction
 assert.deepStrictEqual(r.vocDefait, [true, true, true], "retirer une correction ou un mot remet le contenu d'origine");
 assert.strictEqual(r.listeRepliee, 4, "sans progression, la liste ne déroule que le premier groupe de lettres");
 assert.ok(r.rechercheAr && r.rechercheFr, "la recherche trouve un mot sans ses voyelles ni ses accents");
+assert.deepStrictEqual(r.mesMots, [2, "orph1,orph2", false], "un mot sans leçon (leçon inconnue ou leçon d'alphabet) n'est plus jeté : il est rangé dans « Mes mots », jamais dans une leçon");
+assert.strictEqual(r.mesMotsDedup, 1, "« Mes mots » : le même mot de la base n'est rangé qu'une fois");
+assert.deepStrictEqual(r.mesMotsRetire, [false, true], "« Mes mots » : un mot retiré à la main ne revient plus");
+assert.strictEqual(r.mesMotsLocal, true, "« Mes mots » : un mot ajouté à la main, sans leçon, est gardé sur l'appareil");
+assert.ok(r.mesMotsRefus, "« Mes mots » : sans arabe, le mot est refusé avec un message");
+assert.deepStrictEqual(r.mesMotsPlace, [false, true, 1], "« Mes mots » : quand le mot retrouve une leçon, il quitte la liste et rejoint sa leçon");
+assert.deepStrictEqual(r.mesMotsVue, [true, true], "l'onglet Glossaire montre l'espace « Mes mots » et les mots qu'il garde");
 assert.deepStrictEqual(r.fusion, { rienPerdu: true, cartes: true, plusRecente: true, ordre: true, stable: true },
   "deux appareils hors ligne qui se synchronisent ne perdent aucune réponse, dans n'importe quel ordre");
 assert.deepStrictEqual(r.mesure, { file: ["clic/learn:3", "seance_debut/learn"], stable: true, renouvele: true, refus: true, reglage: true,

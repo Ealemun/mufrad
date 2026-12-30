@@ -1234,7 +1234,7 @@ function viewPick() {
 }
 // Onglet Glossaire : tous les mots, avec recherche, corrections et ajouts
 function viewWords() {
-  return viewContentRecos() +
+  return viewContentRecos() + viewMesMots() +
     `<div class="row between"><h3>Tous les mots</h3><button class="linkbtn" data-act="${UNITS.some(u => isOpen(u, nextLesson())) ? "fold-all" : "unfold-all"}">${UNITS.some(u => isOpen(u, nextLesson())) ? "Tout replier" : "Tout déplier"}</button></div>
     <label class="vh" for="wq">Chercher un mot</label><input type="search" id="wq" class="field" placeholder="Chercher un mot ou un terme, en arabe ou en français" value="${esc(wordQuery)}" data-wq="1">
     <div id="wlist">${wordList()}</div>` + viewEditForm() + (typeof gTermSheet === "function" ? gTermSheet() : "");
@@ -2093,7 +2093,29 @@ function viewAccount() {
 // Seul ce qui est publié est appliqué. La dernière version reçue est gardée sur l'appareil pour le hors ligne.
 const CONTENT_KEY = "mufrad-contenu-v1";
 const CHAMPS = { arabe: "ar", translitteration: "tr", traduction: "fr", note: "note" };   // nom dans la base -> nom dans l'application
-const CHAMP_FR = { arabe: "arabe", translitteration: "translittération", traduction: "traduction", note: "note" };
+const CHAMP_FR = { arabe: "arabe", translitteration: "translittération", traduction: "traduction", note: "note" };   // nom dans la base -> nom dans l'application
+// « Mes mots » : un mot ajouté sans leçon, ou dont la leçon n'existe plus dans l'application, n'est plus jeté
+// en silence : il est rangé ici, sur cet appareil seulement. Rien n'est écrit dans la base — ce sont des notes
+// personnelles. Comme la progression, la clé porte le nom de la version d'essai, pour ne pas se mélanger.
+const MES_MOTS_KEY = "***" + (ESSAI ? "-essai-" + ESSAI : "");
+// { mots : [...], effaces : [...] } — « effaces » garde les mots retirés à la main, pour qu'ils ne reviennent pas
+function lireMesMots() {
+  try { const d = JSON.parse(localStorage.getItem(MES_MOTS_KEY) || "null"); return d && Array.isArray(d.mots) ? d : { mots: [], effaces: [] }; }
+  catch (e) { return { mots: [], effaces: [] }; }
+}
+function saveMesMots(d) { try { localStorage.setItem(MES_MOTS_KEY, JSON.stringify(d)); } catch (e) {} }
+// Un mot tapé à la main, sans leçon : gardé sur l'appareil, jamais envoyé
+function ajouteMotLocal(ar, tr, fr, note) {
+  const d = lireMesMots();
+  d.mots.push({ id: "local-" + Date.now() + "-" + d.mots.length, ar: ar, tr: tr || "", fr: fr, note: note || "", lecon: null, jour: today() });
+  saveMesMots(d);
+}
+function retireMotLocal(id) {
+  const d = lireMesMots();
+  d.mots = d.mots.filter(x => x.id !== id);
+  if (!d.effaces.includes(id)) d.effaces.push(id);
+  saveMesMots(d);
+}
 // Valeurs d'origine des mots du manuel, pour pouvoir défaire une correction
 const ORIG = Object.fromEntries(WORDS.map(m => [m.id, { ar: m.ar, tr: m.tr, fr: m.fr, note: m.note }]));
 let corrRows = [];        // corrections que j'ai le droit de voir
@@ -2115,6 +2137,17 @@ function applyContent(corrs, mots) {
     const it = { id: "m-" + m.id, l: m.lecon, ar: m.arabe, tr: m.translitteration || "", fr: m.traduction, note: m.note || "", u: u.n, type: "word", added: true };
     WORDS.push(it); ITEMS.push(it); BY_ID[it.id] = it;
   });
+  // 3bis. un mot publié dont la leçon n'existe pas dans l'application (leçon inconnue, ou leçon d'alphabet)
+  // n'est plus jeté en silence : il est rangé dans « Mes mots », sur cet appareil. S'il retrouve sa place dans
+  // une leçon (même arabe et même traduction, publié), il quitte la liste.
+  const placees = new Set(mots.filter(m => m.etat === "publie" && LESSON_TITLE[m.lecon] && !isAlpha(m.lecon)).map(m => m.arabe + " | " + m.traduction));
+  const mm = lireMesMots(); const avant = mm.mots.length + mm.effaces.length;
+  mm.mots = mm.mots.filter(x => !placees.has(x.ar + " | " + x.fr));
+  mots.filter(m => m.etat === "publie" && (!LESSON_TITLE[m.lecon] || isAlpha(m.lecon))).forEach(m => {
+    if (!mm.effaces.includes(m.id) && !mm.mots.some(x => x.id === m.id))
+      mm.mots.push({ id: m.id, ar: m.arabe, tr: m.translitteration || "", fr: m.traduction, note: m.note || "", lecon: m.lecon, jour: today() });
+  });
+  if (mm.mots.length + mm.effaces.length !== avant) saveMesMots(mm);
   // 4. corrections, de la plus ancienne à la plus récente : la dernière publiée l'emporte
   corrs.filter(c => c.etat === "publie" && BY_ID[c.element] && BY_ID[c.element].type === "word" && CHAMPS[c.champ])
     .forEach(c => { BY_ID[c.element][CHAMPS[c.champ]] = c.valeur; });
@@ -2212,20 +2245,43 @@ function viewContentRecos() {
   if (!sb) return "";
   if (!me) return `<section class="panel"><h3>Vocabulaire</h3><p class="muted">Une erreur dans un mot, un mot qui manque ? Connectez-vous pour proposer une correction ou un ajout.</p><a class="btn ghost" href="#reglages">Se connecter</a></section>`;
   const msg = vocMsg && !editForm ? `<p role="status"><b>${esc(vocMsg)}</b></p>` : "";
-  const waitC = corrRows.filter(c => c.etat === "recommande" && BY_ID[c.element]), waitM = motRows.filter(m => m.etat === "recommande" && LESSON_TITLE[m.lecon]);
+  // tous les mots en attente sont montrés, même sans leçon : ils restent relisables au lieu de disparaître
+  const waitC = corrRows.filter(c => c.etat === "recommande" && BY_ID[c.element]), waitM = motRows.filter(m => m.etat === "recommande");
   const btns = (table, id, mine) => isContributor()
     ? `<button class="mini txt" data-act="voc-ok" data-t="${table}" data-id="${id}">Accepter</button><button class="mini txt" data-act="voc-no" data-t="${table}" data-id="${id}">Refuser</button>`
     : mine ? `<button class="mini txt" data-act="voc-retire" data-t="${table}" data-id="${id}">Retirer</button>` : "";
   const rows = waitC.map(c => { const it = BY_ID[c.element], k = CHAMPS[c.champ];
       return `<div class="arow"><div class="ahead">${AR(it.ar)}<span class="pill">${lessonShort(it.l)} · ${CHAMP_FR[c.champ]}</span></div>
         <div class="avoice"><span><s><bdi>${esc(it[k] || "(vide)")}</bdi></s> → <b><bdi>${esc(c.valeur || "(vide)")}</bdi></b></span>${btns("corrections", c.id, c.auteur === me.id)}</div></div>`; }).join("") +
-    waitM.map(m => `<div class="arow"><div class="ahead">${AR(m.arabe)}<span class="pill">${lessonShort(m.lecon)} · nouveau mot</span></div>
+    waitM.map(m => `<div class="arow"><div class="ahead">${AR(m.arabe)}<span class="pill">${LESSON_TITLE[m.lecon] ? lessonShort(m.lecon) : "sans leçon"} · nouveau mot</span></div>
         <div class="avoice"><span>${esc(m.traduction)}${m.translitteration ? " · " + esc(m.translitteration) : ""}${m.note ? " · " + esc(m.note) : ""}</span>${btns("mots", m.id, m.auteur === me.id)}</div></div>`).join("");
   const n = waitC.length + waitM.length;
   return `<section class="panel"><h3>Vocabulaire${n ? " · " + n + (isContributor() ? " à relire" : " en attente") : ""}</h3>
       <p class="muted">Plus bas, « Modifier » corrige un mot et « Ajouter un mot » en ajoute un à une leçon. ${isContributor() ? "Vos changements sont publiés tout de suite." : "Vos propositions sont relues par un contributeur."}</p>
       ${motsOk ? "" : `<p class="muted">L'ajout de mots attend le fichier supabase/0003_ajout_de_mots.sql dans la base ; les corrections fonctionnent déjà.</p>`}
       ${msg}<div>${rows}</div></section>`;
+}
+// Espace « Mes mots » (onglet Glossaire) : les mots ajoutés sans leçon, ou dont la leçon n'existe plus dans
+// l'application. Rien n'est envoyé à la base : tout reste sur cet appareil, et se retire un à un.
+let mesMotsFormOuvert = false;   // le petit formulaire « Ajouter un mot » est-il ouvert ?
+let mesMotsMsg = "";             // dernier message de cet espace
+function viewMesMots() {
+  const d = lireMesMots();
+  const liste = d.mots.map(x => `<div class="arow"><div class="ahead">${AR(x.ar)}</div>
+      <div class="avoice"><span>${esc(x.fr)}${x.tr ? " · " + esc(x.tr) : ""}${x.note ? " · " + esc(x.note) : ""}${x.lecon != null ? ` · <span class="muted">proposée pour la leçon ${x.lecon}</span>` : ""}${x.jour ? " · " + jour(x.jour) : ""}</span>
+      <button class="mini txt" data-act="mot-mes-retirer" data-id="${esc(x.id)}">Retirer</button></div></div>`).join("");
+  const form = mesMotsFormOuvert ? `<label for="mm-ar">Arabe, avec toutes les voyelles</label><input type="text" id="mm-ar" class="field ar" lang="ar" dir="rtl">
+      <label for="mm-fr">Traduction</label><input type="text" id="mm-fr" class="field">
+      <label for="mm-tr">Translittération (facultatif)</label><input type="text" id="mm-tr" class="field">
+      <label for="mm-note">Note (facultatif)</label><input type="text" id="mm-note" class="field">
+      <div class="row"><button class="btn" data-act="mot-mes-enregistrer">Garder sur cet appareil</button><button class="btn ghost" data-act="mot-mes-fermer">Annuler</button></div>` : "";
+  return `<section class="panel"><h3>Mes mots${d.mots.length ? " · " + d.mots.length : ""}</h3>
+      <p class="muted">Les mots ajoutés sans leçon sont gardés ici, sur cet appareil uniquement : rien n'est envoyé à la base.
+      Un mot qui retrouve sa leçon dans le manuel quitte cette liste.</p>
+      ${mesMotsMsg ? `<p role="status"><b>${esc(mesMotsMsg)}</b></p>` : ""}
+      ${liste || (mesMotsFormOuvert ? "" : `<p class="muted">Pour l'instant, aucun mot sans leçon.</p>`)}
+      ${form}
+      ${mesMotsFormOuvert ? "" : `<button class="btn ghost" data-act="mot-mes-ouvrir">Ajouter un mot</button>`}</section>`;
 }
 
 /* ---------- 11. STATISTIQUES D'USAGE ---------- */
@@ -2557,6 +2613,18 @@ document.addEventListener("click", e => {
     case "voc-retire": setContentState(el.dataset.t, el.dataset.id, "retire"); return;
     case "voc-undo": setContentState("corrections", el.dataset.id, "retire"); return;
     case "voc-remove": setContentState("mots", el.dataset.id, "retire"); return;
+    // « Mes mots » : mots ajoutés sans leçon, gardés sur l'appareil uniquement
+    case "mot-mes-ouvrir": mesMotsFormOuvert = true; mesMotsMsg = ""; break;
+    case "mot-mes-fermer": mesMotsFormOuvert = false; mesMotsMsg = ""; break;
+    case "mot-mes-retirer": retireMotLocal(el.dataset.id); mesMotsMsg = "Mot retiré de « Mes mots »."; break;
+    case "mot-mes-enregistrer": {
+      const champ = k => { const f = document.getElementById("mm-" + k); return f && f.value ? f.value.trim() : ""; };
+      const ar = champ("ar"), fr = champ("fr");
+      if (!/[؀-ۿ]/.test(ar)) { mesMotsMsg = "Écrivez le mot en arabe, avec ses voyelles."; break; }
+      if (!fr) { mesMotsMsg = "Donnez la traduction."; break; }
+      ajouteMotLocal(ar, champ("tr"), fr, champ("note"));
+      mesMotsFormOuvert = false; mesMotsMsg = "Mot gardé sur cet appareil, dans « Mes mots »."; break;
+    }
     case "reco-no": decide(el.dataset.id, false); return;
     case "pend-ok": { const n = confirmPending(); uiMsg = plural(n, "enregistrement") + (n > 1 ? " déposés." : " déposé."); break; }
     // Réglages
