@@ -144,7 +144,7 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 /* Engrenage des séances, au bout de la barre de progression, et ses réglages déroulés sous l'en-tête */
 .gear-sess { display: grid; place-items: center; flex: none; }
 .gear-sess svg { width: 22px; height: 22px; }
-.gear-sess[aria-expanded="true"] { color: var(--gold); }
+.gear-sess[aria-expanded="true"] { color: var(--gold-ink); }   /* l'engrenage ouvert : l'or-texte, pas l'or-fond (2,3:1 sur la crème) */
 /* Réglages de séance : panneau en bas d'écran, par-dessus la carte (l'en-tête ne grandit plus, « Vérifier » reste visible) */
 .sess-opts { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; max-width: 520px; max-height: 85vh; overflow-y: auto; margin: 0 auto;
   padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); border-top: 2px solid var(--line); border-radius: 22px 22px 0 0; background: var(--surface); display: grid; gap: 6px; }
