@@ -18,6 +18,7 @@
   color-scheme: light;
   --paper: #f3eee2;
   --surface: #fcfaf4;
+  --bg: var(--paper);        /* alias du fond de page : la visionneuse plein écran (.gsrc, grammaire.css) s'en sert ; suit --paper dans les deux thèmes */
   --ink: #191c2c;
   --muted: #5b5f73;
   --line: #ddd3bd;
@@ -26,9 +27,10 @@
   --primary-deep: #132853;   /* tranche du bouton principal */
   --primary-soft: #dfe6f4;   /* fond d'un choix sélectionné */
   --on-primary: #fcfaf4;
-  --gold: #c9962a;           /* acquis, série */
+  --gold: #c9962a;           /* acquis, série — servi en fond et en décor : en texte sur la crème il ne ferait que 2,3:1 (illisible) ; l'or-texte passe par --gold-ink */
   --gold-deep: #8f6a12;
-  --gold-ink: #7a580b;
+  --gold-ink: #7a580b;       /* l'or qui sert de TEXTE : 5,6:1 sur la crème, 6,2:1 sur la carte (AA 4,5:1) ; en thème sombre il vaut #dcb55c (9,4:1 sur l'indigo) */
+  --gold-bg: #f2e6c7;        /* lavis doré de la case choisie (.pl-case.on, lecture.css) : l'encre --ink dessus reste lisible (13,6:1) */
   --mid: #1f3d7a;            /* en cours */
   --good: #1c7449; --good-deep: #115235; --good-bg: #dff1e4;
   --bad: #ab2d24;  --bad-deep: #7c1c15;  --bad-bg: #f8e2dd;
@@ -42,7 +44,7 @@
     color-scheme: dark;
     --paper: #0b1230; --surface: #141d45; --ink: #f1ead6; --muted: #aeb2cc; --line: #2d3a70; --line-deep: #1c2654;
     --primary: #dcb55c; --primary-deep: #a07f2f; --primary-soft: #2a3160; --on-primary: #0b1230;
-    --gold: #dcb55c; --gold-deep: #a07f2f; --gold-ink: #dcb55c; --mid: #7ea6ee;
+    --gold: #dcb55c; --gold-deep: #a07f2f; --gold-ink: #dcb55c; --gold-bg: #3d2f0e; --mid: #7ea6ee;
     --good: #6fd0a0; --good-deep: #3d9a6e; --good-bg: #11382e; --bad: #f39a8f; --bad-deep: #b8635a; --bad-bg: #43201f;
     --vif-ex: #ff9a3c; --vif-regle: #ff5a5a;   /* plus clairs pour ressortir sur le fond sombre */
   }
@@ -51,7 +53,7 @@
   color-scheme: dark;
   --paper: #0b1230; --surface: #141d45; --ink: #f1ead6; --muted: #aeb2cc; --line: #2d3a70; --line-deep: #1c2654;
   --primary: #dcb55c; --primary-deep: #a07f2f; --primary-soft: #2a3160; --on-primary: #0b1230;
-  --gold: #dcb55c; --gold-deep: #a07f2f; --gold-ink: #dcb55c; --mid: #7ea6ee;
+  --gold: #dcb55c; --gold-deep: #a07f2f; --gold-ink: #dcb55c; --gold-bg: #3d2f0e; --mid: #7ea6ee;
   --good: #6fd0a0; --good-deep: #3d9a6e; --good-bg: #11382e; --bad: #f39a8f; --bad-deep: #b8635a; --bad-bg: #43201f;
     --vif-ex: #ff9a3c; --vif-regle: #ff5a5a;   /* plus clairs pour ressortir sur le fond sombre */
 }
@@ -469,10 +471,10 @@ body:has(main[data-ambiance="brique"][data-phase="exercice"]) {
 /* Jour et nuit : la découverte est toujours une page claire, l'exercice toujours sombre, quel que soit le thème */
 body:has(main[data-ambiance="jour"][data-phase="decouverte"]) { color-scheme: light;
   --paper: #f3eee2; --surface: #fcfaf4; --ink: #191c2c; --muted: #5b5f73; --line: #ddd3bd; --line-deep: #c3b796;
-  --primary: #1f3d7a; --primary-deep: #132853; --primary-soft: #dfe6f4; --on-primary: #fcfaf4; --gold: #c9962a; --gold-deep: #8f6a12; --gold-ink: #7a580b; --mid: #1f3d7a; }
+  --primary: #1f3d7a; --primary-deep: #132853; --primary-soft: #dfe6f4; --on-primary: #fcfaf4; --gold: #c9962a; --gold-deep: #8f6a12; --gold-ink: #7a580b; --gold-bg: #f2e6c7; --bg: var(--paper); --mid: #1f3d7a; }
 body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark;
   --paper: #0b1230; --surface: #141d45; --ink: #f1ead6; --muted: #aeb2cc; --line: #2d3a70; --line-deep: #1c2654;
-  --primary: #dcb55c; --primary-deep: #a07f2f; --primary-soft: #2a3160; --on-primary: #0b1230; --gold: #dcb55c; --gold-deep: #a07f2f; --gold-ink: #dcb55c; --mid: #7ea6ee;
+  --primary: #dcb55c; --primary-deep: #a07f2f; --primary-soft: #2a3160; --on-primary: #0b1230; --gold: #dcb55c; --gold-deep: #a07f2f; --gold-ink: #dcb55c; --gold-bg: #3d2f0e; --bg: var(--paper); --mid: #7ea6ee;
   --good: #6fd0a0; --good-deep: #3d9a6e; --good-bg: #11382e; --bad: #f39a8f; --bad-deep: #b8635a; --bad-bg: #43201f; }
 /* Pastille qui nomme la phase, en haut de l'écran */
 .phase { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 10px; border-radius: 999px;
