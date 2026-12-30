@@ -660,8 +660,11 @@ const AR = (txt, cls) => `<span class="ar ${cls || ""}${String(txt).includes(" /
 const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
 const ICON_FLAME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5.5c0-1.8.8-3.2 1.8-4.3.3 1.6 1 2.5 2 3C10.300 8.500 10.800 5 12 2z"/><path d="M6 20.500h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+// Fiche Q10, frottement 3 : sans voix de synthèse arabe sur l'appareil et sans enregistrement pour ce mot,
+// le bouton « Écouter » disparaissait sans explication. On dit pourquoi, et comment rendre le mot audible.
+const PAS_DE_VOIX = "Pas de voix arabe sur cet appareil : enregistrez votre voix dans l'onglet Voix pour entendre ce mot.";
 const speakBtn = (id, label) => {
-  if (!canSpeak(id)) return "";
+  if (!canSpeak(id)) return `<span class="listen voix-absente muted">${PAS_DE_VOIX}</span>`;
   const n = voicesFor(id).length;
   return `<span class="listen"><button class="speak" data-act="speak" data-id="${id}">${ICON_SPEAK}${label || "Écouter"}</button>` +
     (n > 1 ? `<button class="mini txt" data-act="voice-next" data-id="${id}" aria-label="Écouter une autre voix">↻ ${voiceIndex(id) + 1}/${n}</button>` : "") + `</span>`;
@@ -999,7 +1002,7 @@ function sessHead() {
     <button class="icon" data-act="back" aria-label="Carte précédente" ${canBack ? "" : "disabled"}>‹</button>
     ${fiche ? "" : `<button class="ecrire-haut ${S.crayonVu ? "" : "pulse"}" data-act="t-open" aria-label="Ouvrir le tableau pour écrire">✎ Écrire</button>`}
     <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
-    <button class="icon gear-sess" data-act="s-opts" aria-expanded="${sessOpts}" aria-label="Réglages de la séance">${ICON_GEAR}</button></div>
+    <button class="icon gear-sess" data-act="s-opts" aria-expanded="${sessOpts}" aria-label="Réglages de la séance" title="Réglages de la séance">${ICON_GEAR}</button></div>
     ${sessOpts ? reglagesSeance() : ""}`;
 }
 // Engrenage de la séance : les réglages qu'on change sur le moment, sans quitter la séance, dans un panneau en bas d'écran. D'autres pourront s'y ajouter.

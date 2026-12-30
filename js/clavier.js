@@ -28,7 +28,7 @@ function gKeyboard(voyelles) {
     : avecVoyelles ? "Écrivez chaque lettre, puis sa voyelle." : "Inutile d'écrire les voyelles.";
   // En tête du clavier : la consigne, et un engrenage qui ouvre ses réglages sur place (pas besoin de quitter l'exercice)
   const head = `<div class="gkb-head"><p class="muted gkb-note">${note}</p>
-    <button class="gear" data-act="kb-opts" aria-expanded="${gKbOpts}" aria-label="Réglages du clavier">${typeof ICON_GEAR === "string" ? ICON_GEAR : "⚙"}</button></div>`;
+    <button class="gear" data-act="kb-opts" aria-expanded="${gKbOpts}" aria-label="Réglages du clavier" title="Réglages du clavier">${typeof ICON_GEAR === "string" ? ICON_GEAR : "⚙"}</button></div>`;
   ktOuvrirSiDu(Boolean(voyelles));   // première apparition du clavier, ou premier mot à jumeau qui impose les voyelles
   return `${head}${gKbOpts ? gKbSettings() : ""}<div class="gkb ${lay}" role="group" aria-label="Clavier arabe">${rows}${marks}</div>${ktVue()}`;
 }

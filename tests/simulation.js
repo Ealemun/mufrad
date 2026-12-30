@@ -296,6 +296,25 @@ out.clavierVoyelles = gKeyboard().includes("fatha") && gKeyboard().includes('cla
 // Engrenage du clavier : fermé, il n'affiche que lui ; ouvert, les réglages voyelles et disposition, sans « Choix seulement »
 out.clavierEngrenage = gKeyboard().includes('data-act="kb-opts"') && !gKeyboard().includes('class="gkb-opts"');
 gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-act="g-layout" data-m="alpha"') && k.includes('data-m="voyelles"') && !k.includes('data-m="non"'); } gKbOpts = false;
+// Fiche Q10, finitions : les deux engrenages sont libellés (aria-label et title) ; sans voix arabe disponible,
+// un message explicite remplace le bouton « Écouter » masqué, et le bouton revient dès qu'une voix existe
+{
+  out.q10 = {};
+  startDrill(WORDS.filter(w => w.l === 1), "Leçon 1");
+  const sh = sessHead();
+  out.q10.gearSeance = sh.includes('aria-label="Réglages de la séance"') && sh.includes('title="Réglages de la séance"');
+  document.dispatchClic("quit");
+  const gk = gKeyboard();
+  out.q10.gearClavier = gk.includes('aria-label="Réglages du clavier"') && gk.includes('title="Réglages du clavier"');
+  const mot = WORDS.find(w => !AUDIO[w.id]), garde = speakFn;
+  speakFn = null;
+  const sans = speakBtn(mot.id);
+  out.q10.voixAbsente = sans.includes("Pas de voix arabe") && !sans.includes('data-act="speak"');
+  AUDIO[mot.id] = "blob:essai";
+  const avec = speakBtn(mot.id);
+  out.q10.voixPresente = avec.includes('data-act="speak"') && !avec.includes("Pas de voix arabe");
+  delete AUDIO[mot.id]; speakFn = garde;
+}
 // Tuto du clavier : trois cartes à la première apparition du clavier, puis plus jamais d'elles-mêmes ;
 // les cartes des voyelles reviennent la première fois qu'un mot à jumeau impose des voyelles masquées ; l'engrenage le rouvre
 {
@@ -1110,6 +1129,7 @@ assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true
   assert.ok(marge(".unit-banner.slim") > marge("#wlist > .panel"), "glossaire : l'écart entre deux unités doit dépasser celui entre deux leçons");
 }
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
+assert.deepStrictEqual(r.q10, { gearSeance: true, gearClavier: true, voixAbsente: true, voixPresente: true }, "Fiche Q10 : les deux engrenages portent un libellé (aria-label et title) ; sans voix arabe, message explicite au lieu du bouton masqué");
 assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: true, vu: true, jumeau: true, jumeauVu: true, avecVoyelles: true,
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
