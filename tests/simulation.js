@@ -183,6 +183,20 @@ resumeLearn(4);
 out.reprise4 = { carte: sess.i === 2, taches: sess.tasks.length === tachesAvant.split(",").length + 1, compteurs: sess.answers === 1 && sess.correct === 0,
   erreur: Object.values(sess.st).some(x => x.err), panneau: repriseVue, accueil: repriseAccueil };
 run(false); out.reprise4.finie = !(S.reprise || {})[4] && !viewSheet(4).includes('data-act="resume"') && !viewHome().includes('data-l="4">Reprendre');
+// Reprise d'une révision interrompue : une séance « Réviser au choix » (drill) ou du jour quittée en cours de route
+// repart de la carte suivante, avec ses compteurs ; le parcours la propose, et une fois menée au bout elle disparaît
+const gardeCardsRev = S.cards, gardeDaysRev = S.days, gardeLogRev = S.log;
+S.cards = {}; S.days = {}; S.log = [];
+markKnown(itemsOf(1));
+startDrill(itemsOf(1), "Leçon 1");
+const tachesRevAvant = sess.tasks.length;
+{ const t = sess.tasks[0], c = sess.cur; const bon = c.opts.findIndex(o => o.id === t.id); c.picked = bon; c.checked = true; answer(t, true, 4000, c.opts[bon].id); }   // une bonne réponse : la seconde question dans l'autre sens s'ajoute
+document.dispatchClic("quit");
+const revAccueil = viewHome().includes('data-act="resume-seance"');
+resumeSeance();
+out.repriseSeance = { carte: sess.i === 1, genre: sess.kind === "drill", titre: sess.title === "Leçon 1", taches: sess.tasks.length === tachesRevAvant + 1, compteurs: sess.answers === 1 && sess.correct === 1, accueil: revAccueil };
+run(false); out.repriseSeance.finie = !(S.reprise || {}).seance && !viewHome().includes('data-act="resume-seance"');
+S.cards = gardeCardsRev; S.days = gardeDaysRev; S.log = gardeLogRev; sess = null;
 // Ouverture : contexte calculé sur l'appareil ; la deuxième ouverture du jour n'est plus « première du jour »
 fileMesure = []; localStorage.removeItem(MESURE_KEY); noterOuverture(); noterOuverture();
 const ouv = fileMesure.filter(e => e.type === "ouverture").map(e => e.donnees);
@@ -1160,6 +1174,8 @@ assert.ok(r.guideEdit, "Enregistrement guidé : « Éditer l'audio » ouvre la p
 assert.ok(r.guidePrefixe, "Enregistrement guidé : actions hors du préfixe de la grammaire");
 assert.deepStrictEqual(r.reprise4, { carte: true, taches: true, compteurs: true, erreur: true, panneau: true, accueil: true, finie: true },
   "Reprise : une leçon quittée en cours de route repart de la carte suivante, avec ses réponses, puis disparaît une fois finie ; le parcours propose « Reprendre » en haut");
+assert.deepStrictEqual(r.repriseSeance, { carte: true, genre: true, titre: true, taches: true, compteurs: true, accueil: true, finie: true },
+  "Reprise : une révision (au choix ou du jour) quittée en cours de route repart de la carte suivante, avec ses compteurs ; le parcours propose « Reprendre la révision » ; une fois menée au bout elle disparaît");
 assert.deepStrictEqual(r.refaire, { bouton: true, fiches: true, titre: true, calendrier: true }, "Refaire une leçon : fiches, et calendrier inchangé si tout est juste");
 assert.deepStrictEqual(r.bidi, { liste: true, colle: true, deux: true, balise: true, francais: true }, "Grammaire : arabe brut dans les phrases françaises (liste à la ligne, mots isolés)");
 assert.deepStrictEqual(r.sons, { trois: true, grises: true, pasEnregistrer: true, contributeur: true, connus: true, sansSigneDansLeTexte: true }, "Sons du tanwīn dans la définition");
