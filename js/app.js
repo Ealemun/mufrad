@@ -1259,6 +1259,7 @@ function viewWords() {
 // Rien n'est déposé d'office : chaque enregistrement passe d'abord par une liste d'attente,
 // où on l'écoute avant de le confirmer ou de l'écarter.
 let voiceLesson = 101; // leçon affichée dans l'onglet Voix (au départ : le premier groupe de l'alphabet)
+let voiceUnite = 0;    // unité dont les leçons sont affichées sous les segments (défilement : un segment par unité)
 let pending = [];      // enregistrements en attente de confirmation : { id, file, url }
 let rec = null;        // enregistrement au micro en cours : { id, recorder }
 
@@ -1528,11 +1529,17 @@ function viewVoices() {
     const t = voiceItems(p.id), n = t.filter(it => AUDIO[it.id]).length, moi = t.some(it => voiceState(it.id) === "moi");
     return `<button class="chip" data-act="voice-lesson" data-l="${p.id}" aria-pressed="${p.id === voiceLesson}">${moi ? `<i class="dot-moi" aria-label="j'y ai enregistré"></i>` : ""}${AR(p.ar)} · ${n}/${t.length}</button>`;
   }).join("") + `</div>` : "";
-  const chips = UNITS.map(u => `<div class="chips">` + u.lessons.map(([l]) => {
+  // Segments par unité (défilement) : au lieu d'un mur de puces (41 étalées sur 9 lignes), un segment
+  // par unité et, en dessous, seulement les leçons de l'unité choisie. L'unité de la leçon entendue
+  // est choisie au départ ; choisir une pastille la suit.
+  const uVoix = UNITS.find(u => u.n === voiceUnite) || UNITS.find(u => u.lessons.some(([l]) => l === voiceLesson)) || UNITS[0];
+  const segU = `<div class="seg unites" role="group" aria-label="Unité des leçons">` + UNITS.map(u =>
+    `<button data-act="voice-unite" data-u="${u.n}" aria-pressed="${u.n === uVoix.n}">${u.n === 0 ? "Alphabet" : "Unité " + u.n}</button>`).join("") + `</div>`;
+  const chips = `<div class="chips">` + uVoix.lessons.map(([l]) => {
     const n = itemsOf(l).filter(it => AUDIO[it.id]).length, t = itemsOf(l).length;
     const moi = itemsOf(l).some(it => voiceState(it.id) === "moi");
     return `<button class="chip" data-act="voice-lesson" data-l="${l}" aria-pressed="${l === voiceLesson}">${moi ? `<i class="dot-moi" aria-label="j'y ai enregistré"></i>` : ""}${lessonShort(l)} · ${n}/${t}</button>`;
-  }).join("") + `</div>`).join("");
+  }).join("") + `</div>`;
   // Choix du micro : utile sur ordinateur, où il y en a souvent plusieurs
   const micUi = !micro ? "" : mics.length
     ? `<label for="mic">Micro utilisé</label><select id="mic" class="field" data-mic="1">${mics.map(d => `<option value="${esc(d.deviceId)}" ${d.deviceId === S.mic ? "selected" : ""}>${esc(d.label)}</option>`).join("")}</select>`
@@ -1573,7 +1580,7 @@ function viewVoices() {
   return `<section class="panel"><div class="row between"><h3>Ma voix</h3>${gearLink()}</div>
       <p><b>${total} / ${ITEMS.length + syll.length}</b> éléments ont un enregistrement. Dès qu'un élément en a un, c'est lui qu'on entend, à la place de la voix de l'appareil.</p>
       <p class="muted">${micro ? "Enregistrez directement ici, ou ajoutez un fichier." : "Enregistrez avec le dictaphone du téléphone, puis ajoutez le fichier ici."}</p>
-      ${micUi}${chips}${chipsPl}</section>
+      ${micUi}${segU}${chips}${chipsPl}</section>
     ${wait}
     <section class="panel"><h3>${voicePlanche(voiceLesson) ? AR(voicePlanche(voiceLesson).ar) : lessonHtml(voiceLesson)} · ${have} / ${its.length}</h3>
       ${micro && guideQueue(voiceLesson).length ? `<button class="btn gold" data-act="rg-start" data-l="${voiceLesson}">${ICON_MIC} Enregistrer · ${guideQueue(voiceLesson).length}</button>` : ""}
@@ -2509,7 +2516,8 @@ document.addEventListener("click", e => {
       break;
     }
     // Voix
-    case "voice-lesson": voiceLesson = voiceCle(el.dataset.l); break;
+    case "voice-lesson": { voiceLesson = voiceCle(el.dataset.l); const u = UNITS.find(x => x.lessons.some(([l2]) => l2 === voiceLesson)); if (u) voiceUnite = u.n; break; }   // l'unité de la leçon choisie s'affiche
+    case "voice-unite": voiceUnite = Number(el.dataset.u); break;   // défilement : segments par unité dans l'onglet Voix
     case "clip-del": deleteClip(el.dataset.id); break;
     case "voice-next": {                                                   // passer à la voix suivante pour cet élément, et l'écouter
       const id = el.dataset.id, n = voicesFor(id).length;

@@ -973,6 +973,20 @@ out.statsProgressif = async () => {
   gOpen = sauf.gOpen;
   ({ sess, editForm, gs } = sauf); location.hash = sauf.hash;
 }
+// Défilement (Q8) : segments par unité dans Voix — au lieu d'un mur de puces, un segment par unité
+// et, en dessous, seulement les leçons de l'unité choisie ; l'unité de la leçon entendue est choisie
+{
+  const sauf = { sess, editForm, voiceLesson, voiceUnite, hash: location.hash };
+  sess = null; editForm = null; voiceLesson = 101; voiceUnite = 0; location.hash = "#voix";
+  const vv = viewVoices();
+  out.voixUnites = { segments: UNITS.every(u => vv.includes('data-act="voice-unite" data-u="' + u.n + '"')),
+    courante: vv.includes('data-act="voice-unite" data-u="0" aria-pressed="true"'),
+    filtres: vv.includes('data-act="voice-lesson" data-l="101"') && !vv.includes('data-act="voice-lesson" data-l="10"') && vv.includes('data-act="voice-lesson" data-l="pl1"') };
+  document.dispatchClic("voice-unite", { u: "3" });
+  const vv2 = viewVoices();
+  out.voixUnites.changement = voiceUnite === 3 && vv2.includes('data-act="voice-lesson" data-l="19"') && !vv2.includes('data-act="voice-lesson" data-l="101"');
+  ({ sess, editForm, voiceLesson, voiceUnite } = sauf); location.hash = sauf.hash;
+}
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1027,6 +1041,8 @@ assert.deepStrictEqual(r.haut, { seuil: [false, true, true], bouton: true, retou
   "Défilement : le bouton « Haut du parcours » n'apparaît qu'une fois qu'on s'est éloigné du haut, et y ramène d'un appui");
 assert.deepStrictEqual(r.bab, { tetes: true, defaut: true, replie: true, bascule: true },
   "Défilement : les chapitres de Grammaire se replient, celui de la leçon suivante est déplié, un appui les déplie et la progression reste au titre");
+assert.deepStrictEqual(r.voixUnites, { segments: true, courante: true, filtres: true, changement: true },
+  "Défilement : les segments par unité remplacent le mur de puces dans Voix ; l'unité de la leçon entendue est choisie, les planches restent");
 assert.deepStrictEqual(r.planche, { n: 84, uniques: 84, premieres: "أَ إِ أُ هَ هِ هُ", dernieres: "مَ مِ مُ", horsRevision: true, cases: 84, muette: true, comptee: true, choisie: true, carte: true },
   "Planche de lecture : 84 syllabes dans l'ordre d'al-Qāʿida an-Nūrāniyya, muettes sans enregistrement");
 assert.deepStrictEqual(r.planche2, { n: 48, uniques: 48, distinctes: true, premieres: "أَبْ إِبْ أُبْ أَتْ إِتْ أُتْ", seizieme: "أَظْ إِظْ أُظْ", dernieres: "أَظْ إِظْ أُظْ",

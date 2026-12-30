@@ -550,3 +550,7 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
    Il passe sous les panneaux ouverts (z-index 5 et 6) et sous l'accueil guidé (z-index 30). */
 .retour-haut { position: sticky; bottom: 10px; align-self: flex-end; font: inherit; font-weight: 600; font-size: 14px; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); color: var(--primary); cursor: pointer; box-shadow: 0 3px 10px rgba(8, 12, 30, .22); }
 .retour-haut[hidden] { display: none; }
+/* Voix : les unités tiennent dans un segment qui enveloppe (neuf d'un coup, au lieu d'un mur de puces) ;
+   en dessous, seulement les leçons de l'unité choisie */
+.seg.unites { flex-wrap: wrap; }
+.seg.unites button { flex: 1 1 28%; min-width: 100px; font-size: 14px; padding: 6px 8px; }
