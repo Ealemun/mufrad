@@ -1595,8 +1595,13 @@ function viewVoices() {
 
 // --- Réglages : objectif, translittération, sauvegarde, outils de test
 let uiMsg = "", askReset = false;
+let reglOpen = {};    // panneaux rares dépliés dans les Réglages : nom -> true (repliés par défaut, défilement)
 function viewSettings() {
   const seg = [5, 10, 15].map(g => `<button data-act="goal" data-g="${g}" aria-pressed="${S.goal === g}">${g} min</button>`).join("");
+  // Les panneaux qu'on ouvre rarement (sauvegarde, version, outils de test) sont repliés par défaut
+  // (défilement) : les réglages du quotidien d'abord, le reste d'un appui. Le titre reste visible :
+  // rien ne disparaît sans trace. Même motif que les encadrés repliables de la Grammaire.
+  const plie = (k, titre, contenu) => `<section class="panel"><button class="lhead" data-act="regl-fold" data-k="${k}" aria-expanded="${reglOpen[k] === true}"><span>${titre}</span><span class="muted">${reglOpen[k] === true ? "▾" : "▸"}</span></button>${reglOpen[k] === true ? contenu : ""}</section>`;
   return `
     ${viewAccount()}
     ${viewReaders()}
@@ -1615,27 +1620,23 @@ function viewSettings() {
       ${volumeCurseur()}
       <p class="muted">Bruitages</p>
       <div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div></section>
-    <section class="panel"><h3>Sauvegarde</h3>
-      ${sb && me ? `<p class="muted">Votre progression est sauvegardée dans votre compte automatiquement, sur chaque appareil où vous êtes connecté. Les réponses de tous vos appareils sont réunies, même celles faites hors ligne, sans rien effacer. Le bouton envoie tout de suite, sans attendre.</p>
-        <button class="btn" data-act="sync">Synchroniser maintenant</button>${syncMsg ? `<p role="status"><b>${esc(syncMsg)}</b></p>` : ""}`
-        : sb ? `<p class="muted">Connectez-vous (plus haut) pour garder une copie de votre progression dans votre compte.</p>` : ""}
+    <section class="panel"><h3>Aide</h3>
+      <button class="btn ghost" data-act="ac-revoir">Revoir l'accueil</button>
+      <button class="btn ghost" data-act="kt-revoir">Comment utiliser le clavier ?</button></section>
+    ${plie("sauvegarde", "Sauvegarde", `<p class="muted">${sb && me ? `Votre progression est sauvegardée dans votre compte automatiquement, sur chaque appareil où vous êtes connecté. Les réponses de tous vos appareils sont réunies, même celles faites hors ligne, sans rien effacer. Le bouton envoie tout de suite, sans attendre.` : sb ? `Connectez-vous (plus haut) pour garder une copie de votre progression dans votre compte.` : ""}</p>
+      ${sb && me ? `<button class="btn" data-act="sync">Synchroniser maintenant</button>${syncMsg ? `<p role="status"><b>${esc(syncMsg)}</b></p>` : ""}` : ""}
       <p class="muted">Sans compte, la progression est gardée dans ce navigateur seulement. Pour la transférer, copiez ce texte et collez-le sur l'autre appareil.</p>
       <label for="io" class="muted">Données de progression</label>
       <textarea id="io" spellcheck="false">${esc(JSON.stringify({ v: S.v, goal: S.goal, unit: S.unit, translit: S.translit, cards: S.cards, log: S.log, days: S.days }))}</textarea>
       <div class="row"><button class="btn small ghost" data-act="copy">Copier</button><button class="btn small ghost" data-act="import">Remplacer par le texte collé</button></div>
-      ${uiMsg ? `<p role="status"><b>${esc(uiMsg)}</b></p>` : ""}</section>
-    <section class="panel"><h3>Aide</h3>
-      <button class="btn ghost" data-act="ac-revoir">Revoir l'accueil</button>
-      <button class="btn ghost" data-act="kt-revoir">Comment utiliser le clavier ?</button></section>
-    <section class="panel"><h3>Version alpha</h3>
-      <p class="muted">Cette version est en cours de test. Le contenu n'est pas encore entièrement relu et la progression peut être remise à zéro d'une version à l'autre.</p>
+      ${uiMsg ? `<p role="status"><b>${esc(uiMsg)}</b></p>` : ""}`)}
+    ${plie("version", "Version alpha", `<p class="muted">Cette version est en cours de test. Le contenu n'est pas encore entièrement relu et la progression peut être remise à zéro d'une version à l'autre.</p>
       <a class="btn ghost" href="https://github.com/Ealemun/mufrad/issues">Signaler un problème</a>
-      <a class="linkbtn" href="confidentialite.html">Conditions d'utilisation et confidentialité</a></section>
-    <section class="panel"><h3>Outils de test</h3>
-      <p class="muted">Avancer la date permet de vérifier qu'un mot raté revient plus tôt qu'un mot réussi. Décalage actuel : ${S.offset} jour${S.offset > 1 ? "s" : ""}.</p>
+      <a class="linkbtn" href="confidentialite.html">Conditions d'utilisation et confidentialité</a>`)}
+    ${plie("outils", "Outils de test", `<p class="muted">Avancer la date permet de vérifier qu'un mot raté revient plus tôt qu'un mot réussi. Décalage actuel : ${S.offset} jour${S.offset > 1 ? "s" : ""}.</p>
       <div class="row"><button class="btn small ghost" data-act="skip">Avancer d'un jour</button>
       ${askReset ? `<button class="btn small" data-act="reset-yes">Confirmer : tout effacer</button><button class="btn small ghost" data-act="reset-no">Annuler</button>`
-                 : `<button class="btn small ghost" data-act="reset">Effacer la progression</button>`}</div></section>
+                 : `<button class="btn small ghost" data-act="reset">Effacer la progression</button>`}</div>`)}
     <a class="discret" href="#avance">Paramètres avancés</a>${ktVue()}`;   // tuto du clavier ouvert depuis l'Aide (js/clavier.js)
 }
 
@@ -2592,6 +2593,7 @@ document.addEventListener("click", e => {
     case "s-opts": sessOpts = !sessOpts; break;                                          // engrenage de la séance : ouvre ou ferme
     case "goal": S.goal = Number(el.dataset.g); saveState(); break;
     case "translit": S.translit = el.dataset.on === "1"; saveState(); break;
+    case "regl-fold": reglOpen[el.dataset.k] = !(reglOpen[el.dataset.k] === true); break;   // défilement : plier ou déplier un panneau rare des réglages
     case "skip": S.offset = (S.offset || 0) + 1; saveState(); break;
     case "reset": askReset = true; break;
     case "reset-no": askReset = false; break;

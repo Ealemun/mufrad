@@ -987,6 +987,21 @@ out.statsProgressif = async () => {
   out.voixUnites.changement = voiceUnite === 3 && vv2.includes('data-act="voice-lesson" data-l="19"') && !vv2.includes('data-act="voice-lesson" data-l="101"');
   ({ sess, editForm, voiceLesson, voiceUnite } = sauf); location.hash = sauf.hash;
 }
+// Défilement (Q8) : les panneaux rares des Réglages sont repliés — les réglages du quotidien
+// d'abord ; un appui déplie la sauvegarde, la version alpha, les outils de test (choix retenu)
+{
+  const sauf = { sess, editForm, regl: Object.assign({}, reglOpen), hash: location.hash };
+  sess = null; editForm = null; reglOpen = {}; location.hash = "#reglages";
+  const rs = viewSettings();
+  out.reglPanes = { plies: rs.includes('data-act="regl-fold" data-k="sauvegarde"') && rs.includes('data-act="regl-fold" data-k="version"') && rs.includes('data-act="regl-fold" data-k="outils"'),
+    caches: !rs.includes('id="io"') && !rs.includes("Avancer d'un jour") && !rs.includes("Signaler un problème"),
+    quotidiens: rs.includes("<h3>Objectif quotidien</h3>") && rs.includes("<h3>Son</h3>") && rs.includes("<h3>Aide</h3>") && rs.includes('href="#avance"') };
+  document.dispatchClic("regl-fold", { k: "sauvegarde" });
+  const rs2 = viewSettings();
+  out.reglPanes.ouvre = rs2.includes('id="io"') && rs2.includes('data-act="copy"') && !rs2.includes("Avancer d'un jour");
+  reglOpen = sauf.regl;
+  ({ sess, editForm } = sauf); location.hash = sauf.hash;
+}
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1043,6 +1058,8 @@ assert.deepStrictEqual(r.bab, { tetes: true, defaut: true, replie: true, bascule
   "Défilement : les chapitres de Grammaire se replient, celui de la leçon suivante est déplié, un appui les déplie et la progression reste au titre");
 assert.deepStrictEqual(r.voixUnites, { segments: true, courante: true, filtres: true, changement: true },
   "Défilement : les segments par unité remplacent le mur de puces dans Voix ; l'unité de la leçon entendue est choisie, les planches restent");
+assert.deepStrictEqual(r.reglPanes, { plies: true, caches: true, quotidiens: true, ouvre: true },
+  "Défilement : les panneaux rares des Réglages sont repliés par défaut ; les réglages du quotidien et l'aide restent visibles, un appui ouvre le reste");
 assert.deepStrictEqual(r.planche, { n: 84, uniques: 84, premieres: "أَ إِ أُ هَ هِ هُ", dernieres: "مَ مِ مُ", horsRevision: true, cases: 84, muette: true, comptee: true, choisie: true, carte: true },
   "Planche de lecture : 84 syllabes dans l'ordre d'al-Qāʿida an-Nūrāniyya, muettes sans enregistrement");
 assert.deepStrictEqual(r.planche2, { n: 48, uniques: 48, distinctes: true, premieres: "أَبْ إِبْ أُبْ أَتْ إِتْ أُتْ", seizieme: "أَظْ إِظْ أُظْ", dernieres: "أَظْ إِظْ أُظْ",
