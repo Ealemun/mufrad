@@ -943,6 +943,18 @@ out.statsProgressif = async () => {
   ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
   return res;
 };
+// Défilement (Q8) : le bouton « Haut du parcours » — il n'apparaît qu'une fois qu'on s'est éloigné
+// du haut (le seuil est une fonction pure), et un appui ramène en haut de la liste
+{
+  const sauf = { sess, editForm, hash: location.hash };
+  sess = null; editForm = null; location.hash = "#accueil";
+  out.haut = { seuil: [hautVisible(HAUT_SEUIL - 1), hautVisible(HAUT_SEUIL), hautVisible(3000)],
+    bouton: viewHome().includes('data-act="retour-haut" hidden') };
+  $view.scrollTop = 900; document.dispatchClic("retour-haut");
+  out.haut.retour = $view.scrollTop === 0;
+  $view.scrollTop = 0;
+  ({ sess, editForm } = sauf); location.hash = sauf.hash;
+}
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -993,6 +1005,8 @@ assert.deepStrictEqual(r.marques, { n: 2, sansEtoile: true, liant: true, sansLia
 assert.deepStrictEqual(r.citationFin, { partout: true, apresRegle: true, memesBlocs: true }, "Grammaire : la citation du texte de référence vient en fin de page, sans perdre de bloc");
 assert.deepStrictEqual(r.defilement, { hautLecon: 0, resteLa: 300, pageSuivante: 0, retourListe: 900 },
   "Défilement : chaque nouvel écran s'ouvre en haut, la liste de grammaire se retrouve à sa place en revenant");
+assert.deepStrictEqual(r.haut, { seuil: [false, true, true], bouton: true, retour: true },
+  "Défilement : le bouton « Haut du parcours » n'apparaît qu'une fois qu'on s'est éloigné du haut, et y ramène d'un appui");
 assert.deepStrictEqual(r.planche, { n: 84, uniques: 84, premieres: "أَ إِ أُ هَ هِ هُ", dernieres: "مَ مِ مُ", horsRevision: true, cases: 84, muette: true, comptee: true, choisie: true, carte: true },
   "Planche de lecture : 84 syllabes dans l'ordre d'al-Qāʿida an-Nūrāniyya, muettes sans enregistrement");
 assert.deepStrictEqual(r.planche2, { n: 48, uniques: 48, distinctes: true, premieres: "أَبْ إِبْ أُبْ أَتْ إِتْ أُتْ", seizieme: "أَظْ إِظْ أُظْ", dernieres: "أَظْ إِظْ أُظْ",

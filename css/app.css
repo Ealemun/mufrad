@@ -543,3 +543,10 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 @keyframes ac-surgit { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) { .ac-compte.surgit { animation: ac-surgit .45s cubic-bezier(.2, .9, .3, 1.25) .3s both; } }
 @media (prefers-reduced-motion: no-preference) { .ac-spot { transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; } }
+
+/* --- Défilement (Q8) : le bouton « Haut du parcours » -------------------------------------------------
+   La liste est longue (plus de 7 000 px quand toutes les unités sont dépliées). Le bouton reste collé
+   en bas de la zone défilante et n'apparaît qu'une fois qu'on s'est éloigné du haut (js/app.js, majHaut).
+   Il passe sous les panneaux ouverts (z-index 5 et 6) et sous l'accueil guidé (z-index 30). */
+.retour-haut { position: sticky; bottom: 10px; align-self: flex-end; font: inherit; font-weight: 600; font-size: 14px; min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); color: var(--primary); cursor: pointer; box-shadow: 0 3px 10px rgba(8, 12, 30, .22); }
+.retour-haut[hidden] { display: none; }

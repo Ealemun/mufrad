@@ -716,6 +716,19 @@ function placeEcran(cle, avant) {
   }
 }
 
+// --- Retour en haut (Parcours) : la liste est longue (7 774 px quand toutes les unités sont dépliées).
+// Une fois qu'on s'est éloigné du haut, un bouton apparaît en bas de la liste et y ramène d'un appui.
+// Le bouton fait partie de la vue (chaque rendu remplace les nœuds) ; sa visibilité est recalculée à
+// chaque défilement et à chaque rendu. L'écoute est posée sur la zone défilante ; hors navigateur réel
+// (tests), les gardes laissent tout inertes.
+const HAUT_SEUIL = 400;                       // pixels défilés avant que le bouton apparaisse
+const hautVisible = y => y >= HAUT_SEUIL;     // fonction pure : la liste est-elle assez défilée ?
+function majHaut() {
+  const b = document.querySelector ? document.querySelector(".retour-haut") : null;
+  if (b) b.hidden = !hautVisible($view.scrollTop || 0);
+}
+if ($view.addEventListener) $view.addEventListener("scroll", majHaut, { passive: true });
+
 // --- Panneaux ouverts : le même comportement partout ----------------------------------------
 // Les feuilles (.sheet : leçon, alphabet, révision au choix, formulaire d'un mot), la visionneuse
 // d'édition de référence (.gsrc), le tableau d'écriture (.tb) et les réglages de séance (.sess-opts)
@@ -866,6 +879,7 @@ function render() {
     }
     $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "voix" && (r === "partage" || r === "enregistrer")) || (h === "reglages" && (r === "statistiques" || r === "avance")) || (h === "accueil" && !TABS.some(t => t[0] === r) && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance") ? 'aria-current="page"' : ""}>${label}${h === "voix" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
   }
+  majHaut();   // le bouton « Haut du parcours » suit la position de défilement, même après un redessin
   accueilPlacer();   // calque de l'accueil guidé : replacé sur l'écran qu'on vient de dessiner, ou retiré
 }
 
@@ -949,7 +963,8 @@ function viewHome() {
       ${gramDue().length ? `<a class="btn ghost" href="#grammaire">Grammaire : ${plural(gramDue().length, "carte")} à revoir</a>` : ""}</section>
     ${voixCarte()}
     <div class="row between"><h3>Parcours</h3><button class="linkbtn" data-act="${anyOpen ? "fold-all" : "unfold-all"}">${anyOpen ? "Tout replier" : "Tout déplier"}</button></div>
-    ${path}${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}`;
+    ${path}${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}
+    <button class="retour-haut" data-act="retour-haut" hidden aria-label="Revenir en haut du parcours">↑ Haut du parcours</button>`;
 }
 
 // Panneau « L'alphabet » : les 28 lettres dans l'ordre de l'alphabet. Une lettre déjà vue ouvre sa fiche, puis les suivantes ;
@@ -2425,6 +2440,7 @@ document.addEventListener("click", e => {
       const u = UNITS.find(x => x.n === Number(el.dataset.u));
       S.fold = S.fold || {}; S.fold[u.n] = isOpen(u, nextLesson()); saveState(); break;
     }
+    case "retour-haut": if ($view.scrollTo) $view.scrollTo({ top: 0, behavior: "smooth" }); else $view.scrollTop = 0; break;   // défilement : remonter le parcours
     case "fold-all": S.fold = {}; UNITS.forEach(u => { S.fold[u.n] = true; }); saveState(); break;
     case "unfold-all": S.fold = {}; UNITS.forEach(u => { S.fold[u.n] = false; }); saveState(); break;
     case "known-lesson": {                                 // valider une leçon sans la faire
