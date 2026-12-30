@@ -694,7 +694,7 @@ function placeEcran(cle, avant) {
   const etait = ecranCle;   // l'écran quitté : null au tout premier rendu, qui n'est pas un « changement de vue »
   if (ecranCle) ecranPos[ecranCle] = avant;   // position de l'écran qu'on quitte, lue avant de le redessiner
   ecranCle = cle;
-  const pos = cle === "grammaire" || cle === "mots" ? ecranPos[cle] || 0 : 0;
+  const pos = cle === "grammaire" || cle === "mots" || cle === "contribuer" ? ecranPos[cle] || 0 : 0;
   $view.scrollTop = pos;
   // Sur téléphone, une liste lancée du doigt continue de glisser après l'appui (inertie) et emportait le nouvel écran
   // vers le bas. On bloque le défilement un court instant (ce qui arrête l'élan), puis on le rend et on replace l'écran.
@@ -850,7 +850,7 @@ function render() {
     $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>${enLigneHtml()}
       <span class="alpha">${ESSAI ? esc(etiquetteEssai()) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
     const sh = document.querySelector ? document.querySelector(".sheet") : null, shTop = sh ? sh.scrollTop : 0;
-    $view.innerHTML = r === "mots" ? viewWords() : r === "glosr" ? viewGlosRecherche() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : viewHome();
+    $view.innerHTML = r === "mots" ? viewWords() : r === "glosr" ? viewGlosRecherche() : r === "contribuer" ? viewContribuer() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : viewHome();
     const sh2 = document.querySelector ? document.querySelector(".sheet") : null;
     if (sh2 && shTop) sh2.scrollTop = shTop;   // même panneau ouvert : on reste là où on était
     // Planche de lecture : l'explication et le tableau se découvrent, « Je m'exerce » prend l'ambiance des exercices
@@ -859,7 +859,7 @@ function render() {
     placeEcran(cle, avant);   // avant le recentrage du parcours sur la leçon en cours, qui passe après
     if (r === "voix" || r === "enregistrer") pending.forEach(drawWave);
     if (r.startsWith("graphies")) graphiesPlacer();   // pages du livre : chaque mot prend sa taille et sa place d'après son encre (js/lecture/graphies.js) // les pistes se dessinent une fois les éléments en place
-    if (wantScroll && !sheet && r !== "mots" && r !== "glosr" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
+    if (wantScroll && !sheet && r !== "mots" && r !== "glosr" && r !== "contribuer" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
       wantScroll = false;
       const go = document.querySelector ? document.querySelector(".go") : null;
       if (go && go.scrollIntoView) go.scrollIntoView({ block: "center" });
@@ -947,7 +947,8 @@ function viewHome() {
       <div class="legend"><span class="a"><i></i>${known} acquis</span><span class="b"><i></i>${seen - known} en cours</span><span><i></i>${all - seen} à découvrir</span></div>
       ${daily}${revs}${resume}
       ${gramDue().length ? `<a class="btn ghost" href="#grammaire">Grammaire : ${plural(gramDue().length, "carte")} à revoir</a>` : ""}
-      <a class="btn ghost" href="#glosr">Glossaire : chercher un mot ou un terme</a></section>
+      <a class="btn ghost" href="#glosr">Glossaire : chercher un mot ou un terme</a>
+      <a class="btn ghost" href="#contribuer">Contribuer : corriger ou ajouter un mot</a></section>
     ${voixCarte()}
     <div class="row between"><h3>Parcours</h3><button class="linkbtn" data-act="${anyOpen ? "fold-all" : "unfold-all"}">${anyOpen ? "Tout replier" : "Tout déplier"}</button></div>
     ${path}${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}`;
@@ -1155,12 +1156,13 @@ let listOpen = {};   // leçons dépliées à la main dans la liste des mots : n
 let wordQuery = "";  // texte cherché dans la liste des mots
 // Pour chercher sans se soucier des voyelles arabes, des accents ni des majuscules
 const plain = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").toLowerCase();
-// Une ligne de la liste : le mot, sa traduction, son état, et le bouton de correction pour qui est connecté
-function wordRow(it) {
+// Une ligne de la liste : le mot, sa traduction, son état. Le bouton « Modifier » ne vient qu'en vue
+// Contribuer (contrib true) et pour qui est connecté : le dictionnaire reste sans contribution.
+function wordRow(it, contrib) {
   const [cls, label] = stateOf(it);
   const dico = it.type === "word" ? verbeDico(it.id) : "";
   const txt = it.type === "letter" ? `<b>${esc(it.name)}</b>` : `${esc(it.fr)}${S.translit ? `<br><span class="tr">${esc(it.tr)}</span>` : ""}${dico ? `<br><span class="vdic-l">${AR(dico, "vdic")}</span>` : ""}`;
-  const edit = me && it.type === "word" ? `<button class="mini txt" data-act="voc-edit" data-id="${it.id}">Modifier</button>` : "";
+  const edit = contrib && me && it.type === "word" ? `<button class="mini txt" data-act="voc-edit" data-id="${it.id}">Modifier</button>` : "";
   // Un mot a sa racine ; une expression (صَلاةُ الجُمُعَة) montre celle de chacun de ses mots du cours
   const racs = it.type !== "word" ? [] : racineDe(it.id) ? [[it.id, racineDe(it.id)]]
     : ((LEXIQUE[it.id] || {}).mots || []).filter(m => m.id && racineDe(m.id)).map(m => [m.id, racineDe(m.id)]);
@@ -1185,14 +1187,15 @@ function ficheRacine(id, r) {
 }
 // La liste des mots. Avec une recherche : les résultats, toutes leçons confondues.
 // Sans recherche : les unités pliables comme dans le parcours, et dans chaque unité une ligne par leçon,
-// dépliée seulement pour la leçon en cours (ou celles ouvertes à la main).
-function wordList() {
+// dépliée seulement pour la leçon en cours (ou celles ouvertes à la main). En vue Contribuer
+// (contrib true), chaque mot porte « Modifier » et chaque leçon « Ajouter un mot ».
+function wordList(contrib) {
   const q = plain(wordQuery.trim());
   const termes = typeof gTermesGlossaire === "function" ? gTermesGlossaire(q) : "";   // les termes de grammaire (js/grammaire.js)
   if (q) {
     const hits = ITEMS.filter(it => plain(it.ar).includes(q) || plain(it.fr).includes(q) || plain(it.tr).includes(q) || plain(it.name).includes(q));
     if (!hits.length && termes) return termes;   // seul un terme de grammaire répond : pas de liste de mots vide en dessous
-    return termes + `<section class="panel"><h3>${plural(hits.length, "mot")}</h3><div>${hits.slice(0, 60).map(it => wordRow(it)).join("")}</div>
+    return termes + `<section class="panel"><h3>${plural(hits.length, "mot")}</h3><div>${hits.slice(0, 60).map(it => wordRow(it, contrib)).join("")}</div>
       ${hits.length > 60 ? `<p class="muted">Seuls les 60 premiers sont affichés : précisez la recherche.</p>` : ""}</section>`;
   }
   const next = nextLesson();
@@ -1206,7 +1209,7 @@ function wordList() {
       const s = lessonStats(l), lo = l in listOpen ? listOpen[l] : l === next;
       return `<section class="panel"><button class="lhead" data-act="list-toggle" data-l="${l}" aria-expanded="${lo}">
           <span>${lessonHtml(l)}</span><span class="muted">${s.known} / ${s.total} ${lo ? "▾" : "▸"}</span></button>
-        ${lo ? `<div>${s.its.map(it => wordRow(it)).join("")}</div>${me && !isAlpha(l) && motsOk ? `<button class="btn small ghost" data-act="voc-add" data-l="${l}">Ajouter un mot</button>` : ""}` : ""}</section>`;
+        ${lo ? `<div>${s.its.map(it => wordRow(it, contrib)).join("")}</div>${contrib && me && !isAlpha(l) && motsOk ? `<button class="btn small ghost" data-act="voc-add" data-l="${l}">Ajouter un mot</button>` : ""}` : ""}</section>`;
     }).join("");
   }).join("");
 }
@@ -1233,17 +1236,29 @@ function viewPick() {
       <div class="row"><button class="btn small ghost" data-act="drill-all">Tout cocher</button><button class="btn small ghost" data-act="drill-none">Tout décocher</button></div>
       <div class="dock"><button class="btn" data-act="drill-start" ${n ? "" : "disabled"}>${n ? "Réviser " + plural(n, "élément") + " · " + plural(nL, "leçon") : "Choisissez une leçon"}</button></div></div>`;
 }
-// Onglet Glossaire : tous les mots, avec recherche, corrections et ajouts
+// Onglet Glossaire : le dictionnaire seul — tous les mots, avec recherche. La contribution
+// (corriger un mot, en ajouter un) a sa vue dédiée : #contribuer, liée depuis la carte d'accueil.
 function viewWords() {
-  return viewContentRecos() +
-    `<div class="row between"><h3>Tous les mots</h3><button class="linkbtn" data-act="${UNITS.some(u => isOpen(u, nextLesson())) ? "fold-all" : "unfold-all"}">${UNITS.some(u => isOpen(u, nextLesson())) ? "Tout replier" : "Tout déplier"}</button></div>
+  return `<div class="row between"><h3>Tous les mots</h3><button class="linkbtn" data-act="${UNITS.some(u => isOpen(u, nextLesson())) ? "fold-all" : "unfold-all"}">${UNITS.some(u => isOpen(u, nextLesson())) ? "Tout replier" : "Tout déplier"}</button></div>
     <label class="vh" for="wq">Chercher un mot</label><input type="search" id="wq" class="field" placeholder="Chercher un mot ou un terme, en arabe ou en français" value="${esc(wordQuery)}" data-wq="1">
-    <div id="wlist">${wordList()}</div>` + viewEditForm() + (typeof gTermSheet === "function" ? gTermSheet() : "");
+    <div id="wlist">${wordList(false)}</div>` + (typeof gTermSheet === "function" ? gTermSheet() : "");
+}
+// Vue Contribuer (#contribuer) : corriger un mot du cours ou en ajouter un à une leçon. Le
+// dictionnaire (#mots) reste sans formulaire ; ici vivent l'encadré « Vocabulaire » (propositions à
+// relire, connexion), la liste des mots avec ses boutons « Modifier » et « Ajouter un mot », et le
+// formulaire ouvert par l'un ou l'autre. Lien clair depuis la carte d'accueil, comme #glosr.
+function viewContribuer() {
+  return `<div class="row between"><h2>Contribuer</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
+    <p class="muted">Corriger un mot du cours ou en ajouter un à une leçon.</p>` +
+    viewContentRecos() +
+    `<label class="vh" for="wq">Chercher un mot</label><input type="search" id="wq" class="field" placeholder="Chercher un mot, en arabe ou en français" value="${esc(wordQuery)}" data-wq="1">
+    <div id="wlist">${wordList(true)}</div>` + viewEditForm() + (typeof gTermSheet === "function" ? gTermSheet() : "");
 }
 
 // --- Glossaire : écran dédié de recherche instantanée (#glosr), hors de la contribution.
-// Atteint depuis le parcours (un lien dans la carte « Ce que je connais »), pas depuis l'onglet Glossaire
-// qui porte l'encadré de contribution. Champ de recherche seul, liste recomposée à chaque frappe.
+// Atteint depuis le parcours (un lien dans la carte « Ce que je connais »), comme Contribuer (#contribuer).
+// L'onglet Glossaire (#mots) redevient le dictionnaire seul. Champ de recherche seul, liste recomposée
+// à chaque frappe.
 let glosQuery = "";   // texte cherché dans l'écran Glossaire dédié
 // Normale de recherche : s'appuie sur plain() (voyelles, accents, casse, formes de l'alif) et complète
 // ce qui manque pour l'arabe — les marques de hamza que la décomposition NFD laisse derrière elle
@@ -2232,7 +2247,7 @@ async function setContentState(table, rowId, etat) {
   await loadContent(); render();
 }
 
-// Formulaire de correction ou d'ajout, affiché par-dessus l'onglet Réviser
+// Formulaire de correction ou d'ajout, affiché par-dessus la vue Contribuer (#contribuer)
 function viewEditForm() {
   if (!editForm || !me) return "";
   const it = editForm.id ? BY_ID[editForm.id] : null;
@@ -2257,7 +2272,7 @@ function viewEditForm() {
       ${hist ? `<p class="muted">Corrections publiées pour ce mot</p>${hist}` : ""}
       <button class="btn ghost" data-act="voc-close">Fermer</button></div>`;
 }
-// Encadré de l'onglet Réviser : propositions à relire (contributeurs), et mes propositions en attente
+// Encadré de la vue Contribuer (#contribuer) : propositions à relire (contributeurs), et mes propositions en attente
 function viewContentRecos() {
   if (!sb) return "";
   if (!me) return `<section class="panel"><h3>Vocabulaire</h3><p class="muted">Une erreur dans un mot, un mot qui manque ? Connectez-vous pour proposer une correction ou un ajout.</p><a class="btn ghost" href="#reglages">Se connecter</a></section>`;
@@ -2674,7 +2689,7 @@ document.addEventListener("change", e => {
 document.addEventListener("input", e => {
   if (e.target.dataset && e.target.dataset.vol) { glisserVolume(e.target); return; }   // curseur de volume en mouvement
   // Recherche dans la liste des mots : on ne redessine que la liste, pour garder le curseur dans le champ
-  if (e.target.dataset && e.target.dataset.wq) { wordQuery = e.target.value; const box = document.getElementById("wlist"); if (box) box.innerHTML = wordList(); return; }
+  if (e.target.dataset && e.target.dataset.wq) { wordQuery = e.target.value; const box = document.getElementById("wlist"); if (box) box.innerHTML = wordList(route() === "contribuer"); return; }
   // Recherche instantanée de l'écran Glossaire dédié : on ne redessine que la liste, pour garder le curseur dans le champ
   if (e.target.dataset && e.target.dataset.gq) { glosQuery = e.target.value; const box = document.getElementById("glist"); if (box) box.innerHTML = glosResultats(); return; }
   const el = e.target;
