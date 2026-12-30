@@ -137,6 +137,89 @@ applyContent([{ element: "w01", champ: "traduction", valeur: "essai", etat: "pub
 out.voc = [BY_ID.w01.fr, BY_ID.w02.fr !== "ignoré", ITEMS.length - nbAvant, itemsOf(1).length - nbLecon, Boolean(BY_ID["m-abc"])];
 viewWords(); viewHome();
 applyContent([], []); out.vocDefait = [BY_ID.w01.fr === frAvant, ITEMS.length === nbAvant, !BY_ID["m-abc"]];
+// Ajout en rafale : la file, la touche Entrée qui enchaîne, le collage CSV prévisualisé ligne à ligne
+{
+  const sauf = { sb, me, myLevel, motsOk, editForm };
+  const fausseBase = () => ({
+    insert: () => ({ select: () => ({ single: () => Promise.resolve({ data: { etat: "recommande" }, error: null }) }) }),
+    select: () => ({ order: () => Promise.resolve({ data: [], error: null }) })
+  });
+  sb = { from: fausseBase };
+  me = { id: "u-rafale" }; myLevel = "utilisateur"; motsOk = true; editForm = null;
+  // le bouton n'apparaît que si la table des mots existe dans la base
+  out.rafaleBouton = viewWords().includes('data-act="rafale-open"');
+  motsOk = false;
+  out.rafaleBoutonCache = !viewWords().includes('data-act="rafale-open"');
+  motsOk = true;
+  // ouvrir le formulaire : leçon visée, trois champs, zone de collage
+  document.dispatchClic("rafale-open");
+  const fiche = viewRafale();
+  out.rafaleChamps = fiche.includes('id="rf-l"') && fiche.includes('id="rf-ar"') && fiche.includes('id="rf-tr"') && fiche.includes('id="rf-fr"') && fiche.includes('id="rf-csv"') && fiche.includes("Ajouter en rafale");
+  // la saisie des champs alimente la rafale ; Entrée met en file, vide les champs et bloque la touche
+  document.dispatchSaisie("input", { dataset: { rf: "ar" }, value: "بَيْتٌ" });
+  document.dispatchSaisie("input", { dataset: { rf: "fr" }, value: "une maison" });
+  out.rafaleSaisie = rafaleSaisie.ar === "بَيْتٌ" && rafaleSaisie.fr === "une maison";
+  let enterBloque = false;
+  rafaleEntree({ key: "Enter", target: { id: "rf-ar" }, preventDefault() { enterBloque = true; } });
+  out.rafaleEntree = rafaleFile.length === 1 && rafaleFile[0].ar === "بَيْتٌ" && rafaleFile[0].fr === "une maison" && rafaleSaisie.ar === "" && rafaleSaisie.fr === "" && enterBloque;
+  // sans arabe ni traduction, rien ne part dans la file
+  document.dispatchSaisie("input", { dataset: { rf: "fr" }, value: "autre chose" });
+  rafaleEntree({ key: "Enter", target: { id: "rf-fr" }, preventDefault() {} });
+  out.rafaleRefus = rafaleFile.length === 1 && rafaleMsg.includes("arabe");
+  // le collage : une ligne par mot, aperçu coché ligne à ligne, les lignes fautives écartées
+  const T = String.fromCharCode(9), N = String.fromCharCode(10);
+  rafaleCsv = "قَلَمٌ" + T + "qalam" + T + "un stylo" + N + "دار,door" + N + "سَيارَة;sayyara" + N + "ligne sans arabe" + N + "كِتابٌ,kitab,un livre";
+  document.dispatchClic("rafale-apercu");
+  out.rafaleApercu = rafaleApercu.lignes.length === 5 &&
+    rafaleApercu.lignes[0].ok && rafaleApercu.lignes[0].coche && rafaleApercu.lignes[0].tr === "qalam" &&
+    rafaleApercu.lignes[1].ok && rafaleApercu.lignes[1].fr === "door" && rafaleApercu.lignes[1].tr === "" &&
+    rafaleApercu.lignes[2].ok && rafaleApercu.lignes[2].tr === "" && rafaleApercu.lignes[2].fr === "sayyara" &&
+    !rafaleApercu.lignes[3].ok && !rafaleApercu.lignes[3].coche &&
+    rafaleApercu.lignes[4].ok && rafaleApercu.lignes[4].ar === "كِتابٌ" && rafaleApercu.lignes[4].fr === "un livre";
+  // on décoche une ligne valide, puis seules les cochées partent dans la file
+  document.dispatchClic("rafale-coche", { i: "1" });
+  out.rafaleDecoche = rafaleApercu.lignes[1].coche === false;
+  document.dispatchClic("rafale-coches");
+  out.rafaleCoches = rafaleFile.length === 4 && rafaleFile[1].ar === "قَلَمٌ" && rafaleFile[2].fr === "sayyara" && rafaleFile[3].ar === "كِتابٌ" && rafaleApercu === null && rafaleCsv === "";
+  // après chaque mot mis en file, le curseur revient sur le champ arabe
+  const focusSur = [];
+  const gbiAvant = document.getElementById;
+  document.getElementById = id => { const o = gbiAvant(id); o.focus = () => { focusSur.push(id); }; return o; };
+  document.dispatchSaisie("input", { dataset: { rf: "ar" }, value: "يَدٌ" });
+  document.dispatchSaisie("input", { dataset: { rf: "fr" }, value: "une main" });
+  rafaleAjouter();
+  document.getElementById = gbiAvant;
+  out.rafaleFocus = focusSur[focusSur.length - 1] === "rf-ar" && rafaleFile.length === 5;
+  // la leçon visée se change avant l'envoi, puis on referme et on rend l'état global à ce qu'il était
+  document.dispatchChange({ dataset: { rflecon: "1" }, value: "3" });
+  out.rafaleLecon = rafale.l === 3;
+  rafaleFermer(); rafaleFile = []; rafaleSaisie = { ar: "", tr: "", fr: "" }; rafaleCsv = ""; rafaleApercu = null; rafaleMsg = "";
+  ({ sb, me, myLevel, motsOk, editForm } = sauf);
+  // l'envoi : un insert par mot vers la table « mots », avec la leçon visée ; si la table manque, la file est gardée
+  out.rafaleEnvoi = async () => {
+    const res = {};
+    const inserts = [];
+    const saufEnvoi = { sb, me, myLevel, motsOk };
+    sb = { from: () => ({
+      insert: x => { inserts.push([x.lecon, x.arabe, x.traduction]); return { select: () => ({ single: () => Promise.resolve({ data: { etat: "recommande" }, error: null }) }) }; },
+      select: () => ({ order: () => Promise.resolve({ data: [], error: null }) })
+    }) };
+    me = { id: "u-rafale" }; myLevel = "utilisateur"; motsOk = true;
+    rafale = { l: 3 };
+    rafaleFile = [{ ar: "بَيْتٌ", tr: "", fr: "une maison" }, { ar: "قَلَمٌ", tr: "qalam", fr: "un stylo" }, { ar: "سَيارَة", tr: "", fr: "sayyara" }, { ar: "كِتابٌ", tr: "kitab", fr: "un livre" }, { ar: "يَدٌ", tr: "", fr: "une main" }];
+    await rafaleEnvoyer();
+    res.ins = inserts.length === 5 && inserts[0][0] === 3 && inserts[0][1] === "بَيْتٌ" && inserts[0][2] === "une maison" && inserts[4][0] === 3;
+    res.file = rafaleFile.length === 0;
+    res.msg = rafaleMsg.includes("5 mots") && rafaleMsg.includes("recommandation");
+    sb = { from: () => ({ insert: () => ({ select: () => ({ single: () => Promise.resolve({ data: null, error: { message: "relation mots does not exist" } }) }) }) }) };
+    rafaleFile = [{ ar: "ب", tr: "", fr: "c" }]; rafaleMsg = "";
+    await rafaleEnvoyer();
+    res.refus = rafaleFile.length === 1 && rafaleMsg.includes("does not exist");
+    ({ sb, me, myLevel, motsOk } = saufEnvoi);
+    rafaleFermer();
+    return res;
+  };
+}
 // Liste des mots : seule la leçon en cours est dépliée ; la recherche ignore voyelles, accents et majuscules
 S.cards = {}; S.fold = {}; listOpen = {};
 out.listeRepliee = (wordList().match(/class="wrow"/g) || []).length;
@@ -978,6 +1061,17 @@ assert.strictEqual(r.voixRepli, 2, "si aucun lecteur choisi n'a enregistré l'é
 assert.ok(r.maVoixDabord === "local" && r.boutonAutre, "sa propre voix passe d'abord ; le bouton « autre voix » n'apparaît que s'il y en a plusieurs");
 assert.deepStrictEqual(r.voc, ["essai", true, 1, 1, true], "seuls les corrections et les mots publiés s'appliquent, dans une leçon qui existe");
 assert.deepStrictEqual(r.vocDefait, [true, true, true], "retirer une correction ou un mot remet le contenu d'origine");
+assert.strictEqual(r.rafaleBouton, true, "le bouton d'ajout en rafale apparaît quand la table des mots existe");
+assert.strictEqual(r.rafaleBoutonCache, true, "plus de bouton si la table des mots n'existe pas dans la base");
+assert.strictEqual(r.rafaleChamps, true, "le formulaire réunit la leçon visée, les trois champs et la zone de collage");
+assert.strictEqual(r.rafaleSaisie, true, "la saisie des champs alimente la rafale");
+assert.strictEqual(r.rafaleEntree, true, "Entrée met le mot en file, vide les champs et bloque la touche");
+assert.strictEqual(r.rafaleRefus, true, "sans arabe ni traduction, rien ne part dans la file");
+assert.strictEqual(r.rafaleApercu, true, "le collage se découpe mot par mot, les lignes fautives écartées");
+assert.strictEqual(r.rafaleDecoche, true, "une ligne se décoche une par une");
+assert.strictEqual(r.rafaleCoches, true, "seules les lignes cochées partent dans la file");
+assert.strictEqual(r.rafaleFocus, true, "après chaque mot, le curseur revient sur le champ arabe");
+assert.strictEqual(r.rafaleLecon, true, "la leçon visée se change avant l'envoi");
 assert.strictEqual(r.listeRepliee, 4, "sans progression, la liste ne déroule que le premier groupe de lettres");
 assert.ok(r.rechercheAr && r.rechercheFr, "la recherche trouve un mot sans ses voyelles ni ses accents");
 assert.deepStrictEqual(r.fusion, { rienPerdu: true, cartes: true, plusRecente: true, ordre: true, stable: true },
@@ -1192,4 +1286,5 @@ r.statsLent().then(x => {
   assert.deepStrictEqual(x.total, { rien: true, msg: true }, "Statistiques : si toutes les vues échouent, message d'erreur");
 }).then(() => r.enLigne()).then(x => assert.deepStrictEqual(x, { trois: true, zero: true, inconnu: true, lu: true, absente: true, essai: true }, "Pastille « en ligne »"))
   .then(() => r.statsProgressif()).then(x => assert.deepStrictEqual(x, { progressif: true, voirPlus: true, sansPlus: true, triple: true }, "Statistiques : affichage progressif et « Voir plus »"))
+  .then(() => r.rafaleEnvoi()).then(x => assert.deepStrictEqual(x, { ins: true, file: true, msg: true, refus: true }, "Rafale : l'envoi part mot par mot vers la table des mots ; si la table manque, la file est gardée"))
   .catch(e => { console.error(e); process.exit(1); });
