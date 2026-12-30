@@ -309,6 +309,10 @@ button.unit-banner { font: inherit; border: 0; width: 100%; text-align: left; cu
 .ahead .ar { font-size: 26px; }
 .avoice { display: flex; align-items: center; gap: 8px; }
 .avoice span { flex: 1; min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+/* Refus avec motif : la saisie s'ouvre sur la ligne concernée ; le motif reste visible pour qui a proposé */
+.refus-form { display: flex; flex-direction: column; gap: 8px; }
+.refus-form label { font-size: 14px; font-weight: 600; color: var(--muted); }
+.motif-refus { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
 select.field { appearance: auto; }
 /* Formulaire de correction ou d'ajout d'un mot */
 .sheet.form { max-height: 92vh; overflow-y: auto; }

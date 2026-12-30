@@ -2101,6 +2101,7 @@ let motRows = [];         // mots ajoutés que j'ai le droit de voir
 let motsOk = true;        // faux si la table des mots ajoutés n'existe pas encore dans la base
 let editForm = null;      // formulaire ouvert : { id } pour corriger un mot, { l } pour en ajouter un à une leçon
 let vocMsg = "";          // dernier message de cette partie
+let refusForm = null;     // ligne en cours de refus : { t: "corrections" | "mots", id } — un refus exige un motif, demandé avant l'envoi
 
 // Remet le contenu d'origine, puis applique les mots ajoutés et les corrections publiés
 function applyContent(corrs, mots) {
@@ -2127,9 +2128,9 @@ function applyCached() {
 async function loadContent() {
   if (!sb) return;
   try {
-    const c = await sb.from("corrections").select("id,element,champ,valeur,auteur,etat,cree_le").order("cree_le", { ascending: true });
+    const c = await sb.from("corrections").select("id,element,champ,valeur,auteur,etat,motif,traite_le,cree_le").order("cree_le", { ascending: true });
     if (c.error) return;
-    const m = await sb.from("mots").select("id,lecon,arabe,translitteration,traduction,note,auteur,etat,cree_le").order("cree_le", { ascending: true });
+    const m = await sb.from("mots").select("id,lecon,arabe,translitteration,traduction,note,auteur,etat,motif,traite_le,cree_le").order("cree_le", { ascending: true });
     motsOk = !m.error;
     corrRows = c.data; motRows = m.error ? [] : m.data;
     applyContent(corrRows, motRows);
@@ -2173,12 +2174,16 @@ async function addWord(l) {
   editForm = null;
   await loadContent(); render();
 }
-// Accepter, refuser ou retirer une correction ou un mot ajouté (table = "corrections" ou "mots")
-async function setContentState(table, rowId, etat) {
+// Accepter, refuser ou retirer une correction ou un mot ajouté (table = "corrections" ou "mots").
+// Un refus exige un motif non vide : il part avec l'état « refuse » et sera montré à qui a proposé.
+async function setContentState(table, rowId, etat, motif) {
+  if (etat === "refuse" && !(motif || "").trim()) { vocMsg = "Le motif du refus est obligatoire."; render(); return; }
   const patch = etat === "retire" ? { etat } : { etat, traite_par: me.id, traite_le: new Date().toISOString() };
+  if (etat === "refuse") patch.motif = motif.trim();
   const r = await sb.from(table).update(patch).eq("id", rowId);
-  vocMsg = r.error ? "Action refusée : " + r.error.message : { publie: "Accepté et publié.", refuse: "Refusé.", retire: "Retiré." }[etat];
+  vocMsg = r.error ? "Action refusée : " + r.error.message : { publie: "Accepté et publié.", refuse: "Refusé : le motif est visible par son auteur.", retire: "Retiré." }[etat];
   if (etat === "retire") editForm = null;
+  if (!r.error) refusForm = null;
   await loadContent(); render();
 }
 
@@ -2213,19 +2218,35 @@ function viewContentRecos() {
   if (!me) return `<section class="panel"><h3>Vocabulaire</h3><p class="muted">Une erreur dans un mot, un mot qui manque ? Connectez-vous pour proposer une correction ou un ajout.</p><a class="btn ghost" href="#reglages">Se connecter</a></section>`;
   const msg = vocMsg && !editForm ? `<p role="status"><b>${esc(vocMsg)}</b></p>` : "";
   const waitC = corrRows.filter(c => c.etat === "recommande" && BY_ID[c.element]), waitM = motRows.filter(m => m.etat === "recommande" && LESSON_TITLE[m.lecon]);
+  const enRefus = (t, id) => refusForm && refusForm.t === t && refusForm.id === id;
   const btns = (table, id, mine) => isContributor()
-    ? `<button class="mini txt" data-act="voc-ok" data-t="${table}" data-id="${id}">Accepter</button><button class="mini txt" data-act="voc-no" data-t="${table}" data-id="${id}">Refuser</button>`
+    ? (enRefus(table, id) ? "" : `<button class="mini txt" data-act="voc-ok" data-t="${table}" data-id="${id}">Accepter</button><button class="mini txt" data-act="voc-no" data-t="${table}" data-id="${id}">Refuser</button>`)
     : mine ? `<button class="mini txt" data-act="voc-retire" data-t="${table}" data-id="${id}">Retirer</button>` : "";
+  // Un refus ne part pas sans motif : la saisie s'ouvre sur la ligne concernée, et le motif sera montré à qui a proposé
+  const formule = (t, id) => enRefus(t, id) ? `<div class="refus-form">
+        <label for="vf-motif">Motif du refus — obligatoire, il sera montré à qui a proposé</label>
+        <input type="text" id="vf-motif" class="field" placeholder="Pourquoi cette proposition est-elle refusée ?">
+        <div class="avoice"><button class="mini txt" data-act="voc-no-ok" data-t="${t}" data-id="${id}">Valider le refus</button><button class="mini txt" data-act="voc-no-cancel">Annuler</button></div>
+      </div>` : "";
   const rows = waitC.map(c => { const it = BY_ID[c.element], k = CHAMPS[c.champ];
       return `<div class="arow"><div class="ahead">${AR(it.ar)}<span class="pill">${lessonShort(it.l)} · ${CHAMP_FR[c.champ]}</span></div>
-        <div class="avoice"><span><s><bdi>${esc(it[k] || "(vide)")}</bdi></s> → <b><bdi>${esc(c.valeur || "(vide)")}</bdi></b></span>${btns("corrections", c.id, c.auteur === me.id)}</div></div>`; }).join("") +
+        <div class="avoice"><span><s><bdi>${esc(it[k] || "(vide)")}</bdi></s> → <b><bdi>${esc(c.valeur || "(vide)")}</bdi></b></span>${btns("corrections", c.id, c.auteur === me.id)}</div>${formule("corrections", c.id)}</div>`; }).join("") +
     waitM.map(m => `<div class="arow"><div class="ahead">${AR(m.arabe)}<span class="pill">${lessonShort(m.lecon)} · nouveau mot</span></div>
-        <div class="avoice"><span>${esc(m.traduction)}${m.translitteration ? " · " + esc(m.translitteration) : ""}${m.note ? " · " + esc(m.note) : ""}</span>${btns("mots", m.id, m.auteur === me.id)}</div></div>`).join("");
+        <div class="avoice"><span>${esc(m.traduction)}${m.translitteration ? " · " + esc(m.translitteration) : ""}${m.note ? " · " + esc(m.note) : ""}</span>${btns("mots", m.id, m.auteur === me.id)}</div>${formule("mots", m.id)}</div>`).join("");
+  // Ce que j'ai proposé et qui a été refusé : le motif explique le refus, il reste visible ici
+  const motifDe = r => r.motif ? "Motif : " + esc(r.motif) : "Refus antérieur à cette fonctionnalité, sans motif.";
+  const mesRefusees = corrRows.filter(c => c.etat === "refuse" && c.auteur === me.id && BY_ID[c.element]).map(c => { const it = BY_ID[c.element], k = CHAMPS[c.champ];
+      return `<div class="arow"><div class="ahead">${AR(it.ar)}<span class="pill due">${c.traite_le ? "refusée le " + jour(c.traite_le) : "refusée"} · ${CHAMP_FR[c.champ]}</span></div>
+        <div class="avoice"><span><s><bdi>${esc(it[k] || "(vide)")}</bdi></s> → <b><bdi>${esc(c.valeur || "(vide)")}</bdi></b></span></div>
+        <p class="motif-refus">${motifDe(c)}</p></div>`; }).join("") +
+    motRows.filter(m => m.etat === "refuse" && m.auteur === me.id && LESSON_TITLE[m.lecon]).map(m => `<div class="arow"><div class="ahead">${AR(m.arabe)}<span class="pill due">${m.traite_le ? "refusée le " + jour(m.traite_le) : "refusée"} · nouveau mot</span></div>
+        <div class="avoice"><span>${esc(m.traduction)}${m.translitteration ? " · " + esc(m.translitteration) : ""}${m.note ? " · " + esc(m.note) : ""}</span></div>
+        <p class="motif-refus">${motifDe(m)}</p></div>`).join("");
   const n = waitC.length + waitM.length;
   return `<section class="panel"><h3>Vocabulaire${n ? " · " + n + (isContributor() ? " à relire" : " en attente") : ""}</h3>
       <p class="muted">Plus bas, « Modifier » corrige un mot et « Ajouter un mot » en ajoute un à une leçon. ${isContributor() ? "Vos changements sont publiés tout de suite." : "Vos propositions sont relues par un contributeur."}</p>
       ${motsOk ? "" : `<p class="muted">L'ajout de mots attend le fichier supabase/0003_ajout_de_mots.sql dans la base ; les corrections fonctionnent déjà.</p>`}
-      ${msg}<div>${rows}</div></section>`;
+      ${msg}<div>${rows}</div>${mesRefusees ? `<p class="muted">Vos propositions refusées — le motif explique pourquoi :</p><div>${mesRefusees}</div>` : ""}</section>`;
 }
 
 /* ---------- 11. STATISTIQUES D'USAGE ---------- */
@@ -2553,7 +2574,9 @@ document.addEventListener("click", e => {
     }
     case "voc-save": if (editForm.id) saveEdit(editForm.id); else addWord(editForm.l); return;
     case "voc-ok": setContentState(el.dataset.t, el.dataset.id, "publie"); return;
-    case "voc-no": setContentState(el.dataset.t, el.dataset.id, "refuse"); return;
+    case "voc-no": refusForm = { t: el.dataset.t, id: el.dataset.id }; vocMsg = ""; render(); return;   // un refus exige un motif : la saisie s'ouvre avant l'envoi
+    case "voc-no-ok": { const f = document.getElementById("vf-motif"); setContentState(el.dataset.t, el.dataset.id, "refuse", f && f.value ? f.value : ""); return; }
+    case "voc-no-cancel": refusForm = null; vocMsg = ""; render(); return;
     case "voc-retire": setContentState(el.dataset.t, el.dataset.id, "retire"); return;
     case "voc-undo": setContentState("corrections", el.dataset.id, "retire"); return;
     case "voc-remove": setContentState("mots", el.dataset.id, "retire"); return;

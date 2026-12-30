@@ -943,6 +943,67 @@ out.statsProgressif = async () => {
   ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
   return res;
 };
+// Refus avec motif obligatoire : un contributeur refuse une proposition ; le motif est exigé,
+// envoyé avec l'état « refuse », puis visible de son auteur dans la même liste
+out.refusMotif = async () => {
+  const sauf = { sb, me, myLevel, corrRows, motRows, motsOk, editForm, vocMsg, refusForm };
+  const res = {};
+  const ecrits = [];
+  const fake = v => ({ value: v, innerHTML: "", textContent: "", dataset: {}, setAttribute() {}, removeAttribute() {}, focus() {} });
+  sb = { from: t => ({
+    update: p => ({ eq: (c, v) => { ecrits.push({ t, p, c, v }); return Promise.resolve({ data: null, error: null }); } }),
+    select: () => ({ order: () => Promise.resolve({ data: [], error: null }) })
+  }) };
+  me = { id: "contrib" }; myLevel = "contributeur"; motsOk = true; editForm = null; vocMsg = ""; refusForm = null;
+  corrRows = [ { id: "c1", element: "w01", champ: "traduction", valeur: "paix", auteur: "autre", etat: "recommande", cree_le: "2026-12-01T10:00:00Z" } ];
+  motRows = [ { id: "m1", lecon: 1, arabe: "كتَاب", translitteration: "kitāb", traduction: "livre", note: "", auteur: "autre", etat: "recommande", cree_le: "2026-12-02T10:00:00Z" } ];
+  // 1. la proposition attend : les boutons Accepter et Refuser sont là, pas encore de saisie
+  const vue1 = viewContentRecos();
+  res.attente = vue1.includes('data-act="voc-no"') && vue1.includes('data-act="voc-ok"') && !vue1.includes("vf-motif");
+  // 2. « Refuser » ouvre la saisie du motif au lieu de refuser d'emblée ; « Annuler » la referme
+  document.dispatchClic("voc-no", { t: "corrections", id: "c1" });
+  res.motifDemande = refusForm !== null && viewContentRecos().includes('id="vf-motif"') && viewContentRecos().includes('data-act="voc-no-ok"');
+  document.dispatchClic("voc-no-cancel");
+  res.annule = refusForm === null && !viewContentRecos().includes('id="vf-motif"');
+  document.dispatchClic("voc-no", { t: "corrections", id: "c1" });
+  // 3. valider sans motif : refus bloqué, message, rien n'est écrit, la saisie reste ouverte
+  const gk = document.getElementById;
+  document.getElementById = () => fake("   ");
+  document.dispatchClic("voc-no-ok", { t: "corrections", id: "c1" });
+  res.videBloque = ecrits.length === 0 && vocMsg.includes("obligatoire") && refusForm !== null;
+  // 4. valider avec motif : l'écriture part avec motif (taillé), traite_par et traite_le ; la saisie se ferme
+  document.getElementById = () => fake("  traduction ambiguë  ");
+  document.dispatchClic("voc-no-ok", { t: "corrections", id: "c1" });
+  await new Promise(r => setTimeout(r, 0));
+  res.ecrit = ecrits.length === 1 && ecrits[0].t === "corrections" && ecrits[0].p.etat === "refuse"
+    && ecrits[0].p.motif === "traduction ambiguë" && ecrits[0].p.traite_par === "contrib" && typeof ecrits[0].p.traite_le === "string" && refusForm === null;
+  // 5. qui a soumis voit le refus et son motif, dans la même liste, avec le rôle « utilisateur »
+  me = { id: "autre" }; myLevel = "utilisateur"; vocMsg = "";
+  corrRows = [ { id: "c1", element: "w01", champ: "traduction", valeur: "paix", auteur: "autre", etat: "refuse", motif: "traduction ambiguë", traite_le: "2026-12-03T09:00:00Z", cree_le: "2026-12-01T10:00:00Z" } ];
+  const vue2 = viewContentRecos();
+  res.auteurVit = vue2.includes("traduction ambiguë") && vue2.includes("refusée le 03/12") && vue2.includes("Vos propositions refusées");
+  // 6. un refus antérieur, sans motif, s'affiche quand même sans casser la liste
+  corrRows = [ { id: "c2", element: "w01", champ: "note", valeur: "x", auteur: "autre", etat: "refuse", motif: null, traite_le: null, cree_le: "2026-12-01T10:00:00Z" } ];
+  res.ancienRefus = viewContentRecos().includes("sans motif");
+  // 7. un mot ajouté se refuse de la même façon, motif compris
+  me = { id: "contrib" }; myLevel = "contributeur"; vocMsg = ""; refusForm = null;
+  corrRows = [];
+  motRows = [ { id: "m1", lecon: 1, arabe: "كتاب", translitteration: "kitab", traduction: "livre", note: "", auteur: "autre", etat: "recommande", cree_le: "2026-12-02T10:00:00Z" } ];
+  document.dispatchClic("voc-no", { t: "mots", id: "m1" });
+  document.getElementById = () => fake("mot dupliqué");
+  document.dispatchClic("voc-no-ok", { t: "mots", id: "m1" });
+  await new Promise(r => setTimeout(r, 0));
+  res.motRefuse = ecrits.length === 2 && ecrits[1].t === "mots" && ecrits[1].p.etat === "refuse" && ecrits[1].p.motif === "mot dupliqué";
+  // 8. accepter reste inchangé : publié, sans motif
+  corrRows = [ { id: "c3", element: "w01", champ: "traduction", valeur: "y", auteur: "autre", etat: "recommande", cree_le: "2026-12-03T10:00:00Z" } ];
+  document.getElementById = gk;
+  document.dispatchClic("voc-ok", { t: "corrections", id: "c3" });
+  await new Promise(r => setTimeout(r, 0));
+  res.accepte = ecrits.length === 3 && ecrits[2].p.etat === "publie" && ecrits[2].p.motif === undefined;
+  document.getElementById = gk;
+  ({ sb, me, myLevel, corrRows, motRows, motsOk, editForm, vocMsg, refusForm } = sauf);
+  return res;
+};
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1192,4 +1253,6 @@ r.statsLent().then(x => {
   assert.deepStrictEqual(x.total, { rien: true, msg: true }, "Statistiques : si toutes les vues échouent, message d'erreur");
 }).then(() => r.enLigne()).then(x => assert.deepStrictEqual(x, { trois: true, zero: true, inconnu: true, lu: true, absente: true, essai: true }, "Pastille « en ligne »"))
   .then(() => r.statsProgressif()).then(x => assert.deepStrictEqual(x, { progressif: true, voirPlus: true, sansPlus: true, triple: true }, "Statistiques : affichage progressif et « Voir plus »"))
+  .then(() => r.refusMotif()).then(x => assert.deepStrictEqual(x, { attente: true, motifDemande: true, annule: true, videBloque: true, ecrit: true, auteurVit: true, ancienRefus: true, motRefuse: true, accepte: true },
+    "Refus avec motif : exigé et bloqué s'il est vide, envoyé avec la correction, visible de son auteur ; accepter inchangé"))
   .catch(e => { console.error(e); process.exit(1); });
