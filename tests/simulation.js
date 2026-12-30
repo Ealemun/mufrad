@@ -1185,6 +1185,62 @@ assert.strictEqual(r.dieu, false);
   }
   assert.deepStrictEqual(colles, [], "termes arabes collés, à séparer par du français");
 }
+// Contraste de l'or : le CSS de l'application est lu tel quel, les jetons sont extraits et le ratio
+// WCAG (luminances relatives) vérifié sur les deux thèmes. L'or brut --gold (#c9962a en thème clair)
+// ne doit jamais revenir comme couleur de TEXTE : sur la crème #f3eee2 il ne fait que 2,30:1, loin
+// du seuil AA de 4,5:1. L'or-texte passe par --gold-ink (#7a580b en clair, 5,62:1 ; #dcb55c en
+// sombre, 9,45:1 sur l'indigo #0b1230). L'or brut reste en fond et en décor : sur .btn.gold le texte
+// #1c1503 posé sur #c9962a fait 6,80:1 — assombrir ce fond le ferait tomber à 3,66:1.
+{
+  const lum = hex => {
+    const h = hex.slice(1);
+    const v = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+      .map(x => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4)));
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const jeton = (bloc, nom) => {
+    const i = bloc.indexOf(nom + ":");
+    assert.ok(i >= 0, "jeton " + nom + " introuvable dans le bloc de thème lu");
+    const v = bloc.slice(i + nom.length + 1).trim();
+    const f = v.indexOf(";");
+    return (f >= 0 ? v.slice(0, f) : v).trim();
+  };
+  const app = lire("css/app.css");
+  const iClair = app.indexOf(":root {");
+  const clair = app.slice(iClair, app.indexOf("}", iClair));
+  const iSombre = app.indexOf(':root[data-theme="dark"]');
+  const sombre = app.slice(iSombre, app.indexOf("}", iSombre));
+  assert.ok(clair.includes("--bg:"), "le jeton --bg (fond de page, sert à la visionneuse .gsrc) doit être déclaré dans le :root clair");
+  const orClair = jeton(clair, "--gold-ink"), orSombre = jeton(sombre, "--gold-ink");
+  const encreClair = jeton(clair, "--ink"), encreSombre = jeton(sombre, "--ink");
+  const paperClair = jeton(clair, "--paper"), surfaceClair = jeton(clair, "--surface");
+  const paperSombre = jeton(sombre, "--paper"), surfaceSombre = jeton(sombre, "--surface");
+  const lavisClair = jeton(clair, "--gold-bg"), lavisSombre = jeton(sombre, "--gold-bg");
+  const seuil = 4.5;   // WCAG AA pour le texte courant
+  const lisible = (etiquette, a, b) => assert.ok(ratio(a, b) >= seuil,
+    etiquette + " : " + a + " sur " + b + " ne fait que " + ratio(a, b).toFixed(2) + ":1, sous le seuil AA de " + seuil + ":1");
+  lisible("or-texte clair (--gold-ink) sur la crème (--paper)", orClair, paperClair);
+  lisible("or-texte clair (--gold-ink) sur la carte (--surface)", orClair, surfaceClair);
+  lisible("or-texte sombre (--gold-ink) sur l'indigo (--paper)", orSombre, paperSombre);
+  lisible("or-texte sombre (--gold-ink) sur la carte (--surface)", orSombre, surfaceSombre);
+  lisible("encre claire sur le lavis doré (--gold-bg)", encreClair, lavisClair);
+  lisible("encre sombre sur le lavis doré (--gold-bg)", encreSombre, lavisSombre);
+  // Garde-fou structurel : aucune feuille de style ne doit donner --gold brut comme couleur de texte.
+  // var(--gold-ink), var(--gold-deep) et var(--gold-bg) ne sont pas saisies (la parenthèse fermante
+  // est exigée), ni les border-color (nom de propriété extrait avant les deux-points).
+  for (const f of ["css/app.css", "css/grammaire.css", "css/lecture.css", "css/makharij.css", "css/tableau.css"]) {
+    const t = lire(f);
+    let i = -1;
+    while ((i = t.indexOf("var(--gold)", i + 1)) >= 0) {
+      const avant = t.slice(Math.max(0, i - 60), i);
+      const decl = avant.slice(Math.max(avant.lastIndexOf(";"), avant.lastIndexOf("{")) + 1).trim();
+      const deux = decl.indexOf(":");
+      assert.ok(!(deux >= 0 && decl.slice(0, deux).trim() === "color"),
+        "l'or brut --gold ne doit pas servir de couleur de texte dans " + f + " (« " + decl + " ») — passer par --gold-ink");
+    }
+  }
+}
 console.log("Simulation réussie :", JSON.stringify({ elements: r.items, dus: r.dus, dusApres: r.dusApres, acquis: r.acquis }));
 r.statsLent().then(x => {
   assert.deepStrictEqual(x.facultative, { donnees: true, msg: true, tuile: true }, "Statistiques : la vue facultative « en ligne » peut manquer sans rien casser");
