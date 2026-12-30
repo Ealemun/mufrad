@@ -100,7 +100,7 @@ function viewPlanche() {
           <button class="btn small ghost" data-act="g-pl-suppr" aria-label="Supprimer mon enregistrement">Supprimer</button></div>` : ""}`;
   // En haut : revoir l'explication, et l'exercice d'écoute dès qu'une syllabe a une voix
   const haut = `<div class="pl-haut">${p.intro ? `<button class="btn small ghost pl-revoir" data-act="g-pl-intro" aria-label="Revoir l'explication">${AR(p.intro.filter(e => e.nom).map(e => BY_ID[e.on].ar).join(" "))}</button>` : ""}
-    ${ids.some(i => AUDIO[i]) ? `<button class="btn small" data-act="g-pl-quiz">✎ Je m'exerce</button>` : ""}</div>`;
+    ${ids.some(i => AUDIO[i]) ? `<button class="btn small" data-act="g-pl-quiz">${ICON_PENCIL} Je m'exerce</button>` : ""}</div>`;
   return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#lire">‹ Leçons</a></div>
     <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>${haut}
     ${cases}

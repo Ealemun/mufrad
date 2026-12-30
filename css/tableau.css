@@ -18,6 +18,7 @@
 /* « ✎ Écrire » dans l'en-tête des séances : un petit bouton avec son mot, plus visible qu'une icône seule */
 .ecrire-haut { flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 2px solid var(--gold); background: color-mix(in srgb, var(--gold) 16%, transparent);
   color: var(--gold-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.ecrire-haut svg { width: 16px; height: 16px; vertical-align: -3px; }   /* icône Lucide crayon, à la taille du texte du bouton */
 /* Le bouton clignote tant qu'on ne l'a jamais touché, pour qu'on remarque qu'il existe */
 .ecrire-haut.pulse, .ecrire-bas.pulse { animation: tb-pulse 1.4s ease-in-out infinite; }
 @keyframes tb-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 181, 92, .7); transform: scale(1); } 50% { box-shadow: 0 0 0 10px rgba(220, 181, 92, 0); transform: scale(1.08); } }

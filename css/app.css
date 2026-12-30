@@ -296,6 +296,7 @@ button.unit-banner { font: inherit; border: 0; width: 100%; text-align: left; cu
 .path .linkbtn { text-decoration: underline; }
 /* Boutons discrets, en simple texte */
 .linkbtn { font: inherit; font-size: 15px; font-weight: 500; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 8px 4px; min-height: 44px; text-decoration: underline; }
+.linkbtn svg { width: 18px; height: 18px; vertical-align: -3px; }   /* icône Lucide au nu du texte du lien (livre, crayon) */
 /* Écoute et choix de la voix ; lignes de l'onglet Voix qui passent à la ligne sur petit écran */
 .listen { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
 /* Fiche (découverte ou rappel) : « ✎ Écrire au tableau » au-dessus de « Continuer », plus bas que le bouton principal */
@@ -478,6 +479,7 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 .phase { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 10px; border-radius: 999px;
   font-size: 14px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
 .phase > span:last-child { display: none; }   /* seulement le nom de la phase */
+.phase-signe svg { width: 16px; height: 16px; display: block; }   /* icône Lucide de la phase (crayon), en bloc : pas de décalage de ligne */
 .phase[data-phase="decouverte"] { background: color-mix(in srgb, var(--gold) 40%, var(--surface)); }
 .phase[data-phase="exercice"] { background: color-mix(in srgb, var(--mid) 28%, var(--surface)); }
 /* Choix de l'ambiance dans les réglages : deux pastilles de couleur (découverte, exercice) puis le nom */

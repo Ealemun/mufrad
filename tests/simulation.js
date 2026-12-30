@@ -20,6 +20,28 @@ unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "in
   assert.ok(sw.includes(lire("index.html").match(/src="(https:[^"]+supabase[^"]+)"/)[1]), "la bibliothèque de la base chargée par index.html est celle que garde le service worker");
 }
 
+// Fiches 15/16 : les emojis fonctionnels (📖 livre, ✎ crayon) ont laissé place aux icônes Lucide en SVG inline.
+// Plus aucun glyphe fonctionnel dans le code des vues ; les icônes sont décoratives (aria-hidden) et dimensionnées par le CSS.
+{
+  const app = lire("js/app.js");
+  assert.ok(!["js/app.js", "js/grammaire.js", "js/lecture.js"].some(f => { const s = lire(f); return s.includes("📖") || s.includes("✎"); }),
+    "un emoji fonctionnel 📖 ou ✎ subsiste dans le code des vues");
+  const icone = nom => { const i = app.indexOf("const " + nom + " = '"); return app.slice(i + nom.length + 10, app.indexOf("';", i)); };
+  for (const [nom, tracé] of [["ICON_BOOK", "M12 5v16"], ["ICON_PENCIL", "M21.174 6.812"]]) {
+    const s = icone(nom);
+    assert.ok(s.startsWith('<svg viewBox="0 0 24 24"'), nom + " : SVG inline 24×24 attendu");
+    assert.ok(s.includes('stroke="currentColor"') && s.includes('stroke-width="2"') && s.includes('aria-hidden="true"'),
+      nom + " : attributs Lucide attendus (trait courant, largeur 2, icône décorative)");
+    assert.ok(s.includes(tracé), nom + " : tracé Lucide attendu");
+  }
+  assert.ok(app.includes('data-act="alphabet-open">${ICON_BOOK}') && app.includes('data-l="${l}">${ICON_BOOK}'), "liens du parcours sans icône livre");
+  assert.ok(app.includes('pour écrire">${ICON_PENCIL}') && app.includes('data-act="t-open">${ICON_PENCIL}'), "boutons Écrire sans icône crayon");
+  assert.ok(lire("js/grammaire.js").includes("${ICON_PENCIL} Écrire") && lire("js/lecture.js").includes("${ICON_PENCIL} Je m'exerce"),
+    "écrans grammaire ou lecture sans icône crayon");
+  assert.ok(lire("css/app.css").includes(".linkbtn svg {") && lire("css/app.css").includes(".phase-signe svg {")
+    && lire("css/tableau.css").includes(".ecrire-haut svg {"), "dimensionnement des icônes Lucide manquant");
+}
+
 // Audit du lexique (outils/audit-lexique.js) : aucune erreur bloquante (identifiant en double, champ vide, leçon inconnue,
 // mot écrit deux fois). Le reste du rapport est à relire par un humain et ne bloque pas.
 {
@@ -700,7 +722,7 @@ sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "fr2ar" }; const tc2 = tbContex
 // Bouton « Écrire » : sur une fiche, dans le pied (pas dans l'en-tête) ; dans une question, dans l'en-tête et jamais au milieu
 const ecrireQ = !["ar2fr", "fr2ar", "listen", "f2l", "l2n", "n2l"].some(ex => viewQuestion({ kind: "q", id: ["f2l", "l2n", "n2l"].includes(ex) ? "l2" : "w37", ex },
   { opts: [], form: "ب", picked: null, checked: false }, false).includes('data-act="t-open"'));
-out.ecrire = { fiche: ficheBas, questions: ecrireQ, entete: sessHead().includes("✎ Écrire") && !sessFoot().includes('data-act="t-open"') }; sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "ar2fr" }; const tc3 = tbContext(); sess = null;
+out.ecrire = { fiche: ficheBas, questions: ecrireQ, entete: sessHead().includes(ICON_PENCIL + " Écrire") && !sessFoot().includes('data-act="t-open"') }; sess.tasks[sess.i] = { kind: "q", id: "w37", ex: "ar2fr" }; const tc3 = tbContext(); sess = null;
 out.tableau = [tc1.contexte, tc1.montre, Boolean(tc1.lettre), tc2.contexte, tc2.montre, tc2.text === BY_ID.w37.ar, tc3.montre];
 const trec = tbRecord(tc2, "isolee", [[[10, 20, 0], [30, 40, 16]]], 400, "touch", false, false, false);
 // Un chemin du fichier est ramené au cadre de la lettre à l'écran ; une lettre sans largeur (ا) est centrée

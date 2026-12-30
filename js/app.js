@@ -660,6 +660,10 @@ const AR = (txt, cls) => `<span class="ar ${cls || ""}${String(txt).includes(" /
 const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const ICON_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
 const ICON_FLAME = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5.5c0-1.8.8-3.2 1.8-4.3.3 1.6 1 2.5 2 3C10.300 8.500 10.800 5 12 2z"/><path d="M6 20.500h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+// Icônes Lucide (licence ISC — lucide.dev), tracés inlinés comme les SVG main ci-dessus.
+// stroke-width 2 : le poids natif de Lucide (les SVG main dessinés ici restent au trait 2,2).
+const ICON_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>';
+const ICON_PENCIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>';
 const speakBtn = (id, label) => {
   if (!canSpeak(id)) return "";
   const n = voicesFor(id).length;
@@ -815,7 +819,7 @@ document.addEventListener("keydown", e => {
 // et un bandeau dit en clair où l'on en est. Le bandeau ne s'anime que quand la phase change, pas à chaque appui.
 const PHASE = {
   decouverte: `<span class="phase-signe" aria-hidden="true">★</span><b>Je découvre</b><span>Lis et écoute, rien à répondre</span>`,
-  exercice: `<span class="phase-signe" aria-hidden="true">✎</span><b>Je m'exerce</b><span>À toi de répondre</span>`,
+  exercice: `<span class="phase-signe" aria-hidden="true">${ICON_PENCIL}</span><b>Je m'exerce</b><span>À toi de répondre</span>`,
 };
 // Ambiances au choix dans les réglages : [clé, nom, puis les fonds découverte et exercice en thème clair et sombre,
 // pour les pastilles d'aperçu]. Les couleurs complètes de chaque ambiance sont dans css/app.css (« Ambiances »).
@@ -937,7 +941,7 @@ function viewHome() {
       ? `<div class="row center"><button class="btn small" data-act="known-unit-yes" data-u="${u.n}">Oui, tout passer en révision</button><button class="btn small ghost" data-act="known-no">Annuler</button></div>`
       : `<button class="linkbtn" data-act="known-unit" data-u="${u.n}">Je connais déjà ${u.n === 0 ? "l'alphabet" : "cette unité"}</button>`;
     // Unité de l'alphabet : accès au tableau des 28 lettres, pour revoir une fiche sans faire d'exercice
-    const alpha = u.n === 0 && us ? `<button class="linkbtn" data-act="alphabet-open">📖 Voir l'alphabet et revoir une lettre</button>` : "";
+    const alpha = u.n === 0 && us ? `<button class="linkbtn" data-act="alphabet-open">${ICON_BOOK} Voir l'alphabet et revoir une lettre</button>` : "";
     return banner + `<div class="path">${stops}${alpha}${skip}</div>`;
   // « Lire l'arabe » vient juste après l'alphabet (unité 0), que celui-ci soit replié ou non (js/lecture.js)
   }).map((h, i) => (UNITS[i].n === 0 && typeof lectureParcours === "function" ? h + lectureParcours() : h)).join("");
@@ -979,7 +983,7 @@ function viewSheet(l) {
   return `<button class="scrim" data-act="sheet-close" aria-label="Fermer"></button>
     <div class="sheet" role="dialog" aria-label="${esc(lessonLabel(l))}">
       <h3>${lessonNum(l)}</h3><h2><bdi>${esc(LESSON_TITLE[l])}</bdi></h2>
-      ${s.seen ? `<button class="linkbtn fiches-lien" data-act="fiches-l" data-l="${l}">📖 Revoir les fiches ${s.its[0].type === "letter" ? "de ces lettres" : "de ces mots"} (${s.seen})</button>` : ""}
+      ${s.seen ? `<button class="linkbtn fiches-lien" data-act="fiches-l" data-l="${l}">${ICON_BOOK} Revoir les fiches ${s.its[0].type === "letter" ? "de ces lettres" : "de ces mots"} (${s.seen})</button>` : ""}
       <div class="tiles"><div><b>${s.known}</b>acquis</div><div><b>${s.seen - s.known}</b>en cours</div><div><b>${unseen}</b>à découvrir</div></div>
       ${r ? `<button class="btn" data-act="resume" data-l="${l}">Reprendre où je m'étais arrêté (${Math.min(r.i + 1, r.tasks.length)} / ${r.tasks.length})</button>` : ""}
       ${unseen ? `<button class="btn ${r ? "ghost" : ""}" data-act="learn" data-l="${l}">Apprendre ${plural(chunk, "nouveauté")}</button>` : ""}
@@ -997,7 +1001,7 @@ function sessHead() {
   const fiche = snapshot().task.kind === "intro";
   return `<div class="sess-head"><button class="icon" data-act="quit" aria-label="Quitter la séance">✕</button>
     <button class="icon" data-act="back" aria-label="Carte précédente" ${canBack ? "" : "disabled"}>‹</button>
-    ${fiche ? "" : `<button class="ecrire-haut ${S.crayonVu ? "" : "pulse"}" data-act="t-open" aria-label="Ouvrir le tableau pour écrire">✎ Écrire</button>`}
+    ${fiche ? "" : `<button class="ecrire-haut ${S.crayonVu ? "" : "pulse"}" data-act="t-open" aria-label="Ouvrir le tableau pour écrire">${ICON_PENCIL} Écrire</button>`}
     <div class="bar" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>
     <button class="icon gear-sess" data-act="s-opts" aria-expanded="${sessOpts}" aria-label="Réglages de la séance">${ICON_GEAR}</button></div>
     ${sessOpts ? reglagesSeance() : ""}`;
@@ -1044,7 +1048,7 @@ function sessFoot() {
   else if (cur.checked) button = `<button class="btn ${tone === "ok" ? "good" : "bad"}" data-act="next">Continuer</button>`;
   else button = `<button class="btn" data-act="check" ${(auClavier(task.ex) ? !cur.typed : cur.picked === null) ? "disabled" : ""}>Vérifier</button>`;
   // Fiche (découverte ou rappel) : rien à répondre, le bouton du tableau se place au-dessus de « Continuer »
-  const ecrire = task.kind === "intro" ? `<button class="btn ghost ecrire-bas ${S.crayonVu ? "" : "pulse"}" data-act="t-open">✎ Écrire au tableau</button>` : "";
+  const ecrire = task.kind === "intro" ? `<button class="btn ghost ecrire-bas ${S.crayonVu ? "" : "pulse"}" data-act="t-open">${ICON_PENCIL} Écrire au tableau</button>` : "";
   return `<div class="act ${tone}">${verdict}${ecrire}${button}</div>`;
 }
 
