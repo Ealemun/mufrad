@@ -54,7 +54,9 @@ function lzPoser() {
   const p = PLANCHES.find(x => x.id === pl.id), e = lzEtapes(p)[pl.z.i];
   pl.z.rep = null; pl.z.vus = {};
   pl.choisi = e.t === "lire" ? e.id : e.t === "choix" ? lzChoix(p, e).cible : null;
-  if (pl.choisi && AUDIO[pl.choisi]) speak(pl.choisi, "planche");   // le modèle se entend tout seul, s'il existe
+  // Le bandeau de phase du parcours (js/app.js) : « Je m'exerce » pendant les exercices, « Je découvre » sinon
+  pl.quiz = (e.t === "choix" || e.t === "revue") ? {} : null;
+  if (pl.choisi && AUDIO[pl.choisi]) speak(pl.choisi, "planche");   // le modèle s'entend tout seul, s'il existe
 }
 // Garde la position (planche + étape) dans l'état du navigateur, puis enregistre
 function lzGarder() { S.lz = { p: pl.id, i: pl.z.i }; saveState(); }

@@ -539,8 +539,14 @@ out.pageLire = { unique: (pageLire.match(/class="btn gold"/g) || []).length,
   z.faux = pl.z.rep === faux && viewZero().includes("faux") && viewZero().includes("Continuer");
   plClick("g-pl-z-choix", { dataset: { id: cx.cible } });
   z.ignoree = pl.z.rep === faux;
+  // Le bandeau de phase suit l'étape : « Je m'exerce » pendant la reconnaissance, « Je découvre » pour lire
+  render(); const phaseExo = $view.dataset.phase;
   plClick("g-pl-z-suite", {});
   z.suite = lzEtapes(p1)[pl.z.i].t === "lire";
+  plClick("g-pl-z-lu", {}); render(); const phaseLire = $view.dataset.phase;
+  z.phase = phaseExo === "exercice" && phaseLire === "decouverte";
+  pl.z.i--; lzGarder();   // la syllabe validée ci-dessus est remise en file (l'état d'essai repart de six validées)
+  delete S.plLu[plSyllabes(p1)[6]];
   // « À revoir » ne valide rien et ne déplace pas
   const iAvant = pl.z.i, nAvant = Object.keys(S.plLu).length;
   plClick("g-pl-z-rev", {});
@@ -1106,7 +1112,7 @@ assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true,
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
 assert.deepStrictEqual(r.pageLire, { unique: 1, action: true, replie: true, lignes: 17, ordre: true, sousTitres: true, aVenir: 0, progres: true, alphabet: true, livres: 16, rattachees: "4,10" },
   "Page « Lire » : une seule action principale, le programme replié, 17 lignes compactes dans l'ordre du livre, aucune « à venir »");
-assert.deepStrictEqual(r.zero, { hero: true, ouvert: true, ecran: true, six: true, faux: true, ignoree: true, suite: true, revoir: true, garde: true, reprise: true, fin: true, uniqueFin: true, heroPl2: true },
+assert.deepStrictEqual(r.zero, { hero: true, ouvert: true, ecran: true, six: true, faux: true, ignoree: true, suite: true, phase: true, revoir: true, garde: true, reprise: true, fin: true, uniqueFin: true, heroPl2: true },
   "« Lire depuis zéro » : parcours guidé à une étape par écran, reconnaissance tous les 6 syllabes, position gardée et reprise à l'ouverture, fin sur « Leçon suivante › »");
 assert.deepStrictEqual(r.graphies, { tableaux: "2=7:54,8:60,9:10,9:3 3=9:14 4=10:72,11:12 5=11:64,12:20 6=12:36,13:18 7=13:35 8=14:63,15:70,16:7 9=16:42,17:57,18:2 10=18:48 "
     + "11=19:6,19:6,19:6,19:5,19:6,19:6,19:6,19:5,19:5,20:5,20:5,20:5,20:5,20:5,20:4,20:5,20:4,20:4,20:5,21:5,21:4,21:5,21:4,21:4,21:5,21:5,21:3,21:3,21:2,22:2,22:2,22:2,22:1,22:1,22:2 "
