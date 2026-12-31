@@ -17,20 +17,20 @@ const RELIRE_APRES = 7;        // jours avant qu'un texte lu revienne en révisi
 const TEXTES = [
   { id: "tx-01", titre: "Une rencontre", niveau: "Débutant", relu: false,
     lignes: [
-      { qui: "أ", mots: ["w01"], fr: "Que la paix soit sur vous." },
-      { qui: "ب", mots: ["w02"], fr: "Et sur vous la paix." },
-      { qui: "أ", mots: ["w06"], fr: "Comment vas-tu ?" },
-      { qui: "ب", mots: ["w08", "،", "w09"], fr: "Bien, louange à Allah." },
-      { qui: "أ", mots: ["w15"], fr: "D'où es-tu ?" },
-      { qui: "ب", mots: ["w12", "w13", "w24"], fr: "Je suis d'Égypte." },
-      { qui: "أ", mots: ["w16", "w10", "w25", "؟"], fr: "Est-ce que tu es égyptien ?" },
-      { qui: "ب", mots: ["w17", "،", "w12", "w25"], fr: "Oui, je suis égyptien." },
-      { qui: "أ", mots: ["w19"], fr: "Bienvenue." },
-      { qui: "ب", mots: ["w39"], fr: "Au revoir." },
+      { qui: "خالِد", mots: ["w01"], fr: "Que la paix soit sur vous." },
+      { qui: "خَليل", mots: ["w02"], fr: "Et sur vous la paix." },
+      { qui: "خالِد", mots: ["w06"], fr: "Comment vas-tu ?" },
+      { qui: "خَليل", mots: ["w08", "،", "w09"], fr: "Bien, louange à Allah." },
+      { qui: "خالِد", mots: ["w15"], fr: "D'où es-tu ?" },
+      { qui: "خَليل", mots: ["w12", "w13", "w24"], fr: "Je suis d'Égypte." },
+      { qui: "خالِد", mots: ["w16", "w10", "w25", "؟"], fr: "Est-ce que tu es égyptien ?" },
+      { qui: "خَليل", mots: ["w17", "،", "w12", "w25"], fr: "Oui, je suis égyptien." },
+      { qui: "خالِد", mots: ["w19"], fr: "Bienvenue." },
+      { qui: "خَليل", mots: ["w39"], fr: "Au revoir." },
     ],
     comprendre: [
-      { q: "D'où vient la personne qui répond ?", choix: ["D'Égypte", "De Syrie", "De Turquie"], bon: 0 },
-      { q: "Comment va-t-elle ?", choix: ["Elle va bien", "Elle est fatiguée", "Le texte ne le dit pas"], bon: 0 },
+      { q: "D'où vient Khalil ?", choix: ["D'Égypte", "De Syrie", "De Turquie"], bon: 0 },
+      { q: "Comment va-t-il ?", choix: ["Il va bien", "Il est fatigué", "Le texte ne le dit pas"], bon: 0 },
     ],
     regles: [
       { lecon: "g1a", q: "Dans [[أَنا مِنْ مِصْر]], quelle est la nature de [[مِنْ]] ?", nature: "harf" },
@@ -102,7 +102,7 @@ function viewTextes() {
 // Lecture : le texte d'un seul tenant dans une carte, le sens du mot touché dessous
 function viewTexteLire(t) {
   const it = tx.mot && BY_ID[tx.mot], cibles = txCibles(t), deRegle = m => cibles.includes(plain(BY_ID[m].ar));
-  const lignes = t.lignes.map((l, i) => `<p><span class="tx-qui" aria-hidden="true">${AR(l.qui)}</span> ${l.mots.map(m => BY_ID[m]
+  const lignes = t.lignes.map((l, i) => `<p><span class="tx-qui">${AR(l.qui)} :</span> ${l.mots.map(m => BY_ID[m]
         ? `<button class="tx-mot ${tx.mot === m ? "sel" : ""} ${isSeen(BY_ID[m]) ? "" : "neuf"} ${deRegle(m) ? "regle" : ""}" data-act="tx-mot" data-id="${m}">${AR(BY_ID[m].ar)}</button>` : `<span class="tx-ponct">${AR(m)}</span>`).join(" ")}
       ${tx.tout || tx.trad[i] ? `<span class="tx-fr" lang="fr" dir="ltr">${esc(l.fr)}</span>` : ""}</p>`).join("");
   const note = it && (deRegle(tx.mot) ? "mot de la règle" : isSeen(it) ? "" : "mot à apprendre");
@@ -110,14 +110,14 @@ function viewTexteLire(t) {
     <section class="tx-texte" lang="ar" dir="rtl" style="--n:${t.lignes.length}">${lignes}</section>
     <div class="tx-sens" role="status">${it ? `<span>${esc(it.fr)}${S.translit && it.tr ? ` <i>${esc(it.tr)}</i>` : ""}${note ? `<small>${note}</small>` : ""}</span>${AR(it.ar)}` : `<span class="muted">Touchez un mot pour voir son sens.</span>`}</div>
     ${txTemps(t)}
-    <div class="row between"><button class="linkbtn" data-act="tx-trad" aria-expanded="${Boolean(tx.tout)}">${tx.tout ? "Masquer la traduction" : "Voir la traduction"}</button>
+    <div class="row between tx-pied"><button class="linkbtn" data-act="tx-trad" aria-expanded="${Boolean(tx.tout)}">${tx.tout ? "Masquer la traduction" : "Voir la traduction"}</button>
       ${t.relu ? "" : `<span class="tx-essai">Texte d'essai, pas encore relu</span>`}</div>
     <button class="btn" data-act="tx-questions">Passer aux questions</button>`;
 }
 function viewTexteQuestion(t) {
   const q = tx.qs[tx.i], txt = s => (q.regle ? gText(s, true) : esc(s));
   const choix = q.choix.map((c, k) => `<button class="opt ${tx.vu ? (k === q.bon ? "right" : k === tx.pick ? "wrong" : "") : tx.pick === k ? "sel" : ""}" data-act="tx-choix" data-k="${k}" ${tx.vu ? "disabled" : ""}>${txt(c)}</button>`).join("");
-  return `${txTemps(t)}<div class="row between"><h3>Question ${tx.i + 1} sur ${tx.qs.length}</h3><button class="linkbtn" data-act="tx-relire">Relire le texte</button></div>
+  return `${txTemps(t)}<div class="row between tx-qhaut ${tx.vu ? "vu" : ""}"><h3>Question ${tx.i + 1} sur ${tx.qs.length}</h3><button class="linkbtn" data-act="tx-relire">Relire le texte</button></div>
     <p class="ask"><small>${q.type}</small>${txt(q.q)}</p>${q.ar ? `<p class="tx-cible">${AR(q.ar)}</p>` : ""}
     <div class="opts">${choix}</div>
     ${tx.vu ? `<p class="tx-verdict ${tx.pick === q.bon ? "ok" : "non"}" role="status">${tx.pick === q.bon ? "C'est juste." : "La bonne réponse est en vert."}</p>` : ""}
