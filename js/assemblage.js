@@ -16,7 +16,7 @@ const UNITS = [
   ...UNITES.map(u => ({ n: u.n, ar: u.ar, fr: u.fr, relu: Boolean(u.relu), lessons: u.lecons }))
 ];
 // Les groupes de l'alphabet portent les numéros 101 à 107 en interne et s'affichent « A1 » à « A7 »
-const isAlpha = l => l > 100;
+const isAlpha = l => l > 100 && l < 200;   // 201 et plus : leçons ajoutées hors manuel (les mois…)
 const unitName = u => u.n === 0 ? "Pour commencer" : "Unité " + u.n;
 const LESSON_TITLE = Object.fromEntries(UNITS.flatMap(u => u.lessons));
 // Numéro affiché = rang de la leçon dans la liste de son unité (1, 2, 3…). Insérer une leçon entre deux autres,
