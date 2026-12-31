@@ -4,6 +4,9 @@
 // - Par défaut, la page reste cachée tant qu'on n'a pas vérifié dans la base que la personne connectée en a le droit.
 // - Une fois admis, un bouton « Voir déconnecté » montre la page comme à un visiteur sans compte : la connexion est
 //   seulement masquée dans cet onglet, jamais effacée (l'application principale reste connectée).
+// - Passe d'équipe pour les agents (Claude, Hermes) qui travaillent sans compte : ouvrir une fois une page d'essai
+//   avec ?equipe=1 dans l'adresse pose une marque dans ce navigateur, qui ouvre ensuite toutes les versions d'essai ;
+//   ?equipe=0 la retire. Le dépôt étant public, cette marque n'a rien de secret : c'est une commodité.
 // Limite : c'est une porte d'affichage. Les fichiers restent lisibles à leur adresse, comme le code du dépôt public ;
 // les écritures dans la base, elles, sont déjà refusées par les versions d'essai (lectureSeule dans js/app.js).
 (function () {
@@ -14,6 +17,7 @@
   var CLE_SESSION = "sb-zhbomrkicxhifbnimvat-auth-token";
   var CLE_VISITEUR = "mufrad-essai-visiteur";   // dans sessionStorage : propre à cet onglet
   var NIVEAUX = ["contributeur", "administrateur"];
+  var CLE_EQUIPE = "mufrad-essai-equipe";      // dans localStorage : passe d'équipe de ce navigateur
   var racine = location.pathname.replace(/\/essai\/.*$/, "/");   // adresse de l'application principale
 
   var lire = Storage.prototype.getItem;
@@ -96,5 +100,13 @@
       fermer("Impossible de vérifier votre compte pour le moment (pas de réseau ?). Réessayez dans un instant.");
     });
   }
-  verifier();
+  // Passe d'équipe : posée ou retirée par l'adresse, puis gardée dans ce navigateur
+  var equipe = false;
+  try {
+    var demande = new URLSearchParams(location.search).get("equipe");
+    if (demande === "1") localStorage.setItem(CLE_EQUIPE, "1");
+    if (demande === "0") localStorage.removeItem(CLE_EQUIPE);
+    equipe = lire.call(window.localStorage, CLE_EQUIPE) === "1";
+  } catch (e) {}
+  if (equipe) ouvrir(); else verifier();
 })();
