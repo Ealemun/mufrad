@@ -55,9 +55,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      # On ne publie que les fichiers du site, pas les tests ni les outils
+      # On ne publie que les fichiers du site, pas les tests ni les outils (google…html : preuve de propriété pour Google Search Console, à garder)
       - name: Rassembler les fichiers du site
-        run: mkdir _site && cp -r index.html confidentialite.html manifest.webmanifest sitemap.xml sw.js css js icons sources _site/
+        run: mkdir _site && cp -r index.html confidentialite.html manifest.webmanifest sitemap.xml google36e6a8277467485f.html sw.js css js icons sources _site/
       # Chaque autre branche non fusionnée dont le test passe est publiée dans essai/<nom>/ ; fusionnée ou supprimée, elle disparaît
       - name: Ajouter les versions d'essai des autres branches
         run: |
