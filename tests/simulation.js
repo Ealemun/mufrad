@@ -6,7 +6,7 @@ const lire = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter(f => f.endsWith(".js")).sort();
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
-const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"), lire("js/dicos.js"),
+const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"), lire("js/dicos-refs.js"), lire("js/dicos.js"),
   lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
@@ -915,7 +915,19 @@ out.dicos = (() => {
     vide: dicoHtml("", ""),                                                             // rien à proposer : aucun bloc
     fiche: dicoHtml("س ل م", "سَلْم").includes('target="_blank"') && dicoHtml("س ل م", "سَلْم").includes('rel="noopener"'),
     dansIntro: viewIntro(BY_ID.w43).includes('class="dicos"'),
-    dansFiche: ficheRacine("w43", racineDe("w43")).includes('class="dicos"')
+    dansFiche: ficheRacine("w43", racineDe("w43")).includes('class="dicos"'),
+    // Extraits proposés (suggestions de l'audit), lisibles sur place dans l'application sans cliquer
+    nbRefs: Object.keys(DICOS_REFS).length,                                               // mots qui ont au moins un extrait
+    refsConnues: Object.keys(DICOS_REFS).every(id => BY_ID[id]),                          // chaque clé est un mot du cours
+    extrait: (() => { const h = dicoHtml("ر ب ع", "أَرْبَعَة", "w43");                     // extrait + source + lien d'origine
+      return h.includes('class="dicos-ref"') && h.includes("dicos-x") && h.includes("page d'origine"); })(),
+    extraitDansIntro: viewIntro(BY_ID.w43).includes('class="dicos-x"'),                   // l'extrait s'affiche sans cliquer
+    extraitDansFiche: ficheRacine("w43", racineDe("w43")).includes('class="dicos-x"'),
+    refsMax: Object.values(DICOS_REFS).every(e => e.refs.length >= 1 && e.refs.length <= 2),                 // 1 à 2 références par mot
+    extraitsCourts: Object.values(DICOS_REFS).every(e => e.refs.every(r => r.extrait && r.extrait.length <= 300)),  // jamais une définition entière
+    liensHttps: Object.values(DICOS_REFS).every(e => e.refs.every(r => !r.url || r.url.startsWith("https://"))),
+    inconnu: !dicoHtml("ر ب ع", "أَرْبَعَة", "mot-qui-nexiste-pas").includes('class="dicos-ref"'),             // aucun extrait inventé
+    suggestion: dicoHtml("ر ب ع", "أَرْبَعَة", "w43").includes("à valider")                // présenté comme une suggestion
   };
 })();
 out.leconsVides = nums.filter(l => itemsOf(l).length < 3);
@@ -1215,6 +1227,14 @@ assert.strictEqual(r.dicos.sansRacine, "shamela", "Dictionnaires : sans racine, 
 assert.strictEqual(r.dicos.vide, "", "Dictionnaires : ni racine ni mot, aucun bloc");
 assert.ok(r.dicos.fiche, "Dictionnaires : les liens s'ouvrent dans un onglet à part");
 assert.deepStrictEqual([r.dicos.dansIntro, r.dicos.dansFiche], [true, true], "Dictionnaires : bloc présent au premier affichage et dans la fiche du mot");
+// Extraits proposés : intégrés dans l'appli (suggestion à valider), le lien vers la page d'origine reste une option
+assert.ok(r.dicos.nbRefs >= 300, "Dictionnaires : extraits proposés pour la grande majorité des mots (" + r.dicos.nbRefs + ")");
+assert.ok(r.dicos.refsConnues, "Dictionnaires : chaque extrait est rattaché à un mot du cours");
+assert.ok(r.dicos.extrait, "Dictionnaires : un extrait s'affiche avec sa source et le lien vers la page d'origine");
+assert.deepStrictEqual([r.dicos.extraitDansIntro, r.dicos.extraitDansFiche], [true, true], "Dictionnaires : l'extrait s'affiche sans cliquer, dans l'intro et dans la fiche");
+assert.ok(r.dicos.refsMax && r.dicos.extraitsCourts && r.dicos.liensHttps, "Dictionnaires : 1 à 2 références par mot, extrait de 300 caractères au plus, lien en https");
+assert.ok(r.dicos.inconnu, "Dictionnaires : aucun extrait inventé pour un mot inconnu");
+assert.ok(r.dicos.suggestion, "Dictionnaires : l'extrait est présenté comme une suggestion à valider");
 assert.deepStrictEqual(r.leconsVides, [], "une leçon doit compter au moins 3 éléments");
 assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la même traduction : préciser entre parenthèses");
 if (r.lexiqueVide) console.log("Lexique vide : contrôle des fiches sauté.");

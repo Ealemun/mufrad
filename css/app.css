@@ -338,6 +338,15 @@ select.field { appearance: auto; }
 .dicos li { margin: 6px 0; }
 .dicos a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 .dicos li .muted { display: block; font-weight: 400; font-size: 13px; }
+/* Extraits proposés (suggestions à valider) : lisibles sur place, le lien n'est qu'une option */
+.dicos-refs { margin: 2px 0 10px; }
+.dicos-st { font-weight: 600; }
+.dicos-st .muted { font-weight: 400; font-size: 13px; }
+.dicos-ref { margin: 8px 0; padding: 6px 10px; border-inline-start: 3px solid var(--line); }
+.dicos-x { margin: 0 0 4px; font-size: 15px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dicos-x[dir="rtl"] { font-family: inherit; text-align: right; font-size: 17px; }
+.dicos-src { margin: 0; font-size: 13px; }
+.dicos-src a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 /* Un verbe donné au passé et au présent, comme au dictionnaire */
 .intro-verbe { margin: 10px 0 0; font-size: 15px; }
 .ar.vdic { font-size: 24px; display: inline-block; margin-inline: 6px; word-spacing: 10px; }
