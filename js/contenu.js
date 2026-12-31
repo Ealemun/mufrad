@@ -52,7 +52,7 @@ function formsOf(it) {
 // vérifie que ces mots existent, qu'ils contiennent bien la forme montrée et que le siège est celui attendu.
 const HAMZA_CARTE = {
   ar: "ء", nameAr: "هَمْزَة", name: "hamza", son: "/ʔ/",
-  desc: "Un coup de glotte : la gorge se ferme un instant, puis s'ouvre d'un coup. C'est le « a » net du français « ah ! » dit d'un coup sec. En français, ce son ne sépare jamais deux mots ; en arabe, c'est une lettre à part entière, celle qu'on entend au début de أَنا « moi » et de أَب « père ».",
+  desc: "Un coup de glotte : la gorge se ferme un instant, puis s'ouvre d'un coup. C'est le petit coup de gorge qu'on entend au début de « ah ! » quand on le dit d'un coup sec. En français, ce bruit ne s'écrit pas ; en arabe, c'est une lettre à part entière, celle qu'on entend au début de أَنا « moi » et de أَب « père ».",
   // Les cinq appuis (on dit aussi les cinq sièges) : la hamza n'a pas de forme à elle, elle s'écrit sur un appui.
   // regle : phrase simple pour retrouver le siège ; ex : un mot du lexique qui montre cet appui.
   sieges: [
