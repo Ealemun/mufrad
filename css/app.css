@@ -543,3 +543,7 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 @keyframes ac-surgit { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: no-preference) { .ac-compte.surgit { animation: ac-surgit .45s cubic-bezier(.2, .9, .3, 1.25) .3s both; } }
 @media (prefers-reduced-motion: no-preference) { .ac-spot { transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; } }
+/* Texte de départ de index.html (référencement, chargement) : remplacé par l'application dès son premier affichage */
+.intro-statique { line-height: 1.55; }
+.intro-statique h1 { font-size: 22px; margin: 8px 0 4px; }
+.intro-statique p { color: var(--muted); margin: 8px 0; }
