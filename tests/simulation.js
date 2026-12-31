@@ -791,6 +791,38 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
     ouvrables: (grille.match(/data-act="fiches-a"/g) || []).length === its.slice(0, 2).length };
   S.cards = JSON.parse(sauf);
 }
+// Carte « La hamza » : fiche de référence hors des 28 lettres, cohérente avec les makhārij et la planche 1
+{
+  const g = viewAlphabet(), f = viewHamza();
+  // Les 28 lettres restent seules dans LETTERS, avec leurs identifiants ; la hamza est une case à part, toujours active
+  const ids = LETTERS.map(x => x.id);
+  const hz = { hors28: LETTERS.length === 28 && !ids.includes("l29") && !LETTERS.some(x => x.ar === "ء"),
+    case: g.includes('data-act="hamza-open"') && (g.match(/class="alpha-case/g) || []).length === 29,
+    // La fiche : nom, son, les cinq appuis, les deux hamzas, alif ou hamza, l'endroit dans la gorge, la planche 1
+    nom: f.includes("هَمْزَة") && f.includes("coup de glotte") && f.includes("/ʔ/"),
+    appuis: HAMZA_CARTE.sieges.length === 5 && ["أ", "إ", "ؤ", "ئ", "ء"].every(x => HAMZA_CARTE.sieges.some(s => s.ar === x) && f.includes(">" + x + "<")),
+    sortes: f.includes(HAMZA_CARTE.qat.ar) && f.includes(HAMZA_CARTE.wasl.ar) && f.includes("Deux sortes de hamza"),
+    alif: f.includes("Alif ou hamza") && f.includes("n'est pas un coup de glotte"),
+    gorge: f.includes("D'où sort la lettre") && f.includes("le fond de la gorge") && f.includes("Même endroit"),
+    planche: f.includes("leçon 4") && f.includes("الحُروفُ المُتَحَرِّكَة"),
+    // Chaque exemple de la fiche est un vrai mot du lexique, et il montre bien l'appui annoncé
+    exemples: [...new Set([...HAMZA_CARTE.sieges.flatMap(s => s.ex), ...HAMZA_CARTE.qat.ex, ...HAMZA_CARTE.wasl.ex])].filter(id => !BY_ID[id] || !f.includes(BY_ID[id].fr)),
+  };
+  // L'exemple d'un appui contient ce appui (أ dans أَنا, ؤ dans المُؤَجِّر, etc.) ; celui du waṣl n'a pas de hamza écrite
+  const contient = (id, c) => BY_ID[id] && BY_ID[id].ar.includes(c);
+  hz.appuisOk = contient("w12", "أ") && contient("x33", "إ") && contient("u3-51", "ؤ") && contient("u5-44", "ئ") && contient("u5-23", "ء")
+    && ["w03", "w04"].every(id => BY_ID[id] && !/[أإؤئء]/.test(BY_ID[id].ar));
+  // Cohérence avec les makhārij : la hamza (ء) et le ه sortent du même endroit, halq-aqsa, le premier de la gorge
+  const aqsa = MAKHARIJ.find(m => m.id === "halq-aqsa"), pl1 = PLANCHES.find(p => p.id === "pl1");
+  hz.makhraj = aqsa && aqsa.lettres.includes("ء") && aqsa.lettres.includes("ه")
+    && MAKHARIJ[0].id === "jawf" && aqsa.id === "halq-aqsa"
+    && pl1 && pl1.groupes && pl1.groupes[0][0] === "halq-aqsa" && pl1.groupes[0][1] === 2
+    && pl1.lettres[0] === "ا" && HAMZA.a === "أَ" && HAMZA.i === "إِ" && HAMZA.u === "أُ";
+  // Ouvrir puis fermer la fiche par les actions de l'application (pas seulement le rendu)
+  document.dispatchClic("alphabet-open"); const s1 = sheet; document.dispatchClic("hamza-open"); const s2 = sheet; document.dispatchClic("sheet-close"); const s3 = sheet;
+  hz.actions = s1 === "alphabet" && s2 === "hamza" && !s3;
+  out.hamza = hz;
+}
 // Numéros de leçons affichés : rang dans l'unité ; une leçon insérée ou ajoutée renumérote l'affichage, pas les numéros internes
 {
   const u2 = UNITS.find(u => u.n === 2), [l1, t1] = u2.lessons[0], [l2] = u2.lessons[1];
@@ -1142,6 +1174,8 @@ assert.deepStrictEqual(r.horsLecon, [], "mots rattachés à une leçon absente d
 assert.strictEqual(r.leconsDoubles, 0, "un numéro de leçon est utilisé deux fois");
 assert.deepStrictEqual(r.leconsVides, [], "une leçon doit compter au moins 3 éléments");
 assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la même traduction : préciser entre parenthèses");
+assert.deepStrictEqual(r.hamza, { hors28: true, case: true, nom: true, appuis: true, sortes: true, alif: true, gorge: true, planche: true, exemples: [], appuisOk: true, makhraj: true, actions: true },
+  "Carte hamza : hors des 28 lettres, ouverte depuis l'alphabet, cinq appuis, qaṭʿ et waṣl, alif/hamza, exemples du lexique, cohérente avec halq-aqsa et la planche 1");
 if (r.lexiqueVide) console.log("Lexique vide : contrôle des fiches sauté.");
 else assert.deepStrictEqual(r.lexique, [], "Lexique : fiches fautives\n  " + r.lexique.join("\n  "));
 assert.strictEqual(r.dieu, false);
