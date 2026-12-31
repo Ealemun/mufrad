@@ -327,17 +327,17 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   document.dispatchClic("kt-fin");
   out.tutoClavier = t;
 }
-// Écrire un mot du vocabulaire : seulement un mot seul ; un mot installé est parfois demandé à l'écrit, jamais si l'apprenant
+// Écrire un mot du vocabulaire : un mot seul ou une expression courte dont toutes les lettres sont au clavier ; un mot installé est parfois demandé à l'écrit, jamais si l'apprenant
 // a choisi « Choix seulement » ; un mot sans jumeau s'écrit sans voyelles, un mot à jumeau les exige et montre leur rangée
 {
-  const seul = WORDS.find(w => peutEcrire(w)), phrase = WORDS.find(w => /\s/.test(w.ar.trim()));
-  const jum = WORDS.find(w => peutEcrire(w) && gTwins(w.ar).length), sans = WORDS.find(w => peutEcrire(w) && !gTwins(w.ar).length);
+  const seul = WORDS.find(w => peutEcrire(w)), phrase = WORDS.find(w => /\\s/.test(w.ar.trim()));
+  const jum = WORDS.find(w => peutEcrire(w) && gTwins(w.ar).length), sans = WORDS.find(w => peutEcrire(w) && !gTwins(w.ar).length && !/\\s/.test(w.ar.trim()));
   const garde = S.cards[seul.id]; S.cards[seul.id] = { ...schedule(undefined, 3, today()), s: 30 };
   const exs = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = false;
   const exsSans = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = true;
   if (garde) S.cards[seul.id] = garde; else delete S.cards[seul.id];
   const autres = Array.from({ length: 60 }, () => otherWay({ id: seul.id, ex: "ar2fr" }));   // révision d'une leçon : seconde question
-  out.vocabEcrit = { revisionLecon: autres.includes("ecrire") && autres.includes("fr2ar"), seul: Boolean(seul), phrase: !phrase || !peutEcrire(phrase), demande: exs.includes("ecrire"), jamaisSiChoix: !exsSans.includes("ecrire"),
+  out.vocabEcrit = { revisionLecon: autres.includes("ecrire") && autres.includes("fr2ar"), seul: Boolean(seul), phrase: WORDS.filter(peutEcrire).every(w => [...gNorm(w.ar)].every(ch => G_ROWS.classique.flat().includes(ch))) && Boolean(phrase), demande: exs.includes("ecrire"), jamaisSiChoix: !exsSans.includes("ecrire"),
     lettresSeules: ecritJuste(sans, gBare(sans.ar)), jumeauStrict: !ecritJuste(jum, gBare(jum.ar)) && ecritJuste(jum, jum.ar),
     rangeeJumeau: viewEcrire(jum, { typed: "" }, false).includes("fatha") && !viewEcrire(sans, { typed: "" }, false).includes("fatha") };
   // Les touches remplissent le champ de la carte en cours, et « Vérifier » corrige le mot
@@ -345,6 +345,23 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   [...gBare(sans.ar)].forEach(k => document.dispatchClic("kb-key", { k })); document.dispatchClic("kb-key", { k: "ب" }); document.dispatchClic("kb-del");
   out.vocabEcrit.touches = sess.cur.typed === gBare(sans.ar); document.dispatchClic("check"); out.vocabEcrit.corrige = sess.cur.checked && sess.cur.ok && sessFoot().includes("Bien joué");
   sess = null;
+}
+// La barre d'espace : une expression de plusieurs mots s'écrit mot par mot ; l'espace n'est jamais en tête ni doublée ;
+// sans espace, la réponse est fausse
+{
+  const expr = WORDS.find(w => peutEcrire(w) && /\\s/.test(w.ar.trim()) && !gTwins(w.ar).length && !voyellesExigees(w));
+  const ecrire = (espaces) => {
+    sess = blankSession("daily", "Révision du jour"); sess.st[expr.id] = { need: 1, err: false }; sess.tasks.push({ kind: "q", id: expr.id, ex: "ecrire" }); sess.n = 1; showTask();
+    document.dispatchClic("kb-espace");                                         // en tête : ignorée
+    gBare(expr.ar.replace(/\\s+/g, "_")).split("_").filter(Boolean).forEach((m, i) => {
+      if (i && espaces) { document.dispatchClic("kb-espace"); document.dispatchClic("kb-espace"); }   // la seconde est ignorée
+      [...m].forEach(k => document.dispatchClic("kb-key", { k }));
+    });
+    const typed = sess.cur.typed; document.dispatchClic("check"); const r = { typed, ok: sess.cur.ok }; sess = null; return r;
+  };
+  const avec = ecrire(true), sans = ecrire(false);
+  out.espace = { expr: Boolean(expr), touche: gKeyboard(false).includes("kb-espace"), pasEnTete: !avec.typed.startsWith(" "), pasDoublee: !avec.typed.includes("  "),
+    juste: avec.ok === true, collee: sans.ok === false, nbExpressions: WORDS.filter(w => peutEcrire(w) && /\\s/.test(w.ar.trim())).length > 10 };
 }
 // Après une erreur écrite, le bandeau annonce « La bonne réponse était : », pour qu'on ne lise pas « Bonne réponse » comme un succès
 {
@@ -1113,6 +1130,7 @@ assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'o
 assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: true, vu: true, jumeau: true, jumeauVu: true, avecVoyelles: true,
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
+assert.deepStrictEqual(r.espace, { expr: true, touche: true, pasEnTete: true, pasDoublee: true, juste: true, collee: true, nbExpressions: true }, "Barre d'espace : expressions de plusieurs mots écrites au clavier, espaces comptées");
 assert.ok(r.mauvaiseReponse, "après une erreur, le bandeau dit « La bonne réponse était : », pas « Bonne réponse : »");
 assert.deepStrictEqual(r.focusEcran, { pose: true, memeEcran: true }, "le focus suit le changement d'écran (nouvelle vue ciblée) et reste en place quand l'écran ne change pas");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");

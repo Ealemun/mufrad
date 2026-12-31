@@ -22,6 +22,8 @@ function gKeyboard(voyelles) {
   // Une voyelle se pose sur la lettre qu'on vient d'écrire. Sur la touche, le signe est posé sur un petit trait (ـ, la tatwīl)
   // plutôt que sur le rond pointillé ◌ : le rond prenait toute la place et le signe restait petit.
   // Classe « haraka » : ces touches sont écrites plus grand (css/grammaire.css)
+  // La barre d'espace, sous les lettres, sans libellé comme sur un vrai clavier (le nom reste lu par les lecteurs d'écran) : pour les expressions de plusieurs mots (السَّلامُ عَلَيْكُم)
+  const espace = `<div class="gkrow"><button class="gkey espace" data-act="kb-espace" aria-label="Espace"></button></div>`;
   const marks = avecVoyelles ? `<div class="gkrow" dir="rtl">${G_HARAKAT.map(([m, nom]) => `<button class="gkey ar haraka" lang="ar" data-act="kb-key" data-k="${m}" aria-label="${nom}">ـ${m}</button>`).join("")}</div>` : "";
   // Consigne : elle dit si les voyelles comptent, et pourquoi quand c'est le mot qui les impose
   const note = voyelles && !gHarakat() ? "Ce mot a un jumeau aux voyelles près : écrivez aussi ses voyelles."
@@ -30,7 +32,7 @@ function gKeyboard(voyelles) {
   const head = `<div class="gkb-head"><p class="muted gkb-note">${note}</p>
     <button class="gear" data-act="kb-opts" aria-expanded="${gKbOpts}" aria-label="Réglages du clavier">${typeof ICON_GEAR === "string" ? ICON_GEAR : "⚙"}</button></div>`;
   ktOuvrirSiDu(Boolean(voyelles));   // première apparition du clavier, ou premier mot à jumeau qui impose les voyelles
-  return `${head}${gKbOpts ? gKbSettings() : ""}<div class="gkb ${lay}" role="group" aria-label="Clavier arabe">${rows}${marks}</div>${ktVue()}`;
+  return `${head}${gKbOpts ? gKbSettings() : ""}<div class="gkb ${lay}" role="group" aria-label="Clavier arabe">${rows}${espace}${marks}</div>${ktVue()}`;
 }
 // Réglages du clavier, ouverts par l'engrenage : les mêmes que dans le panneau du poème.
 // Ici pas de « Choix seulement » : on est déjà en train d'écrire. Le changement vaut tout de suite, mot en cours compris.
@@ -127,12 +129,15 @@ function kbCible() {
   return t && t.kind === "q" && (t.ex === "ecrire" || t.ex === "dictee") && sess.cur && !sess.cur.checked ? { obj: sess.cur, valider: verifier } : null;
 }
 const kbTaper = (c, k) => { if ([...c.obj.typed].length < 40) c.obj.typed += k; };     // 40 signes au plus
+// Une espace seulement entre deux mots : jamais au début, jamais deux de suite
+const kbEspace = c => { if (c.obj.typed && !c.obj.typed.endsWith(" ")) kbTaper(c, " "); };
 const kbEffacer = c => { c.obj.typed = [...c.obj.typed].slice(0, -1).join(""); };   // retire le dernier signe (lettre ou voyelle)
 
 // Appuis sur les touches du clavier et sur son engrenage
 function kbClick(act, el) {
   const c = kbCible();
   if (act === "kb-key" && c) { kbTaper(c, el.dataset.k); sfx("tap"); }
+  else if (act === "kb-espace" && c) { kbEspace(c); sfx("tap"); }
   else if (act === "kb-del" && c) kbEffacer(c);
   else if (act === "kb-opts") gKbOpts = !gKbOpts;                          // engrenage : ouvre ou ferme les réglages
   render();
@@ -147,6 +152,7 @@ if (typeof document !== "undefined" && document.addEventListener) document.addEv
   }
   const c = kbCible(); if (!c) return;
   if (e.key === "Backspace") { kbEffacer(c); render(); e.preventDefault(); }
+  else if (e.key === " ") { kbEspace(c); render(); e.preventDefault(); }
   else if (e.key === "Enter" && c.obj.typed) { c.valider(); render(); }
   else if (/^[ء-ْ]$/.test(e.key)) { kbTaper(c, e.key); render(); }
 });
