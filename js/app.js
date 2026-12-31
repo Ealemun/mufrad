@@ -2334,13 +2334,18 @@ function noter(type, detail, donnees) {
 // Envoie la file par lots de 50 ; en cas d'échec, les événements restent pour le prochain essai
 function envoyerMesure() {
   if (minuterieMesure) { clearTimeout(minuterieMesure); minuterieMesure = null; }
-  if (!sb || S.mesure === false || !fileMesure.length) return;
+  if (!sb || typeof sb.rpc !== "function" || S.mesure === false || !fileMesure.length) return;
   const id = appareilId(); if (!id) return;
   const lot = fileMesure.splice(0, 50);
   const remettre = () => { fileMesure = lot.concat(fileMesure).slice(0, 300); };
   sb.rpc("noter_evenements_v2", { appareil: id, visite: VISITE, installee: depuisIcone(), ecran: sorteEcran(),
                                   version: versionApp || null, essai: ESSAI || null, liste: lot })
-    .then(r => { if (r.error) remettre(); else if (fileMesure.length) envoyerMesure(); }, remettre);
+    .then(r => {
+      if (r.error) { remettre(); return; }
+      if (fileMesure.length) envoyerMesure();
+      // Cet appareil vient d'être compté : la pastille « en ligne » l'inclut tout de suite, sans attendre la lecture suivante
+      else if (typeof lireEnLigne === "function") lireEnLigne();
+    }, remettre);
 }
 // Garde dans le navigateur ce qui n'est pas encore parti (on quitte la page, ou pas de réseau)
 function garderFile() { try { if (fileMesure.length) localStorage.setItem(FILE_KEY, JSON.stringify(fileMesure.slice(-300))); else localStorage.removeItem(FILE_KEY); } catch (e) {} }
@@ -2358,7 +2363,12 @@ function noterOuverture() {
   reprendreFile();
   if (S.mesure === false) return;
   noter("ouverture", null, contexteOuverture());
-  lireVersion();
+  // L'ouverture part dès que la version est lue (au plus tard après 2 s), au lieu d'attendre 10 s :
+  // la personne se compte ainsi elle-même dans la pastille « en ligne » presque aussitôt
+  let parti = false;
+  const partir = () => { if (!parti) { parti = true; envoyerMesure(); } };
+  lireVersion().then(partir);
+  if (typeof setTimeout !== "undefined") setTimeout(partir, 2000);
   // À la toute première visite, la copie hors ligne n'existe pas encore : on relit un peu plus tard
   if (typeof setTimeout !== "undefined") setTimeout(lireVersion, 8000);
 }
@@ -2373,15 +2383,17 @@ if (ESSAI && typeof fetch !== "undefined") fetch("sw.js", { cache: "no-store" })
   const m = t.match(/const CACHE = PREFIXE \+ "(\d+)"/);
   if (m) { versionEssai = m[1]; afficherEtiquetteEssai(); }
 }).catch(() => {});
+// Renvoie une promesse tenue une fois la lecture finie (réussie ou non)
 function lireVersion() {
   try {
-    if (typeof caches !== "undefined" && caches.keys) caches.keys().then(ks => {
+    if (typeof caches !== "undefined" && caches.keys) return caches.keys().then(ks => {
       const nums = ks.map(k => (k.match(/^mufrad-(?:essai-.+-)?v(\d+)$/) || [])[1]).filter(Boolean).map(Number);
       if (nums.length) versionApp = String(Math.max(...nums));
       // Version d'essai : le numéro s'affiche en haut dès qu'on le connaît
       if (ESSAI) afficherEtiquetteEssai();
     }).catch(() => {});
   } catch (e) {}
+  return Promise.resolve();
 }
 // Temps actif : on note le temps passé dans l'application quand elle passe en arrière-plan, et l'absence au retour
 document.addEventListener("visibilitychange", () => {

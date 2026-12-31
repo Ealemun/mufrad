@@ -935,6 +935,14 @@ out.enLigne = async () => {
   enLigne = 5; lireEnLigne(); await new Promise(r => setTimeout(r, 0));
   res.absente = enLigne === null;   // fonction absente : la pastille disparaît, rien ne casse
   res.essai = RPC_LECTURE.includes("en_ligne");   // lecture seule : permise aussi en version d'essai
+  // Dès que l'appareil a envoyé ses événements, le total est relu : la personne se voit compter sans attendre une minute
+  const appels = [];
+  sb = { rpc: nom => { appels.push(nom); return Promise.resolve({ data: nom === "en_ligne" ? 1 : null, error: null }); } };
+  const fileAvantEnvoi = fileMesure, mesureAvant = S.mesure; S.mesure = true;
+  fileMesure = [{ type: "ouverture", detail: null, donnees: null, quand: new Date().toISOString() }];
+  enLigne = null; envoyerMesure(); await new Promise(r => setTimeout(r, 0)); await new Promise(r => setTimeout(r, 0));
+  res.relu = appels.join(",") === "noter_evenements_v2,en_ligne" && enLigne === 1;
+  fileMesure = fileAvantEnvoi; S.mesure = mesureAvant;
   ({ sb, enLigne } = sauf);
   return res;
 };
@@ -1208,6 +1216,6 @@ r.statsLent().then(x => {
   assert.deepStrictEqual(x.facultative, { donnees: true, msg: true, tuile: true }, "Statistiques : la vue facultative « en ligne » peut manquer sans rien casser");
   assert.deepStrictEqual(x.partiel, { donnees: true, msg: true, page: true, legende: true }, "Statistiques : une vue trop lente n'empêche pas d'afficher les autres");
   assert.deepStrictEqual(x.total, { rien: true, msg: true }, "Statistiques : si toutes les vues échouent, message d'erreur");
-}).then(() => r.enLigne()).then(x => assert.deepStrictEqual(x, { trois: true, zero: true, inconnu: true, lu: true, absente: true, essai: true }, "Pastille « en ligne »"))
+}).then(() => r.enLigne()).then(x => assert.deepStrictEqual(x, { trois: true, zero: true, inconnu: true, lu: true, absente: true, essai: true, relu: true }, "Pastille « en ligne » (relue dès que l'appareil est compté)"))
   .then(() => r.statsProgressif()).then(x => assert.deepStrictEqual(x, { progressif: true, voirPlus: true, sansPlus: true, triple: true }, "Statistiques : affichage progressif et « Voir plus »"))
   .catch(e => { console.error(e); process.exit(1); });
