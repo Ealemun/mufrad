@@ -1,13 +1,25 @@
 /* Séance du jour, « Aller à… » et textes (js/seance.js, js/textes.js) */
 
-/* Carte du jour : les étapes, numérotées, cochées une fois faites */
-.jour-etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.jour-etapes li { display: flex; align-items: center; gap: 12px; }
-.jour-n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; border: 2px solid var(--line); color: var(--muted); }
+/* Une couleur par matière : revoir, découvrir, règle, lecture */
+.m-revoir { --m: var(--mid); }
+.m-neuf, .m-mots { --m: var(--gold); }
+.m-regle { --m: var(--good); }
+.m-lire { --m: var(--bad); }
+
+/* Carte du jour : la durée en grand, une ligne par matière avec sa pastille, cochée une fois faite */
+.jour h2 { font-size: 28px; margin-top: -8px; }
+.jour-etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.jour-etapes li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); }
+.jour-n { flex: none; width: 20px; height: 20px; display: grid; place-items: center; color: var(--good); }
+.jour-n::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--m); }
+.jour-etapes li.fait .jour-n::before { content: none; }
 .jour-n svg { width: 20px; height: 20px; }
-.jour-etapes li.ici .jour-n { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
-.jour-etapes li.fait .jour-n { border-color: var(--good); background: var(--good-bg); color: var(--good); }
 .jour-t { display: flex; flex-direction: column; min-width: 0; }
+.jour-t b { font-weight: 600; }
+/* Barre des parts : ce que pèse chaque matière dans la séance */
+.jour-parts { display: flex; gap: 3px; height: 14px; border-radius: 99px; overflow: hidden; }
+.jour-parts span { background: var(--m); min-width: 6px; }
+.jour-parts span.fait { opacity: .3; }
 .jour-t small { color: var(--muted); font-size: 14px; }
 .jour-etapes li.fait .jour-t b { color: var(--muted); font-weight: 400; }
 .jour-tete, .jour-fin { margin: 0; font-size: 14px; }
@@ -19,6 +31,7 @@
 .jour-bilan i { font-style: normal; font-size: 22px; color: var(--primary); }
 
 /* Aller à… : résultats de la recherche, puis les rubriques en deux colonnes */
+#aq { border-color: var(--gold); }
 .aller-liste { display: flex; flex-direction: column; gap: 8px; }
 .aller-liste:empty { display: none; }
 .aller-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -36,10 +49,21 @@
 .tx-fr-btn { grid-column: 1; grid-row: 1; font: inherit; font-size: 13px; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
 .tx-fr-btn[aria-expanded="true"] { border-color: var(--primary); color: var(--primary); }
 .tx-ar { grid-column: 2; grid-row: 1; margin: 0; text-align: right; line-height: 2.2; }
-.tx-qui { grid-column: 3; grid-row: 1; color: var(--gold-ink); font-size: 20px; }
+.tx-qui { grid-column: 3; grid-row: 1; color: var(--muted); font-size: 20px; }
 .tx-fr { grid-column: 1 / -1; margin: 0 0 6px; color: var(--muted); font-size: 15px; }
 .tx-mot { font: inherit; font-size: 26px; min-height: 44px; padding: 0 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 8px; background: none; color: var(--ink); cursor: pointer; }
-.tx-mot.neuf { border-bottom: 2px dotted var(--gold); }
+.tx-mot.neuf { color: var(--muted); border-bottom: 2px dotted var(--muted); }
+.tx-mot.regle { color: var(--mid); border-bottom: 2px solid var(--mid); border-radius: 8px 8px 0 0; }
+/* Surtitre du texte, et ses trois temps en barres */
+.tx-sur { color: var(--mid); }
+.tx-temps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.tx-temps li { flex: 1; text-align: center; font-size: 13px; color: var(--muted); }
+.tx-temps li::before { content: ""; display: block; height: 10px; border-radius: 99px; background: var(--line); margin-bottom: 4px; }
+.tx-temps li.fait::before { background: var(--good); }
+.tx-temps li.ici { color: var(--mid); font-weight: 600; }
+.tx-temps li.ici::before { background: var(--mid); }
+.tx-clef { margin: 0; font-size: 13px; color: var(--muted); }
+.tx-clef b { font-weight: 500; color: var(--mid); border-bottom: 2px solid var(--mid); }
 .tx-mot.sel { background: var(--primary-soft); }
 .tx-ponct { font-size: 24px; color: var(--muted); }
 .tx-sens { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); }
@@ -51,3 +75,8 @@
 .tx-verdict.ok { color: var(--good); }
 .tx-verdict.non { color: var(--bad); }
 .jour-etapes .gi { font-size: 1.25em; }
+
+/* Onglets : une icône au trait au-dessus du libellé */
+.tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px 10px; font-size: 13px; letter-spacing: 0; text-transform: none; }
+.tabs a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tabs .tbadge { top: 4px; }

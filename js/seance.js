@@ -90,7 +90,8 @@ function jourEtapes() {
   if (j.fait.mots || due || neufs.length) {
     const quoi = neufs.length && neufs[0].type === "letter" ? "lettre" : "mot";
     const detail = [due ? `${due} à revoir` : "", neufs.length ? `${neufs.length} ${quoi}${neufs.length > 1 ? "s" : ""} à découvrir` : ""].filter(Boolean).join(" · ");
-    etapes.push({ id: "mots", titre: neufs.length && quoi === "lettre" ? "Les lettres" : "Les mots", detail: j.fait.mots ? "Fait" : detail, fait: Boolean(j.fait.mots) });
+    etapes.push({ id: "mots", titre: neufs.length && quoi === "lettre" ? "Les lettres" : "Les mots", detail: j.fait.mots ? "Fait" : detail, fait: Boolean(j.fait.mots),
+      due, neufs: neufs.length, quoi, libres: neufs.filter(it => it.l === LECON_LIBRE).length });
   }
   const r = regleDuJour();
   if (j.fait.regle || r) etapes.push({ id: "regle", titre: "Une règle", fait: Boolean(j.fait.regle),
@@ -128,9 +129,20 @@ function viewJour() {
   const etapes = jourEtapes(), reste = etapes.filter(e => !e.fait), j = jourEtat();
   const commence = etapes.some(e => e.fait), fini = etapes.length > 0 && !reste.length;
   const known = ITEMS.filter(isKnown).length, seen = ITEMS.filter(isSeen).length;
-  const lignes = etapes.map((e, i) => `<li class="${e.fait ? "fait" : e === reste[0] ? "ici" : ""}">
-      <span class="jour-n">${e.fait ? ICONE_FAIT : i + 1}</span>
-      <span class="jour-t"><b>${e.titre}</b><small>${e.html ? e.detail : esc(e.detail)}</small></span></li>`).join("");
+  // Une ligne par matière, chacune avec sa couleur : revoir, découvrir, règle, lecture. Les mots donnent deux lignes.
+  const ligne = (e, m, t, detail) => `<li class="m-${m} ${e.fait ? "fait" : e === reste[0] ? "ici" : ""}">
+      <span class="jour-n">${e.fait ? ICONE_FAIT : ""}</span>
+      <span class="jour-t"><b>${t}</b>${detail ? `<small>${detail}</small>` : ""}</span></li>`;
+  const lignes = etapes.map(e => {
+    if (e.id !== "mots") return ligne(e, e.id, e.titre, e.html ? e.detail : esc(e.detail));
+    if (e.fait) return ligne(e, "neuf", e.titre, "Fait");
+    return (e.due ? ligne(e, "revoir", `${e.due} à revoir`) : "")
+      + (e.neufs ? ligne(e, "neuf", `${e.neufs} ${e.quoi}${e.neufs > 1 ? "s" : ""} à découvrir`, e.libres ? `dont ${e.libres} hors manuel` : "") : "");
+  }).join("");
+  // La barre montre la part de chaque matière dans la séance ; une part faite s'éteint
+  const part = (m, poids, fait) => poids ? `<span class="m-${m} ${fait ? "fait" : ""}" style="flex:${poids}"></span>` : "";
+  const parts = etapes.map(e => e.id !== "mots" ? part(e.id, 6, e.fait)
+    : e.fait ? part("neuf", 8, true) : part("revoir", e.due, false) + part("neuf", e.neufs * 3, false)).join("");
   const titre = !etapes.length ? "Rien à revoir aujourd'hui" : fini ? "Séance du jour terminée" : commence ? "Votre séance continue" : j.tours ? "Une séance de plus" : "Votre séance du jour";
   // Tout est fait : on peut continuer tant qu'il reste des nouveautés ou des cartes à revoir
   const bouton = !etapes.length ? "" : !fini ? `<button class="btn" data-act="j-go">${commence ? "Continuer" : "Commencer"}</button>`
@@ -141,8 +153,10 @@ function viewJour() {
       : `<button class="linkbtn" data-act="j-sait">Je sais déjà lire l'arabe</button>`) : "";
   const tete = S.tete && itemsOf(S.tete).some(it => !isSeen(it))
     ? `<p class="jour-tete">En tête de vos nouveautés : ${lessonHtml(S.tete)} <button class="linkbtn" data-act="j-tete" data-l="${S.tete}">Retirer</button></p>` : "";
-  return `<section class="card jour" id="jour-carte"><h3>Aujourd'hui</h3><h2>${titre}</h2>
-      ${etapes.length ? `<ol class="jour-etapes">${lignes}</ol>` : `<p class="muted">Aucune carte n'arrive à échéance aujourd'hui et il ne reste rien à découvrir. Les prochaines révisions arriveront à leur date.</p>`}
+  // Tant qu'il reste à faire, le grand titre est la durée visée (l'objectif choisi dans les réglages)
+  const duree = etapes.length && !fini;
+  return `<section class="card jour" id="jour-carte"><h3>${duree ? titre : "Aujourd'hui"}</h3><h2>${duree ? `${S.goal} minutes` : titre}</h2>
+      ${etapes.length ? `<ol class="jour-etapes">${lignes}</ol><div class="jour-parts" aria-hidden="true">${parts}</div>` : `<p class="muted">Aucune carte n'arrive à échéance aujourd'hui et il ne reste rien à découvrir. Les prochaines révisions arriveront à leur date.</p>`}
       ${tete}${bouton}${fini ? `<p class="muted jour-fin">Le programme d'aujourd'hui est fait. Revenez demain, ou continuez si vous en avez envie.</p>` : ""}</section>
     ${alphabet}
     <a class="jour-bilan" href="#parcours"><span><b>${known}</b> acquis</span><span><b>${seen - known}</b> en cours</span><span><b>${ITEMS.length - seen}</b> à découvrir</span><i aria-hidden="true">›</i></a>`;

@@ -685,6 +685,9 @@ let sheet = null; // panneau ouvert sur le parcours : numéro de leçon, "choix"
 
 // Trois onglets : la séance du jour, « Aller à… » (le manuel, le glossaire, la grammaire, la lecture, les voix), les réglages.
 const TABS = [["accueil", "Aujourd'hui"], ["aller", "Aller à…"], ["reglages", "Réglages"]];
+// Icône au trait de chaque onglet
+const TAB_ICONES = { accueil: '<path d="M5 12h14M13 6l6 6-6 6"/>', aller: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+  reglages: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' };
 // Écrans rangés sous « Aller à… » (pour marquer l'onglet) et écrans où une séance de mots s'affiche
 const SOUS_ALLER = r => ["aller", "parcours", "mots", "grammaire", "voix", "partage", "enregistrer", "lire", "planche", "texte"].includes(r) || r.startsWith("graphies");
 const ECRANS_SEANCE = ["accueil", "parcours", "aller"];
@@ -876,7 +879,7 @@ function render() {
       const go = document.querySelector ? document.querySelector(".go") : null;
       if (go && go.scrollIntoView) go.scrollIntoView({ block: "center" });
     }
-    $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "aller" && SOUS_ALLER(r)) || (h === "reglages" && (r === "statistiques" || r === "avance")) ? 'aria-current="page"' : ""}>${label}${h === "aller" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
+    $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "aller" && SOUS_ALLER(r)) || (h === "reglages" && (r === "statistiques" || r === "avance")) ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONES[h]}</svg>${label}${h === "aller" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
   }
   accueilPlacer();   // calque de l'accueil guidé : replacé sur l'écran qu'on vient de dessiner, ou retiré
 }
