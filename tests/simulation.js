@@ -6,7 +6,7 @@ const lire = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter(f => f.endsWith(".js")).sort();
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
-const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"),
+const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"), lire("js/dicos.js"),
   lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
@@ -903,6 +903,21 @@ if (!out.lexiqueVide) {
 }
 out.horsLecon = WORDS.filter(m => !UNITS.find(x => x.n === m.u).lessons.some(([l]) => l === m.l)).map(m => m.id);
 const nums = UNITS.flatMap(x => x.lessons.map(([l]) => l)); out.leconsDoubles = nums.length - new Set(nums).size;
+// Dictionnaires classiques : les liens se construisent depuis la racine, jamais depuis une définition recopiée
+out.dicos = (() => {
+  const l = dicoLinks("س ل م", "سَلْم");
+  return {
+    trois: l.map(x => x.id).join(","),                                                  // les trois sources déclarées
+    hawramani: l.find(x => x.id === "hawramani").url === "https://arabiclexicon.hawramani.com/search/" + encodeURIComponent("سلم"),
+    ejtaal: l.find(x => x.id === "ejtaal").url === "https://ejtaal.net/aa/#Q=" + encodeURIComponent("سلم"),
+    shamela: l.find(x => x.id === "shamela").url === "https://shamela.ws/search?q=" + encodeURIComponent("سَلْم"),
+    sansRacine: dicoLinks("", "بَيْت").map(x => x.id).join(","),                        // sans racine : la recherche par mot reste
+    vide: dicoHtml("", ""),                                                             // rien à proposer : aucun bloc
+    fiche: dicoHtml("س ل م", "سَلْم").includes('target="_blank"') && dicoHtml("س ل م", "سَلْم").includes('rel="noopener"'),
+    dansIntro: viewIntro(BY_ID.w43).includes('class="dicos"'),
+    dansFiche: ficheRacine("w43", racineDe("w43")).includes('class="dicos"')
+  };
+})();
 out.leconsVides = nums.filter(l => itemsOf(l).length < 3);
 const vus = {}; out.traductionsDoubles = WORDS.filter(m => (vus[m.fr] = (vus[m.fr] || 0) + 1) > 1).map(m => m.id + " : " + m.fr);
 // Statistiques : une vue qui dépasse le délai de la base ne doit pas empêcher d'afficher les autres
@@ -1194,6 +1209,12 @@ assert.strictEqual(r.doublons, 0, "deux éléments portent le même identifiant"
 assert.deepStrictEqual(r.incomplets, [], "mots incomplets (id, ar, tr, fr, l obligatoires)");
 assert.deepStrictEqual(r.horsLecon, [], "mots rattachés à une leçon absente de leur unité");
 assert.strictEqual(r.leconsDoubles, 0, "un numéro de leçon est utilisé deux fois");
+assert.deepStrictEqual(r.dicos.trois, "hawramani,shamela,ejtaal", "Dictionnaires : trois sources déclarées");
+assert.ok(r.dicos.hawramani && r.dicos.ejtaal && r.dicos.shamela, "Dictionnaires : adresses construites depuis la racine ou le mot");
+assert.strictEqual(r.dicos.sansRacine, "shamela", "Dictionnaires : sans racine, seule la recherche par mot est proposée");
+assert.strictEqual(r.dicos.vide, "", "Dictionnaires : ni racine ni mot, aucun bloc");
+assert.ok(r.dicos.fiche, "Dictionnaires : les liens s'ouvrent dans un onglet à part");
+assert.deepStrictEqual([r.dicos.dansIntro, r.dicos.dansFiche], [true, true], "Dictionnaires : bloc présent au premier affichage et dans la fiche du mot");
 assert.deepStrictEqual(r.leconsVides, [], "une leçon doit compter au moins 3 éléments");
 assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la même traduction : préciser entre parenthèses");
 if (r.lexiqueVide) console.log("Lexique vide : contrôle des fiches sauté.");
