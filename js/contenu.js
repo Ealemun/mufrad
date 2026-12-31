@@ -46,5 +46,26 @@ function formsOf(it) {
                  : { isolee: L, debut: L, milieu: T + L, fin: T + L };
 }
 
+// La hamza (الهَمْزَة) : le coup de glotte, noté /ʔ/. Ce n'est pas une des 28 lettres du tableau (elle n'a pas
+// d'identifiant l1…l28 et ne compte dans aucune leçon) : sa carte est une fiche de référence, ouverte depuis le
+// panneau de l'alphabet. Chaque exemple est l'identifiant d'un mot du lexique (js/unites/) ; tests/simulation.js
+// vérifie que ces mots existent, qu'ils contiennent bien la forme montrée et que le siège est celui attendu.
+const HAMZA_CARTE = {
+  ar: "ء", nameAr: "هَمْزَة", name: "hamza", son: "/ʔ/",
+  desc: "Un coup de glotte : la gorge se ferme un instant, puis s'ouvre d'un coup. C'est le « a » net du français « ah ! » dit d'un coup sec. En français, ce son ne sépare jamais deux mots ; en arabe, c'est une lettre à part entière, celle qu'on entend au début de أَنا « moi » et de أَب « père ».",
+  // Les cinq appuis (on dit aussi les cinq sièges) : la hamza n'a pas de forme à elle, elle s'écrit sur un appui.
+  // regle : phrase simple pour retrouver le siège ; ex : un mot du lexique qui montre cet appui.
+  sieges: [
+    { ar: "أ", nom: "sur un alif", regle: "en tête de mot, quand la hamza se dit « a » ou « ou »", ex: "w12" },
+    { ar: "إ", nom: "sous un alif", regle: "en tête de mot, quand la hamza se dit « i »", ex: "x33" },
+    { ar: "ؤ", nom: "sur un wāw", regle: "au milieu d'un mot, après un son « ou »", ex: "u3-51" },
+    { ar: "ئ", nom: "sur un yā sans points", regle: "quand la hamza se dit avec un « i »", ex: "u5-44" },
+    { ar: "ء", nom: "seule, sur la ligne", regle: "à la fin du mot, ou après une longue voyelle (ā, ū, ī)", ex: "u5-23" },
+  ],
+  // hamzat al-qaṭʿ : toujours prononcée. hamzat al-waṣl : muette quand on relie le mot au précédent.
+  qat: { ar: "هَمْزَةُ القَطْع", desc: "Toujours prononcée, avec ou sans le mot précédent. Son signe est toujours écrit : أ إ ؤ ئ ء.", ex: ["w12", "x33"] },
+  wasl: { ar: "هَمْزَةُ الوَصْل", desc: "Prononcée seulement quand on attaque le mot par lui-même ; reliée au mot précédent, elle tombe. On l'écrit un alif sans signe, parfois surmonté d'un petit ص (ٱ).", ex: ["w03", "w04"] },
+};
+
 // Registre des unités : chaque fichier de js/unites/ y ajoute la sienne par UNITES.push({ ... }).
 const UNITES = [];
