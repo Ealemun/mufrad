@@ -1,5 +1,7 @@
 # Mufrad
 
+**Essayer l'application : https://ealemun.github.io/mufrad/**
+
 Application pour apprendre et réviser le vocabulaire arabe, leçon par leçon, un peu chaque jour.
 Elle suit le découpage d'un manuel d'arabe pour non-arabophones, afin de servir de support de révision
 à ceux qui l'étudient avec un professeur.
