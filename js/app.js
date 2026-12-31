@@ -1277,7 +1277,7 @@ function vueAutrementRelecture() {
     const A = BY_ID[l.a], B = BY_ID[l.b]; if (!A || !B) return "";
     const cle = synCle(l.a, l.b), etat = synEstValide(l, S.synValides) ? "validé"
       : ((S.synValides || {})[cle] === "refuse" || l.etat === "refuse" ? "refusé" : "proposé, en attente d'un relecteur");
-    return `<div class="row between"><span>${AR(A.ar)} ${esc(A.fr)} — ${AR(B.ar)} ${esc(B.fr)} · nuance ${l.nuance} · <b>${etat}</b></span>
+    return `<div class="row between"><span>${AR(A.ar)} ${esc(A.fr)} — ${AR(B.ar)} ${esc(B.fr)} · nuance ${l.nuance === "strict" ? "stricte" : l.nuance} · <b>${etat}</b></span>
       <span class="row"><button class="btn small ghost" data-act="aut-valide" data-cle="${cle}">Valider</button><button class="btn small ghost" data-act="aut-refuse" data-cle="${cle}">Refuser</button></span></div>`;
   }).join("");
   return `<details class="card"><summary>Relire les liens proposés (relecteur)</summary>
@@ -1313,8 +1313,8 @@ function viewAutrement() {
     return `<button class="${cl}" data-act="aut-choix" data-i="${k}" ${s.checked ? "disabled" : ""} lang="ar" dir="rtl">${esc(it.ar)}</button>`;
   }).join("");
   const juste = s.checked && q.choix[s.picked] === q.attendu;
-  const retour = !s.checked ? "" : `<p${juste ? "" : ' style="color:#7a580b"'}><b>${juste ? "✓ Oui" : "✗ Non"}</b> : l'autre façon de dire ${AR(cible.ar)} (${esc(cible.fr)}), c'est ${AR(att.ar)}.</p>
-      <p class="muted">${esc(q.lien.note)} · nuance ${q.lien.nuance} · ${esc(q.lien.ref)}</p>
+  const retour = !s.checked ? "" : `<p${juste ? "" : ' style="color:#7a580b"'}><b>${juste ? "✓ Oui" : "✗ Non"}</b> : l'autre façon de dire ${AR(cible.ar)} « ${esc(cible.fr)} », c'est ${AR(att.ar)}.</p>
+      <p class="muted">${esc(q.lien.note)} · nuance ${q.lien.nuance === "strict" ? "stricte" : q.lien.nuance} · ${esc(q.lien.ref)}</p>
       <button class="btn" data-act="aut-suivant">${s.i + 1 >= s.qs.length ? "Voir le bilan" : "Continuer"}</button>`;
   return `<section class="card">${entete}
       <p class="muted">Question ${s.i + 1} / ${s.qs.length} · hors répétition espacée · liens mot↔mot : ${t.ok} réussis, ${t.non} manqués</p>
