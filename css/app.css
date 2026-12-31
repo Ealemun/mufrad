@@ -330,6 +330,14 @@ select.field { appearance: auto; }
 .intro-racine { margin-top: 14px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; text-align: start; font-size: 15px; }
 .intro-racine p { margin: 4px 0; }
 .intro-racine .ar.rac { font-size: 22px; display: inline-block; margin-inline: 6px; }
+/* Liens vers les dictionnaires classiques, posés sous la racine (même bloc dans la fiche et au premier affichage) */
+.dicos { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 14px; }
+.dicos p { margin: 4px 0; }
+.dicos-t { font-weight: 600; }
+.dicos ul { list-style: none; margin: 4px 0; padding: 0; }
+.dicos li { margin: 6px 0; }
+.dicos a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.dicos li .muted { display: block; font-weight: 400; font-size: 13px; }
 /* Un verbe donné au passé et au présent, comme au dictionnaire */
 .intro-verbe { margin: 10px 0 0; font-size: 15px; }
 .ar.vdic { font-size: 24px; display: inline-block; margin-inline: 6px; word-spacing: 10px; }

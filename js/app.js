@@ -1066,7 +1066,7 @@ function introRacine(it) {
   const sens = RACINES[r], deja = WORDS.filter(w => w.l < it.l && w.ar !== it.ar && racineDe(w.id) === r)
     .filter((w, i, a) => a.findIndex(x => x.ar === w.ar) === i).slice(0, 3);
   return `<div class="intro-racine"><p>Racine ${AR(r, "rac")}${sens ? ` : l'idée ${/^[aeiouyéèêàâîôœ]/i.test(sens) ? "d'" : "de "}${esc(sens)}` : ""}</p>
-    ${deja.length ? `<p class="muted">Déjà vu avec cette racine :</p>${deja.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}</span></div>`).join("")}` : ""}</div>`;
+    ${deja.length ? `<p class="muted">Déjà vu avec cette racine :</p>${deja.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}</span></div>`).join("")}` : ""}${dicoHtml(r, it.ar)}</div>`;
 }
 
 // Fiche de présentation d'un élément nouveau
@@ -1187,7 +1187,7 @@ function ficheRacine(id, r) {
   const liste = freres.length
     ? `<p class="muted">Mots de la même racine :</p>${freres.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}<br><span class="muted">${esc(lessonNum(w.l))}</span></span></div>`).join("")}`
     : `<p class="muted">Pas encore d'autre mot de cette racine dans le cours.</p>`;
-  return `<div class="racine-fiche">${sens ? `<p>${AR(r, "rac")} porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(sens) ? "d'" : "de "}<b>${esc(sens)}</b>.</p>` : ""}${liste}</div>`;
+  return `<div class="racine-fiche">${sens ? `<p>${AR(r, "rac")} porte l'idée ${/^[aeiouyéèêàâîôœ]/i.test(sens) ? "d'" : "de "}<b>${esc(sens)}</b>.</p>` : ""}${liste}${dicoHtml(r, moi ? moi.ar : "")}</div>`;
 }
 // La liste des mots. Avec une recherche : les résultats, toutes leçons confondues.
 // Sans recherche : les unités pliables comme dans le parcours, et dans chaque unité une ligne par leçon,
