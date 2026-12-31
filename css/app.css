@@ -483,6 +483,22 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 .alpha-case .ar { font-size: 30px; line-height: 1.2; padding-bottom: .3em; }   /* la queue de ج ح خ ne doit pas toucher la translittération dessous */
 .alpha-case span:last-child { font-size: 12px; }
 .alpha-case.pas-vue { opacity: .45; cursor: default; }
+/* La hamza n'est pas une des 28 lettres : case à part, en pointillés, toujours active (voir viewHamza) */
+.alpha-case.alpha-hamza { border-style: dashed; border-color: var(--primary); background: transparent; }
+/* Fiche « La hamza » : en-tête (lettre, nom, son), lignes des cinq appuis, blocs qaṭʿ / waṣl, exemples du lexique */
+.hz-head { display: flex; align-items: center; gap: 14px; margin: 6px 0 4px; }
+.hz-glyph { font-size: 54px; line-height: 1; direction: rtl; }
+.hz-name { font-size: 18px; }
+.hz-son { margin: 2px 0 0; color: var(--muted); }
+.hz-liste { display: grid; gap: 8px; margin: 8px 0; }
+.hz-row { display: flex; gap: 12px; align-items: flex-start; padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); }
+.hz-seat { flex: 0 0 44px; text-align: center; font-size: 34px; line-height: 1.15; direction: rtl; }
+.hz-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+.hz-comp { padding: 8px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); }
+.hz-comp p { margin: 4px 0 6px; font-size: 14px; }
+.hz-exs { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.hz-ex { display: inline-flex; align-items: baseline; gap: 4px; }
+.hz-note { font-size: 13px; }
 /* Avertissement sous un enregistrement à refaire (son saturé) */
 .alerte { background: var(--bad-bg); color: var(--bad-deep); border: 2px solid var(--bad); border-radius: 12px; padding: 8px 12px; text-align: start; }
 

@@ -949,7 +949,7 @@ function viewHome() {
       ${gramDue().length ? `<a class="btn ghost" href="#grammaire">Grammaire : ${plural(gramDue().length, "carte")} à revoir</a>` : ""}</section>
     ${voixCarte()}
     <div class="row between"><h3>Parcours</h3><button class="linkbtn" data-act="${anyOpen ? "fold-all" : "unfold-all"}">${anyOpen ? "Tout replier" : "Tout déplier"}</button></div>
-    ${path}${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}`;
+    ${path}${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet === "hamza" ? viewHamza() : sheet ? viewSheet(sheet) : ""}`;
 }
 
 // Panneau « L'alphabet » : les 28 lettres dans l'ordre de l'alphabet. Une lettre déjà vue ouvre sa fiche, puis les suivantes ;
@@ -964,11 +964,54 @@ function viewAlphabet() {
     const vu = isSeen(it);
     return `<button class="alpha-case ${vu ? "" : "pas-vue"}" ${vu ? `data-act="fiches-a" data-id="${it.id}"` : "disabled"} aria-label="${esc(it.name)}${vu ? "" : " : pas encore vue"}">${AR(it.ar)}<span>${esc(it.name)}</span></button>`;
   }).join("");
+  // Dernière case, à part : la hamza. Elle n'est pas une des 28 lettres (pas de numéro, pas de progression) :
+  // son bouton ouvre seulement sa fiche de référence (HAMZA_CARTE, js/contenu.js). Toujours accessible, même avant de l'avoir vue.
+  const hamza = `<button class="alpha-case alpha-hamza" data-act="hamza-open" aria-label="La hamza : un son à part">${AR(HAMZA_CARTE.ar)}<span>hamza, à part</span></button>`;
   return `<button class="scrim" data-act="sheet-close" aria-label="Fermer"></button>
     <div class="sheet tall" role="dialog" aria-label="L'alphabet">
       <div class="row between"><h2>L'alphabet</h2><button class="icon" data-act="sheet-close" aria-label="Fermer">✕</button></div>
       <p class="muted">Touchez une lettre pour revoir sa fiche. Les lettres pas encore vues sont estompées.</p>
-      <div class="alpha-grille">${cases}</div></div>`;
+      <div class="alpha-grille">${cases}${hamza}</div>
+      <p class="muted">La hamza (ء) n'est pas une des 28 lettres : sa fiche s'ouvre à la fin de la grille. Elle sort du fond de la gorge, comme le ه.</p></div>`;
+}
+
+// Fiche « La hamza », ouverte depuis l'alphabet. Ce n'est pas une lettre du tableau : pas de numéro, pas de progression.
+// Elle rassemble : le son, l'endroit de sortie, les cinq appuis, les deux hamzas (qaṭʿ / waṣl), alif ou hamza,
+// la hamza dans la racine d'un mot, et ce que montre la planche 1. Chaque exemple vient du lexique (BY_ID).
+function viewHamza() {
+  const H = HAMZA_CARTE;
+  // Un exemple du lexique : le mot vocalisé (ou la phrase), son français. Rien n'est inventé : les identifiants sont vérifiés par les tests.
+  const ex = id => { const w = BY_ID[id]; return w ? `<span class="hz-ex">${AR(w.ar)} <span class="muted">${esc(w.fr)}</span></span>` : ""; };
+  // Une ligne d'appui : la lettre-support en grand, puis le nom, la règle simple, un exemple.
+  const siege = s => `<div class="hz-row"><span class="hz-seat">${AR(s.ar)}</span>
+      <div class="hz-txt"><b>${esc(s.nom)}</b><span>${esc(s.regle)}</span><span>${ex(s.ex)}</span></div></div>`;
+  // Un bloc de comparaison (qaṭʿ ou waṣl) : nom arabe, explication, exemples.
+  const comp = t => `<div class="hz-comp"><b>${AR(t.ar)}</b><p>${esc(t.desc)}</p><div class="hz-exs">${t.ex.map(ex).join("")}</div></div>`;
+  // Tous les exemples de la fiche, sans doublon, pour la liste du bas : chaque appui (siège) puis les exemples qaṭʿ / waṣl.
+  const ids = [...new Set([H.sieges.flatMap(s => s.ex), H.qat.ex, H.wasl.ex].flat())].filter(id => BY_ID[id]);
+  return `<button class="scrim" data-act="sheet-close" aria-label="Fermer"></button>
+    <div class="sheet tall" role="dialog" aria-label="La hamza">
+      <div class="row between"><h2>La hamza</h2><button class="icon" data-act="sheet-close" aria-label="Fermer">✕</button></div>
+      <div class="hz-head"><span class="hz-glyph">${AR(H.ar)}</span>
+        <div><b class="hz-name">${esc(H.name)} · ${AR(H.nameAr)}</b><p class="hz-son">Son : <b>${esc(H.son)}</b>, le coup de glotte</p></div></div>
+      <p>${esc(H.desc)}</p>
+      ${makhrajHtml({ ar: H.ar, nameAr: H.nameAr })}
+      <h3>Ses cinq appuis</h3>
+      <p class="muted">La hamza n'a pas de forme à elle : on l'écrit sur un appui (on dit aussi un siège), ou seule sur la ligne. Règle simple :</p>
+      <div class="hz-liste">${H.sieges.map(siege).join("")}</div>
+      <p class="muted hz-note">Règle simple, pour lire et écrire le vocabulaire courant. L'orthographe classique a des cas plus fins : par exemple شَيْئاً « une chose » (à l'accusatif), où la hamza de شَيْء s'écrit sur un ئ. Le lexique donne toujours l'écriture juste.</p>
+      <h3>Deux sortes de hamza</h3>
+      <p class="muted">En tête d'un mot, une hamza se prononce toujours, ou bien elle tombe quand on relie le mot à celui d'avant.</p>
+      <div class="hz-liste">${comp(H.qat)}${comp(H.wasl)}</div>
+      <h3>Alif ou hamza ?</h3>
+      <p>L'alif ${AR("ا")} n'est pas un coup de glotte : c'est une voyelle longue « ā », ou un simple porteur. La hamza ${AR("ء")} est une consonne, le coup de glotte.</p>
+      <p>Dans ${AR("أَنا")} « moi », le ا sous la hamza ne fait qu'un siège : le « a » n'est pas allongé. Pour un « a » long, on écrit un ا seul, comme dans ${AR("باب")} « porte ».</p>
+      <h3>Dans la racine d'un mot</h3>
+      <p>Comme les autres lettres, la hamza est parfois l'une des trois lettres d'une racine : ق ر ء dans ${AR("قَرَأَ")} « lire », ء خ و dans ${AR("أَخ")} « frère ». Elle change d'appui selon la forme du mot : ${AR("جاءَ")} « il est venu » / ${AR("يَجيءُ")} « il vient ».</p>
+      <h3>À la planche 1</h3>
+      <p>Le livre (al-Qāʿida an-Nūrāniyya, leçon 4, ${AR("الحُروفُ المُتَحَرِّكَة")} « les lettres avec leurs voyelles ») commence par la hamza : ${AR("أَ")} ${AR("إِ")} ${AR("أُ")}, avec ses trois voyelles. L'application range cette ligne sous la lettre alif, car la hamza n'a pas de case dans les 28 lettres du tableau. Mais elle sort du fond de la gorge (${AR("الحَلْق الأَقْصى")}), le même endroit que le ه : c'est le premier groupe de la planche, avant le milieu de la gorge.</p>
+      <h3>Exemples tirés du lexique</h3>
+      <div class="hz-exs">${ids.map(ex).join("")}</div></div>`;
 }
 
 // Panneau d'une leçon : où j'en suis, et les actions possibles
@@ -2414,6 +2457,7 @@ document.addEventListener("click", e => {
     case "node": accueilNoeud(); sheet = Number(el.dataset.l); break;   // à la dernière étape de l'accueil, ce rond le termine
     case "pick-open": sheet = "choix"; break;                // panneau « Réviser au choix »
     case "alphabet-open": sheet = "alphabet"; break;         // panneau des 28 lettres
+    case "hamza-open": sheet = "hamza"; break;               // fiche de la hamza, ouverte depuis ce panneau
     // Revoir des fiches sans exercice : le panneau reste ouvert dessous (sheet n'est pas remis à zéro)
     case "fiches-l": { const l = Number(el.dataset.l); startFiches(itemsOf(l).filter(isSeen), lessonLabel(l)); return; }
     case "fiches-a": { const lv = lettresAlphabet().filter(isSeen), k = lv.findIndex(it => it.id === el.dataset.id); startFiches(lv.slice(Math.max(k, 0)), "L'alphabet"); return; }
