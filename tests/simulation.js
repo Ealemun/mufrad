@@ -498,15 +498,80 @@ out.phase = { ambDefaut, reglages: viewSettings().includes('data-act="ambiance" 
 // Lire l'arabe : le bloc apparaît sous l'alphabet avec une carte par planche ; il n'y a plus de leçon rédigée
 location.hash = ""; render();
 const lireVu = $view.innerHTML.includes('href="#lire"') && !$view.innerHTML.includes('data-act="g-pl-open"') && !$view.innerHTML.includes("Je sais déjà lire");
-// Page « Lire l'arabe » : les 17 leçons du livre, les planches s'ouvrent, la leçon 1 renvoie à l'alphabet, le reste est à venir
-location.hash = "#lire"; render(); const pageLire = $view.innerHTML;
+// Page « Lire l'arabe » : UNE seule action principale calculée par l'application, le programme replié par défaut ;
+// déplié, une ligne compacte par leçon, sans possibilité de sauter d'une leçon à l'autre ; les pages du livre restent consultables
+location.hash = "#lire"; lzProg = false; render(); const pageLire = $view.innerHTML;
 out.alphaOuvert = () => sheet === "alphabet";
-out.pageLire = { lecons: (pageLire.match(/class="glesson lire-lecon/g) || []).length, pl1: pageLire.includes('data-act="g-pl-open" data-id="pl1"'),
-  pl2: pageLire.includes('data-act="g-pl-open" data-id="pl2"'), alphabet: pageLire.includes('data-act="g-pl-alpha"') && (plClick("g-pl-alpha", {}), location.hash === "#accueil"),
-  sousTitres: LECONS_LIVRE.every(l => l.fr && pageLire.includes(esc(l.fr))),
-  aVenir: (pageLire.match(/a-venir/g) || []).length, ordre: LECONS_LIVRE.every((l, i) => l.n === i + 1), rattachees: PLANCHES.map(p => p.lecon).join(","),
-  lecon2: pageLire.includes('href="#graphies"'), livre: (pageLire.match(/href="#graphies-[0-9]+"/g) || []).join(" "),
-  lienPlanche: pageLire.includes('class="lire-livre" href="#graphies-4"') };
+plClick("g-pl-z-prog", {}); render(); const progLire = $view.innerHTML;
+out.pageLire = { unique: (pageLire.match(/class="btn gold"/g) || []).length,
+  action: pageLire.includes('data-act="g-pl-z-open" data-id="pl1"') && pageLire.includes("Commencer la lecture"),
+  replie: !pageLire.includes("lz-ligne") && pageLire.includes('data-act="g-pl-z-prog"'),
+  lignes: (progLire.match(/class="lz-ligne/g) || []).length,
+  ordre: LECONS_LIVRE.every((l, i) => l.n === i + 1),
+  sousTitres: LECONS_LIVRE.every(l => l.fr && progLire.includes(esc(l.fr))),
+  aVenir: (pageLire.match(/a-venir/g) || []).length + (progLire.match(/a-venir/g) || []).length,
+  progres: progLire.includes("0 / 84") && progLire.includes("0 / 48"),
+  alphabet: progLire.includes('data-act="g-pl-alpha"') && (plClick("g-pl-alpha", {}), location.hash === "#accueil"),
+  livres: (progLire.match(/href="#graphies(?:-[0-9]+)?"/g) || []).length,
+  rattachees: PLANCHES.map(p => p.lecon).join(",") };
+// Le parcours guidé « Lire depuis zéro » : une étape par écran, la position est gardée et reprise à l'ouverture
+{
+  const g = { lu: S.lu, plLu: S.plLu, plVu: S.plVu, lz: S.lz, planche: pl, hash: location.hash, prog: lzProg };
+  const z = {};
+  S.lu = {}; S.plLu = {}; S.plVu = {}; S.lz = null; lzProg = false;
+  // L'écran « Lire » n'offre qu'une action : celle qui ouvre la leçon en cours, la première non terminée
+  location.hash = "#lire"; render();
+  const v0 = $view.innerHTML;
+  z.hero = (v0.match(/class="btn gold"/g) || []).length === 1 && v0.includes('data-act="g-pl-z-open" data-id="pl1"') && v0.includes("Commencer la lecture") && !v0.includes("lz-ligne");
+  // Le parcours s'ouvre sur la première syllabe de la première planche
+  plClick("g-pl-z-open", { dataset: { id: "pl1" } });
+  const p1 = PLANCHES[0], et = lzEtapes(p1);
+  z.ouvert = pl.guide === true && pl.z.i === 0 && location.hash === "#planche" && et[0].t === "lire" && et[0].id === plSyllabes(p1)[0]
+    && viewPlanche().includes("Je l'ai lue");   // la page #planche dessine bien le parcours guidé
+  z.ecran = viewZero().includes("Je l'ai lue") && viewZero().includes("0 / 84 lues");
+  // Six syllabes validées : l'exercice de reconnaissance apparaît (trois syllabes à toucher)
+  for (let k = 0; k < 6; k++) plClick("g-pl-z-lu", {});
+  const eC = lzEtapes(p1)[pl.z.i];
+  z.six = Object.keys(S.plLu).length === 6 && eC.t === "choix" && eC.pool.length === 3 && viewZero().includes("touche la même");
+  // Une réponse fausse s'affiche et les suivantes sont ignorées ; « Continuer › » passe à la syllabe suivante
+  const cx = lzChoix(p1, eC), faux = eC.pool.find(id => id !== cx.cible);
+  plClick("g-pl-z-choix", { dataset: { id: faux } });
+  z.faux = pl.z.rep === faux && viewZero().includes("faux") && viewZero().includes("Continuer");
+  plClick("g-pl-z-choix", { dataset: { id: cx.cible } });
+  z.ignoree = pl.z.rep === faux;
+  plClick("g-pl-z-suite", {});
+  z.suite = lzEtapes(p1)[pl.z.i].t === "lire";
+  // « À revoir » ne valide rien et ne déplace pas
+  const iAvant = pl.z.i, nAvant = Object.keys(S.plLu).length;
+  plClick("g-pl-z-rev", {});
+  z.revoir = pl.z.i === iAvant && Object.keys(S.plLu).length === nAvant && pl.msg.length > 0;
+  // La leçon en cours, l'étape et les syllabes validées sont gardées dans le navigateur
+  saveState();
+  const brut = JSON.parse(localStorage.getItem(KEY));
+  z.garde = Boolean(brut.lz) && brut.lz.p === "pl1" && brut.lz.i === iAvant && Object.keys(brut.plLu).length === 6;
+  // À la réouverture, on reprend exactement où l'élève s'est arrêté
+  pl = null;
+  plClick("g-pl-z-open", { dataset: { id: "pl1" } });
+  z.reprise = pl.guide === true && pl.z.i === iAvant && viewZero().includes("6 / 84 lues");
+  // Toute la leçon : revue des trois dernières syllabes, puis écran de fin à un seul bouton « Leçon suivante › »
+  let garde = 0;
+  while (garde++ < 400) {
+    const e = lzEtapes(p1)[pl.z.i];
+    if (e.t === "fin") break;
+    if (e.t === "lire") plClick("g-pl-z-lu", {});
+    else if (e.t === "choix") { const c = lzChoix(p1, e); plClick("g-pl-z-choix", { dataset: { id: c.cible } }); plClick("g-pl-z-suite", {}); }
+    else { plClick("g-pl-z-tap", { dataset: { id: e.pool[0] } }); plClick("g-pl-z-suite", {}); }
+  }
+  const vFin = viewZero();
+  z.fin = lzEtapes(p1)[pl.z.i].t === "fin" && Boolean(S.lu && S.lu.pl1) && vFin.includes("Leçon terminée") && vFin.includes('data-act="g-pl-z-open" data-id="pl2"');
+  z.uniqueFin = (vFin.match(/class="btn gold"/g) || []).length === 1;
+  // L'écran « Lire » propose désormais la leçon 10
+  location.hash = "#lire"; render();
+  z.heroPl2 = $view.innerHTML.includes('data-act="g-pl-z-open" data-id="pl2"') && $view.innerHTML.includes("Commencer la lecture");
+  // On rend l'état d'avant les essais du parcours guidé
+  S.lu = g.lu; S.plLu = g.plLu; S.plVu = g.plVu; S.lz = g.lz; pl = g.planche; lzProg = g.prog; location.hash = g.hash;
+  out.zero = z;
+}
 // Pages du livre : chaque leçon écrite a ses tableaux, une couleur par lettre (les signes à part) ; toucher une case la montre en grand,
 // la retoucher la ferme ; une voyelle « auto » prend la couleur de la famille de sa lettre, dans la couche du dessous
 {
@@ -1039,9 +1104,10 @@ assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouver
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
-assert.deepStrictEqual(r.pageLire, { lecons: 17, pl1: true, pl2: true, alphabet: true, sousTitres: true, aVenir: 0, ordre: true, rattachees: "4,10", lecon2: true,
-  livre: Array.from({ length: 15 }, (_, i) => "#graphies-" + (i + 3)).join(" ").replace(/#/g, 'href="#').replace(/(\d)( |$)/g, '$1"$2'), lienPlanche: true },
-  "Page Lire l'arabe : les 17 leçons dans l'ordre, planches des leçons 4 et 10, leçon 1 vers l'alphabet, leçons 2, 3 et 5 à 17 vers leurs pages, la 4 par un lien sous sa planche, aucune à venir");
+assert.deepStrictEqual(r.pageLire, { unique: 1, action: true, replie: true, lignes: 17, ordre: true, sousTitres: true, aVenir: 0, progres: true, alphabet: true, livres: 16, rattachees: "4,10" },
+  "Page « Lire » : une seule action principale, le programme replié, 17 lignes compactes dans l'ordre du livre, aucune « à venir »");
+assert.deepStrictEqual(r.zero, { hero: true, ouvert: true, ecran: true, six: true, faux: true, ignoree: true, suite: true, revoir: true, garde: true, reprise: true, fin: true, uniqueFin: true, heroPl2: true },
+  "« Lire depuis zéro » : parcours guidé à une étape par écran, reconnaissance tous les 6 syllabes, position gardée et reprise à l'ouverture, fin sur « Leçon suivante › »");
 assert.deepStrictEqual(r.graphies, { tableaux: "2=7:54,8:60,9:10,9:3 3=9:14 4=10:72,11:12 5=11:64,12:20 6=12:36,13:18 7=13:35 8=14:63,15:70,16:7 9=16:42,17:57,18:2 10=18:48 "
     + "11=19:6,19:6,19:6,19:5,19:6,19:6,19:6,19:5,19:5,20:5,20:5,20:5,20:5,20:5,20:4,20:5,20:4,20:4,20:5,21:5,21:4,21:5,21:4,21:4,21:5,21:5,21:3,21:3,21:2,22:2,22:2,22:2,22:1,22:1,22:2 "
     + "12=22:21,23:49 13=23:5,23:6,24:5,24:5,24:5,24:5,24:6,24:5,24:4,24:3,24:3,24:3,25:2 14=25:6,25:4,25:4,25:4,25:3,25:2,25:2 15=25:2,26:4,26:3,26:2 "
@@ -1050,6 +1116,8 @@ assert.deepStrictEqual(r.graphies, { tableaux: "2=7:54,8:60,9:10,9:3 3=9:14 4=10
   grand: true, ferme: true, familles: true, liant: true, legende: true, alif: true, la: 5, mligne: 1, inconnue: "#lire" },
   "Pages du livre : leçons 2 à 17 avec leurs tableaux, une couleur par lettre, voyelles aux couleurs des familles, la case touchée en grand puis refermée");
 assert.ok(lire("sw.js").includes('"js/lecture/graphies.js"') && lire("index.html").includes('src="js/lecture/graphies.js"'), "Leçon 2 : le fichier est chargé par la page et gardé hors ligne");
+assert.ok(lire("sw.js").includes('"js/lecture/zero.js"') && lire("index.html").includes('src="js/lecture/zero.js"'), "Parcours guidé : js/lecture/zero.js est chargé par la page et gardé hors ligne");
+assert.ok(lire("sw.js").includes('CACHE = PREFIXE + "189"'), "Version du cache : 189 pour le parcours guidé « Lire depuis zéro »");
 assert.deepStrictEqual(r.intro, { premier: true, troisieme: true, apresIntro: true, vue: true, sansIntro: true, rouverte: true, muet: true },
   "Explication : trois écrans avant la planche à la première ouverture, plus ensuite, réouverts par le bouton, muets sans voix");
 assert.deepStrictEqual(r.lecture, { lireVu: true }, "Lire l'arabe : le bloc s'affiche sous l'alphabet avec une carte par planche, sans leçon rédigée");
