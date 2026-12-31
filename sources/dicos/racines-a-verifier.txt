@@ -1,0 +1,47 @@
+RACINES À VÉRIFIER — suggestions pour relecture humaine (aucune correction silencieuse)
+Généré le 2026-12-31 15:30 UTC — audit stratégie C, 346 mots.
+Verdicts du sous-agent d'analyse linguistique (sans réseau), triés par nature du problème.
+
+A. Racines de 4 lettres (anomalie structurelle — 4 fiches) :
+  - w36 « مُهَنْدِس » racine « ه ن د س » : racine de 4 lettres (ه ن د س) : anomalie — مُهَنْدِس (d’origine grecque) ne se radiculse pas en 3 lettres ; à signaler.
+  - u8-07 « هَنْدَسَة » racine « ه ن د س » : racine de 4 lettres (ه ن د س) : anomalie — هَنْدَسَة, mot emprunté, radiculation artificielle ; à signaler.
+  - u8-08 « صَيْدَلَة » racine « ص ي د ل » : racine de 4 lettres (ص ي د ل) : anomalie — صَيْدَلَة, mot emprunté, radiculation artificielle ; à signaler.
+  - u8-11 « صَيْدَلِيّ » racine « ص ي د ل » : racine de 4 lettres (ص ي د ل) : anomalie — صَيْدَلِيّ, mot emprunté, radiculation artificielle ; à signaler.
+
+B. Racines douteuses — radicale absente du lemme, souvent verbes/faibles ou formes non transparentes (22 fiches) :
+  - w32 « أَخ » racine « ء خ و » : la radicale و absente du lemme أَخ ; schème non indiqué : l’attribution ء خ و s’appuie sur les dérivés (إخْوَة) mais la forme simple ne la réalisée pas — à confirmer par le relecteur.
+  - w33 « أُخْت » racine « ء خ و » : la radicale و absente du lemme أُخْت ; schème non indiqué : attribution ء خ و à confirmer (cf. dérivés إخْوَة / أُخُوَّة).
+  - w41 « اِثْنان » racine « ث ن ي » : la radicale ي absente du dual اِثْنان ; schème non indiqué : le lien avec ثَنَى (ث ن ي) passe par l’ordinal ثانٍ — attribution à confirmer.
+  - x14 « اِبْن » racine « ب ن ي » : la radicale ي absente du lemme ابْن ; schème non indiqué : attribution ب ن ي discutée (ب ن و également proposé dans les sources) — à confirmer.
+  - x15 « اِبْن » racine « ب ن ي » : la radicale ي absente du lemme ابْن ; schème non indiqué : attribution ب ن ي discutée (ب ن و également proposé) — à confirmer.
+  - x16 « أَب » racine « ء ب و » : la radicale و absente du lemme أَب ; schème non indiqué : attribution ء ب و non transparente dans la forme simple — à confirmer.
+  - x34 « سِتَّة » racine « س د س » : la radicale د totalement absente de سِتَّة ; l’attribution س د س ne se réalise pas dans le cardinal (elle correspond à l’ordinal سَادِس) — probable confusion, à confirmer.
+  - u3-15 « أَرادَ » racine « ر و د » : la radicale و n’apparaît pas dans أَرادَ ; le schème indiqué (أُفْعِلُ) ne correspond pas au paradigme standard أَرَادَ/يُرِيدُ ; attribution ر و د non transparente — à confirmer.
+  - u3-18 « باب » racine « ب و ب » : la radicale و non réalisée dans بَاب (alef à la place) ; attribution ب و ب peu étayée par des dérivés et schème indiqué (فَعَل) non standard — à confirmer.
+  - u3-34 « مِرْآة » racine « ر ء ي » : la radicale ي absente de مِرْآة ; attribution ر ء ي discutée (مِرْآة souvent tenue pour forme reçue, samʿiyya, sans radiculation transparente) — à confirmer.
+  - u3-53 « أَرادَ » racine « ر و د » : la radicale و n’apparaît pas dans أَرادَ ; le schème indiqué (تُفْعِلُ) ne correspond pas au paradigme standard أَرَادَ/يُرِيدُ ; attribution ر و د non transparente — à confirmer.
+  - u5-07 « عَشاء » racine « ع ش و » : la radicale و non réalisée dans عَشَاء (alef à la place) ; l’attribution ع ش و n’est pas certainee (la famille عَشِيّ/عَشَاء se radicule aussi sous ع ش ي) — schème فَعال non concluant, à confirmer.
+  - u5-08 « غَداء » racine « غ د و » : la radicale و non réalisée dans غَدَاء (alef à la place) ; l’attribution غ د و n’est pas certainee pour ce masdar — schème فَعال non concluant, à confirmer.
+  - u5-23 « ماء » racine « م و ه » : radicales و and ه absentes de مَاء (hamza finale ≠ ه) ; attribution م و ه non transparente (مَاء souvent traité comme forme reçue) ; schème non indiqué — à confirmer.
+  - u5-61 « أَرادَ » racine « ر و د » : la radicale و n’apparaît pas dans أَرادَ ; le schème indiqué (يُفْعِل) est celui de l’imparfait de form IV alors que le lemme est à la forme passée ; attribution ر و د non transparente — à confirmer.
+  - u6-04 « عِشاء » racine « ع ش و » : la radicale و non réalisée dans عِشَاء (alef à la place) ; l’attribution ع ش و n’est pas certainee ; schème فِعال non concluant, à confirmer.
+  - u6-08 « اِسْتَطاعَ » racine « ط و ع » : la radicale و absorbée dans l’alef de اِسْتَطاعَ ; l’attribution ط و ع pour « pouvoir » n’est pas translucide dans cette forme X — à confirmer par le relecteur.
+  - u7-07 « رِياضِيّات » racine « ر و ض » : la radicale و absente de رِيَاضِيّات (forme رِيَاض, realized en ي) ; attribution ر و ض plausible via رَوْضَة/رِيَاض mais schème non indiqué et forme plurielle — à confirmer.
+  - u7-36 « الآنَ » racine « ء ي ن » : la radicale ي absente de الآنَ ; hamza radicales non réalisée (le ا initial correspond à l’article/alif d’allongement) ; attribution ء ي ن non transparente — à confirmer.
+  - u7-40 « اِسْتِراحَة » racine « ر و ح » : la radicale و absorbée dans l’alef de اِسْتِراحَة ; l’attribution ر و ح pour « se reposer » n’est pas translucide dans cette forme X — à confirmer par le relecteur.
+  - u8-04 « ساعَة » racine « س و ع » : la radicale و absente de سَاعَة (réalisée par alef ?) ; attribution س و ع non transparente dans la forme ; schèmes indiqués (فَعَلَة) non standards — à confirmer.
+  - u8-05 « ساعَة » racine « س و ع » : la radicale و absente de سَاعَة (réalisée par alef ?) ; attribution س و ع non transparente dans la forme ; schème indiqué (فَعَلات) non standard — à confirmer.
+
+C. Plausibles mais dérivés à confirmer (9 fiches) :
+  - x20 « مُصَلّى » racine « ص ل و » : la radicale و élidée dans la form II (مُصَلّى, schème مُفَعَّل de ص ل و : gémination de ل et chute de و, cf. صَلَّى) ; iʿlāl connu des racines déficientes dans les formes dérivées.
+  - x26 « صَلّى » racine « ص ل و » : la radicale و élidée dans la form II (صَلّى, schème يُفَعِّلُ de ص ل و : gémination de ل et chute de و) ; iʿlāl connu.
+  - u3-07 « مَطار » racine « ط ي ر » : la radicale ي réalisée par alef dans l’iforme مَفْعَل (مَطار, « lieu du vol », racine ط ي ر) ; iʿlāl régulier de racine déficiente ; ر and ط présents.
+  - u3-36 « مُشْتَرٍ » racine « ش ر ي » : la radicale ي élidée dans مُشْتَرٍ (participe de اِشْتَرَى, form VIII de ش ر ي ; chute de la finale en ي, cf. قاضٍ/مُسْتَفٍ) ; schème proche de مُسْتَفْعِل.
+  - u4-01 « نامَ » racine « ن و م » : la radicale و absorbée dans la longue ā de نَامَ (racine déficiente ن و م ; iʿlāl régulier du form I : نَامَ/يَنَامُ, cf. نَوْم/mَنَام) ; ن and م présents.
+  - u4-11 « صَلاة » racine « ص ل و » : la radicale و absorbée dans l’alef de صَلاة (masdar de صَلَّى, racine déficiente ص ل و) ; ص and ل présents ; schème proche de فَعْلَة.
+  - u4-39 « ثانٍ » racine « ث ن ي » : ordinal de ثَنَى (ث ن ي) ; la radicale ي élidée dans la forme écrite ثانٍ (chute de la finale en ي, cf. قاضٍ) ; schème فاعِل coherent.
+  - u5-56 « ثانٍ » racine « ث ن ي » : ordinal de ثَنَى (ث ن ي) ; la radicale ي élidée dans ثانٍ (iʿlāl de finale en ي) ; NOTE : le schème indiqué فاعلة (féminin) ne concorde pas avec la forme masculine ثانٍ — incohérence de schème à signaler au relecteur.
+  - u7-09 « جاءَ » racine « ج ي ء » : la radicale ي fusionne dans la longue ā devant la hamza (جَاءَ < جَيِءَ) ; iʿlāl connu des racines déficientes devant hamza ; attribution ج ي ء standard pour جَاءَ.
+
+Rappel : le relecteur (enseignant) tranche via le panneau « Vérifier » de l'application ;
+ce fichier ne propose rien de validé.
