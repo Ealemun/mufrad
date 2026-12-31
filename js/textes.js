@@ -52,11 +52,11 @@ function texteDuJour() {
 const txEtudiee = id => typeof gLessons === "function" && gLessons().some(l => l.id === id && gDone(l));
 // Mots du texte sur lesquels porte une question de règle déjà étudiée : le dernier mot cité entre crochets
 const txCibles = t => t.regles.filter(r => txEtudiee(r.lecon)).map(r => plain((r.q.match(/\[\[([^\]]+)\]\]/g) || []).pop() || "").replace(/[\[\]]/g, ""));
-// Les trois temps d'un texte, en barres : fait, en cours, à venir
-const TX_TEMPS = [["lire", "Lire"], ["q", "Questions"], ["bilan", "Bilan"]];
-function txTemps() {
-  const ici = TX_TEMPS.findIndex(x => x[0] === tx.temps);
-  return `<ol class="tx-temps">${TX_TEMPS.map(([, nom], i) => `<li class="${i < ici ? "fait" : i === ici ? "ici" : ""}">${i + 1}. ${nom}</li>`).join("")}</ol>`;
+// Les temps d'un texte, en barres : lire, comprendre, puis la règle quand elle a été étudiée
+function txTemps(t) {
+  const noms = ["Lire", "Comprendre"].concat(txCibles(t).length ? ["La règle"] : []);
+  const q = tx.qs[tx.i], ici = tx.temps === "lire" ? 0 : tx.temps === "q" ? (q && q.regle ? 2 : 1) : noms.length;
+  return `<ol class="tx-temps">${noms.map((nom, i) => `<li class="${i < ici ? "fait" : i === ici ? "ici" : ""}"><span class="tx-no">${i + 1}. </span>${nom}</li>`).join("")}</ol>`;
 }
 // Questions d'un texte : trois mots du texte, la compréhension, puis les règles déjà étudiées
 function txQuestions(t) {
@@ -83,7 +83,7 @@ function viewTexte() {
   const t = TEXTES.find(x => x.id === tx.id);
   if (tx.temps === "lire") return viewTexteLire(t);
   if (tx.temps === "q") return viewTexteQuestion(t);
-  return `${txTemps()}<p class="ask"><small>${esc(t.titre)}</small>Texte lu</p>
+  return `${txTemps(t)}<p class="ask"><small>${esc(t.titre)}</small>Texte lu</p>
     <div class="tiles"><div><b>${tx.juste} / ${tx.qs.length}</b>bonnes réponses</div><div><b>${txMots(t).length}</b>mots revus en lisant</div></div>
     <p class="muted">Ce texte reviendra dans quelques jours, pour le relire plus vite.</p>
     <button class="btn" data-act="tx-fin">Continuer</button>`;
@@ -99,26 +99,25 @@ function viewTextes() {
     <p class="muted">De courts textes faits des mots que vous apprenez. On lit, puis on répond à quelques questions sur les mots, le sens et les règles déjà étudiées.</p>
     <div class="lire-liste">${cartes}</div>`;
 }
+// Lecture : le texte d'un seul tenant dans une carte, le sens du mot touché dessous
 function viewTexteLire(t) {
-  const manque = txManque(t).length, it = tx.mot && BY_ID[tx.mot], cibles = txCibles(t);
-  const lignes = t.lignes.map((l, i) => `<div class="tx-ligne"><span class="tx-qui" aria-hidden="true">${AR(l.qui)}</span>
-      <p class="tx-ar" lang="ar" dir="rtl">${l.mots.map(m => BY_ID[m]
-        ? `<button class="tx-mot ${tx.mot === m ? "sel" : ""} ${isSeen(BY_ID[m]) ? "" : "neuf"} ${cibles.includes(plain(BY_ID[m].ar)) ? "regle" : ""}" data-act="tx-mot" data-id="${m}">${AR(BY_ID[m].ar)}</button>` : `<span class="tx-ponct">${AR(m)}</span>`).join(" ")}</p>
-      <button class="tx-fr-btn" data-act="tx-trad" data-i="${i}" aria-expanded="${Boolean(tx.trad[i])}" aria-label="Traduction de la ligne">fr</button>
-      ${tx.trad[i] ? `<p class="tx-fr">${esc(l.fr)}</p>` : ""}</div>`).join("");
-  return `<div class="row between"><div><h3 class="tx-sur">Texte · ${esc(t.niveau)}</h3><h2>${esc(t.titre)}</h2></div><button class="btn small ghost" data-act="tx-quitter">✕ Quitter</button></div>
-    ${txTemps()}
-    <p class="muted">Lisez à voix haute. Touchez un mot pour revoir son sens${manque ? ` : ${plural(manque, "mot")} de ce texte ${manque > 1 ? "vous sont encore inconnus" : "vous est encore inconnu"}, en pointillé` : ""}.</p>
-    ${t.relu ? "" : `<p class="tx-essai">Texte d'essai, pas encore relu par un arabophone.</p>`}
-    <section class="card tx-texte">${lignes}</section>
-    ${cibles.length ? `<p class="tx-clef"><b>En bleu souligné</b> : les mots sur lesquels portera une question de règle.</p>` : ""}
-    <div class="tx-sens" role="status">${it ? `${AR(it.ar)}<span>${esc(it.fr)}${S.translit && it.tr ? ` <i>${esc(it.tr)}</i>` : ""}</span>` : `<span class="muted">Le sens du mot touché s'affiche ici.</span>`}</div>
-    <button class="btn" data-act="tx-questions">J'ai lu : passer aux questions</button>`;
+  const it = tx.mot && BY_ID[tx.mot], cibles = txCibles(t), deRegle = m => cibles.includes(plain(BY_ID[m].ar));
+  const lignes = t.lignes.map((l, i) => `<p><span class="tx-qui" aria-hidden="true">${AR(l.qui)}</span> ${l.mots.map(m => BY_ID[m]
+        ? `<button class="tx-mot ${tx.mot === m ? "sel" : ""} ${isSeen(BY_ID[m]) ? "" : "neuf"} ${deRegle(m) ? "regle" : ""}" data-act="tx-mot" data-id="${m}">${AR(BY_ID[m].ar)}</button>` : `<span class="tx-ponct">${AR(m)}</span>`).join(" ")}
+      ${tx.tout || tx.trad[i] ? `<span class="tx-fr" lang="fr" dir="ltr">${esc(l.fr)}</span>` : ""}</p>`).join("");
+  const note = it && (deRegle(tx.mot) ? "mot de la règle" : isSeen(it) ? "" : "mot à apprendre");
+  return `<div class="row between tx-haut"><div><h3 class="tx-sur">Texte · ${esc(t.niveau)}</h3><h2>${esc(t.titre)}</h2></div><button class="linkbtn" data-act="tx-quitter">Fermer</button></div>
+    <section class="tx-texte" lang="ar" dir="rtl" style="--n:${t.lignes.length}">${lignes}</section>
+    <div class="tx-sens" role="status">${it ? `<span>${esc(it.fr)}${S.translit && it.tr ? ` <i>${esc(it.tr)}</i>` : ""}${note ? `<small>${note}</small>` : ""}</span>${AR(it.ar)}` : `<span class="muted">Touchez un mot pour voir son sens.</span>`}</div>
+    ${txTemps(t)}
+    <div class="row between"><button class="linkbtn" data-act="tx-trad" aria-expanded="${Boolean(tx.tout)}">${tx.tout ? "Masquer la traduction" : "Voir la traduction"}</button>
+      ${t.relu ? "" : `<span class="tx-essai">Texte d'essai, pas encore relu</span>`}</div>
+    <button class="btn" data-act="tx-questions">Passer aux questions</button>`;
 }
-function viewTexteQuestion() {
+function viewTexteQuestion(t) {
   const q = tx.qs[tx.i], txt = s => (q.regle ? gText(s, true) : esc(s));
   const choix = q.choix.map((c, k) => `<button class="opt ${tx.vu ? (k === q.bon ? "right" : k === tx.pick ? "wrong" : "") : tx.pick === k ? "sel" : ""}" data-act="tx-choix" data-k="${k}" ${tx.vu ? "disabled" : ""}>${txt(c)}</button>`).join("");
-  return `${txTemps()}<div class="row between"><h3>Question ${tx.i + 1} sur ${tx.qs.length}</h3><button class="btn small ghost" data-act="tx-relire">‹ Relire le texte</button></div>
+  return `${txTemps(t)}<div class="row between"><h3>Question ${tx.i + 1} sur ${tx.qs.length}</h3><button class="linkbtn" data-act="tx-relire">Relire le texte</button></div>
     <p class="ask"><small>${q.type}</small>${txt(q.q)}</p>${q.ar ? `<p class="tx-cible">${AR(q.ar)}</p>` : ""}
     <div class="opts">${choix}</div>
     ${tx.vu ? `<p class="tx-verdict ${tx.pick === q.bon ? "ok" : "non"}" role="status">${tx.pick === q.bon ? "C'est juste." : "La bonne réponse est en vert."}</p>` : ""}
@@ -130,7 +129,8 @@ function texteClick(act, el) {
   switch (act) {
     case "tx-ouvrir": texteOuvrir(el.dataset.id, false); break;
     case "tx-mot": tx.mot = tx.mot === el.dataset.id ? null : el.dataset.id; break;
-    case "tx-trad": { const i = Number(el.dataset.i); tx.trad[i] = !tx.trad[i]; break; }
+    // Sans numéro de ligne : toute la traduction d'un coup
+    case "tx-trad": if (el.dataset.i === undefined) tx.tout = !tx.tout; else { const i = Number(el.dataset.i); tx.trad[i] = !tx.trad[i]; } break;
     case "tx-questions": if (!tx.qs.length) tx.qs = txQuestions(t); tx.temps = "q"; break;
     case "tx-relire": tx.temps = "lire"; break;
     case "tx-choix": if (!tx.vu) { tx.pick = Number(el.dataset.k); sfx("tap"); } break;
