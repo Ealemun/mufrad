@@ -197,7 +197,12 @@ function reviewExercise(it) {
   return peutEcrire(it) && Math.random() < 0.5 ? "ecrire" : "fr2ar";
 }
 // Un mot peut être demandé à l'écrit : un seul mot (le clavier n'a pas d'espace), pas trop long, et l'apprenant écrit.
-const peutEcrire = it => it.type === "word" && gWrite() && !/\s/.test(it.ar.trim()) && gBare(it.ar).length <= 12;
+// Une expression de plusieurs mots s'écrit aussi (le clavier a une barre d'espace), jusqu'à 20 lettres ;
+// un mot seul, jusqu'à 12. Toutes ses lettres doivent exister sur le clavier.
+const peutEcrire = it => it.type === "word" && gWrite() && gBare(it.ar).length <= (/\s/.test(it.ar.trim()) ? 20 : 12)
+  && [...gNorm(it.ar)].every(ch => G_ROWS.classique.flat().includes(ch));
+// Nombre de mots d'une réponse, ponctuation mise à part
+const nbMots = t => String(t).replace(/[«»،؛:.!؟?]/g, " ").trim().split(/\s+/).filter(Boolean).length;
 // Dictée : seulement pour un mot qu'une voix a enregistré (pas la voix de synthèse de l'appareil)
 const peutDicter = it => peutEcrire(it) && canListen(it.id);
 // Questions où l'on écrit au clavier arabe : à partir du français, ou sous la dictée
@@ -205,7 +210,9 @@ const auClavier = ex => ex === "ecrire" || ex === "dictee";
 // Les voyelles sont exigées si l'apprenant l'a choisi, ou si le mot a un jumeau qui ne diffère que par elles (مِنْ / مَنْ)
 const voyellesExigees = it => gHarakat() || gTwins(it.ar).length > 0;
 // Le mot écrit est-il juste ? Sans les voyelles, on compare les lettres seules (formes de l'alif et ى / ي confondus).
-const ecritJuste = (it, typed) => (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar));
+// Les espaces comptent : il faut autant de mots que la réponse (السلامعليكم d'un seul tenant est faux)
+const ecritJuste = (it, typed) => nbMots(typed) === nbMots(it.ar)
+  && (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar));
 const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr", dictee: "ar2fr" };
 function otherWay(task) {
   const it = BY_ID[task.id];
