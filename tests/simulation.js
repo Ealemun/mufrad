@@ -7,7 +7,7 @@ const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
 const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"),
-  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/app.js")].join("\n");
+  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/synonymes.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
@@ -968,6 +968,73 @@ out.statsProgressif = async () => {
   ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
   return res;
 };
+// « Dis-le autrement » : exercice de synonymes, HORS répétition espacée (js/synonymes.js)
+//  - un lien n'est publié qu'après la validation d'un relecteur (état « valide » des données, ou décision locale) ;
+//  - les variantes acceptées (même mot) ne sont jamais des synonymes ;
+//  - répondre par un synonyme ne touche ni les cartes (S.cards), ni le journal (S.log), ni les jours (S.days) :
+//    seul le compteur de liens mot↔mot (S.liens) avance.
+{
+  const sauf = JSON.stringify(S);
+  const cle05 = synCle("x05", "x16");
+  // 1) état « propose » : rien n'est publié
+  out.synPropose = synQuestions(SYN_LIENS, {}, new Set(["x05", "x16"]), ITEMS).length === 0;
+  out.synRefuse = synQuestions(SYN_LIENS, { [cle05]: "refuse" }, new Set(["x05", "x16"]), ITEMS).length === 0;
+  // 2) validé : deux questions (x05 → x16 et x16 → x05), seulement si le mot cible a déjà été vu
+  const val = { [cle05]: "valide" };
+  const vus = new Set(["x05", "x16", "x18"]);
+  const rnd = () => 0.42;
+  const qs = synQuestions(SYN_LIENS, val, vus, ITEMS, 0, rnd);
+  const parId = BY_ID;
+  out.synQuestions = {
+    deux: qs.length === 2,
+    deuxSens: qs.some(q => q.cible === "x05" && q.attendu === "x16") && qs.some(q => q.cible === "x16" && q.attendu === "x05"),
+    choix: qs.every(q => q.choix.length === 4 && new Set(q.choix).size === 4 && q.choix.includes(q.attendu)),
+    distracteurs: qs.every(q => q.choix.filter(id => id !== q.attendu).every(id => parId[id] && parId[id].type === "word"
+      && id !== q.cible && parId[id].ar !== parId[q.cible].ar && parId[id].fr !== parId[q.cible].fr && !synSontVariantes(q.cible, id))),
+    // un mot cible jamais vu ne donne aucune question
+    pasVu: synQuestions(SYN_LIENS, val, new Set(["x17"]), ITEMS, 0, rnd).length === 0,
+    // le nombre de questions est borné (partie de séance)
+    borne: synQuestions(SYN_LIENS, { [cle05]: "valide", [synCle("x06", "x17")]: "valide", [synCle("x18", "u8-18")]: "valide" }, new Set(["x05", "x16", "x06", "x17", "x18", "u8-18"]), ITEMS, 3, rnd).length === 3
+  };
+  // 3) variantes acceptées : même mot, autre forme — jamais comptées comme synonymes
+  out.synVariantes = {
+    w35: synSontVariantes("w35", "u7-30") && synSontVariantes("u7-30", "w35"),
+    autre: !synSontVariantes("x05", "x16"),
+    liste: synVariantesDe("w35").includes("u7-30")
+  };
+  // 4) compteur de liens : fusion sans ordre ni double comptage (synchronisation)
+  const l1 = synFusionLiens({ [cle05]: { ok: 2, non: 1 } }, { [cle05]: { ok: 1, non: 3 } });
+  const l2 = synFusionLiens({ [cle05]: { ok: 1, non: 3 } }, { [cle05]: { ok: 2, non: 1 } });
+  out.synFusion = { max: l1[cle05].ok === 2 && l1[cle05].non === 3, stable: JSON.stringify(l1) === JSON.stringify(l2) };
+  S.liens = {}; S.synValides = {}; autre = null;
+
+  // 5) écran réel : sans lien validé, l'exercice s'explique et ne propose rien
+  const known0 = (S.cards = {}); ["x05", "x16"].forEach(id => { S.cards[id] = { s: 10, d: 5, due: 0, rep: 1, lapses: 0, last: 0 }; });
+  location.hash = "#autrement"; render();
+  out.synEcranVide = $view.innerHTML.includes('Dis-le autrement') && $view.innerHTML.includes('Aucun synonyme validé') && $view.innerHTML.includes('data-act="aut-valide"');
+  // 6) un relecteur valide le lien : la séance apparaît, on répond, et RIEN d'autre ne bouge
+  S.cards = {}; ["x05", "x16"].forEach(id => { S.cards[id] = { s: 10, d: 5, due: 0, rep: 1, lapses: 0, last: 0 }; });
+  synValider(S, "x05", "x16", "valide"); autre = null; location.hash = "#autrement"; render();
+  const html = $view.innerHTML;
+  out.synEcran = { titre: html.includes("Dis-le autrement"), horsSm2: html.includes("hors répétition espacée"), choix: (html.match(/data-act=["]aut-choix["]/g) || []).length === 4 };
+  const avant = JSON.stringify({ c: S.cards, l: S.log.slice(), d: S.days });
+  const q0 = autre.qs[0], bon = q0.choix.indexOf(q0.attendu);
+  document.dispatchClic("aut-choix", { i: String(bon) }); render();
+  out.synApresBon = { juste: $view.innerHTML.includes("✓ Oui"), note: $view.innerHTML.includes(q0.lien.note.slice(0, 20)), pasCarte: JSON.stringify({ c: S.cards, l: S.log.slice(), d: S.days }) === avant,
+    compteur: S.liens[synCle(q0.lien.a, q0.lien.b)] && S.liens[synCle(q0.lien.a, q0.lien.b)].ok === 1 };
+  // mauvaise réponse : un « non » de plus, toujours aucune carte touchée
+  document.dispatchClic("aut-suivant"); render();
+  const q1 = autre.qs[1], faux = q1.choix.findIndex(id => id !== q1.attendu);
+  document.dispatchClic("aut-choix", { i: String(faux) }); render();
+  out.synApresFaux = { non: $view.innerHTML.includes("✗ Non"), pasCarte: JSON.stringify({ c: S.cards, l: S.log.slice(), d: S.days }) === avant, nonCompte: S.liens[synCle(q1.lien.a, q1.lien.b)].non === 1 };
+  document.dispatchClic("aut-suivant"); render();
+  out.synBilan = $view.innerHTML.includes("1 / 2 bonnes réponses") && $view.innerHTML.includes("compteur de liens mot↔mot") && S.cards.x05.s === 10 && S.cards.x16.d === 5;
+  // 7) la séance ne passe jamais dans les données de révision : mergeProgress transporte les compteurs de liens
+  const m = mergeProgress({ cards: {}, log: [], days: {}, liens: { [cle05]: { ok: 1, non: 0 } } }, { cards: {}, log: [], days: {}, liens: { [cle05]: { ok: 0, non: 1 } } });
+  out.synMerge = m.liens[cle05].ok === 1 && m.liens[cle05].non === 1 && Object.keys(m.cards).length === 0 && m.log.length === 0;
+  autre = null; location.hash = ""; S.cards = {}; S.log = []; S.days = {}; S.liens = {}; S.synValides = {}; S = JSON.parse(sauf);
+}
+
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1211,6 +1278,20 @@ assert.strictEqual(r.dieu, false);
   }
   assert.deepStrictEqual(colles, [], "termes arabes collés, à séparer par du français");
 }
+
+// Résultats de l'exercice « Dis-le autrement » : tout doit être vrai (voir le bloc plus haut)
+assert.deepStrictEqual(r.synPropose, true, "un lien seulement proposé ne pose aucune question");
+assert.deepStrictEqual(r.synRefuse, true, "un lien refusé ne pose aucune question");
+assert.deepStrictEqual(r.synQuestions, { deux: true, deuxSens: true, choix: true, distracteurs: true, pasVu: true, borne: true },
+  "questions de synonymes : deux sens, 4 choix distincts sans variante ni doublon de sens, mot non vu écarté, nombre borné");
+assert.deepStrictEqual(r.synVariantes, { w35: true, autre: true, liste: true }, "variantes acceptées : même mot, jamais synonyme");
+assert.deepStrictEqual(r.synFusion, { max: true, stable: true }, "compteur de liens : fusion sans ordre ni double comptage");
+assert.strictEqual(r.synEcranVide, true, "sans lien validé, l'exercice s'explique et ne propose rien");
+assert.deepStrictEqual(r.synEcran, { titre: true, horsSm2: true, choix: true }, "écran de l'exercice : 4 choix, mention hors répétition espacée");
+assert.deepStrictEqual(r.synApresBon, { juste: true, note: true, pasCarte: true, compteur: true }, "bonne réponse par synonyme : carte, journal et jours intacts");
+assert.deepStrictEqual(r.synApresFaux, { non: true, pasCarte: true, nonCompte: true }, "mauvaise réponse par synonyme : carte intacte, compteur « non » +1");
+assert.strictEqual(r.synBilan, true, "bilan de l'exercice : compteur de liens, cartes de révision inchangées");
+assert.strictEqual(r.synMerge, true, "synchronisation : les compteurs de liens voyagent, pas les réponses comme cartes");
 console.log("Simulation réussie :", JSON.stringify({ elements: r.items, dus: r.dus, dusApres: r.dusApres, acquis: r.acquis }));
 r.statsLent().then(x => {
   assert.deepStrictEqual(x.facultative, { donnees: true, msg: true, tuile: true }, "Statistiques : la vue facultative « en ligne » peut manquer sans rien casser");
