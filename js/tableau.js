@@ -97,6 +97,7 @@ function tableauOpen() {
   copie.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
   copie.querySelectorAll("[data-act]").forEach(x => { x.removeAttribute("data-act"); x.setAttribute("tabindex", "-1"); });
   document.body.appendChild(root);
+  if (ctx.lettre) tbOcrCharger();     // le modèle est chargé dès l'ouverture : l'avis sera prêt au premier trait
   // Ce qu'on avait déjà écrit revient sur le tableau, tant qu'on est resté sur la même page de la séance
   if (tbMemo.owner !== tbOwner() || tbMemo.pas !== tbStep()) tbMemo = { owner: tbOwner(), pas: tbStep(), items: {} };
   const memo = tbMemo.items[ctx.cle];
@@ -155,6 +156,43 @@ function tbChrome() {
     ${contrib ? `<button class="mini txt" data-tb="ref" ${tbl.traits.length ? "" : "disabled"}>Enregistrer comme modèle de tracé</button>` : ""}`;
 }
 function tbMsg(html) { tbl.root.querySelector(".tb-msg").innerHTML = html || ""; }
+
+// --- Aide OCR : à la fin de chaque trait, on compare le tracé à la lettre demandée.
+// Le modèle (js/ocr-lettres.bin) n'est chargé qu'une fois, à la première ouverture d'une lettre.
+// On ne bloque jamais l'élève : on affiche un avis. Sous le seuil de confiance, on montre les 3 premiers choix.
+// Seuil 0,6 : mesuré sur les 100 tracés modèles du tableau (11 justes sous le seuil, 1 faux au-dessus ; à 0,5 : 9 justes, 6 faux).
+const TB_OCR_SEUIL = 0.6, TB_OCR_URL = "js/ocr-lettres.bin";
+let tbOcrModele = null, tbOcrChargement = null, tbOcrMinuteur = 0;
+function tbOcrCharger() {
+  if (tbOcrModele || tbOcrChargement) return tbOcrChargement;
+  if (typeof ocrLire !== "function" || typeof fetch !== "function") return null;
+  tbOcrChargement = fetch(TB_OCR_URL).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+    // Une fois le modèle arrivé (la première fois), on refait l'avis du tracé déjà présent
+    .then(b => { tbOcrModele = ocrLire(b); if (tbl) tbOcrVerifier(); return tbOcrModele; }).catch(() => null);   // pas de modèle (hors ligne, vieux navigateur) : l'avis reste absent
+  return tbOcrChargement;
+}
+function tbOcrNom(ar) { const l = typeof LETTERS !== "undefined" && LETTERS.find(x => x.ar === ar); return l ? l.name : ar; }
+function tbOcrVerifier() {
+  if (!tbl || !tbl.ctx.lettre || typeof ocrLettre !== "function") return;
+  clearTimeout(tbOcrMinuteur);
+  // On attend une courte pause après le lever du doigt, pour ne pas calculer au milieu d'un trait ni à chaque mouvement
+  tbOcrMinuteur = setTimeout(() => {
+    const t = tbl; if (!t || !t.traits.length) return;
+    const modele = tbOcrModele || (tbOcrCharger(), null); if (!modele) return;
+    const debut = performance.now(), res = ocrLettre(modele, t.traits, t.forme), ms = performance.now() - debut;
+    if (t !== tbl) return;                                     // tableau fermé ou rouvert entre-temps
+    const attendue = t.ctx.lettre.ar, top = res.lettres.slice(0, 3);
+    const g = ar => `<b style="font-size:22px">${ar}</b> ${tbOcrNom(ar)}`;
+    let html;
+    if (!top.length) html = "Lettre non reconnue : réessayez, ou montrez le modèle.";
+    else if (top[0][0] === attendue && top[0][1] >= TB_OCR_SEUIL && res.refus < top[0][1]) html = `C'est bien ${g(attendue)}.`;
+    else if (top[0][1] < TB_OCR_SEUIL || res.refus > top[0][1]) html = `Pas sûr de moi. Les 3 premiers choix : ${top.map(x => g(x[0])).join(", ")}.`;
+    else html = `On dirait plutôt ${top.map(x => g(x[0])).join(", ")} — attendu : ${g(attendue)}.`;
+    tbMsg(html);
+    // Durée et justesse parties dans les statistiques, pour mesurer sur téléphone (les traits ne partent pas ici)
+    if (typeof noter === "function") noter("ocr_lettre", t.ctx.contexte, { ms: Math.round(ms), juste: top[0][0] === attendue, score: Math.round(top[0][1] * 100) / 100, forme: t.forme });
+  }, 350);
+}
 
 // --- Le modèle : le texte dans la police de l'application, à une taille qui ne dépend que de la largeur du tableau
 function tbGlyph(g, text, w, h) {
@@ -514,7 +552,7 @@ function tbMove(e) {
   // Pendant qu'on écrit, on n'ajoute que le nouveau morceau : pas de retard, même sur un long tracé
   if (tbl.cur.length > avant) { const g = tbl.ink.getContext("2d"); tbPen(g); tbStroke(g, tbl.cur, Math.max(1, avant - 1)); }
 }
-function tbUp() { if (tbl && tbl.cur) { tbl.cur = null; tbDrawInk(); tbChrome(); } }
+function tbUp() { if (tbl && tbl.cur) { tbl.cur = null; tbDrawInk(); tbChrome(); tbOcrVerifier(); } }
 function tbPen(g) { g.strokeStyle = g.fillStyle = tbColor("--ink"); g.lineWidth = Math.max(4, tbl.w / 90); g.lineCap = "round"; g.lineJoin = "round"; }
 // Dessine un trait en courbe douce : chaque point sert de point de contrôle, la ligne passe par les milieux
 function tbStroke(g, tr, from) {
@@ -564,7 +602,7 @@ function tbClick(e) {
     case "close": tbQuitter("croix"); return;   // la croix garde le tracé comme « Terminé »
     case "done": tbNoterFin("termine"); tbKeep(false); tbRemember(); tableauClose(); return;
     case "again": tbNoterFin("recommencer"); tbKeep(false); tbl.traits = []; tbl.envoye = 0; tbl.t0 = 0; tbRemember(); tbDrawInk(); tbMsg(""); break;
-    case "undo": tbl.traits.pop(); tbDrawInk(); break;
+    case "undo": tbl.traits.pop(); tbDrawInk(); tbOcrVerifier(); break;
     case "modele": tbl.modele = !tbl.modele; cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); tbDrawGuide(); break;
     case "fleches": tbl.fleches = !tbl.fleches; cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); tbDrawGuide(); break;
     case "play": tbPlay(); return;
