@@ -7,7 +7,7 @@ const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
 const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"),
-  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/app.js")].join("\n");
+  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/textes.js"), lire("js/seance.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
@@ -135,6 +135,8 @@ const frAvant = BY_ID.w01.fr, nbAvant = ITEMS.length, nbLecon = itemsOf(1).lengt
 applyContent([{ element: "w01", champ: "traduction", valeur: "essai", etat: "publie" }, { element: "w02", champ: "traduction", valeur: "ignoré", etat: "recommande" }],
   [{ id: "abc", lecon: 1, arabe: "كِتابٌ", translitteration: "kitābun", traduction: "un livre", note: "", etat: "publie" }, { id: "def", lecon: 999, arabe: "x", traduction: "y", etat: "publie" }]);
 out.voc = [BY_ID.w01.fr, BY_ID.w02.fr !== "ignoré", ITEMS.length - nbAvant, itemsOf(1).length - nbLecon, Boolean(BY_ID["m-abc"])];
+// Un mot publié sans leçon du manuel n'est plus écarté : il est rangé hors manuel
+out.vocLibre = [BY_ID["m-def"] && BY_ID["m-def"].l, itemsOf(LECON_LIBRE).length];
 viewWords(); viewHome();
 applyContent([], []); out.vocDefait = [BY_ID.w01.fr === frAvant, ITEMS.length === nbAvant, !BY_ID["m-abc"]];
 // Liste des mots : seule la leçon en cours est dépliée ; la recherche ignore voyelles, accents et majuscules
@@ -387,7 +389,7 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
 // « Suivant » avance, « Passer » le termine et le note vu ; à la dernière étape, toucher le premier rond le termine ; Réglages le rouvre
 {
   const gardeCartes = S.cards, gardeHash = location.hash, t = {};
-  accueilEnCours = null; delete S.accueilVu; S.cards = {}; location.hash = ""; sess = null;
+  accueilEnCours = null; delete S.accueilVu; delete S.betaVu; S.cards = {}; location.hash = ""; sess = null;
   render(); t.premier = Boolean(accueilEnCours) && accueilEnCours.i === 0 && accueilBulle().includes("مُفْرَد") && accueilBulle().includes("singulier");
   // Sans base joignable, la carte du compte est sautée : « Suivant » mène droit à la bulle sur la barre de progression
   document.dispatchClic("ac-suivant"); t.suivant = accueilEnCours.i === 2 && !accueilBulle().includes("ac-titre");
@@ -420,10 +422,21 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   document.dispatchClic("ac-passer"); t.passer = accueilEnCours === null && S.accueilVu === true;
   render(); t.pasDeuxFois = accueilEnCours === null;
   delete S.accueilVu; S.cards = { l1: schedule(undefined, 3, today()) }; render(); t.dejaCommence = accueilEnCours === null;
-  // Dernière étape : pas de « Suivant », et toucher le premier rond termine l'accueil (le panneau de la leçon s'ouvre)
-  S.cards = {}; render(); accueilEnCours.i = ACCUEIL.length - 1;
-  t.derniere = !accueilBulle().includes("ac-suivant") && accueilBulle().includes("premier rond");
-  document.dispatchClic("node", { l: String(nextLesson()) }); t.rond = accueilEnCours === null && S.accueilVu === true && sheet === nextLesson();
+  // Version Beta : qui a déjà une progression et ne l'a pas vue reçoit la visite, avec une première carte qui dit ce qui change,
+  // sans la carte du compte ; une fois passée, elle ne revient pas
+  {
+    const gardeSb = sb, gardeMe = me; sb = {}; me = null;
+    delete S.betaVu; render(); const b = accueilEnCours ? accueilBulle() : "";
+    t.beta = Boolean(accueilEnCours && accueilEnCours.beta) && b.includes("Mufrad passe en Beta") && b.includes("Nouveautés") && !b.includes("Découvrir Mufrad");
+    document.dispatchClic("ac-suivant"); t.beta = t.beta && accueilEnCours.i === 2;
+    document.dispatchClic("ac-passer"); render(); t.beta = t.beta && accueilEnCours === null && S.betaVu === true;
+    sb = gardeSb; me = gardeMe;
+  }
+  // Dernière étape : pas de « Suivant », et toucher « Commencer » termine l'accueil et lance la séance du jour
+  delete S.accueilVu; delete S.betaVu; S.cards = {}; delete S.jour; render(); accueilEnCours.i = ACCUEIL.length - 1;
+  t.derniere = !accueilBulle().includes("ac-suivant") && accueilBulle().includes("Touchez Commencer") && !accueilBulle().includes("C'est parti");
+  document.dispatchClic("j-go", {}); t.rond = accueilEnCours === null && S.accueilVu === true && S.betaVu === true && Boolean(sess) && sess.kind === "jour";
+  sess = null; delete S.jour;
   sheet = null; t.reglages = viewSettings().includes('data-act="ac-revoir"');
   // Revu depuis les Réglages alors que l'unité en cours est pliée : elle est dépliée, pour que son rond soit à l'écran
   S.fold = { [accueilUnite()]: true };
@@ -513,13 +526,13 @@ const ambDefaut = $view.dataset.ambiance;
 gs = null; render();
 out.phase = { ambDefaut, reglages: viewSettings().includes('data-act="ambiance" data-a="sable" aria-pressed="true"'), phCours, bandeauCours, sansRejouer, phQuestion, bandeauQ, horsSeance: $view.dataset.phase === "" && !$view.innerHTML.includes('class="phase') };
 // Lire l'arabe : le bloc apparaît sous l'alphabet avec une carte par planche ; il n'y a plus de leçon rédigée
-location.hash = ""; render();
+location.hash = "#parcours"; render();
 const lireVu = $view.innerHTML.includes('href="#lire"') && !$view.innerHTML.includes('data-act="g-pl-open"') && !$view.innerHTML.includes("Je sais déjà lire");
 // Page « Lire l'arabe » : les 17 leçons du livre, les planches s'ouvrent, la leçon 1 renvoie à l'alphabet, le reste est à venir
 location.hash = "#lire"; render(); const pageLire = $view.innerHTML;
 out.alphaOuvert = () => sheet === "alphabet";
 out.pageLire = { lecons: (pageLire.match(/class="glesson lire-lecon/g) || []).length, pl1: pageLire.includes('data-act="g-pl-open" data-id="pl1"'),
-  pl2: pageLire.includes('data-act="g-pl-open" data-id="pl2"'), alphabet: pageLire.includes('data-act="g-pl-alpha"') && (plClick("g-pl-alpha", {}), location.hash === "#accueil"),
+  pl2: pageLire.includes('data-act="g-pl-open" data-id="pl2"'), alphabet: pageLire.includes('data-act="g-pl-alpha"') && (plClick("g-pl-alpha", {}), location.hash === "#parcours"),
   sousTitres: LECONS_LIVRE.every(l => l.fr && pageLire.includes(esc(l.fr))),
   aVenir: (pageLire.match(/a-venir/g) || []).length, ordre: LECONS_LIVRE.every((l, i) => l.n === i + 1), rattachees: PLANCHES.map(p => p.lecon).join(","),
   lecon2: pageLire.includes('href="#graphies"'), livre: (pageLire.match(/href="#graphies-[0-9]+"/g) || []).join(" "),
@@ -968,6 +981,77 @@ out.statsProgressif = async () => {
   ({ sb, me, myLevel } = sauf); statsData = null; statsMsg = "";
   return res;
 };
+// Séance du jour, « Aller à… », mots hors manuel et textes (js/seance.js, js/textes.js)
+{
+  const g = { cards: S.cards, days: S.days, jour: S.jour, tete: S.tete, textes: S.textes, hash: location.hash, beta: S.betaVu, vu: S.accueilVu }, t = {};
+  const vue = it => { S.cards[it.id] = schedule(undefined, 3, today()); };
+  S.cards = {}; S.days = {}; delete S.jour; delete S.tete; S.textes = {}; sess = null; gs = null; tx = null; S.betaVu = true; S.accueilVu = true; location.hash = "";
+  // Débutant : une seule étape, un groupe de lettres ; le lien pour passer l'alphabet demande une confirmation
+  let e = jourEtapes(), n = nouveautesDuJour();
+  t.debutant = e.length === 1 && e[0].id === "mots" && n.length === Math.min(CHUNK_LETTERS, itemsOf(101).length) && n.every(i => i.type === "letter") && n.every(i => i.l === 101);
+  render(); t.ecran = $view.innerHTML.includes('id="jour-carte"') && $view.innerHTML.includes('data-act="j-go">Commencer') && $view.innerHTML.includes('data-act="j-sait"') && !$view.innerHTML.includes('class="node');
+  document.dispatchClic("j-sait"); t.ecran = t.ecran && $view.innerHTML.includes('data-act="known-unit-yes" data-u="0"');
+  document.dispatchClic("j-sait-non"); t.ecran = t.ecran && !$view.innerHTML.includes("known-unit-yes");
+  // Les anciens onglets sont dans « Aller à… » ; le manuel est à #parcours
+  t.onglets = TABS.map(x => x[0]).join() === "accueil,aller,reglages";
+  location.hash = "#aller"; render();
+  t.aller = ["#parcours", "#mots", "#grammaire", "#lire", "#texte", "#voix"].every(h => $view.innerHTML.includes('href="' + h + '"')) && $view.innerHTML.includes('data-aq="1"');
+  allerQuery = "2.3"; t.cherche = allerResultats().includes('data-act="node" data-l="' + UNITS[2].lessons[2][0] + '"');
+  allerQuery = "egypte"; t.cherche = t.cherche && allerResultats().includes('data-act="j-mot" data-id="w24"');
+  allerQuery = "rencontre"; t.cherche = t.cherche && allerResultats().includes('data-act="tx-ouvrir" data-id="tx-01"');
+  allerQuery = "zzzz"; t.cherche = t.cherche && allerResultats().includes("Rien ne correspond"); allerQuery = "";
+  location.hash = "#parcours"; render(); t.manuel = $view.innerHTML.includes('class="node');
+  location.hash = "";
+  // Alphabet vu : six mots du manuel, dans l'ordre ; aucun mot hors manuel avant une vingtaine de mots connus
+  LETTERS.forEach(vue);
+  applyContent([], [{ id: "lib1", lecon: null, arabe: "قَمَرٌ", traduction: "une lune", etat: "publie" }, { id: "lib2", lecon: 900, arabe: "نَجْمٌ", traduction: "une étoile", etat: "publie" },
+    { id: "lib3", lecon: 900, arabe: "شَمْسٌ", traduction: "un soleil", etat: "publie" }]);
+  n = nouveautesDuJour(); const premiers = itemsOf(leconsManuel()[0]).slice(0, CHUNK_WORDS).map(i => i.id);
+  t.manuelDabord = n.length === CHUNK_WORDS && n.map(i => i.id).join() === premiers.join();
+  // Une leçon mise en tête passe devant, sans rien valider
+  document.dispatchClic("j-tete", { l: "3" }); n = nouveautesDuJour();
+  t.tete = S.tete === 3 && n.every(i => i.l === 3) && Object.keys(S.cards).length === LETTERS.length;
+  document.dispatchClic("j-tete", { l: "3" }); t.tete = t.tete && S.tete === undefined;
+  // Après une vingtaine de mots : deux places pour les mots hors manuel, les autres au manuel
+  WORDS.filter(w => !w.added).slice(0, LIBRES_APRES).forEach(vue); n = nouveautesDuJour();
+  t.libres = n.length === CHUNK_WORDS && n.filter(i => i.l === LECON_LIBRE).length === LIBRES_PAR_SEANCE && n.filter(i => i.l !== LECON_LIBRE).length === CHUNK_WORDS - LIBRES_PAR_SEANCE;
+  // Glossaire : les mots hors manuel ont leur section
+  t.glossaire = wordList().includes("Mots ajoutés, hors manuel") && lessonNum(LECON_LIBRE) === "Hors manuel";
+  // La séance : les cartes dues d'abord, puis les nouveautés ; la terminer coche l'étape
+  S.cards.w01 = { ...S.cards.w01, due: today() };
+  startJour(); const ordre = sess.tasks.map(x => x.kind + ":" + (x.id || ""));
+  t.seance = sess.kind === "jour" && ordre[0] === "q:w01" && ordre[1].startsWith("intro:") && sess.n === 1 + CHUNK_WORDS && sess.tasks.some(x => x.kind === "match");
+  finishSession(); t.seance = t.seance && S.jour.fait.mots === true && viewSummary().includes("Mots du jour"); sess = null;
+  // Étapes suivantes : une règle (la première leçon de grammaire), puis de la lecture
+  e = jourEtapes(); t.etapes = e.map(x => x.id + (x.fait ? "+" : "")).join() === "mots+,regle,lire";
+  document.dispatchClic("j-go"); t.regle = Boolean(gs) && gs.jour === true && location.hash === "#grammaire";
+  gs.over = true; document.dispatchClic("g-quit"); t.regle = t.regle && gs === null && S.jour.fait.regle === true && location.hash === "#accueil";
+  // Texte : proposé seulement quand presque tous ses mots sont vus ; sans son ; les règles seulement si la leçon est étudiée
+  const T1 = TEXTES[0];
+  t.texteVerrou = !txPret(T1) && texteDuJour() === null && txMots(T1).every(id => BY_ID[id]);
+  txMots(T1).forEach(id => vue(BY_ID[id])); t.textePret = txPret(T1) && texteDuJour() === T1;
+  t.sansRegle = txQuestions(T1).every(q => !q.regle) && txQuestions(T1).length === 5;
+  gQuestions(gLessons().find(l => l.id === "g1a")).forEach(q => { S.cards[q.id] = { ...schedule(undefined, 3, today()), due: addDays(today(), 5) }; });
+  t.avecRegle = txQuestions(T1).filter(q => q.regle).length === 2;
+  location.hash = ""; document.dispatchClic("j-go");
+  t.texte = Boolean(tx) && tx.jour && location.hash === "#texte"; render();
+  t.texte = t.texte && $view.innerHTML.includes('data-act="tx-mot" data-id="w24"') && !$view.innerHTML.includes('data-act="speak"') && $view.innerHTML.includes("pas encore relu");
+  document.dispatchClic("tx-mot", { id: "w24" }); t.texte = t.texte && $view.innerHTML.includes(esc(BY_ID.w24.fr));
+  document.dispatchClic("tx-trad", { i: "5" }); t.texte = t.texte && $view.innerHTML.includes("Je suis d'Égypte.");
+  document.dispatchClic("tx-questions"); const nq = tx.qs.length; let justes = 0;
+  for (let k = 0; k < nq; k++) { document.dispatchClic("tx-choix", { k: String(tx.qs[k].bon) }); document.dispatchClic("tx-verifier"); justes += tx.pick === tx.qs[k].bon ? 1 : 0; document.dispatchClic("tx-suite"); }
+  t.questions = nq === 7 && tx.temps === "bilan" && tx.juste === nq && justes === nq && S.textes["tx-01"].n === 1 && S.jour.fait.lire === true && S.days[today()].done === true;
+  document.dispatchClic("tx-fin"); t.questions = t.questions && tx === null && location.hash === "#accueil";
+  // Tout est fait : l'écran le dit et propose une séance de plus ; elle recompose un programme
+  render(); t.fini = $view.innerHTML.includes("Séance du jour terminée") && $view.innerHTML.includes('data-act="j-plus"') && !$view.innerHTML.includes('data-act="j-go"');
+  document.dispatchClic("j-plus"); t.plus = S.jour.tours === 1 && Boolean(sess) && sess.kind === "jour"; sess = null;
+  // Le lendemain, le programme repart de zéro
+  S.jour.d = addDays(today(), -1); t.lendemain = Object.keys(jourEtat().fait).length === 0 && S.jour.tours === 0;
+  applyContent([], []);
+  S.cards = g.cards; S.days = g.days; S.jour = g.jour; S.tete = g.tete; S.textes = g.textes; S.betaVu = g.beta; S.accueilVu = g.vu; location.hash = g.hash; sess = null; gs = null; tx = null;
+  ["jour", "tete", "textes", "betaVu", "accueilVu"].forEach(k => { if (S[k] === undefined) delete S[k]; });
+  out.jour = t;
+}
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1001,7 +1085,8 @@ assert.ok(r.voix1 === "u-A" && r.voix2 === "u-B", "les voix se suivent dans un o
 assert.deepStrictEqual(r.voixChoisie, [1, "u-B"], "seuls les lecteurs choisis sont entendus");
 assert.strictEqual(r.voixRepli, 2, "si aucun lecteur choisi n'a enregistré l'élément, on entend quand même les autres");
 assert.ok(r.maVoixDabord === "local" && r.boutonAutre, "sa propre voix passe d'abord ; le bouton « autre voix » n'apparaît que s'il y en a plusieurs");
-assert.deepStrictEqual(r.voc, ["essai", true, 1, 1, true], "seuls les corrections et les mots publiés s'appliquent, dans une leçon qui existe");
+assert.deepStrictEqual(r.voc, ["essai", true, 2, 1, true], "seuls les corrections et les mots publiés s'appliquent");
+assert.deepStrictEqual(r.vocLibre, [900, 1], "un mot publié sans leçon du manuel est rangé hors manuel, pas écarté");
 assert.deepStrictEqual(r.vocDefait, [true, true, true], "retirer une correction ou un mot remet le contenu d'origine");
 assert.strictEqual(r.listeRepliee, 4, "sans progression, la liste ne déroule que le premier groupe de lettres");
 assert.ok(r.rechercheAr && r.rechercheFr, "la recherche trouve un mot sans ses voyelles ni ses accents");
@@ -1142,7 +1227,7 @@ assert.deepStrictEqual(r.espace, { expr: true, touche: true, pasEnTete: true, pa
 assert.ok(r.mauvaiseReponse, "après une erreur, le bandeau dit « La bonne réponse était : », pas « Bonne réponse : »");
 assert.deepStrictEqual(r.focusEcran, { pose: true, memeEcran: true }, "le focus suit le changement d'écran (nouvelle vue ciblée) et reste en place quand l'écran ne change pas");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
-assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, compte: true, jetons: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
+assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, compte: true, jetons: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, beta: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé et visite de la version Beta");
 assert.deepStrictEqual(r.babConnu, [true, 36, 7, true], "un bab validé sans le faire entre en entier en révision");
 assert.deepStrictEqual([...new Set(r.ambigues)], [], "question fabriquée ambiguë");
 assert.deepStrictEqual([...new Set(r.jumeauxEcrits)], [], "un mot qui a un jumeau est demandé à l'écrit sans voyelles");
@@ -1199,6 +1284,7 @@ assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la m�
 if (r.lexiqueVide) console.log("Lexique vide : contrôle des fiches sauté.");
 else assert.deepStrictEqual(r.lexique, [], "Lexique : fiches fautives\n  " + r.lexique.join("\n  "));
 assert.strictEqual(r.dieu, false);
+assert.deepStrictEqual(Object.entries(r.jour).filter(([, v]) => v !== true).map(([k]) => k), [], "Séance du jour, Aller à…, mots hors manuel et textes");
 // Deux termes arabes collés ({{x}} {{y}}, {{x}} [[y]]…) forment un seul bloc lu de droite à gauche :
 // le lecteur français les lit à l'envers. On les sépare toujours par du français.
 {

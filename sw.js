@@ -7,19 +7,19 @@
 // le nom de la copie porte celui de la branche, pour que les versions ne s'effacent pas l'une l'autre.
 const ESSAI = (self.location.pathname.match(/\/essai\/([^/]+)\//) || [])[1] || "";
 const PREFIXE = "mufrad-" + (ESSAI ? "essai-" + ESSAI + "-" : "") + "v";
-const CACHE = PREFIXE + "195";
+const CACHE = PREFIXE + "197";
 const ATTENTE = 3000;
 // Tout ce que charge index.html, pour que l'application s'ouvre hors ligne dès la première visite
 // (le test vérifie que rien n'y manque).
 const BASE = ["./", "index.html", "manifest.webmanifest",
-  "css/app.css", "css/grammaire.css", "css/lecture.css", "css/makharij.css", "css/tableau.css",
+  "css/app.css", "css/grammaire.css", "css/lecture.css", "css/seance.css", "css/makharij.css", "css/tableau.css",
   "css/polices/amiri-quran.woff2", "css/polices/mufrad-livre.woff2", "css/polices/mufrad-lettres.woff2", "css/polices/mufrad-petits.woff2", "css/polices/mufrad-alif.woff2", "css/polices/amiri.woff2",
   "css/polices/fredoka-latin.woff2", "css/polices/fredoka-latin-ext.woff2", "css/polices/scheherazade-arabe.woff2", "css/polices/scheherazade-latin.woff2", "css/polices/scheherazade-latin-ext.woff2",
   "css/polices/scheherazade-gras-arabe.woff2", "css/polices/scheherazade-gras-latin.woff2", "css/polices/scheherazade-gras-latin-ext.woff2",
   "icons/favicon-32.png", "icons/favicon.svg", "icons/icone-apple-180.png", "icons/icone-192.png", "icons/icone-512.png",
   "js/contenu.js", "js/unites/unite-01.js", "js/unites/unite-02.js", "js/unites/unite-03.js", "js/unites/unite-04.js",
   "js/unites/unite-05.js", "js/unites/unite-06.js", "js/unites/unite-07.js", "js/unites/unite-08.js",
-  "js/assemblage.js", "js/lexique.js", "js/app.js", "js/clavier.js", "js/accueil.js", "js/statistiques.js", "js/makharij.js",
+  "js/assemblage.js", "js/lexique.js", "js/app.js", "js/clavier.js", "js/accueil.js", "js/textes.js", "js/seance.js", "js/statistiques.js", "js/makharij.js",
   "js/grammaire.js", "js/grammaire/glossaire.js", "js/grammaire/nazm.js", "js/grammaire/sources.js", "js/grammaire/natures.js",
   "js/grammaire/chapitre-01.js", "js/grammaire/sarf-01.js", "js/grammaire/sarf-02.js", "js/grammaire/sarf-03.js", "js/grammaire/sarf-04.js",
   "js/lecture.js", "js/lecture/livre.js", "js/lecture/graphies.js", "js/lecture/planche-01.js", "js/lecture/planche-02.js",

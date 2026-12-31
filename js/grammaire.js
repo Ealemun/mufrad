@@ -690,6 +690,10 @@ function gramClick(act, el) {
     case "g-known-yes": gMarkKnown(Number(el.dataset.n)); noter("lecon_validee", "grammaire:" + el.dataset.n); gKnown = null; sfx("ok"); break;
     case "g-quit":
       if (gs && !gs.over) noter("g_quittee", gs.kind, { ...gStats(), pos: gs.i, total: gs.steps.length });   // statistiques
+      if (gs && gs.jour) {
+        if (gs.over) { if (gs.kind === "lesson") jourEtat().regleNeuve = true; jourFait("regle"); }
+        location.hash = "#accueil";
+      }
       gs = null; gTerm = null; gSrc = null; break;
     case "g-back": if (gs && gs.i > 0) { gs.i--; gs.picked = null; gs.typed = ""; gs.checked = false; gs.tq = Date.now(); } break;
     case "g-next": gNext(); break;

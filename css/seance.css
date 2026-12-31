@@ -1,0 +1,53 @@
+/* Séance du jour, « Aller à… » et textes (js/seance.js, js/textes.js) */
+
+/* Carte du jour : les étapes, numérotées, cochées une fois faites */
+.jour-etapes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.jour-etapes li { display: flex; align-items: center; gap: 12px; }
+.jour-n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; border: 2px solid var(--line); color: var(--muted); }
+.jour-n svg { width: 20px; height: 20px; }
+.jour-etapes li.ici .jour-n { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.jour-etapes li.fait .jour-n { border-color: var(--good); background: var(--good-bg); color: var(--good); }
+.jour-t { display: flex; flex-direction: column; min-width: 0; }
+.jour-t small { color: var(--muted); font-size: 14px; }
+.jour-etapes li.fait .jour-t b { color: var(--muted); font-weight: 400; }
+.jour-tete, .jour-fin { margin: 0; font-size: 14px; }
+.jour-tete { color: var(--muted); }
+/* Bilan en une ligne : mène au manuel */
+.jour-bilan { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 14px;
+  background: var(--surface); color: var(--muted); text-decoration: none; font-size: 14px; }
+.jour-bilan b { color: var(--ink); font-size: 18px; font-variant-numeric: tabular-nums; }
+.jour-bilan i { font-style: normal; font-size: 22px; color: var(--primary); }
+
+/* Aller à… : résultats de la recherche, puis les rubriques en deux colonnes */
+.aller-liste { display: flex; flex-direction: column; gap: 8px; }
+.aller-liste:empty { display: none; }
+.aller-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.aller-tuile { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 76px; padding: 12px 14px; border-radius: 16px; background: var(--surface);
+  border: 2px solid var(--line); border-bottom-width: 5px; color: var(--ink); text-decoration: none; }
+.aller-tuile b { font-weight: 600; font-size: 17px; }
+.aller-tuile small { color: var(--muted); font-size: 13px; line-height: 1.3; }
+.aller-tuile .tbadge { position: absolute; top: 8px; right: 8px; }
+@media (max-width: 319px) { .aller-grille { grid-template-columns: 1fr; } .aller-tuile { min-height: 56px; } }
+
+/* Textes : une ligne par réplique, de droite à gauche ; chaque mot se touche */
+.tx-texte { gap: 4px; padding: 12px; }
+.tx-ligne { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; column-gap: 6px; direction: ltr; border-bottom: 2px solid var(--line); padding: 4px 0; }
+.tx-ligne:last-child { border-bottom: 0; }
+.tx-fr-btn { grid-column: 1; grid-row: 1; font: inherit; font-size: 13px; width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: none; color: var(--muted); cursor: pointer; }
+.tx-fr-btn[aria-expanded="true"] { border-color: var(--primary); color: var(--primary); }
+.tx-ar { grid-column: 2; grid-row: 1; margin: 0; text-align: right; line-height: 2.2; }
+.tx-qui { grid-column: 3; grid-row: 1; color: var(--gold-ink); font-size: 20px; }
+.tx-fr { grid-column: 1 / -1; margin: 0 0 6px; color: var(--muted); font-size: 15px; }
+.tx-mot { font: inherit; font-size: 26px; min-height: 44px; padding: 0 4px; border: 0; border-bottom: 2px solid transparent; border-radius: 8px; background: none; color: var(--ink); cursor: pointer; }
+.tx-mot.neuf { border-bottom: 2px dotted var(--gold); }
+.tx-mot.sel { background: var(--primary-soft); }
+.tx-ponct { font-size: 24px; color: var(--muted); }
+.tx-sens { min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); }
+.tx-sens .ar { font-size: 26px; order: 2; }
+.tx-sens i { color: var(--muted); }
+.tx-essai { margin: 0; font-size: 13px; color: var(--gold-ink); }
+.tx-cible { margin: 0; text-align: center; font-size: 34px; line-height: 1.8; }
+.tx-verdict { margin: 0; font-weight: 600; }
+.tx-verdict.ok { color: var(--good); }
+.tx-verdict.non { color: var(--bad); }
+.jour-etapes .gi { font-size: 1.25em; }

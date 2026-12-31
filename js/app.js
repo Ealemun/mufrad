@@ -450,6 +450,7 @@ function finishSession() {
   // Revue de fiches : pas de bilan (aucune réponse), retour direct au panneau d'où l'on vient
   if (sess.kind === "fiches") { noter("seance_fin", sess.kind, sessStats()); sess = null; render(); return; }
   if (sess.kind === "learn" && S.reprise) delete S.reprise[sess.l];   // leçon menée au bout : plus rien à reprendre
+  if (sess.kind === "jour") jourFait("mots");   // étape « mots » de la séance du jour (js/seance.js)
   if (sess.answers > 0) dayRec(today()).done = true;
   saveState();
   noter("seance_fin", sess.kind, { ...sessStats(), appris: sess.learned });   // statistiques
@@ -682,7 +683,11 @@ const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
 function route() { const h = (location.hash || "#accueil").slice(1); return /(^|&)(access_token|error)=/.test(h) ? "accueil" : h; }
 let sheet = null; // panneau ouvert sur le parcours : numéro de leçon, "choix" pour « Réviser au choix », "alphabet" pour les 28 lettres
 
-const TABS = [["accueil", "Parcours"], ["mots", "Glossaire"], ["grammaire", "Grammaire"], ["voix", "Voix"], ["reglages", "Réglages"]];
+// Trois onglets : la séance du jour, « Aller à… » (le manuel, le glossaire, la grammaire, la lecture, les voix), les réglages.
+const TABS = [["accueil", "Aujourd'hui"], ["aller", "Aller à…"], ["reglages", "Réglages"]];
+// Écrans rangés sous « Aller à… » (pour marquer l'onglet) et écrans où une séance de mots s'affiche
+const SOUS_ALLER = r => ["aller", "parcours", "mots", "grammaire", "voix", "partage", "enregistrer", "lire", "planche", "texte"].includes(r) || r.startsWith("graphies");
+const ECRANS_SEANCE = ["accueil", "parcours", "aller"];
 // Position de défilement quand on change d'écran. La zone centrale ($view) défile ; on remplace son contenu sans la recréer,
 // donc sans ce réglage on restait plus bas en ouvrant une leçon ou en passant à la carte suivante.
 // Un écran est repéré par une clé : onglet, carte d'une séance, ou étape d'une leçon de grammaire. Même clé : on ne bouge pas
@@ -842,7 +847,7 @@ function posePhase(p) {
 }
 
 function render() {
-  const r = route(), inSess = sess && r === "accueil";
+  const r = route(), inSess = sess && ECRANS_SEANCE.includes(r);
   const cle = cleEcran(r, inSess), avant = $view.scrollTop || 0;   // défilement de l'écran affiché, avant qu'on le remplace
   if (gramRender(r)) { accueilPlacer(); return placeEcran(cle, avant); }   // une leçon de grammaire en cours dessine elle-même tout l'écran (js/grammaire.js)
   if (inSess) {
@@ -855,9 +860,9 @@ function render() {
     accueilSiPremier();   // tout premier lancement : l'accueil guidé (js/accueil.js)
     const known = ITEMS.filter(isKnown).length;
     $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>${enLigneHtml()}
-      <span class="alpha">${ESSAI ? esc(etiquetteEssai()) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
+      <span class="alpha">${ESSAI ? esc(etiquetteEssai()) : "Beta"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
     const sh = document.querySelector ? document.querySelector(".sheet") : null, shTop = sh ? sh.scrollTop : 0;
-    $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : viewHome();
+    $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : r === "parcours" ? viewHome() : r === "aller" ? viewAller() : r === "texte" ? viewTexte() : viewJour();
     const sh2 = document.querySelector ? document.querySelector(".sheet") : null;
     if (sh2 && shTop) sh2.scrollTop = shTop;   // même panneau ouvert : on reste là où on était
     // Planche de lecture : l'explication et le tableau se découvrent, « Je m'exerce » prend l'ambiance des exercices
@@ -866,12 +871,12 @@ function render() {
     placeEcran(cle, avant);   // avant le recentrage du parcours sur la leçon en cours, qui passe après
     if (r === "voix" || r === "enregistrer") pending.forEach(drawWave);
     if (r.startsWith("graphies")) graphiesPlacer();   // pages du livre : chaque mot prend sa taille et sa place d'après son encre (js/lecture/graphies.js) // les pistes se dessinent une fois les éléments en place
-    if (wantScroll && !sheet && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
+    if (wantScroll && !sheet && r === "parcours" && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
       wantScroll = false;
       const go = document.querySelector ? document.querySelector(".go") : null;
       if (go && go.scrollIntoView) go.scrollIntoView({ block: "center" });
     }
-    $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "voix" && (r === "partage" || r === "enregistrer")) || (h === "reglages" && (r === "statistiques" || r === "avance")) || (h === "accueil" && !TABS.some(t => t[0] === r) && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance") ? 'aria-current="page"' : ""}>${label}${h === "voix" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
+    $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "aller" && SOUS_ALLER(r)) || (h === "reglages" && (r === "statistiques" || r === "avance")) ? 'aria-current="page"' : ""}>${label}${h === "aller" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
   }
   accueilPlacer();   // calque de l'accueil guidé : replacé sur l'écran qu'on vient de dessiner, ou retiré
 }
@@ -992,6 +997,7 @@ function viewSheet(l) {
       ${unseen ? `<button class="btn ${r ? "ghost" : ""}" data-act="learn" data-l="${l}">Apprendre ${plural(chunk, "nouveauté")}</button>` : ""}
       ${s.seen ? `<button class="btn ${unseen || r ? "ghost" : ""}" data-act="redo" data-l="${l}">Refaire la leçon${unseen ? ` (${plural(s.seen, "élément")} ${s.seen > 1 ? "vus" : "vu"})` : ""}</button>` : ""}
       ${s.seen ? `<button class="btn ghost" data-act="review" data-l="${l}">Réviser ce que j'ai vu (${s.seen})</button>` : ""}
+      ${unseen ? `<button class="btn ghost" data-act="j-tete" data-l="${l}">${S.tete === l ? "✓ En tête de ma séance du jour" : "Mettre en tête de ma séance du jour"}</button>` : ""}
       ${unseen ? `<button class="btn ghost" data-act="known-lesson" data-l="${l}">Je connais déjà : passer en révision</button>` : ""}
       <button class="btn ghost" data-act="cram" data-l="${l}">Tout réviser d'un coup (${s.total})</button></div>`;
 }
@@ -1137,7 +1143,7 @@ function viewMatch(c, ro) {
 // Bilan de fin de séance
 function viewSummary() {
   const pct = sess.answers ? Math.round(100 * sess.correct / sess.answers) : 100;
-  const head = sess.kind === "drill" ? "Tout est maîtrisé" : sess.kind === "learn" ? (sess.redo ? "Leçon refaite" : "Leçon avancée") : "Révision terminée";
+  const head = sess.kind === "jour" ? "Mots du jour : c'est fait" : sess.kind === "drill" ? "Tout est maîtrisé" : sess.kind === "learn" ? (sess.redo ? "Leçon refaite" : "Leçon avancée") : "Révision terminée";
   const tomorrow = addDays(today(), 1), dueTomorrow = ITEMS.filter(it => isSeen(it) && S.cards[it.id].due <= tomorrow).length;
   return `<p class="ask"><small>${esc(sess.title)}</small>${head}</p>
     <div class="tiles"><div><b>${sess.answers}</b>réponses</div><div><b>${pct} %</b>de réussite</div><div><b>${streak()}</b>${streak() > 1 ? "jours de suite" : "jour de suite"}</div></div>
@@ -1214,7 +1220,7 @@ function wordList() {
           <span>${lessonHtml(l)}</span><span class="muted">${s.known} / ${s.total} ${lo ? "▾" : "▸"}</span></button>
         ${lo ? `<div>${s.its.map(it => wordRow(it)).join("")}</div>${me && !isAlpha(l) && motsOk ? `<button class="btn small ghost" data-act="voc-add" data-l="${l}">Ajouter un mot</button>` : ""}` : ""}</section>`;
     }).join("");
-  }).join("");
+  }).join("") + motsLibresGlossaire();
 }
 let drillOpen = {};  // unités dépliées à la main dans « Réviser au choix » : numéro d'unité -> true ou false
 // Panneau « Réviser au choix », ouvert depuis le parcours : on coche des leçons, rangées par unité repliable
@@ -2116,10 +2122,11 @@ function applyContent(corrs, mots) {
   for (let i = WORDS.length - 1; i >= 0; i--) if (WORDS[i].added) WORDS.splice(i, 1);
   // 2. on remet les valeurs d'origine
   WORDS.forEach(m => Object.assign(m, ORIG[m.id]));
-  // 3. mots ajoutés (rattachés à une leçon qui existe)
-  mots.filter(m => m.etat === "publie" && LESSON_TITLE[m.lecon] && !isAlpha(m.lecon)).forEach(m => {
-    const u = UNITS.find(x => x.lessons.some(([l]) => l === m.lecon));
-    const it = { id: "m-" + m.id, l: m.lecon, ar: m.arabe, tr: m.translitteration || "", fr: m.traduction, note: m.note || "", u: u.n, type: "word", added: true };
+  // 3. mots ajoutés. Rattachés à une leçon du manuel quand elle existe ; sinon (pas de leçon, leçon inconnue de cette version,
+  // groupe de l'alphabet) ils vont dans « Mots ajoutés » : aucun mot publié n'est écarté en silence.
+  mots.filter(m => m.etat === "publie").forEach(m => {
+    const u = isAlpha(m.lecon) ? null : UNITS.find(x => x.lessons.some(([l]) => l === m.lecon));
+    const it = { id: "m-" + m.id, l: u ? m.lecon : LECON_LIBRE, ar: m.arabe, tr: m.translitteration || "", fr: m.traduction, note: m.note || "", u: u ? u.n : -1, type: "word", added: true };
     WORDS.push(it); ITEMS.push(it); BY_ID[it.id] = it;
   });
   // 4. corrections, de la plus ancienne à la plus récente : la dernière publiée l'emporte
@@ -2430,6 +2437,7 @@ document.addEventListener("click", e => {
   if (act.startsWith("kt-")) { ktClick(act); return; }       // tuto du clavier : js/clavier.js
   if (act.startsWith("ac-")) { accueilClick(act, el, e); return; }   // accueil guidé : js/accueil.js
   if (act.startsWith("g-")) { gramClick(act, el); return; }   // grammaire : traitée dans js/grammaire.js
+  if (act.startsWith("j-") || act.startsWith("tx-")) { jourClick(act, el); return; }   // séance du jour, textes, « Aller à… » : js/seance.js
   if (act !== "copy" && act !== "import") uiMsg = "";
   switch (act) {
     // Parcours
@@ -2469,8 +2477,8 @@ document.addEventListener("click", e => {
     }
     case "drill-all": UNITS.forEach(u => u.lessons.forEach(([l]) => { drillSel[l] = true; })); break;
     case "drill-none": drillSel = {}; break;
-    case "drill-start": sheet = null; startDrill(drillItems(), "Révision choisie"); location.hash = "#accueil"; return;
-    case "drill-hard": sheet = null; startDrill(hardItems(), "Éléments en difficulté"); location.hash = "#accueil"; return;
+    case "drill-start": sheet = null; startDrill(drillItems(), "Révision choisie"); location.hash = "#parcours"; return;
+    case "drill-hard": sheet = null; startDrill(hardItems(), "Éléments en difficulté"); location.hash = "#parcours"; return;
     // Séance
     case "speak": speak(el.dataset.id); return;
     case "stats-plus": statsPlus(el.dataset.v); return;   // « Voir plus » d'une liste de l'écran Statistiques
@@ -2644,6 +2652,7 @@ document.addEventListener("input", e => {
   if (e.target.dataset && e.target.dataset.vol) { glisserVolume(e.target); return; }   // curseur de volume en mouvement
   // Recherche dans la liste des mots : on ne redessine que la liste, pour garder le curseur dans le champ
   if (e.target.dataset && e.target.dataset.wq) { wordQuery = e.target.value; const box = document.getElementById("wlist"); if (box) box.innerHTML = wordList(); return; }
+  if (e.target.dataset && e.target.dataset.aq) { allerQuery = e.target.value; const box = document.getElementById("alist"); if (box) box.innerHTML = allerResultats(); return; }
   const el = e.target;
   if (!el.dataset || !el.dataset.trim) return;
   const p = pending.find(x => x.id === el.dataset.id); if (!p || !p.data) return;

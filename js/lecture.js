@@ -31,7 +31,7 @@ function viewLire() {
     if (g) return `<a class="glesson lire-lecon" href="${adresse}">${num}${titre}<span class="pill known">${AR(g.signe)} ›</span></a>`;
     return `<div class="glesson lire-lecon a-venir" aria-disabled="true">${num}${titre}<span class="pill">à venir</span></div>`;
   }).join("");
-  return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
+  return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#aller">‹ Aller à…</a></div>
     <p class="muted">${AR("القاعِدَةُ النّورانِيَّة")}</p><div class="lire-liste">${cartes}</div>`;
 }
 
@@ -75,7 +75,7 @@ function planchesParcours() {
 }
 function viewPlanche() {
   const p = pl && PLANCHES.find(x => x.id === pl.id);
-  if (!p) return `<p><a class="btn" href="#accueil">Retour au parcours</a></p>`;
+  if (!p) return `<p><a class="btn" href="#lire">Retour aux leçons de lecture</a></p>`;
   const ids = plSyllabes(p), sansVoix = ids.filter(id => !voicesFor(id).length), miennes = ids.filter(id => CLIPS[id]);
   const caseHtml = id => `<button class="pl-case ${pl.choisi === id ? "on" : ""} ${AUDIO[id] ? "" : "muette"}" data-act="g-pl-case" data-id="${id}" aria-label="${esc(BY_ID[id].fr)}">${AR(BY_ID[id].ar)}</button>`;
   const grille = liste => `<div class="pl-grille ${p.forme || ""}" dir="rtl">${liste.map(caseHtml).join("")}</div>`;
@@ -101,7 +101,7 @@ function viewPlanche() {
   // En haut : revoir l'explication, et l'exercice d'écoute dès qu'une syllabe a une voix
   const haut = `<div class="pl-haut">${p.intro ? `<button class="btn small ghost pl-revoir" data-act="g-pl-intro" aria-label="Revoir l'explication">${AR(p.intro.filter(e => e.nom).map(e => BY_ID[e.on].ar).join(" "))}</button>` : ""}
     ${ids.some(i => AUDIO[i]) ? `<button class="btn small" data-act="g-pl-quiz">✎ Je m'exerce</button>` : ""}</div>`;
-  return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#lire">‹ Leçons</a></div>
+  return `<div class="row between"><h2>${AR(p.ar)}</h2>${S.jour && S.jour.d === today() && S.jour.pl && S.jour.pl.id === p.id ? `<a class="btn small ghost" href="#accueil">‹ Ma séance</a>` : `<a class="btn small ghost" href="#lire">‹ Leçons</a>`}</div>
     <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>${haut}
     ${cases}
     <div class="pl-bas">${pied}${pl.msg ? `<p role="status"><b>${esc(pl.msg)}</b></p>` : ""}</div>
@@ -238,7 +238,7 @@ function plClick(act, el) {
     }
     // Écrans d'explication
     // Panneau des 28 lettres (js/app.js). Le changement d'adresse referme tout panneau : on l'ouvre donc juste après.
-    case "g-pl-alpha": location.hash = "#accueil"; setTimeout(() => { sheet = "alphabet"; render(); }, 0); break;
+    case "g-pl-alpha": location.hash = "#parcours"; setTimeout(() => { sheet = "alphabet"; render(); }, 0); break;
     // Leçon 2 : la case touchée se montre en grand en bas de l'écran ; la toucher de nouveau la referme
     case "g-pl-gr": grChoisi = grChoisi === el.dataset.id ? null : el.dataset.id; break;
     case "g-pl-intro": pl.intro = 0; plIntroDire(PLANCHES.find(x => x.id === pl.id)); break;
