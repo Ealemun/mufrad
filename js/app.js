@@ -53,6 +53,7 @@ function blankState() {
     reprise: {},
     liens: {},       // exercice « Dis-le autrement » : compteur de liens mot↔mot, HORS répétition espacée (js/synonymes.js)
     synValides: {},  // décisions d'un relecteur sur les liens proposés : cle -> "valide" | "refuse"
+    rappels: {},     // reprise forcée de l'autre forme : id du mot partenaire -> "AAAA-MM-JJ" (file à part, hors répétition espacée)
     lu: {},          // leçons de « Lire l'arabe » faites : identifiant -> true (voir js/lecture.js)
     theme: "auto",   // couleurs de l'appli : "auto" (celles de l'appareil), "light" (clair) ou "dark" (sombre)
     ambiance: "sable", // ambiance des séances : couleurs de la découverte et de l'exercice (voir AMBIANCES)     // leçons quittées en cours de route : numéro -> où l'on s'était arrêté (voir gardeSeance)
@@ -124,7 +125,9 @@ function mergeProgress(a, b) {
   });
   // Compteur de liens mot↔mot (hors répétition espacée) : le plus grand de chaque côté, fusion sans ordre ni double comptage
   const liens = typeof synFusionLiens === "function" ? synFusionLiens(a.liens, b.liens) : {};
-  return { cards, log: Object.values(log).sort((x, y) => x.t - y.t || (cle(x) < cle(y) ? -1 : 1)), days, liens };
+  // File des reprises forcées de l'autre forme : on garde la date la plus proche de chaque côté
+  const rappels = typeof synFusionRappels === "function" ? synFusionRappels(a.rappels, b.rappels) : {};
+  return { cards, log: Object.values(log).sort((x, y) => x.t - y.t || (cle(x) < cle(y) ? -1 : 1)), days, liens, rappels };
 }
 
 /* ---------- 4. RÉPÉTITION ESPACÉE (FSRS-4.5) ---------- */
@@ -312,10 +315,21 @@ function startDrill(items, title) {
 // Révision du jour : tout ce qui est dû, toutes leçons confondues, les plus fragiles d'abord.
 function startDaily() {
   const due = ITEMS.filter(isDue).sort((a, b) => S.cards[a.id].s - S.cards[b.id].s).slice(0, GOALS[S.goal]);
-  if (!due.length) return;
+  // Reprises forcées de l'autre forme : les mots partenaires d'un synonyme travaillé, arrivés à échéance.
+  // On les consomme ici (même s'ils font doublon avec une carte déjà due) et on les interroge en sens inverse (fr → ar).
+  const echeance = typeof synRappelsDus === "function" ? synRappelsDus(S, today()) : [];
+  const raps = echeance.slice(0, typeof SYN_RAPPEL_MAX === "number" ? SYN_RAPPEL_MAX : 3);
+  echeance.forEach(id => { if (S.rappels) delete S.rappels[id]; });
+  const dejaDue = new Set(due.map(it => it.id));
+  const rappels = raps.map(id => BY_ID[id]).filter(it => it && it.type === "word" && !dejaDue.has(it.id));
+  if (!due.length && !rappels.length) return;
   sess = blankSession("daily", "Révision du jour");
   shuffle(due).forEach(it => { sess.st[it.id] = { need: 1, err: false }; sess.tasks.push({ kind: "q", id: it.id, ex: reviewExercise(it) }); });
-  sess.n = due.length;
+  rappels.forEach(it => {
+    if (!sess.st[it.id]) sess.st[it.id] = { need: 1, err: false };
+    sess.tasks.push({ kind: "q", id: it.id, ex: "fr2ar" });   // sens inverse : « père » → أَب
+  });
+  sess.n = due.length + rappels.length;
   showTask();
 }
 
@@ -914,12 +928,16 @@ function voixCarte() {
 }
 function viewHome() {
   const all = ITEMS.length, known = ITEMS.filter(isKnown).length, seen = ITEMS.filter(isSeen).length, due = ITEMS.filter(isDue).length;
+  // Reprises forcées de l'autre forme (synonymes, hors répétition espacée) : elles comptent pour proposer la révision du jour
+  const raps = typeof synRappelsDus === "function" ? synRappelsDus(S, today()).filter(id => BY_ID[id]) : [];
   const next = nextLesson();
+  const rappelTxt = `${plural(raps.length, "autre forme")} rappelée${raps.length > 1 ? "s" : ""} par « Dis-le autrement »`;
   const daily = due
-    ? `<p><b>${plural(due, "élément")} à revoir aujourd'hui.</b></p>`
+    ? `<p><b>${plural(due, "élément")} à revoir aujourd'hui.</b>${raps.length ? ` <span class="muted">Plus ${rappelTxt} (sens inverse).</span>` : ""}</p>`
+    : raps.length ? `<p><b>${rappelTxt}</b> <span class="muted">(sens inverse, avec sa propre carte).</span></p>`
     : `<p class="muted">${seen ? "Aucune révision due aujourd'hui." : "Touchez la première leçon pour commencer."}</p>`;
   // Révision du jour et révision au choix côte à côte (la seconde seule s'il n'y a rien de dû)
-  const revs = `<div class="row duo">${due ? `<button class="btn gold" data-act="daily">Révision du jour</button>` : ""}<button class="btn ghost" data-act="pick-open">${due ? "Au choix" : "Réviser au choix"}</button></div>`;
+  const revs = `<div class="row duo">${due || raps.length ? `<button class="btn gold" data-act="daily">Révision du jour</button>` : ""}<button class="btn ghost" data-act="pick-open">${due ? "Au choix" : "Réviser au choix"}</button></div>`;
   // Leçon quittée en cours de route (la plus récente s'il y en a plusieurs) : on la reprend d'un appui, à la carte où l'on s'était arrêté
   const repr = derniereReprise();
   const reprendre = repr !== undefined ? `<button class="btn ${due ? "ghost" : ""}" data-act="resume" data-l="${repr}">Reprendre : ${lessonHtml(repr)}</button>` : "";
@@ -1313,8 +1331,14 @@ function viewAutrement() {
     return `<button class="${cl}" data-act="aut-choix" data-i="${k}" ${s.checked ? "disabled" : ""} lang="ar" dir="rtl">${esc(it.ar)}</button>`;
   }).join("");
   const juste = s.checked && q.choix[s.picked] === q.attendu;
-  const retour = !s.checked ? "" : `<p${juste ? "" : ' style="color:#7a580b"'}><b>${juste ? "✓ Oui" : "✗ Non"}</b> : l'autre façon de dire ${AR(cible.ar)} « ${esc(cible.fr)} », c'est ${AR(att.ar)}.</p>
-      <p class="muted">${esc(q.lien.note)} · nuance ${q.lien.nuance === "strict" ? "stricte" : q.lien.nuance} · ${esc(q.lien.ref)}</p>
+  // Autres façons de dire déjà validées pour ce mot, en plus de celle qui vient d'être montrée
+  const autres = SYN_LIENS.filter(l => synEstValide(l, S.synValides) && ((l.a === q.cible && l.b !== q.attendu) || (l.b === q.cible && l.a !== q.attendu)))
+    .map(l => BY_ID[l.a === q.cible ? l.b : l.a]).filter(Boolean);
+  const lignesAutres = autres.length ? `<p class="muted">Autres façons validées de dire ${AR(cible.ar)} : ${autres.map(x => `${AR(x.ar)} « ${esc(x.fr)} »`).join(", ")}.</p>` : "";
+  const jourRappel = typeof addDays === "function" ? addDays(today(), typeof SYN_RAPPEL_JOURS === "number" ? SYN_RAPPEL_JOURS : 1) : "";
+  const retour = !s.checked ? "" : `<p${juste ? "" : ' style="color:#7a580b"'}><b>${juste ? "✓ Oui" : "✗ Non"}</b> : l'autre façon de dire ${AR(cible.ar)} « ${esc(cible.fr)} », c'est ${AR(att.ar)} « ${esc(att.fr)} ».</p>
+      <p class="muted">${esc(q.lien.note)} · nuance ${q.lien.nuance === "strict" ? "stricte" : q.lien.nuance} · ${esc(q.lien.ref)}</p>${lignesAutres}
+      <p class="muted">À retenir : ${AR(att.ar)} revient ${jourRappel === addDays(today(), 1) ? "demain" : "le " + esc(jourRappel)} dans la révision du jour, en sens inverse — « ${esc(att.fr)} » → ${AR(att.ar)}. C'est sa propre carte qui travaille ; celle de ${AR(cible.ar)} n'a pas bougé.</p>
       <button class="btn" data-act="aut-suivant">${s.i + 1 >= s.qs.length ? "Voir le bilan" : "Continuer"}</button>`;
   return `<section class="card">${entete}
       <p class="muted">Question ${s.i + 1} / ${s.qs.length} · hors répétition espacée · liens mot↔mot : ${t.ok} réussis, ${t.non} manqués</p>
@@ -1896,9 +1920,9 @@ async function syncFaire(auto) {
       const lu = await sb.from("sauvegardes").select("donnees,version").eq("utilisateur", me.id).maybeSingle();
       if (lu.error) { syncMsg = "Synchronisation indisponible : la base n'a pas encore reçu le fichier supabase/0004_sauvegarde.sql."; break; }
       const compte = lu.data ? lu.data.donnees : {}, avant = S.log.length, avantCompte = (compte.log || []).length;
-      const m = mergeProgress(S, compte), donnees = { cards: m.cards, log: m.log, days: m.days, liens: m.liens };
+      const m = mergeProgress(S, compte), donnees = { cards: m.cards, log: m.log, days: m.days, liens: m.liens, rappels: m.rappels };
       // Le compte a déjà tout ce que sait l'appareil : pas besoin de le réécrire
-      const taille = d => [(d.log || []).length, Object.keys(d.cards || {}).length, Object.values(d.days || {}).filter(j => j.done).length, Object.keys(d.liens || {}).length].join("|");
+      const taille = d => [(d.log || []).length, Object.keys(d.cards || {}).length, Object.values(d.days || {}).filter(j => j.done).length, Object.keys(d.liens || {}).length, Object.keys(d.rappels || {}).length].join("|");
       const inutile = lu.data && taille(donnees) === taille(compte);
       const w = inutile ? { data: [lu.data] } : lu.data
         ? await sb.from("sauvegardes").update({ donnees, version: lu.data.version + 1, maj_le: new Date().toISOString() }).eq("utilisateur", me.id).eq("version", lu.data.version).select("version")
@@ -2521,7 +2545,10 @@ document.addEventListener("click", e => {
       if (!(k >= 0 && k < q.choix.length)) return;
       const ok = q.choix[k] === q.attendu;
       s.picked = k; s.checked = true; if (ok) s.ok++; else s.non++;
-      synNoter(S, q.lien, ok); saveState(); render(); return;   // seul le compteur de liens mot↔mot avance
+      synNoter(S, q.lien, ok);   // seul le compteur de liens mot↔mot avance (hors répétition espacée)
+      // Reprise forcée : l'autre forme (le mot attendu) est notée pour revenir plus tard, en sens inverse.
+      if (typeof synRappelPoser === "function" && typeof addDays === "function") synRappelPoser(S, q.attendu, addDays(today(), typeof SYN_RAPPEL_JOURS === "number" ? SYN_RAPPEL_JOURS : 1));
+      saveState(); render(); return;
     }
     case "aut-suivant": {
       const s = autre; if (!s || !s.checked) return;

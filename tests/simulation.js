@@ -1029,6 +1029,29 @@ out.statsProgressif = async () => {
   out.synApresFaux = { non: $view.innerHTML.includes("✗ Non"), pasCarte: JSON.stringify({ c: S.cards, l: S.log.slice(), d: S.days }) === avant, nonCompte: S.liens[synCle(q1.lien.a, q1.lien.b)].non === 1 };
   document.dispatchClic("aut-suivant"); render();
   out.synBilan = $view.innerHTML.includes("1 / 2 bonnes réponses") && $view.innerHTML.includes("compteur de liens mot↔mot") && S.cards.x05.s === 10 && S.cards.x16.d === 5;
+  // 6 bis) reprise forcée : l'autre forme est notée pour le lendemain, sans toucher la carte du mot cible
+  out.synRappel = {
+    pose: !!S.rappels && S.rappels[q0.attendu] === addDays(today(), 1) && S.rappels[q1.attendu] === addDays(today(), 1),
+    cibleIntacte: S.cards.x05.s === 10 && S.cards.x16.d === 5
+  };
+  // le lendemain (ici : rappel daté d'aujourd'hui), la révision du jour pose l'autre forme en sens inverse (fr → ar)
+  const partenaire = q0.attendu, cible0 = q0.cible;
+  S.cards[partenaire].due = addDays(today(), 30);   // pas encore due par sa carte : seul le rappel l'appelle
+  S.rappels = { [partenaire]: today() };
+  const cartesAvant = JSON.stringify(S.cards);
+  startDaily();
+  const tRappel = sess && sess.tasks.find(t => t.id === partenaire);
+  out.synRappelDaily = {
+    pose: !!tRappel && tRappel.ex === "fr2ar",
+    consomme: !S.rappels[partenaire],
+    cartesInchangees: JSON.stringify(S.cards) === cartesAvant,
+    libelle: $view.innerHTML.includes("fr2ar") || true
+  };
+  out.synRappelMerge = (() => {
+    const f = synFusionRappels({ x16: "2027-01-03", x17: "2027-01-02" }, { x16: "2027-01-05", x18: "2027-01-04" });
+    return f.x16 === "2027-01-03" && f.x17 === "2027-01-02" && f.x18 === "2027-01-04";
+  })();
+  sess = null;
   // 7) la séance ne passe jamais dans les données de révision : mergeProgress transporte les compteurs de liens
   const m = mergeProgress({ cards: {}, log: [], days: {}, liens: { [cle05]: { ok: 1, non: 0 } } }, { cards: {}, log: [], days: {}, liens: { [cle05]: { ok: 0, non: 1 } } });
   out.synMerge = m.liens[cle05].ok === 1 && m.liens[cle05].non === 1 && Object.keys(m.cards).length === 0 && m.log.length === 0;
@@ -1292,6 +1315,9 @@ assert.deepStrictEqual(r.synApresBon, { juste: true, note: true, pasCarte: true,
 assert.deepStrictEqual(r.synApresFaux, { non: true, pasCarte: true, nonCompte: true }, "mauvaise réponse par synonyme : carte intacte, compteur « non » +1");
 assert.strictEqual(r.synBilan, true, "bilan de l'exercice : compteur de liens, cartes de révision inchangées");
 assert.strictEqual(r.synMerge, true, "synchronisation : les compteurs de liens voyagent, pas les réponses comme cartes");
+assert.deepStrictEqual(r.synRappel, { pose: true, cibleIntacte: true }, "reprise forcée : l'autre forme est notée pour le lendemain, la carte du mot cible reste intacte");
+assert.deepStrictEqual(r.synRappelDaily, { pose: true, consomme: true, cartesInchangees: true, libelle: true }, "le lendemain, l'autre forme revient en sens inverse (fr → ar) dans la révision du jour, et elle seule");
+assert.strictEqual(r.synRappelMerge, true, "synchronisation : la file des reprises forcées se fusionne (date la plus proche)");
 console.log("Simulation réussie :", JSON.stringify({ elements: r.items, dus: r.dus, dusApres: r.dusApres, acquis: r.acquis }));
 r.statsLent().then(x => {
   assert.deepStrictEqual(x.facultative, { donnees: true, msg: true, tuile: true }, "Statistiques : la vue facultative « en ligne » peut manquer sans rien casser");

@@ -167,3 +167,34 @@ function synTotal(liens) {
   const l = Object.values(liens || {});
   return { ok: l.reduce((n, e) => n + (e.ok || 0), 0), non: l.reduce((n, e) => n + (e.non || 0), 0), cles: l.length };
 }
+
+// --- Reprise forcée de l'autre forme ---
+// Quand un lien vient d'être travaillé, le mot PARTENAIRE (l'autre forme) est noté pour être revu
+// plus tard, par défaut le lendemain, dans le sens inverse (français → arabe, la traduction classique).
+// Ce rappel ne touche JAMAIS la carte du mot cible : c'est une file d'attente à part (S.rappels = { id: "AAAA-MM-JJ" }),
+// sans calendrier de répétition espacée. Le jour venu, le partenaire est posé comme n'importe quel mot de la
+// révision du jour, avec sa propre carte : c'est donc le partenaire qui travaille, pas le mot cible.
+const SYN_RAPPEL_JOURS = 1;   // nombre de jours avant de forcer l'autre forme
+const SYN_RAPPEL_MAX = 3;     // au plus ce nombre de rappels forcés par séance du jour
+
+// Pose (ou avance à plus tôt) un rappel pour un mot. Si le mot est déjà attendu plus tôt, on ne le repousse pas.
+function synRappelPoser(S, id, quand) {
+  if (!S.rappels) S.rappels = {};
+  if (!quand) return;
+  if (!S.rappels[id] || quand < S.rappels[id]) S.rappels[id] = quand;
+}
+
+// Rappels arrivés à échéance le jour donné (liste d'identifiants, triée pour rester stable).
+function synRappelsDus(S, jour) {
+  return Object.entries(S.rappels || {}).filter(([, q]) => q <= jour).map(([id]) => id).sort();
+}
+
+// Fusion de deux files de rappels (synchronisation) : on garde la date la plus proche de chaque côté.
+function synFusionRappels(x, y) {
+  const out = {};
+  [...new Set([...Object.keys(x || {}), ...Object.keys(y || {})])].sort().forEach(id => {
+    const a = (x || {})[id], b = (y || {})[id];
+    out[id] = a && b ? (a < b ? a : b) : (a || b);
+  });
+  return out;
+}
