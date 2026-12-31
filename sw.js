@@ -7,7 +7,7 @@
 // le nom de la copie porte celui de la branche, pour que les versions ne s'effacent pas l'une l'autre.
 const ESSAI = (self.location.pathname.match(/\/essai\/([^/]+)\//) || [])[1] || "";
 const PREFIXE = "mufrad-" + (ESSAI ? "essai-" + ESSAI + "-" : "") + "v";
-const CACHE = PREFIXE + "202";
+const CACHE = PREFIXE + "203";
 const ATTENTE = 3000;
 // Tout ce que charge index.html, pour que l'application s'ouvre hors ligne dès la première visite
 // (le test vérifie que rien n'y manque).
@@ -23,7 +23,7 @@ const BASE = ["./", "index.html", "manifest.webmanifest",
   "js/grammaire.js", "js/grammaire/glossaire.js", "js/grammaire/nazm.js", "js/grammaire/sources.js", "js/grammaire/natures.js",
   "js/grammaire/chapitre-01.js", "js/grammaire/sarf-01.js", "js/grammaire/sarf-02.js", "js/grammaire/sarf-03.js", "js/grammaire/sarf-04.js",
   "js/lecture.js", "js/lecture/livre.js", "js/lecture/graphies.js", "js/lecture/planche-01.js", "js/lecture/planche-02.js",
-  "js/tableau-lettres.js", "js/tableau.js"];
+  "js/ocr-lettres.js", "js/ocr-lettres.bin", "js/tableau-lettres.js", "js/tableau.js"];
 // Bibliothèque de la base de données, chargée depuis un autre site. Son adresse porte son numéro de version,
 // elle ne change donc jamais : on la sert depuis la copie sans attendre le réseau, pour que la page ne reste pas bloquée.
 const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
