@@ -51,6 +51,8 @@ function blankState() {
     fold: {},        // unités pliées ou dépliées à la main dans le parcours : numéro -> true si pliée
     mesure: true,    // statistiques anonymes d'utilisation (refusables dans les réglages)
     reprise: {},
+    liens: {},       // exercice « Dis-le autrement » : compteur de liens mot↔mot, HORS répétition espacée (js/synonymes.js)
+    synValides: {},  // décisions d'un relecteur sur les liens proposés : cle -> "valide" | "refuse"
     lu: {},          // leçons de « Lire l'arabe » faites : identifiant -> true (voir js/lecture.js)
     theme: "auto",   // couleurs de l'appli : "auto" (celles de l'appareil), "light" (clair) ou "dark" (sombre)
     ambiance: "sable", // ambiance des séances : couleurs de la découverte et de l'exercice (voir AMBIANCES)     // leçons quittées en cours de route : numéro -> où l'on s'était arrêté (voir gardeSeance)
@@ -120,7 +122,9 @@ function mergeProgress(a, b) {
     days[k] = { done: Boolean(x.done || y.done), answers: Math.max(x.answers || 0, y.answers || 0),
       newIds: [...new Set([...(x.newIds || []), ...(y.newIds || [])])].sort() };
   });
-  return { cards, log: Object.values(log).sort((x, y) => x.t - y.t || (cle(x) < cle(y) ? -1 : 1)), days };
+  // Compteur de liens mot↔mot (hors répétition espacée) : le plus grand de chaque côté, fusion sans ordre ni double comptage
+  const liens = typeof synFusionLiens === "function" ? synFusionLiens(a.liens, b.liens) : {};
+  return { cards, log: Object.values(log).sort((x, y) => x.t - y.t || (cle(x) < cle(y) ? -1 : 1)), days, liens };
 }
 
 /* ---------- 4. RÉPÉTITION ESPACÉE (FSRS-4.5) ---------- */
@@ -857,7 +861,7 @@ function render() {
     $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>${enLigneHtml()}
       <span class="alpha">${ESSAI ? esc(etiquetteEssai()) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
     const sh = document.querySelector ? document.querySelector(".sheet") : null, shTop = sh ? sh.scrollTop : 0;
-    $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : viewHome();
+    $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r === "autrement" ? viewAutrement() : r.startsWith("graphies") ? viewGraphies() : viewHome();
     const sh2 = document.querySelector ? document.querySelector(".sheet") : null;
     if (sh2 && shTop) sh2.scrollTop = shTop;   // même panneau ouvert : on reste là où on était
     // Planche de lecture : l'explication et le tableau se découvrent, « Je m'exerce » prend l'ambiance des exercices
@@ -866,7 +870,7 @@ function render() {
     placeEcran(cle, avant);   // avant le recentrage du parcours sur la leçon en cours, qui passe après
     if (r === "voix" || r === "enregistrer") pending.forEach(drawWave);
     if (r.startsWith("graphies")) graphiesPlacer();   // pages du livre : chaque mot prend sa taille et sa place d'après son encre (js/lecture/graphies.js) // les pistes se dessinent une fois les éléments en place
-    if (wantScroll && !sheet && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
+    if (wantScroll && !sheet && r !== "autrement" && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
       wantScroll = false;
       const go = document.querySelector ? document.querySelector(".go") : null;
       if (go && go.scrollIntoView) go.scrollIntoView({ block: "center" });
@@ -955,6 +959,7 @@ function viewHome() {
       ${daily}${revs}${resume}
       ${gramDue().length ? `<a class="btn ghost" href="#grammaire">Grammaire : ${plural(gramDue().length, "carte")} à revoir</a>` : ""}</section>
     ${voixCarte()}
+    ${autreCarte()}
     <div class="row between"><h3>Parcours</h3><button class="linkbtn" data-act="${anyOpen ? "fold-all" : "unfold-all"}">${anyOpen ? "Tout replier" : "Tout déplier"}</button></div>
     ${path}${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}`;
 }
@@ -1240,6 +1245,83 @@ function viewPick() {
       <div class="dock"><button class="btn" data-act="drill-start" ${n ? "" : "disabled"}>${n ? "Réviser " + plural(n, "élément") + " · " + plural(nL, "leçon") : "Choisissez une leçon"}</button></div></div>`;
 }
 // Onglet Glossaire : tous les mots, avec recherche, corrections et ajouts
+/* ---------- « Dis-le autrement » : exercice de synonymes, HORS répétition espacée (js/synonymes.js) ---------- */
+
+// Séance en cours : { qs, i, picked, checked, ok, non, fini } ; null tant qu'on n'a pas ouvert l'exercice.
+// Aucune de ces réponses n'écrit dans S.cards, S.log ni S.days : elles ne touchent que S.liens (compteur mot↔mot).
+let autre = null;
+
+// Mots déjà rencontrés par l'apprenant : on n'interroge que sur eux.
+function autreVus() { return new Set(ITEMS.filter(isSeen).map(it => it.id)); }
+
+// Prépare une séance : au plus 8 questions sur les liens validés par un relecteur.
+function autreConstruire() {
+  const qs = synQuestions(SYN_LIENS, S.synValides, autreVus(), ITEMS, 8, Math.random);
+  return { qs, i: 0, picked: null, checked: false, ok: 0, non: 0, fini: false };
+}
+
+// Carte du parcours : n'apparaît que si au moins un lien validé porte sur un mot déjà vu.
+function autreCarte() {
+  const n = synQuestions(SYN_LIENS, S.synValides, autreVus(), ITEMS, 0, () => 0.5).length;
+  if (!n) return "";
+  const t = synTotal(S.liens);
+  return `<section class="card"><h3>Dis-le autrement</h3>
+      <p class="muted">Retrouver un synonyme d'un mot déjà appris. Hors répétition espacée : rien ne change dans tes cartes de révision.</p>
+      <a class="btn ghost" href="#autrement">S'entraîner (${plural(n, "question")})</a>
+      ${t.cles ? `<p class="muted">Liens mot↔mot : ${t.ok} réussis, ${t.non} manqués.</p>` : ""}</section>`;
+}
+
+// Panneau de relecture : chaque lien proposé, son état, et deux boutons pour trancher (jamais un modèle).
+function vueAutrementRelecture() {
+  const lignes = SYN_LIENS.map(l => {
+    const A = BY_ID[l.a], B = BY_ID[l.b]; if (!A || !B) return "";
+    const cle = synCle(l.a, l.b), etat = synEstValide(l, S.synValides) ? "validé"
+      : ((S.synValides || {})[cle] === "refuse" || l.etat === "refuse" ? "refusé" : "proposé, en attente d'un relecteur");
+    return `<div class="row between"><span>${AR(A.ar)} ${esc(A.fr)} — ${AR(B.ar)} ${esc(B.fr)} · nuance ${l.nuance} · <b>${etat}</b></span>
+      <span class="row"><button class="btn small ghost" data-act="aut-valide" data-cle="${cle}">Valider</button><button class="btn small ghost" data-act="aut-refuse" data-cle="${cle}">Refuser</button></span></div>`;
+  }).join("");
+  return `<details class="card"><summary>Relire les liens proposés (relecteur)</summary>
+    <p class="muted">À réserver aux relecteurs. Un lien validé ici l'est sur cet appareil seulement ; en base, la même décision passe par l'écran de contribution.</p>
+    ${lignes}<p class="muted">Source des nuances : ${esc(SYN_SOURCE)}.</p></details>`;
+}
+
+// Écran « Dis-le autrement » quand aucun lien validé ne porte encore sur un mot vu.
+function vueAutrementVide() {
+  return `<section class="card"><div class="row between"><h2>Dis-le autrement</h2><a class="btn small ghost" href="#accueil">Retour</a></div>
+      <p class="muted">Aucun synonyme validé ne porte encore sur un mot que tu as appris. Un synonyme n'apparaît ici qu'après la validation d'un relecteur : rien n'est validé par un modèle.</p></section>${vueAutrementRelecture()}`;
+}
+
+// Écran « Dis-le autrement » : une question (mot cible → son synonyme parmi 4 choix), puis le bilan.
+function viewAutrement() {
+  if (!autre) autre = autreConstruire();
+  const s = autre;
+  if (!s.qs.length) return vueAutrementVide();
+  const t = synTotal(S.liens);
+  const entete = `<div class="row between"><h2>Dis-le autrement</h2><a class="btn small ghost" href="#accueil">Retour</a></div>`;
+  if (s.fini) {
+    const n = s.ok + s.non, pct = n ? Math.round(100 * s.ok / n) : 0;
+    const detail = Object.entries(S.liens || {}).map(([k, e]) => `${k.split("|").join(" ↔ ")} : ${e.ok}✓ ${e.non}✗`).join(" · ") || "aucun";
+    return `<section class="card">${entete}
+        <p><b>${s.ok} / ${n} bonnes réponses</b>${n ? ` (${pct} %)` : ""}.</p>
+        <p class="muted">Ces réponses n'ont pas touché tes cartes de révision : seul le compteur de liens mot↔mot a bougé — ${t.ok} réussis, ${t.non} manqués en tout (${detail}).</p>
+        <div class="row"><button class="btn" data-act="aut-refaire">Refaire</button><a class="btn ghost" href="#accueil">Retour</a></div></section>${vueAutrementRelecture()}`;
+  }
+  const q = s.qs[s.i], cible = BY_ID[q.cible], att = BY_ID[q.attendu];
+  const opts = q.choix.map((id, k) => {
+    const it = BY_ID[id]; let cl = "opt ar";
+    if (s.checked) cl += id === q.attendu ? " right" : k === s.picked ? " wrong" : " locked";
+    return `<button class="${cl}" data-act="aut-choix" data-i="${k}" ${s.checked ? "disabled" : ""} lang="ar" dir="rtl">${esc(it.ar)}</button>`;
+  }).join("");
+  const juste = s.checked && q.choix[s.picked] === q.attendu;
+  const retour = !s.checked ? "" : `<p${juste ? "" : ' style="color:#7a580b"'}><b>${juste ? "✓ Oui" : "✗ Non"}</b> : l'autre façon de dire ${AR(cible.ar)} (${esc(cible.fr)}), c'est ${AR(att.ar)}.</p>
+      <p class="muted">${esc(q.lien.note)} · nuance ${q.lien.nuance} · ${esc(q.lien.ref)}</p>
+      <button class="btn" data-act="aut-suivant">${s.i + 1 >= s.qs.length ? "Voir le bilan" : "Continuer"}</button>`;
+  return `<section class="card">${entete}
+      <p class="muted">Question ${s.i + 1} / ${s.qs.length} · hors répétition espacée · liens mot↔mot : ${t.ok} réussis, ${t.non} manqués</p>
+      <p>Quelle autre façon de dire ${AR(cible.ar)} <b>${esc(cible.fr)}</b> ?</p>
+      <div class="opts">${opts}</div>${retour}</section>`;
+}
+
 function viewWords() {
   return viewContentRecos() +
     `<div class="row between"><h3>Tous les mots</h3><button class="linkbtn" data-act="${UNITS.some(u => isOpen(u, nextLesson())) ? "fold-all" : "unfold-all"}">${UNITS.some(u => isOpen(u, nextLesson())) ? "Tout replier" : "Tout déplier"}</button></div>
@@ -1814,9 +1896,9 @@ async function syncFaire(auto) {
       const lu = await sb.from("sauvegardes").select("donnees,version").eq("utilisateur", me.id).maybeSingle();
       if (lu.error) { syncMsg = "Synchronisation indisponible : la base n'a pas encore reçu le fichier supabase/0004_sauvegarde.sql."; break; }
       const compte = lu.data ? lu.data.donnees : {}, avant = S.log.length, avantCompte = (compte.log || []).length;
-      const m = mergeProgress(S, compte), donnees = { cards: m.cards, log: m.log, days: m.days };
+      const m = mergeProgress(S, compte), donnees = { cards: m.cards, log: m.log, days: m.days, liens: m.liens };
       // Le compte a déjà tout ce que sait l'appareil : pas besoin de le réécrire
-      const taille = d => [(d.log || []).length, Object.keys(d.cards || {}).length, Object.values(d.days || {}).filter(j => j.done).length].join("|");
+      const taille = d => [(d.log || []).length, Object.keys(d.cards || {}).length, Object.values(d.days || {}).filter(j => j.done).length, Object.keys(d.liens || {}).length].join("|");
       const inutile = lu.data && taille(donnees) === taille(compte);
       const w = inutile ? { data: [lu.data] } : lu.data
         ? await sb.from("sauvegardes").update({ donnees, version: lu.data.version + 1, maj_le: new Date().toISOString() }).eq("utilisateur", me.id).eq("version", lu.data.version).select("version")
@@ -2432,6 +2514,27 @@ document.addEventListener("click", e => {
   if (act.startsWith("g-")) { gramClick(act, el); return; }   // grammaire : traitée dans js/grammaire.js
   if (act !== "copy" && act !== "import") uiMsg = "";
   switch (act) {
+    // « Dis-le autrement » : exercice de synonymes, hors répétition espacée (js/synonymes.js)
+    case "aut-choix": {
+      const s = autre; if (!s || s.checked || s.fini) return;
+      const k = Number(el.dataset.i), q = s.qs[s.i];
+      if (!(k >= 0 && k < q.choix.length)) return;
+      const ok = q.choix[k] === q.attendu;
+      s.picked = k; s.checked = true; if (ok) s.ok++; else s.non++;
+      synNoter(S, q.lien, ok); saveState(); render(); return;   // seul le compteur de liens mot↔mot avance
+    }
+    case "aut-suivant": {
+      const s = autre; if (!s || !s.checked) return;
+      s.picked = null; s.checked = false;
+      if (s.i + 1 >= s.qs.length) s.fini = true; else s.i++;
+      render(); return;
+    }
+    case "aut-refaire": autre = autreConstruire(); render(); return;
+    case "aut-valide": case "aut-refuse": {
+      const [a, b] = String(el.dataset.cle || "").split("|");
+      if (a && b) { synValider(S, a, b, act === "aut-valide" ? "valide" : "refuse"); saveState(); autre = null; render(); }
+      return;
+    }
     // Parcours
     case "node": accueilNoeud(); sheet = Number(el.dataset.l); break;   // à la dernière étape de l'accueil, ce rond le termine
     case "pick-open": sheet = "choix"; break;                // panneau « Réviser au choix »
