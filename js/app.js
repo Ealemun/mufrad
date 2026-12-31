@@ -255,6 +255,59 @@ function startLearn(l, redo) {
   showTask();
 }
 
+// Remettre dans l'ordre (suites de js/suites.js) : les cartes mélangées se replacent dans leur ordre naturel.
+// Après ORDRE_AVANT_ECRIT réussites du premier coup, la séance enchaîne sur l'écriture de toute la suite au clavier arabe.
+// S.ordre[id] = { cartes : réussites du premier coup, ecrit : suites écrites sans faute }
+const ORDRE_AVANT_ECRIT = 3;
+const suiteParId = id => SUITES.find(s => s.id === id);
+const suiteIds = s => s.ids.filter(id => BY_ID[id]);                       // un élément retiré du cours ne casse pas la suite
+const suitePrete = s => suiteIds(s).length >= 3 && suiteIds(s).every(id => isSeen(BY_ID[id]));
+const suitesDe = l => SUITES.filter(s => suiteIds(s).some(id => BY_ID[id].l === l));
+const ordreEtat = id => (S.ordre = S.ordre || {}, S.ordre[id] = S.ordre[id] || { cartes: 0, ecrit: 0 });
+function startOrdre(id) {
+  const s = suiteParId(id); if (!s || !suitePrete(s)) return;
+  const ids = suiteIds(s);
+  sess = blankSession("ordre", s.titre, null);
+  sess.suite = s.id;
+  sess.tasks.push({ kind: "ordre", suite: s.id });
+  if (ordreEtat(s.id).cartes >= ORDRE_AVANT_ECRIT) ids.forEach(i => {   // écriture : un mot après l'autre, dans l'ordre
+    sess.st[i] = { need: 1, err: false };
+    sess.tasks.push({ kind: "q", id: i, ex: "ecrire", suite: s.id });
+  });
+  sess.n = ids.length;
+  showTask();
+}
+// Pose une carte dans une case (k) ou la renvoie dans la pioche (k = null). La carte qui occupait la case prend la place
+// de celle qu'on déplace : elle retourne dans la pioche, ou dans la case d'où venait la carte.
+function ordrePoser(c, id, k) {
+  const depuis = c.slots.indexOf(id);
+  if (k !== null && c.fixes[k]) return;                                    // case déjà validée : on n'y touche plus
+  if (depuis >= 0) c.slots[depuis] = null; else c.pool = c.pool.filter(x => x !== id);
+  if (k === null) { c.pool.push(id); return; }
+  const avant = c.slots[k];
+  c.slots[k] = id;
+  if (avant) { if (depuis >= 0) c.slots[depuis] = avant; else c.pool.push(avant); }
+}
+function verifierOrdre() {
+  const c = sess.cur, s = suiteParId(sess.tasks[sess.i].suite), ids = suiteIds(s);
+  if (sess.peek !== null || c.fini || c.slots.some(x => !x)) return false;
+  c.essais++; sess.answers++;
+  const faux = c.slots.map((id, k) => id === ids[k] ? null : k).filter(k => k !== null);
+  c.slots.forEach((id, k) => { if (id === ids[k]) c.fixes[k] = true; });
+  noter("ordre", s.id, { ok: !faux.length, essai: c.essais, faux: faux.length });
+  if (!faux.length) {
+    c.fini = true; sess.correct++;
+    if (c.essais === 1) { ordreEtat(s.id).cartes++; c.compte = true; }
+    sfx("ok");
+  } else {
+    faux.forEach(k => { c.pool.push(c.slots[k]); c.slots[k] = null; });   // les cartes mal placées reviennent dans la pioche
+    c.faux = faux.length;
+    sfx("ko");
+  }
+  saveState();
+  return true;
+}
+
 // Reprise d'une leçon quittée en cours de route (bouton ✕, onglet changé, application fermée).
 // À chaque carte, la séance « apprendre » est recopiée dans la progression : la liste des cartes, le point où l'on en est
 // et ce qui reste à réussir pour chaque élément. Les choix proposés ne sont pas gardés : ils sont retirés à la reprise.
@@ -387,6 +440,12 @@ function showTask() {
     if (task.ex === "f2l") { const f = formsOf(BY_ID[task.id]); sess.cur.form = shuffle([f.debut, f.milieu, f.fin].filter(x => x !== f.isolee))[0]; }
   }
   else if (task.kind === "match") sess.cur = { left: task.ids.slice(), right: shuffle(task.ids.slice()), sel: null, done: {}, bad: null };
+  else if (task.kind === "ordre") {
+    const ids = suiteIds(suiteParId(task.suite));
+    let pool = shuffle(ids.slice());
+    while (pool.every((id, k) => id === ids[k])) pool = shuffle(ids.slice());   // jamais déjà dans l'ordre
+    sess.cur = { slots: ids.map(() => null), pool, fixes: {}, essais: 0, fini: false, faux: 0 };
+  }
   else sess.cur = {};
   render();
 }
@@ -406,8 +465,10 @@ function answer(task, ok, ms, choix) {
   } else {
     st.err = true;
     if (sess.kind === "drill") st.need = 2; // il faudra de nouveau deux réussites de suite
+    // Suite écrite dans l'ordre : la bonne réponse s'affiche et l'on passe au mot suivant, sans casser l'ordre
+    if (sess.kind === "ordre") { st.need = 0; finalize(task, st, ms); }
     // Une erreur fait revenir la même question quelques cartes plus loin
-    sess.tasks.splice(Math.min(sess.i + 4, sess.tasks.length), 0, { kind: "q", id: task.id, ex: task.ex });
+    else sess.tasks.splice(Math.min(sess.i + 4, sess.tasks.length), 0, { kind: "q", id: task.id, ex: task.ex });
   }
   gardeSeance(sess.i + 1);   // question répondue : une reprise repartira de la suivante
   saveState();
@@ -450,6 +511,8 @@ function finishSession() {
   // Revue de fiches : pas de bilan (aucune réponse), retour direct au panneau d'où l'on vient
   if (sess.kind === "fiches") { noter("seance_fin", sess.kind, sessStats()); sess = null; render(); return; }
   if (sess.kind === "learn" && S.reprise) delete S.reprise[sess.l];   // leçon menée au bout : plus rien à reprendre
+  // Suite écrite en entier sans faute
+  if (sess.kind === "ordre" && sess.tasks.some(t => t.kind === "q") && Object.values(sess.st).every(x => !x.err)) { ordreEtat(sess.suite).ecrit++; sess.ecritSansFaute = true; }
   if (sess.answers > 0) dayRec(today()).done = true;
   saveState();
   noter("seance_fin", sess.kind, { ...sessStats(), appris: sess.learned });   // statistiques
@@ -993,7 +1056,10 @@ function viewSheet(l) {
       ${s.seen ? `<button class="btn ${unseen || r ? "ghost" : ""}" data-act="redo" data-l="${l}">Refaire la leçon${unseen ? ` (${plural(s.seen, "élément")} ${s.seen > 1 ? "vus" : "vu"})` : ""}</button>` : ""}
       ${s.seen ? `<button class="btn ghost" data-act="review" data-l="${l}">Réviser ce que j'ai vu (${s.seen})</button>` : ""}
       ${unseen ? `<button class="btn ghost" data-act="known-lesson" data-l="${l}">Je connais déjà : passer en révision</button>` : ""}
-      <button class="btn ghost" data-act="cram" data-l="${l}">Tout réviser d'un coup (${s.total})</button></div>`;
+      <button class="btn ghost" data-act="cram" data-l="${l}">Tout réviser d'un coup (${s.total})</button>
+      ${suitesDe(l).map(su => suitePrete(su)
+        ? `<button class="btn ghost" data-act="ordre" data-s="${su.id}">Remettre dans l'ordre : ${esc(su.titre.charAt(0).toLowerCase() + su.titre.slice(1))}</button>`
+        : `<p class="muted ordre-bientot">${esc(su.titre)} à remettre dans l'ordre : une fois tous ces mots vus.</p>`).join("")}</div>`;
 }
 
 // --- Séance : en-tête (quitter, précédent, progression)
@@ -1027,6 +1093,7 @@ function viewTask() {
   const { task, cur } = snapshot(), ro = sess.peek !== null;
   if (task.kind === "intro") return viewIntro(BY_ID[task.id]);
   if (task.kind === "match") return viewMatch(cur, ro);
+  if (task.kind === "ordre") return viewOrdre(task, cur, ro);
   return viewQuestion(task, cur, ro);
 }
 
@@ -1048,6 +1115,12 @@ function sessFoot() {
   if (ro) button = `<button class="btn ${tone === "ko" ? "bad" : tone === "ok" ? "good" : ""}" data-act="fwd">${sess.peek === sess.hist.length - 1 ? "Revenir à la carte en cours" : "Carte suivante"}</button>`;
   else if (task.kind === "intro") button = `<button class="btn" data-act="next">Continuer</button>`;
   else if (task.kind === "match") button = `<button class="btn" data-act="next" ${cur.left.every(id => cur.done[id]) ? "" : "disabled"}>Continuer</button>`;
+  else if (task.kind === "ordre") {
+    if (cur.fini) { tone = "ok"; verdict = `<div class="verdict" role="status"><b>✓ Bien joué</b><span>${cur.essais === 1 ? "Du premier coup" : `En ${cur.essais} essais`}</span></div>`; }
+    else if (cur.faux) { tone = "ko"; verdict = `<div class="verdict" role="status"><b>✗ ${plural(cur.faux, "carte")} mal ${cur.faux > 1 ? "placées" : "placée"}</b><span>${cur.faux > 1 ? "Elles reviennent" : "Elle revient"} en bas, les autres restent.</span></div>`; }
+    button = cur.fini ? `<button class="btn good" data-act="next">Continuer</button>`
+      : `<button class="btn" data-act="o-check" ${cur.slots.some(x => !x) ? "disabled" : ""}>Vérifier</button>`;
+  }
   else if (cur.checked) button = `<button class="btn ${tone === "ok" ? "good" : "bad"}" data-act="next">Continuer</button>`;
   else button = `<button class="btn" data-act="check" ${(auClavier(task.ex) ? !cur.typed : cur.picked === null) ? "disabled" : ""}>Vérifier</button>`;
   // Fiche (découverte ou rappel) : rien à répondre, le bouton du tableau se place au-dessus de « Continuer »
@@ -1112,9 +1185,13 @@ function viewQuestion(task, c, ro) {
 // Les voyelles s'affichent si la réponse les exige.
 function viewEcrire(it, c, ro, dictee) {
   const etat = c.checked ? (c.ok ? "right" : "wrong") : "";
-  const consigne = dictee ? "Écrivez ce que vous entendez" : "Écrivez ce mot en arabe";
+  const suite = !dictee && sess && sess.kind === "ordre" && snapshot().task.suite;
+  const consigne = suite ? "Écrivez la suite dans l'ordre" : dictee ? "Écrivez ce que vous entendez" : "Écrivez ce mot en arabe";
   const prompt = dictee ? speakBtn(it.id, "Écouter") : `<span class="fr">${esc(it.fr)}</span>`;
-  return `<p class="ask"><small>${lessonHtml(it.l)}</small><span class="consigne">${consigne}</span></p><div class="prompt cadre">${prompt}</div>
+  // Suite à écrire : les mots qui précèdent restent sous les yeux, dans l'ordre
+  const tous = suite ? suiteIds(suiteParId(suite)) : [], avant = tous.slice(0, Math.max(0, tous.indexOf(it.id)));
+  const deja = avant.length ? `<div class="suite-deja" lang="ar" dir="rtl">${avant.map(id => `<span>${esc(BY_ID[id].ar)}</span>`).join("")}</div>` : "";
+  return `<p class="ask"><small>${suite ? esc(sess.title) : lessonHtml(it.l)}</small><span class="consigne">${consigne}</span></p>${deja}<div class="prompt cadre">${prompt}</div>
     <div class="gfield ar ${etat}" lang="ar" dir="rtl" aria-live="polite" aria-label="Votre réponse">${esc(c.typed) || `<span class="muted">…</span>`}</div>
     ${c.checked || ro ? "" : gKeyboard(gTwins(it.ar).length > 0)}`;
 }
@@ -1134,18 +1211,87 @@ function viewMatch(c, ro) {
     <div class="opts two assoc" style="grid-template-rows: repeat(${c.left.length}, auto)"><div class="opts">${col(c.left, "L")}</div><div class="opts">${col(c.right, "R")}</div></div>`;   // une ligne par paire : chaque mot face à une traduction de même hauteur
 }
 
+// Remettre dans l'ordre : des cases numérotées (de droite à gauche, comme on lit l'arabe) et la pioche des cartes mélangées.
+// On touche une carte pour la poser dans la première case libre, ou on la fait glisser sur la case voulue.
+// Une carte posée se touche pour la renvoyer dans la pioche.
+function viewOrdre(task, c, ro) {
+  const s = suiteParId(task.suite), e = ordreEtat(s.id), reste = Math.max(0, ORDRE_AVANT_ECRIT - e.cartes);
+  const carte = (id, attrs, cls) => `<button class="ocarte ${cls || ""}" lang="ar" dir="rtl" data-oid="${id}" ${attrs}>${esc(BY_ID[id].ar)}</button>`;
+  const cases = c.slots.map((id, k) => `<div class="ocase ${c.fixes[k] ? "juste" : ""}" data-ocase="${k}"><span class="onum">${k + 1}</span>${
+    id ? carte(id, `data-act="o-retire" data-k="${k}" ${c.fixes[k] || ro || c.fini ? "disabled" : ""}`, c.fixes[k] ? "right" : "") : ""}</div>`).join("");
+  const pioche = c.pool.map(id => carte(id, `data-act="o-pose" ${ro || c.fini ? "disabled" : ""}`)).join("");
+  const suite = sess.tasks.some(t => t.kind === "q");
+  const aide = suite ? "Ensuite, vous écrirez toute la suite." : reste ? `Encore ${plural(reste, "réussite")} du premier coup, puis il faudra l'écrire.` : "";
+  return `<p class="ask"><small>${esc(s.titre)}</small><span class="consigne vers-choix">Remettez dans l'ordre</span></p>
+    <p class="muted ordre-aide">${esc(s.consigne)}. Touchez une carte ou faites-la glisser sur sa case.${aide ? " " + esc(aide) : ""}</p>
+    <div class="ocases" dir="rtl">${cases}</div>
+    <div class="opioche" data-opioche="1" dir="rtl">${pioche || `<span class="muted">Toutes les cartes sont posées.</span>`}</div>`;
+}
+
+// Glisser une carte : à la souris comme au doigt. Un simple appui reste un « toucher » (traité par les clics).
+let oGlisse = null, oFinGlisse = 0;
+if (typeof document !== "undefined" && document.addEventListener) {
+  document.addEventListener("pointerdown", e => {
+    const el = e.target.closest && e.target.closest(".ocarte");
+    if (!el || el.disabled || !sess || sess.peek !== null || !sess.cur || !sess.cur.slots) return;
+    oGlisse = { id: el.dataset.oid, el, x: e.clientX, y: e.clientY, clone: null };
+  });
+  document.addEventListener("pointermove", e => {
+    if (!oGlisse) return;
+    if (!oGlisse.clone) {
+      if (Math.hypot(e.clientX - oGlisse.x, e.clientY - oGlisse.y) < 8) return;   // petit tremblement : c'est encore un appui
+      const r = oGlisse.el.getBoundingClientRect();
+      oGlisse.clone = oGlisse.el.cloneNode(true);
+      oGlisse.clone.classList.add("ofantome");
+      oGlisse.clone.style.width = r.width + "px";
+      oGlisse.dx = oGlisse.x - r.left; oGlisse.dy = oGlisse.y - r.top;
+      document.body.appendChild(oGlisse.clone);
+      oGlisse.el.style.visibility = "hidden";
+    }
+    oGlisse.clone.style.left = (e.clientX - oGlisse.dx) + "px";
+    oGlisse.clone.style.top = (e.clientY - oGlisse.dy) + "px";
+    document.querySelectorAll(".ocase.survol").forEach(x => x.classList.remove("survol"));
+    const sous = document.elementFromPoint(e.clientX, e.clientY), cible = sous && sous.closest(".ocase");
+    if (cible) cible.classList.add("survol");
+    e.preventDefault();
+  }, { passive: false });
+  const lacher = e => {
+    const g = oGlisse; oGlisse = null;
+    if (!g || !g.clone) return;
+    g.clone.remove(); oFinGlisse = Date.now();
+    if (e.type === "pointercancel" || !sess || !sess.cur || !sess.cur.slots) { render(); return; }
+    const sous = document.elementFromPoint(e.clientX, e.clientY);
+    const cse = sous && sous.closest("[data-ocase]"), pio = sous && sous.closest("[data-opioche]");
+    if (cse) { ordrePoser(sess.cur, g.id, Number(cse.dataset.ocase)); sfx("tap"); }
+    else if (pio && sess.cur.slots.includes(g.id)) { ordrePoser(sess.cur, g.id, null); sfx("tap"); }
+    sess.cur.faux = 0;
+    render();
+  };
+  document.addEventListener("pointerup", lacher);
+  document.addEventListener("pointercancel", lacher);
+}
+
 // Bilan de fin de séance
 function viewSummary() {
   const pct = sess.answers ? Math.round(100 * sess.correct / sess.answers) : 100;
-  const head = sess.kind === "drill" ? "Tout est maîtrisé" : sess.kind === "learn" ? (sess.redo ? "Leçon refaite" : "Leçon avancée") : "Révision terminée";
+  const head = sess.kind === "ordre" ? (sess.ecritSansFaute ? "Suite écrite sans faute" : sess.tasks.some(t => t.kind === "q") ? "Suite écrite" : "Suite remise dans l'ordre") : sess.kind === "drill" ? "Tout est maîtrisé" : sess.kind === "learn" ? (sess.redo ? "Leçon refaite" : "Leçon avancée") : "Révision terminée";
   const tomorrow = addDays(today(), 1), dueTomorrow = ITEMS.filter(it => isSeen(it) && S.cards[it.id].due <= tomorrow).length;
   return `<p class="ask"><small>${esc(sess.title)}</small>${head}</p>
     <div class="tiles"><div><b>${sess.answers}</b>réponses</div><div><b>${pct} %</b>de réussite</div><div><b>${streak()}</b>${streak() > 1 ? "jours de suite" : "jour de suite"}</div></div>
     <section class="card">
       ${sess.learned ? `<div class="kv"><span>Nouveautés apprises</span><b>${sess.learned}</b></div>` : ""}
+      ${sess.kind === "ordre" ? bilanOrdre() : ""}
       <div class="kv"><span>Acquis au total</span><b>${ITEMS.filter(isKnown).length} / ${ITEMS.length}</b></div>
       <div class="kv"><span>À revoir demain</span><b>${dueTomorrow}</b></div>
       <p class="muted">Un élément devient acquis quand il a été réussi à plusieurs jours d'intervalle. Les révisions du jour le font progresser.</p></section>`;
+}
+
+// Bilan d'une suite : où l'on en est avant de passer à l'écriture
+function bilanOrdre() {
+  const e = ordreEtat(sess.suite), reste = ORDRE_AVANT_ECRIT - e.cartes;
+  return `<div class="kv"><span>Réussites du premier coup</span><b>${e.cartes}</b></div>
+    ${e.ecrit ? `<div class="kv"><span>Écrite sans faute</span><b>${e.ecrit} fois</b></div>` : ""}
+    <p class="muted">${reste > 0 ? `Encore ${plural(reste, "réussite")} du premier coup, et la prochaine fois il faudra écrire toute la suite.` : "La prochaine fois, vous écrirez de nouveau toute la suite après les cartes."}</p>`;
 }
 
 // --- Réviser : choix libre de leçons, puis tout le contenu avec l'état de chaque élément
@@ -2257,7 +2403,7 @@ let minuterieMesure = null;
 let versionApp = "";      // numéro de la copie hors ligne en service (sw.js), lu au démarrage
 let actifDepuis = Date.now(), cacheDepuis = 0;   // pour le temps actif d'une visite
 let erreursNotees = 0;    // au plus 10 erreurs par visite, pour ne pas inonder la base
-const CLICS_MUETS = ["pick", "check", "next", "match", "g-pick", "g-check", "g-next", "kb-key", "kb-del", "ac-fond"];   // ac-fond : appui à côté du spot, pendant l'accueil
+const CLICS_MUETS = ["pick", "check", "next", "match", "o-pose", "o-retire", "o-check", "g-pick", "g-check", "g-next", "kb-key", "kb-del", "ac-fond"];   // ac-fond : appui à côté du spot, pendant l'accueil
 
 // Identifiant de l'appareil pour aujourd'hui ; un nouveau est tiré au premier besoin de chaque jour
 function appareilId() {
@@ -2492,6 +2638,17 @@ document.addEventListener("click", e => {
       }
       break;
     case "check": if (!verifier()) return; break;          // vérification de la réponse (choix ou mot écrit)
+    // Remettre dans l'ordre
+    case "ordre": sheet = null; startOrdre(el.dataset.s); return;
+    case "o-pose": case "o-retire": {                       // toucher une carte : dans la première case libre, ou retour à la pioche
+      if (sess.peek !== null || sess.cur.fini || Date.now() - oFinGlisse < 400) return;   // un glisser vient de finir : pas de second effet
+      const c = sess.cur, id = el.dataset.oid;
+      if (act === "o-retire") ordrePoser(c, id, null);
+      else { const k = c.slots.indexOf(null); if (k < 0) return; ordrePoser(c, id, k); }
+      c.faux = 0; sfx("tap");
+      break;
+    }
+    case "o-check": if (!verifierOrdre()) return; break;
     case "match": {                                         // association de paires, dans n'importe quel ordre
       if (sess.peek !== null) return;
       const c = sess.cur, pick = { side: el.dataset.side, id: el.dataset.id };
