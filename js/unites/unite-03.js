@@ -67,7 +67,7 @@ UNITES.push({
     { id: "u3-46", l: 22, ar: "الأَرْبعاء", tr: "al-arbiʿāʾ", fr: "mercredi", note: "voyelle à vérifier : le manuel n'imprime pas de voyelle sur le ب et l'usage varie (arbiʿāʾ, arbaʿāʾ, arbuʿāʾ) ; laissée vide en attendant un contributeur" },
     { id: "u3-47", l: 22, ar: "الخَميس", tr: "al-khamīs", fr: "jeudi", note: "" },
     { id: "u3-48", l: 22, ar: "الجُمُعَة", tr: "al-jumuʿa", fr: "vendredi", note: "" },
-    { id: "u3-49", l: 201, ar: "مُحَرَّم", tr: "muḥarram", fr: "muharram (1er mois de l'année hégirienne)", note: "titre du calendrier de la leçon 22" },
+    { id: "u3-49", l: 201, ar: "مُحَرَّم", tr: "muḥarram", fr: "1er mois de l'année hégirienne", note: "titre du calendrier de la leçon 22" },
     // Ajouts après relecture : mots courants des dialogues des leçons 20 et 21
     { id: "u3-50", l: 20, ar: "المُسْتَأْجِر", tr: "al-mustaʾjir", fr: "le locataire", note: "relevé dans le dialogue" },
     { id: "u3-51", l: 20, ar: "المُؤَجِّر", tr: "al-muʾajjir", fr: "le bailleur", note: "relevé dans le dialogue" },
@@ -75,16 +75,16 @@ UNITES.push({
     { id: "u3-53", l: 21, ar: "تُريدُ", tr: "turīdu", fr: "tu veux (à un homme)", note: "relevé dans le dialogue" },
     { id: "u3-54", l: 21, ar: "شَيْئاً", tr: "shayʾan", fr: "quelque chose", note: "relevé dans le dialogue" },
     // Leçon 201 (hors manuel) : les douze mois de l'hégire, dans l'ordre ; muharram plus haut, chaabane et ramadan venus de l'unité 7
-    { id: "u3-55", l: 201, ar: "صَفَر", tr: "ṣafar", fr: "safar (2e mois de l'année hégirienne)", note: "" },
-    { id: "u3-56", l: 201, ar: "رَبيع الأَوَّل", tr: "rabīʿ al-awwal", fr: "rabi al-awwal (3e mois de l'année hégirienne)", note: "" },
-    { id: "u3-57", l: 201, ar: "رَبيع الآخِر", tr: "rabīʿ al-ākhir", fr: "rabi al-akhir (4e mois de l'année hégirienne)", note: "on dit aussi رَبيع الثّاني" },
-    { id: "u3-58", l: 201, ar: "جُمادى الأُولى", tr: "jumādā l-ūlā", fr: "joumada al-oula (5e mois de l'année hégirienne)", note: "" },
-    { id: "u3-59", l: 201, ar: "جُمادى الآخِرَة", tr: "jumādā l-ākhira", fr: "joumada al-akhira (6e mois de l'année hégirienne)", note: "on dit aussi جُمادى الثّانِيَة" },
-    { id: "u3-60", l: 201, ar: "رَجَب", tr: "rajab", fr: "rajab (7e mois de l'année hégirienne)", note: "" },
-    { id: "u7-22", l: 201, ar: "شَعْبان", tr: "shaʿbān", fr: "chaabane (8e mois de l'année hégirienne)", note: "relevé dans le dialogue de la leçon 55" },
-    { id: "u7-23", l: 201, ar: "رَمَضان", tr: "ramaḍān", fr: "ramadan (9e mois de l'année hégirienne)", note: "relevé dans le dialogue de la leçon 55" },
-    { id: "u3-61", l: 201, ar: "شَوّال", tr: "shawwāl", fr: "chawwal (10e mois de l'année hégirienne)", note: "" },
-    { id: "u3-62", l: 201, ar: "ذو القَعْدَة", tr: "dhū l-qaʿda", fr: "dhou al-qa'da (11e mois de l'année hégirienne)", note: "on entend aussi القِعْدَة" },
-    { id: "u3-63", l: 201, ar: "ذو الحِجَّة", tr: "dhū l-ḥijja", fr: "dhou al-hijja (12e mois de l'année hégirienne)", note: "mois du pèlerinage ; on entend aussi الحَجَّة" }
+    { id: "u3-55", l: 201, ar: "صَفَر", tr: "ṣafar", fr: "2e mois de l'année hégirienne", note: "" },
+    { id: "u3-56", l: 201, ar: "رَبيع الأَوَّل", tr: "rabīʿ al-awwal", fr: "3e mois de l'année hégirienne", note: "" },
+    { id: "u3-57", l: 201, ar: "رَبيع الآخِر", tr: "rabīʿ al-ākhir", fr: "4e mois de l'année hégirienne", note: "on dit aussi رَبيع الثّاني" },
+    { id: "u3-58", l: 201, ar: "جُمادى الأُولى", tr: "jumādā l-ūlā", fr: "5e mois de l'année hégirienne", note: "" },
+    { id: "u3-59", l: 201, ar: "جُمادى الآخِرَة", tr: "jumādā l-ākhira", fr: "6e mois de l'année hégirienne", note: "on dit aussi جُمادى الثّانِيَة" },
+    { id: "u3-60", l: 201, ar: "رَجَب", tr: "rajab", fr: "7e mois de l'année hégirienne", note: "" },
+    { id: "u7-22", l: 201, ar: "شَعْبان", tr: "shaʿbān", fr: "8e mois de l'année hégirienne", note: "relevé dans le dialogue de la leçon 55" },
+    { id: "u7-23", l: 201, ar: "رَمَضان", tr: "ramaḍān", fr: "9e mois de l'année hégirienne", note: "relevé dans le dialogue de la leçon 55" },
+    { id: "u3-61", l: 201, ar: "شَوّال", tr: "shawwāl", fr: "10e mois de l'année hégirienne", note: "" },
+    { id: "u3-62", l: 201, ar: "ذو القَعْدَة", tr: "dhū l-qaʿda", fr: "11e mois de l'année hégirienne", note: "on entend aussi القِعْدَة" },
+    { id: "u3-63", l: 201, ar: "ذو الحِجَّة", tr: "dhū l-ḥijja", fr: "12e mois de l'année hégirienne", note: "mois du pèlerinage ; on entend aussi الحَجَّة" }
   ]
 });
