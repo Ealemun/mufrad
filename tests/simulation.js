@@ -7,7 +7,8 @@ const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
 const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"),
-  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/textes.js"), lire("js/seance.js"), lire("js/app.js")].join("\n");
+  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/ocr-lettres.js"), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/textes.js"), lire("js/seance.js"), lire("js/app.js")].join("
+");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
@@ -1279,6 +1280,21 @@ assert.strictEqual(r.ecrireRappel, true, "fiche de rappel : pas de bouton « Éc
 assert.deepStrictEqual(r.tableau, ["cours", true, true, "exo:fr2ar", false, true, true], "tableau : la cible suit l'écran, et le modèle ne donne pas la réponse");
 assert.deepStrictEqual(r.formesFautes, [], "sens d'écriture des formes de position : tracé absent, hors du tableau, ou nombre de points incorrect");
 assert.deepStrictEqual(r.lettresFautes, [], "sens d'écriture : tracé absent, hors du tableau, ou nombre de points de la lettre incorrect");
+// OCR du tableau : la table de correspondance couvre les 105 classes du modèle livré et rend exactement les 28 lettres
+{
+  const ocr = require("../js/ocr-lettres.js");
+  const bin = fs.readFileSync(path.join(__dirname, "..", "js", "ocr-lettres.bin"));   // même fichier que celui chargé par la page
+  const modele = ocr.ocrLire(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+  assert.strictEqual(modele.classes.length, 105, "OCR : le modèle livré a 105 classes");
+  const bases = [...new Set(modele.classes.map(n => n.replace(/_(regular|begin|middle|end)$/, "")))];
+  assert.deepStrictEqual(bases.filter(b => !ocr.OCR_GROUPES[b]), [], "OCR : chaque classe du modèle a son groupe de squelette dans OCR_GROUPES");
+  const vues = new Set();
+  Object.values(ocr.OCR_GROUPES).filter((g, i, a) => a.indexOf(g) === i).forEach(g =>
+    ["isolee", "debut", "milieu", "fin"].forEach(f => { for (let h = 0; h <= 4; h++) for (let b = 0; b <= 4; b++) { const l = ocr.ocrLettreRegle(g, f, h, b); if (l) vues.add(l); } }));
+  assert.deepStrictEqual([...vues].sort(), [...lire("js/contenu.js").matchAll(/ar: "([^"]+)"/g)].map(m => m[1]).sort(), "OCR : la règle des points rend exactement les 28 lettres, ni plus ni moins");
+  assert.deepStrictEqual([ocr.ocrLettreRegle("beh", "isolee", 0, 1), ocr.ocrLettreRegle("beh", "isolee", 2, 0), ocr.ocrLettreRegle("beh", "isolee", 3, 0)], ["ب", "ت", "ث"], "OCR : 1 point dessous = ب, 2 dessus = ت, 3 dessus = ث");
+  assert.deepStrictEqual([ocr.ocrLettreRegle("hamza", "isolee", 0, 0), ocr.ocrLettreRegle("alif", "isolee", 1, 0)], ["", ""], "OCR : un motif de points sans équivalent est refusé (jamais une autre lettre)");
+}
 assert.deepStrictEqual(r.cadre, [400, 600, 300, 420], "un chemin est ramené au cadre de la lettre");
 assert.deepStrictEqual(r.alifCentre, [500, 500], "une lettre sans largeur est centrée dans son cadre");
 assert.deepStrictEqual(r.crayon, [true, false], "le crayon clignote tant qu'il n'a jamais été touché");
