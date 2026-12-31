@@ -165,3 +165,40 @@
 .gr-bas { display: flex; justify-content: center; margin-inline: -18px; padding-inline: 18px; }
 .gr-grand { width: 180px; max-width: 640px; height: 150px; border: 1.5px solid var(--gr-trait); border-radius: 8px; background: var(--gr-papier); cursor: default; }
 @media (min-width: 700px) { .gr-page, .gr-legende, .gr-feuille { max-width: 640px; margin-inline: auto; } .gr-feuille .gr-page { max-width: none; } }
+
+/* --- « Lire depuis zéro » : l'écran « Lire » à une seule action, et le parcours guidé.
+   Un écran = une étape = un seul élément principal ; rien ne défile dans un téléphone vertical (860×1800),
+   et chaque cible tactile est assez grande pour le doigt. */
+.lz-hero { text-align: center; margin: 30px 0 6px; }
+.lz-hero .btn { min-width: min(320px, 100%); min-height: 60px; font-size: 18px; }
+.lz-sous { margin-top: 14px; font-size: 14px; }
+.lz-coche { font-size: 40px; color: var(--good, #1c7449); margin: 0 0 8px; }
+.lz-prog-btn { display: block; margin: 26px auto 0; }
+.lz-prog { margin-top: 8px; border-top: 1px solid var(--line); }
+/* Une ligne compacte par leçon : numéro, titre, avancement ; l'icône de livre ouvre les pages, pas une leçon */
+.lz-ligne { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--line); font-size: 14px; min-height: 44px; }
+.lz-ligne .lz-num { min-width: 30px; text-align: center; color: var(--muted); }
+.lz-ligne .lz-num .ar { font-size: 18px; }
+.lz-ligne .lz-fr { flex: 1; min-width: 0; }
+.lz-ligne .lz-etat { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.lz-ligne.ok .lz-etat { color: var(--good, #1c7449); }
+.lz-livre-ic { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); padding: 6px; min-width: 40px; min-height: 40px; }
+.lz-livre-ic svg { width: 18px; height: 18px; }
+/* Le parcours guidé lui-même : en haut, le retour et où en est l'élève ; au centre, l'étape courante */
+.lz-haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lz-compte { color: var(--muted); font-size: 14px; }
+.lz-haut .lz-num { color: var(--muted); }
+.lz-haut .lz-num .ar { font-size: 18px; }
+.lz-ecran { text-align: center; padding-top: 10px; }
+.lz-titre { font-size: 16px; font-weight: 600; margin: 8px 0 2px; }
+.lz-grand { margin: 20px 0 2px; }
+.lz-grand .ar { font-size: 108px; line-height: 1.45; }
+.lz-moyen { margin: 12px 0 2px; }
+.lz-moyen .ar { font-size: 68px; line-height: 1.5; }
+.lz-nom { margin: 2px 0; font-size: 14px; }
+.lz-msg { margin-top: 12px; }
+.lz-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+.lz-actions .btn { min-height: 56px; }
+.lz-lien { display: block; margin: 4px auto 0; }
+.lz-fin .lz-coche { font-size: 64px; margin: 34px 0 12px; }
+@media (max-width: 359px) { .lz-grand .ar { font-size: 88px; } }
