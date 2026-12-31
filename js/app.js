@@ -202,7 +202,7 @@ const peutEcrire = it => it.type === "word" && gWrite() && !/\s/.test(it.ar.trim
 const peutDicter = it => peutEcrire(it) && canListen(it.id);
 // Questions où l'on écrit au clavier arabe : à partir du français, ou sous la dictée
 const auClavier = ex => ex === "ecrire" || ex === "dictee";
-// Le mot écrit est-il juste ? Strictement, ou sauvé par la tolérance d'écriture (ة/ه, hamza/alif,
+// Le mot écrit est-il juste ? Strictement, ou sauvé par la tolérance d'écriture (hamza/alif,
 // harakat facultatives) : voir tolereEcrit dans js/grammaire.js, qui rend une note « on écrit … »
 // quand une variante a sauvé la réponse — jamais de silence, la graphie correcte est montrée.
 const ecritJuste = (it, typed) => tolereEcrit(it, typed).ok;
@@ -385,13 +385,17 @@ function showTask() {
 }
 
 // Enregistre une réponse et met à jour l'élément si son travail dans cette séance est terminé.
-function answer(task, ok, ms, choix) {
+// presque : réponse écrite acceptée grâce à la tolérance (hamza, harakat). Elle ne compte pas comme une
+// erreur pour le calendrier, mais ne fait pas avancer le mot : la même question revient quelques cartes plus loin.
+function answer(task, ok, ms, choix, presque) {
   const st = sess.st[task.id];
   noterReponse(task, ok, ms, choix, st);
   sess.answers++; if (ok) sess.correct++;
   S.log.push({ t: Date.now(), id: task.id, ex: task.ex, ok, ms });
   dayRec(today()).answers++;
-  if (ok) {
+  if (ok && presque) {
+    sess.tasks.splice(Math.min(sess.i + 4, sess.tasks.length), 0, { kind: "q", id: task.id, ex: task.ex });
+  } else if (ok) {
     st.need--;
     if (st.need <= 0) finalize(task, st, ms);
     // En révision, une première réussite appelle une seconde question dans l'autre sens
@@ -461,7 +465,8 @@ function verifier() {
     const corr = tolereEcrit(BY_ID[task.id], c.typed);
     c.checked = true; c.ok = corr.ok; c.note = corr.note;
     sfx(c.ok ? "ok" : "ko");
-    answer(task, c.ok, Date.now() - c.t0, null);
+    // Réponse sauvée par la tolérance : acceptée, mais redemandée plus loin (presque = true)
+    answer(task, c.ok, Date.now() - c.t0, null, c.ok && !!corr.note);
     return true;
   }
   if (c.picked === null) return false;
@@ -1034,11 +1039,11 @@ function sessFoot() {
     const detail = it.type === "letter" ? `${AR(it.ar)} ${esc(it.name)}` : `${AR(it.ar)} ${S.translit ? `<span class="tr">${esc(it.tr)}</span>` : ""} · ${esc(it.fr)}`;
     tone = ok ? "ok" : "ko";
     // Le verdict est porté par un signe et un texte, pas seulement par la couleur
-    // Réponse sauvée par la tolérance d'écriture (ة/ه, hamza/alif, harakat) : on annonce la graphie
-    // correcte au lieu du simple « Bien joué » — l'acceptation n'est jamais silencieuse
+    // Réponse sauvée par la tolérance d'écriture (hamza/alif, harakat) : on annonce la graphie
+    // correcte au lieu du simple « Bien joué », et que le mot reviendra
     // Mot écrit faux par ses seules voyelles : on le dit, pour qu'on ne cherche pas l'erreur dans les lettres
     const presque = auClavier(task.ex) && !ok && gNorm(cur.typed) === gNorm(it.ar);
-    verdict = `<div class="verdict" role="status"><b>${ok ? (cur.note ? "✓ Accepté, mais " + esc(cur.note) : "✓ Bien joué") : presque ? "✗ Les lettres sont justes, revoyez les voyelles :" : "✗ La bonne réponse était :"}</b><span>${detail}</span></div>`;
+    verdict = `<div class="verdict" role="status"><b>${ok ? (cur.note ? "✓ Accepté, mais " + esc(cur.note) + " : ce mot reviendra un peu plus loin" : "✓ Bien joué") : presque ? "✗ Les lettres sont justes, revoyez les voyelles :" : "✗ La bonne réponse était :"}</b><span>${detail}</span></div>`;
   }
   let button;
   if (ro) button = `<button class="btn ${tone === "ko" ? "bad" : tone === "ok" ? "good" : ""}" data-act="fwd">${sess.peek === sess.hist.length - 1 ? "Revenir à la carte en cours" : "Carte suivante"}</button>`;

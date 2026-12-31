@@ -202,9 +202,9 @@ function gVocal(t) {
     .replace(/\u064E(?=[اى])/g, "").replace(/\u0650(?=ي(?![\u064B-\u0651]))/g, "").replace(/\u064F(?=و(?![\u064B-\u0651]))/g, "")
     .replace(/ى/g, "ي").replace(/\u0670/g, "");
 }
-// Forme tolérée pour la correction : comme gNorm, unifie les formes de l'alif (avec ou sans hamza),
-// le ى final du ي, et confond la ta marbūṭa (ة) avec le ha (ه) — deux graphies que le clavier ne
-// distingue pas à l'usage. Retire les harakat (sauf la shadda) : celle-ci n'est pas une voyelle,
+// Forme tolérée pour la correction : comme gNorm, unifie les formes de l'alif (avec ou sans hamza)
+// et le ى final du ي. La ta marbūṭa (ة) n'est jamais confondue avec le ha (ه) : c'est une faute
+// d'orthographe, comptée fausse. Retire les harakat (sauf la shadda) : celle-ci n'est pas une voyelle,
 // elle double la consonne et change le mot (دَرَسَ « il a étudié » et دَرَّسَ « il a enseigné »
 // n'ont le même squelette consonantique que sans elle). Le « اا » qui naît d'une hamza après un alif
 // (ماء → ماا) se réduit : c'est la hamza en trop que l'apprenant omet, pas une lettre de plus.
@@ -212,7 +212,6 @@ const gTolere = t => String(t)
   .replace(/[\u064B-\u0650\u0652\u0670\u0640«»،؛:.!؟\s]/g, "")
   .replace(/[\u0621\u0622\u0623\u0625\u0671]/g, "ا")
   .replace(/اا/g, "ا")
-  .replace(/ة/g, "ه")
   .replace(/ى/g, "ي");
 // Jumeaux : des mots qui ont les mêmes lettres mais des voyelles différentes, donc un autre sens (مِنْ / مَنْ, نَعَمْ / نِعَم).
 // On les cherche dans tout ce que l'application connaît : le vocabulaire des unités et les mots du poème.
@@ -232,8 +231,9 @@ const gCore = w => w.replace(/^[«»،؛:.!؟]+|[«»،؛:.!؟]+$/g, "").replace
 // Les voyelles sont exigées si l'apprenant l'a choisi, ou si le mot a un jumeau qui ne diffère que par elles (مِنْ / مَنْ)
 const voyellesExigees = it => gHarakat() || gTwins(it.ar).length > 0;
 // Le mot écrit est-il juste ? Comparaison stricte d'abord (gVocal ou gNorm), puis tolérance d'écriture :
-// ة/ه, hamza/alif, harakat omises ou ajoutées sont acceptés — mais jamais en silence : la note
-// « on écrit … » montre la graphie correcte. La shadda n'est jamais tolérée, et les mots jumeaux
+// hamza/alif, harakat omises ou ajoutées sont acceptés, jamais en silence : la note « on écrit … »
+// montre la graphie correcte, et le mot est redemandé plus loin dans la séance (voir answer).
+// ة tapé ه (ou l'inverse) reste faux. La shadda n'est jamais tolérée, et les mots jumeaux
 // gardent la comparaison stricte : là, les voyelles portent le sens (من tapé pour مِنْ pourrait être مَنْ).
 function tolereEcrit(it, typed) {
   if (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar)) return { ok: true, note: null };

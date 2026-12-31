@@ -355,8 +355,8 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   out.mauvaiseReponse = sess.cur.checked && !sess.cur.ok && sessFoot().includes("La bonne réponse était :") && !sessFoot().includes("✗ Bonne réponse :");
   sess = null;
 }
-// Correction tolérante à l'écrit : ة/ه, hamza/alif, harakat omises ou ajoutées sont acceptés avec la
-// note « on écrit … », jamais en silence. La shadda est exigée (دَرَسَ « il a étudié » ≠ دَرَّسَ
+// Correction tolérante à l'écrit : hamza/alif, harakat omises ou ajoutées sont acceptés avec la
+// note « on écrit … », jamais en silence, et le mot revient plus loin. ة tapé ه (ou l'inverse) reste faux. La shadda est exigée (دَرَسَ « il a étudié » ≠ دَرَّسَ
 // « il a enseigné » : même squelette consonantique sans elle), et les mots jumeaux (مِنْ / مَنْ)
 // gardent la comparaison stricte : là, les voyelles portent le sens.
 {
@@ -364,19 +364,19 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   const t = (ar, tape, har) => { S.harakat = !!har; const r = tolereEcrit({ ar }, tape); S.harakat = har0; return r; };
   const strict = t("طالِبَة", "طالِبَة", false), taMarb = t("طالِبَة", "طالبه", false), inverse = t("زهره", "زهرة", false);
   const fausse = t("طالِبَة", "مَكْتَب", false), hamza = t("ماء", "ما", false), hamzaStrict = t("أَنا", "انا", false), hamzaInv = t("أَنا", "ءنا", false);
-  const haraOm = t("طالِبَة", "طالبة", true), haraAj = t("زهره", "زَهْرَة", true);
+  const haraOm = t("طالِبَة", "طالبة", true), haraAj = t("ماء", "مَا", true);
   const sh1 = t("دَرَّسَ", "دَرَسَ", true), sh2 = t("دَرَسَ", "دَرَّسَ", true), shG = t("دَرَّسَ", "درّس", true), shO = t("دَرَّسَ", "درس", true);
   const jumR = t("مِنْ", "من", false), jumJ = t("مِنْ", "مِنْ", false);
   out.tolere = {
     justeStrict: strict.ok === true && strict.note === null,
-    taMarbouta: taMarb.ok === true && taMarb.note === "on écrit طالِبَة",
-    taMarboutaInverse: inverse.ok === true && inverse.note === "on écrit زهره",
+    taMarbouta: taMarb.ok === false && taMarb.note === null,
+    taMarboutaInverse: inverse.ok === false && inverse.note === null,
     fausseForme: fausse.ok === false && fausse.note === null,
     hamzaOmise: hamza.ok === true && hamza.note === "on écrit ماء",
     hamzaDejaStricte: hamzaStrict.ok === true && hamzaStrict.note === null,
     hamzaInverse: hamzaInv.ok === true && hamzaInv.note === "on écrit أَنا",
     harakatOmises: haraOm.ok === true && haraOm.note === "on écrit طالِبَة",
-    harakatAjoutees: haraAj.ok === true && haraAj.note === "on écrit زهره",
+    harakatAjoutees: haraAj.ok === true && haraAj.note === "on écrit ماء",
     shaddaRefusee1: sh1.ok === false,
     shaddaRefusee2: sh2.ok === false,
     shaddaGardee: shG.ok === true && shG.note === "on écrit دَرَّسَ",
@@ -384,12 +384,22 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
     jumeauRefuse: jumR.ok === false && jumR.note === null,
     jumeauJuste: jumJ.ok === true && jumJ.note === null
   };
-  // Au clavier, une réponse sauvée par la tolérance affiche « Accepté, mais on écrit … », pas « Bien joué »
+  // Au clavier, ة tapé ه est compté faux
   const ta = WORDS.find(w => peutEcrire(w) && w.ar.includes("ة") && !gTwins(w.ar).length);
   sess = blankSession("daily", "Révision du jour"); sess.st[ta.id] = { need: 2, err: false }; sess.tasks.push({ kind: "q", id: ta.id, ex: "ecrire" }); sess.n = 1; showTask();
   [...gBare(ta.ar).split("ة").join("ه")].forEach(k => document.dispatchClic("kb-key", { k }));
   document.dispatchClic("check");
-  out.tolere.auClavier = sess.cur.checked === true && sess.cur.ok === true && sessFoot().includes("Accepté, mais on écrit") && !sessFoot().includes("Bien joué");
+  out.tolere.auClavier = sess.cur.checked === true && sess.cur.ok === false && sessFoot().includes("La bonne réponse était");
+  sess = null;
+  // Une réponse sauvée par la tolérance (hamza omise) affiche « Accepté, mais on écrit … », pas « Bien joué »,
+  // ne fait pas avancer le mot et le redemande plus loin
+  const sansHamza = w => gBare(w.ar).replace(/ء/g, "");
+  const hz = WORDS.find(w => peutEcrire(w) && w.ar.includes("ء") && !gTwins(w.ar).length && gTolere(sansHamza(w)) === gTolere(w.ar) && gNorm(sansHamza(w)) !== gNorm(w.ar));
+  sess = blankSession("daily", "Révision du jour"); sess.st[hz.id] = { need: 2, err: false }; sess.tasks.push({ kind: "q", id: hz.id, ex: "ecrire" }); sess.n = 1; showTask();
+  [...sansHamza(hz)].forEach(k => document.dispatchClic("kb-key", { k }));
+  document.dispatchClic("check");
+  out.tolere.presque = sess.cur.ok === true && sessFoot().includes("Accepté, mais on écrit") && sessFoot().includes("reviendra") && !sessFoot().includes("Bien joué")
+    && sess.st[hz.id].need === 2 && sess.st[hz.id].err === false && sess.tasks.filter(x => x.id === hz.id).length === 2;
   sess = null;
 }
 // Le focus clavier suit le changement d'écran : il est porté par la nouvelle vue (son titre, ou la zone principale),
@@ -1151,8 +1161,8 @@ assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: 
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
 assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
 assert.ok(r.mauvaiseReponse, "après une erreur, le bandeau dit « La bonne réponse était : », pas « Bonne réponse : »");
-assert.deepStrictEqual(r.tolere, { justeStrict: true, taMarbouta: true, taMarboutaInverse: true, fausseForme: true, hamzaOmise: true, hamzaDejaStricte: true, hamzaInverse: true, harakatOmises: true, harakatAjoutees: true, shaddaRefusee1: true, shaddaRefusee2: true, shaddaGardee: true, shaddaOmise: true, jumeauRefuse: true, jumeauJuste: true, auClavier: true },
-  "Correction tolérante : ة/ه, hamza/alif et harakat acceptés avec la note « on écrit … », shadda exigée, jumeaux stricts");
+assert.deepStrictEqual(r.tolere, { justeStrict: true, taMarbouta: true, taMarboutaInverse: true, fausseForme: true, hamzaOmise: true, hamzaDejaStricte: true, hamzaInverse: true, harakatOmises: true, harakatAjoutees: true, shaddaRefusee1: true, shaddaRefusee2: true, shaddaGardee: true, shaddaOmise: true, jumeauRefuse: true, jumeauJuste: true, auClavier: true, presque: true },
+  "Correction tolérante : hamza/alif et harakat acceptés avec la note « on écrit … » puis redemandés, ة/ه refusé, shadda exigée, jumeaux stricts");
 assert.deepStrictEqual(r.focusEcran, { pose: true, memeEcran: true }, "le focus suit le changement d'écran (nouvelle vue ciblée) et reste en place quand l'écran ne change pas");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
 assert.deepStrictEqual(r.accueil, { premier: true, suivant: true, compte: true, jetons: true, precedent: true, passer: true, pasDeuxFois: true, dejaCommence: true, derniere: true, rond: true, reglages: true, revoir: true }, "Accueil guidé");
