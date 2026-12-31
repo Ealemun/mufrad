@@ -22,8 +22,8 @@ function gKeyboard(voyelles) {
   // Une voyelle se pose sur la lettre qu'on vient d'écrire. Sur la touche, le signe est posé sur un petit trait (ـ, la tatwīl)
   // plutôt que sur le rond pointillé ◌ : le rond prenait toute la place et le signe restait petit.
   // Classe « haraka » : ces touches sont écrites plus grand (css/grammaire.css)
-  // La barre d'espace, sous les lettres : pour les expressions de plusieurs mots (السَّلامُ عَلَيْكُم)
-  const espace = `<div class="gkrow"><button class="gkey espace" data-act="kb-espace" aria-label="Espace">espace</button></div>`;
+  // La barre d'espace, sous les lettres, sans libellé comme sur un vrai clavier (le nom reste lu par les lecteurs d'écran) : pour les expressions de plusieurs mots (السَّلامُ عَلَيْكُم)
+  const espace = `<div class="gkrow"><button class="gkey espace" data-act="kb-espace" aria-label="Espace"></button></div>`;
   const marks = avecVoyelles ? `<div class="gkrow" dir="rtl">${G_HARAKAT.map(([m, nom]) => `<button class="gkey ar haraka" lang="ar" data-act="kb-key" data-k="${m}" aria-label="${nom}">ـ${m}</button>`).join("")}</div>` : "";
   // Consigne : elle dit si les voyelles comptent, et pourquoi quand c'est le mot qui les impose
   const note = voyelles && !gHarakat() ? "Ce mot a un jumeau aux voyelles près : écrivez aussi ses voyelles."
