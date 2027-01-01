@@ -39,6 +39,13 @@ function ocrSeparer(traits) {
 
 // Ajoute les traits d'attache que le tableau ne demande pas d'écrire : les images d'entraînement les ont.
 // forme : "isolee", "debut", "milieu" ou "fin" ; ligne : hauteur de la ligne d'écriture, dans le repère des traits.
+// CALIBRAGE MESURÉ (inventaire 01/01/2027 sur les formes attachées RÉELLES des trois jeux) : le corps
+// y occupe 0,47 (début) / 0,31 (milieu) / 0,50 (fin) de la hauteur d'image, largeur 0,81-0,84, centré.
+// Le rendu normalise la plus grande dimension à 0,81 de la toile ; avec 0,5 × max(largeur,hauteur) par
+// trait de raccord, le corps synthétique mesure 0,52 / 0,41 / 0,52 — déjà proche des cibles. Allonger
+// les raccords pour coller aux cibles (coefficients 0,75/0,80/0,62) A MESURÉ DONNÉ 19/30 AU BANC DES
+// ATTACHÉES CONTRE 23/30 AVEC 0,5 : la taille n'est pas le verrou, la FORME des raccords (courbes,
+// hauteur par lettre) l'est — à apprendre de vraies images de mots, pas à bricoler à l'aveugle.
 function ocrAttaches(traits, forme, ligne) {
   if (forme === "isolee" || !traits.length) return traits;
   const [x0, y0, x1, y1] = ocrCadre(traits), l = 0.5 * Math.max(x1 - x0, y1 - y0);
