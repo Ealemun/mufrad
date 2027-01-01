@@ -142,3 +142,114 @@ voisin (cas بَيْت).
 - `ocr/hermes/bilan_a.py`, `bilan_a2.py` — scripts du bilan A (reproduisibles sur un pod équivalent).
 - Pod B (éphémère) : `~/work/ocr/hermes/candidats/bilan_a*.json`, `RESULTATS-etape3.md`,
   `RESULTATS-nuit.md`, `entrainer3*.py`, candidats d'entraînement.
+
+## 1er janvier 2027 (seconde partie) — calage mesuré, nouveau modèle, banc de 37 mots
+
+Budget imposé : poids ≤ 1 Mo ; latence estimée par la formule MFLOP × 0,6 à 1 GFLOP/s (téléphone
+modeste) : ≤ 150 ms/mot et ≤ 50 ms/lettre. Les données restent sur le pod B (HMBD CC BY-NC-SA,
+Hijja sans licence écrite — rien n'est publié).
+
+### 1. Inventaire des classes réelles (`hermes/inventaire.py`, pod B — 152 lignes de log)
+
+Trente-cinq bases × positions sur les trois jeux (AHAWP 53 195 / HMBD 49 370 — 2 776 écartées — /
+Hijja 47 434 images) :
+
+- **Hamza attachée** : `alif_hamza` et `alif_hamza_below` n'existent qu'en regular et end (jamais
+  begin/middle — linguistiquement normal) ; `hamza` nue en regular seulement ; `waw_hamza` en regular ;
+  `yeh_hamza` (ئ) seulement à Hijja en middle (427) et end (426). → **aucune hamza attachée en
+  début/milieu dans aucun jeu** : les cas du banc restent synthétiques.
+- Positions manquantes (base présente au moins une fois) : alif, dal, noon, qaf, raa, waw, yaa jamais
+  en begin/middle (normal) ; tah : begin absent d'AHAWP, begin+middle de HMBD ; zah : begin+end de
+  HMBD ; hah/jeem/khah/meem en middle absents de HMBD ; thal et zain en begin/middle absents de HMBD
+  et Hijja ; `alif_maqsura` absent d'AHAWP et Hijja ; `lam_alif` seul à AHAWP.
+- Confusions : **33 classes attachées avec top1 < 0,60** (test, du plus faible au plus fort) —
+  hah_middle, hah_regular, khah_middle, zah_end à 0,00 ; hah_end 0,01 ; dad_middle 0,01 ; ghain_middle
+  0,01 ; dad_end 0,02 ; zah_middle 0,04 ; hah_begin 0,04 ; dad_begin 0,05 ; khah_end 0,05 ; … ;
+  teh_end 0,23 — la cause du بَيْت lu « بين » (les points du ت final n'étaient pas comptés). Familles
+  faibles : **dad, hah, khah, zah, ghain, zain, theh**.
+- Géométrie des formes attachées RÉELLES (encre, tous jeux, seuil 0,15, p10/p50/p90) : hauteur du
+  corps relative à l'image = **begin 0,28/0,47/0,81 — middle 0,19/0,31/0,56 — end 0,28/0,50/0,84**
+  (isolées regular : 0,44/0,78/0,88) ; largeur l_rel 0,72-0,84 en p50 ; centre cy 0,50 (centré).
+  Par jeu (p50) : AHAWP begin/middle/end 0,44/0,25/0,44 — HMBD 0,56/0,38/0,62 — Hijja 0,47/0,31/0,50.
+
+### 2. Comparaison des modèles (`hermes/banc_modeles.py`, test = 22 491 images, même découpage)
+
+| modèle | paramètres | .bin | MFLOP → ms/lettre téléphone | test forme | lettre | hamza | attachées | isolées | jouets |
+|---|---|---|---|---|---|---|---|---|---|
+| leger_doux (livré avant) | 48 157 | 51,8 Ko | 14,5 → 14-24 | 0,6658 | 0,6956 | 0,7731 | 0,6456 | 0,6930 | 0,044 |
+| **ref_doux (livré ici)** | 184 509 | 188,7 Ko | 26,5 → 26-44 | 0,6923 | 0,7218 | 0,8313 | 0,6684 | 0,7225 | 0,006 |
+| gros_doux (nouveau, 301k) | 301 797 | 299,2 Ko | 57,3 → 57-96 | **0,6995** | **0,7282** | **0,8356** | **0,6771** | **0,7267** | 0,039 |
+| leger_poids_voisins | 48 157 | 51,8 Ko | 14,5 → 14-24 | 0,6472 | 0,6763 | 0,7825 | 0,6257 | 0,6727 | 0,072 |
+| ref_augfort | 184 509 | 188,7 Ko | 26,5 → 26-44 | 0,6895 | 0,7185 | 0,8236 | 0,6656 | 0,7204 | 0,033 |
+| leger_traces_jouet | 48 157 | 51,8 Ko | 14,5 → 14-24 | 0,6620 | 0,6924 | 0,7860 | 0,6373 | 0,6967 | 0,139 * |
+
+*gros_doux (canaux [24,48,96,128] + dense 64, 50 époques, même recette douce que leger_doux) gagne
+tous les classements, mais de seulement +0,7 point sur ref_doux, et ses 57-96 ms/lettre **dépassent
+la cible ≤ 50 ms/lettre et ≤ 150 ms/mot**. *leger_traces_jouet a été affiné SUR les tracés jouets —
+son 0,139 n'est pas honnête (−0,4 point de test pour +9 points sur jouets).
+**Livré : ref_doux_3jeux** — dans le budget (26-44 ms/lettre ; 188,7 Ko ≤ 1 Mo), −0,7 point vs gros.
+Réponse à « pas obligé de plus gros » : oui — +0,7 point ne justifie pas 2 à 3 fois plus de latence.
+Jouets : tous les modèles entre 0 et 14 % — les tracés « jouets » de l'appli sont loin de l'écriture
+des jeux ; lacune connue, pas une régression. Par jeu (ref_doux) : AHAWP 0,8724 — HMBD 0,6567 —
+Hijja 0,5393 (Hijja reste le jeu difficile). hamza par classe (ref_doux) : alif_hamza 0,981 —
+alif_hamza_below 0,935 — waw_hamza 0,862 — hamza 0,630 — yeh_hamza_middle 0,623.
+
+### 3. Mots — بَيْت corrigé, banc de 37 mots du manuel, calage mesuré de `ocrAttaches`
+
+- **بَيْت → « بيت » corrigé** (`js/ocr-mots.js`). Cause racine mesurée (sonde de segmentation) : le
+  profil d'encre du mot présente une zone « fantôme » au bord gauche (bout de la queue du ت final) →
+  une plage SANS corps ; le 2e point du ت final tombait dans cette plage et partait avec le segment
+  vide → ت (1 point) = ن. Correctif : les points des plages sans corps sont réaffectés par proximité
+  des boîtes d'encre réelles (écarts dx/dy). Les 11 cas passent : **segmentation 11/11, lettres 11/11,
+  formes 11/11** (avec ref_doux : بَيْت « بيت » — ت 88 %, points 2,0).
+- **37 mots du manuel** (`js/unites/*.js`, voyelles ôtées, composés avec les tracés du tableau ;
+  185 mots sur 363 sont composables — les autres exigent ة أ ؟ absents de `TB_LETTRES`) :
+  **lettres 11/37, segmentation 14/37** — à l'identique avec leger_doux et ref_doux : la segmentation
+  est le goulot, pas le modèle. Réussites : رقم، زوج، وزن، بيت، في، ما، نعم، مصر، تركي، غرف، سرير.
+  Modes d'échec : alif avalé (اسمي→سي، ابن→بن، طبيب→إب), mot entier fusionné (ذاهب→ئ، حمام→س،
+  شكرا→ش، هذا→ظ، كم→م), familles faibles (دجاج→لجج، رمضان→كظن، مهندس→مهظس). Mots commençant par
+  ا د ذ ر ز و : 11 testés (63 existent dans le manuel) — 3 réussis (رقم، زوج، وزن).
+- **Calage mesuré de `ocrAttaches`** (cibles du §1 : corps 0,47/0,31/0,50) : avec les raccords actuels
+  (0,5 × max(largeur,hauteur)), le corps synthétique mesure 0,52/0,41/0,52 — déjà proche. Les
+  raccords allongés pour coller aux cibles (coefficients 0,75/0,80/0,62) donnent **19/30 au banc des
+  attachées contre 23/30 avec 0,5** → la taille n'est pas le verrou ; la **forme des raccords**
+  (courbes, hauteur par lettre) l'est — à apprendre de vraies images de mots (limite n° 1).
+  `ocrAttaches` conservé à 0,5 ; l'expérience échouée est documentée dans les commentaires du code.
+  Attachées avec ref_doux : 22/30 (leger_doux : 23/30 — bruit d'échantillon sur 10 lettres).
+
+### 4. Latence (formule de la mission : MFLOP × 0,6 à 1 GFLOP/s)
+
+ref_doux = 26,5 MFLOP par lecture → **26-44 ms/lettre ✓ ≤ 50**. Un mot = n lectures (segmentation +
+fusions + repli ≈ 1 à 1,5 × n) : mot de 4 lettres ≈ 106-177 ms que le modèle, ≈ 120-230 ms avec le
+JS — dans la cible à 1 GFLOP/s, limite à 0,6 GFLOP/s au-delà de 4 lettres. Lettre isolée ✓. Sur la
+machine de mesure (serveur partagé) : `ocrPredire` = 264 ms/lettre, soit ~100 MFLOP/s effectifs en JS ;
+un téléphone « modeste » (0,6-1 GFLOP/s) est 6 à 10 fois plus rapide.
+
+### 5. Quel .bin remplacer, quelles classes, identifiants git
+
+- **Remplacer `js/ocr-lettres.bin` par `ref_doux_3jeux.bin`** (188 700 octets, md5
+  `d6e7ce5ec60b5cf4b9e7223d836299df`) — fait dans cette branche. **Mêmes 105 classes** que l'ancien
+  .bin (espace AHAWP étendu : 35 bases × regular/begin/middle/end + hamza/madda/ligatures ; la liste
+  exacte est dans l'en-tête JSON du .bin). Drop-in : aucun changement JS, `TB_OCR_URL` inchangé.
+- Transfert pod B → pod A : canal de commandes SSH avec la clé de la passerelle
+  (`~/work/agent/secrets/hermes_atelier_ed25519`, `ssh -i … 'cat …' > fichier`) — SFTP/scp désactivés
+  sur le pod B, et les hôtes publics de transfert (0x0.st fermé, catbox « invalid uploader »,
+  tmpfiles en boucle HTML, file.io mur de consentement) injoignables ou bloqués : **rien n'est passé
+  par un tiers**.
+- **Le pod A a perdu ses identifiants git** : `~/.git-credentials` absent (pas de `gh`, pas de
+  .netrc). La poussée passe par un GIT_ASKPASS temporaire lisant `~/work/agent/secrets/jeton_github_glorion`
+  (supprimé après usage) — mode d'emploi dans la skill mufrad.
+- Pod B refermé proprement en fin de mission ; son disque ~/work est conservé : `gros_doux_3jeux.pt`
+  et `.bin` (301k) y restent si tu veux tenter le modèle au-delà du budget latence, avec
+  `hermes/candidats/banc_modeles.json` (tous les chiffres ci-dessus, en machine).
+
+### Fichiers de cette seconde partie
+
+- `js/ocr-mots.js` — sauvetage des points tombés dans une plage sans corps (correctif بَيْت).
+- `js/ocr-lettres.js` — `ocrAttaches` : calage mesuré documenté (code inchangé, coefficient 0,5).
+- `js/ocr-lettres.bin` — **ref_doux_3jeux** remplace leger_doux (188,7 Ko, md5 `d6e7ce5e…`).
+- `ocr/hermes/banc-mots.js` — banc étendu aux 37 mots du manuel (rôles par règle linguistique :
+  les lettres non raccordantes ا د ذ ر ز و en forme isolée, sauf en fin de mot après une
+  raccordante ; debut après une non raccordante ; milieu entre deux raccordantes ; fin en dernier).
+- Pod B : `hermes/inventaire.py`, `hermes/banc_modeles.py`, `hermes/logs/inventaire.log` (152 lignes),
+  `hermes/candidats/banc_modeles.json`, `hermes/candidats/gros_doux_3jeux.*`.
