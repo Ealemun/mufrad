@@ -179,7 +179,7 @@ function ocrLettreRegle(groupe, forme, haut, bas, base, hamza) {
     case "beh_m": return haut === 0 && bas === 1 ? "ب" : haut === 2 && bas === 0 ? "ت" : haut === 3 && bas === 0 ? "ث"
       : haut === 1 && bas === 0 ? "ن" : haut === 0 && bas === 2 ? "ي" : "";
     case "noon": return haut === 1 && bas === 0 ? "ن" : "";
-    case "yaa": return hzH >= 1 && bas <= 2 ? "ئ" : haut === 0 && bas === 2 ? "ي" : haut >= 1 && bas <= 2 ? "ئ" : "";
+    case "yaa": return hzH >= 1 && bas <= 2 ? "ئ" : haut === 0 && bas === 2 ? "ي" : "";   // hamza seule : un point au-dessus du yaa n'est pas une hamza (plus de faux ئ)
     case "jeem": return haut === 0 && bas === 0 ? "ح" : haut === 0 && bas === 1 ? "ج" : haut === 1 && bas === 0 ? "خ" : "";
     case "dal": return haut === 0 && bas === 0 ? "د" : haut === 1 && bas === 0 ? "ذ" : "";
     case "raa": return haut === 0 && bas === 0 ? "ر" : haut === 1 && bas === 0 ? "ز" : "";
@@ -208,20 +208,25 @@ function ocrCompterPoints(sep) {
   return [haut, bas];
 }
 
-// Classe chaque petit trait (au-dessus/en dessous du corps) en trois familles — mission hamza/harakat
+// Classe chaque petit trait (au-dessus/en dessous du corps) en quatre familles — mission hamza/harakat
 // (01/01/2027) :
-//   points (i'jam) : tas ronds fermés, points-tap, marques courtes — le défaut sûr ;
-//   hamza          : zigzag étroit (l/h ≤ 0,7) ou grand zigzag ouvert (≥ 2 changements de direction et
-//                    ≥ 16 unités de haut) ;
+//   points (i'jam) : taps simples (le tableau enregistre un point comme UN seul point — mesuré sur les
+//                    tracés du jeu) et marques courtes ouvertes ;
+//   hamza          : zigzag étroit (l/h ≤ 0,7 avec ≥ 1 changement de direction) ou grand zigzag ouvert
+//                    (≥ 2 changements et ≥ 16 unités de haut) ;
 //   harakats       : fatha/kasra = trait oblique FIN ouvert (l/h ≥ 1,2, ≤ 4 points) ; shadda = « w » large
-//                    (l/h ≥ 1,2 avec ≥ 3 changements de direction).
-// CHOIX CONSERVATEURS (un faux positif vaut pire qu'un refus) : une BOUCLE FERMÉE (damma, sukun) compte
-// comme un point — en espace de traits, une boucle de damma et un point rond sont indiscernables (mesures
-// réelles à faire sur écritures manuscrites, voir RESULTATS.md). Effet voulu : اُ se lit ا, jamais أ.
-// Un damma au-dessus de ت ajoute donc un « point » (تُ lu ث) : limite connue et documentée.
+//                    (l/h ≥ 1,2 avec ≥ 3 changements de direction) ;
+//   boucles        : petites boucles fermées (candidates damma/sukun) — JAMAIS comptées comme points :
+//                    un faux point inventait des lettres (ب+damma -> « ئ » à 0 %, mesuré 01/01/2027).
+//                    Non nommées pour l'instant (une boucle et un point dessiné en rond sont proches) ;
+//                    les vraies écritures manuscrites (jeu Pratiwi, CC BY) permettront de les nommer.
+// EFFET VOLU : اُ se lit ا et بُ se lit ب — une haraka mal placée ne fabrique jamais une autre lettre.
 function ocrClasserPetits(sep) {
   const haut = [0, 0, 0], bas = [0, 0, 0];          // [points, hamzas, harakats] au-dessus, puis en dessous
-  if (!sep.petits.length) return { haut, bas };
+  const boucles = [0, 0];                            // boucles fermées (damma/sukun candidats), non comptées
+  const droits = [0, 0];                             // traits droits fins : madda si ≥ 2 du même côté, khanjariyya si 1
+  const harakats = [];                               // détail de chaque haraka : { side, oblique }
+  if (!sep.petits.length) return { haut, bas, boucles, harakats };
   const c = ocrCadre(sep.corps.length ? sep.corps : sep.petits), milieu = (c[1] + c[3]) / 2;
   sep.petits.forEach(t => {
     const p = ocrCadre([t]), w = p[2] - p[0], h = p[3] - p[1];
@@ -236,18 +241,47 @@ function ocrClasserPetits(sep) {
         if (ax * bx + ay * by < 0) inv++;
       }
     }
-    const dest = (p[1] + p[3]) / 2 < milieu ? haut : bas;
-    if (t.length <= 1) dest[0]++;                                            // un tap seul : point (pas de forme)
-    else if (lh >= 1.2 && !fermee && (t.length <= 4 || inv >= 3)) dest[2]++;  // fatha/kasra oblique, ou shadda en « w »
-    else if (lh <= 0.7 || (inv >= 2 && h >= 16)) dest[1]++;                  // hamza : zigzag étroit ou grand ouvert
-    else dest[0]++;                                                           // point : tas rond, boucle, marque courte
+    const side = (p[1] + p[3]) / 2 < milieu ? "haut" : "bas";
+    const dest = side === "haut" ? haut : bas;
+    if (t.length <= 1) dest[0]++;                                            // un tap seul : point (le tableau enregistre les points ainsi)
+    else if (lh >= 1.2 && !fermee && t.length <= 4) { dest[2]++; harakats.push({ side, oblique: true }); }   // fatha/kasra : trait oblique fin
+    else if (lh >= 1.2 && !fermee && inv >= 3) { dest[2]++; harakats.push({ side, oblique: false }); }        // shadda : « w » large
+    else if ((lh <= 0.7 && inv >= 1) || (inv >= 2 && h >= 16)) dest[1]++;    // hamza : zigzag (≥ 1 changement) ou grand ouvert
+    else if (fermee && t.length >= 3) boucles[side === "haut" ? 0 : 1]++;    // boucle fermée : damma/sukun candidat, non compté
+    else if (lh <= 0.7 && t.length >= 2) droits[side === "haut" ? 0 : 1]++;  // trait droit fin : madda si ≥ 2, khanjariyya si 1
+    else dest[0]++;                                                           // marque courte ouverte : point
   });
-  return { haut, bas };
+  // Post-pass « traits droits » : deux traits droits fins du même côté = madda (comptée hamzas -> آ) ;
+  // un seul (alif khanjariyya, petit alif au-dessus) reste point — sûr : ا ne devient jamais أ.
+  [0, 1].forEach(i => {
+    const d = droits[i], dest2 = i === 0 ? haut : bas;
+    if (d >= 2) dest2[1] += d; else dest2[0] += d;
+  });
+  return { haut, bas, boucles, harakats };
+}
+
+// Nomme la haraka d'une lettre d'après ses petits traits classés (mission harakat 01/01/2027).
+// null = pas de haraka, ou incertain : mieux vaut ne pas nommer que mal nommer (une haraka mal placée
+// ne doit pas produire de lecture fausse). Limites du classifieur conservateur : damma et sukun
+// (boucles fermées) sont indiscernables de points en espace de traits -> non nommés pour l'instant ;
+// l'alif khanjariyya (petit alif au-dessus) n'est pas nommée non plus (un trait droit fin compte point).
+function ocrNommerHaraka(harakats) {
+  if (!harakats || !harakats.length) return null;
+  const hs = harakats.filter(x => x.side === "haut"), bs = harakats.filter(x => x.side === "bas");
+  if (hs.length && bs.length) return null;                     // marques en haut et en bas : incertain
+  const obliques = harakats.filter(x => x.oblique).length;
+  const larges = harakats.length - obliques;                   // shadda en « w »
+  if (larges) return larges === 1 && obliques === 0 ? "shadda" : null;
+  if (obliques === 1) return hs.length ? "fatha" : "kasra";
+  if (obliques === 2) return hs.length ? "fathatan" : "kasratan";
+  return null;
 }
 
 // Reconnaissance d'une lettre : traits bruts du tableau ([[x, y, …], …]), forme ("isolee", "debut", "milieu", "fin").
 // Rend { lettres: [[lettre, score], …] trié (score = part de la probabilité du réseau pour ce squelette),
 //         refus: score des classes dont la lettre n'est pas une des 28, points: [haut, bas] points i'jam,
+//         haraka: nom de la haraka détachée (« fatha », « kasra », « shadda », « fathatan », « kasratan »)
+//                 ou null (damma/sukun non nommés — voir ocrNommerHaraka),
 //         petits: { haut: [points, hamzas, harakats], bas: [ … ] }, image: 32×32 }.
 const OCR_LIGNE = 379;   // hauteur de la ligne d'écriture dans le repère du tableau (comme js/tableau-lettres.js)
 function ocrLettre(modele, traits, forme, ligne) {
@@ -265,7 +299,8 @@ function ocrLettre(modele, traits, forme, ligne) {
     if (lettre) scores[lettre] = (scores[lettre] || 0) + p[k]; else refus += p[k];
   });
   const lettres = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-  return { lettres, refus, points: [haut, bas], petits: { haut: petits.haut, bas: petits.bas }, image };
+  return { lettres, refus, points: [haut, bas], haraka: ocrNommerHaraka(petits.harakats),
+           petits: { haut: petits.haut, bas: petits.bas }, image };
 }
 
-if (typeof module !== "undefined") module.exports = { ocrAttaches, ocrLire, ocrSeparer, ocrRendre, ocrPredire, ocrCadre, ocrLettre, ocrLettreRegle, ocrCompterPoints, ocrClasserPetits, OCR_GROUPES, OCR_LIGNE };
+if (typeof module !== "undefined") module.exports = { ocrAttaches, ocrLire, ocrSeparer, ocrRendre, ocrPredire, ocrCadre, ocrLettre, ocrLettreRegle, ocrCompterPoints, ocrClasserPetits, ocrNommerHaraka, OCR_GROUPES, OCR_LIGNE };

@@ -163,7 +163,7 @@ function ocrMots(modele, traits, opts) {
   const lire = (sg, forme) => {
     const r = ocrLettre(modele, sg.traits.concat(sg.petits), forme, ligne);
     return { lettre: r.lettres.length ? r.lettres[0][0] : "", score: r.lettres.length ? r.lettres[0][1] : 0,
-             refus: r.refus, points: r.points, forme: forme };
+             refus: r.refus, points: r.points, forme: forme, haraka: r.haraka };
   };
   const formesPossibles = (i, segs) => {
     if (segs.length === 1 && o.forme) return [o.forme];           // lettre unique : position choisie
@@ -236,7 +236,7 @@ function ocrMots(modele, traits, opts) {
     }
   });
   const sortie = lectures.map(l => ({ lettre: l.lettre, score: l.score, forme: l.forme,
-                                      refus: l.refus, points: l.points }));
+                                      refus: l.refus, points: l.points, haraka: l.haraka }));
   const ms = (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0;
   return { lettres: sortie, texte: sortie.map(l => l.lettre).join(""),
            refus: sortie.length ? Math.max.apply(null, sortie.map(l => l.refus)) : 0,
