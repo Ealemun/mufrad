@@ -380,7 +380,8 @@ function grPlacerTout() {
     const large = page.classList.contains("gr-lignes") ? page.clientWidth / 5 : page.clientWidth / cols * 1.05;
     // Dans un pas de lecture (js/lecture/pas.js), les cases restent plus basses : l'écran tient sans défiler
     const haut = page.closest(".lp") ? 76 : page.classList.contains("gr-lignes") ? 96 : 112;
-    if (page.clientWidth) page.style.gridAutoRows = Math.round(Math.max(page.closest(".lp") ? 50 : 56, Math.min(haut, large))) + "px";
+    // La rangée « Vous pouvez déjà déchiffrer » (page « Lire l'arabe ») garde la hauteur que lui donne la feuille de style
+    if (page.clientWidth && !page.classList.contains("lire-mots")) page.style.gridAutoRows = Math.round(Math.max(page.closest(".lp") ? 50 : 56, Math.min(haut, large))) + "px";
     // En ligne, les mots ne sont séparés que par le blanc de leur case : on en laisse davantage
     grPlacerTableau([...page.querySelectorAll(".gr-case:not(.gr-orne):not(.libre)")], page.classList.contains("gr-lignes") ? 0.74 : 0.88);
   });

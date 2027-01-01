@@ -67,12 +67,29 @@
 /* Page « Lire l'arabe » : une tuile par leçon, puis la carte de la leçon choisie. Tout tient à l'écran. */
 /* La liste des textes garde sa colonne de cartes */
 .lire-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.lire-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.lire-tuile { height: 44px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0; }
-.lire-tuile .ar { font-size: 22px; line-height: 1; }
-.lire-tuile.learn { border-color: var(--gold); }
-.lire-tuile.done { background: var(--line); color: var(--muted); }
-.lire-tuile.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); background: var(--gold-bg, var(--surface)); color: var(--ink); }
+/* Sommaire : un chapitre par ligne, son nom et sa barre à gauche, ce qu'on y apprend en arabe à droite */
+.lire-chaps { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.lire-chap { font: inherit; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 3px 14px; text-align: left;
+  border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.lire-chap-t { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+.lire-chap b { font-size: 16px; font-weight: 600; line-height: 1.2; }
+.lire-chap .ar { font-size: 24px; line-height: 1.2; white-space: nowrap; }
+.lire-chap.ici { border-color: var(--gold); }
+.lire-chap.done b { color: var(--muted); }
+.lire-bar { display: block; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; max-width: 150px; }
+.lire-bar span { display: block; height: 100%; border-radius: 3px; background: var(--gold); }
+/* « Vous pouvez déjà déchiffrer » : une rangée de mots du livre, écrits comme dans ses pages */
+.lire-deja { margin-top: 8px; }
+.lire-deja small { display: block; color: var(--muted); font-size: 13px; margin-bottom: 3px; }
+.lire-mots { margin: 0; grid-auto-rows: 52px; }
+.lire-mots .gr-case { cursor: default; }
+.lire-bientot { margin: 8px 0 0; font-size: 13px; }
+/* Un chapitre ouvert : ses leçons, celle qu'on a choisie dépliée en carte */
+.lire-lecons { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.lire-lecon { font: inherit; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 6px 14px; text-align: left;
+  border: 2px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.lire-lecon .pill { flex-shrink: 0; }
+.lire-lecon.done > span:first-child { color: var(--muted); }
 .lire-carte { display: flex; flex-direction: column; gap: 8px; }
 .lire-carte .btn { margin: 0; }
 .lire-titre { text-align: right; display: flex; flex-direction: column; gap: 2px; direction: rtl; }
@@ -83,9 +100,17 @@
 .lire-livre { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px; border: 0; background: none; cursor: pointer;
   color: var(--primary, var(--ink)); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 359px) {
-  .lire-grille { gap: 4px; }
-  .lire-tuile { height: 36px; border-radius: 10px; }
-  .lire-tuile .ar { font-size: 19px; }
+  .lire-quoi { display: none; }
+  .lire-chaps, .lire-lecons { gap: 4px; margin-top: 6px; }
+  .lire-chap { min-height: 36px; padding: 1px 10px; border-radius: 12px; }
+  .lire-chap-t { gap: 3px; }
+  .lire-chap b { font-size: 14px; }
+  .lire-chap .ar { font-size: 18px; }
+  .lire-deja { margin-top: 6px; }
+  .lire-mots { grid-auto-rows: 38px; }
+  .lire-lecon { min-height: 34px; padding: 2px 10px; font-size: 13px; line-height: 1.2; border-radius: 12px; }
+  .lire-lecon .pill { font-size: 12px; padding: 1px 7px; }
+  .lire-titre .ar { display: none; }
   .lire-titre .ar { font-size: 19px; line-height: 1.45; }
   .lire-titre small { font-size: 13px; }
   .lire-carte { gap: 4px; }

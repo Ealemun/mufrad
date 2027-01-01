@@ -953,7 +953,7 @@ function render() {
     posePhase(phPl);   // ailleurs hors séance : ni découverte ni exercice
     placeEcran(cle, avant);   // avant le recentrage du parcours sur la leçon en cours, qui passe après
     if (r === "voix" || r === "enregistrer") pending.forEach(drawWave);
-    if (r.startsWith("graphies") || r === "pas") graphiesPlacer();   // pages du livre : chaque mot prend sa taille et sa place d'après son encre (js/lecture/graphies.js) // les pistes se dessinent une fois les éléments en place
+    if (r.startsWith("graphies") || r === "pas" || r === "lire") graphiesPlacer();   // pages du livre : chaque mot prend sa taille et sa place d'après son encre (js/lecture/graphies.js) // les pistes se dessinent une fois les éléments en place
     if (wantScroll && !sheet && r === "parcours" && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "pas" && r !== "lire" && !r.startsWith("graphies")) {
       wantScroll = false;
       const go = document.querySelector ? document.querySelector(".go") : null;

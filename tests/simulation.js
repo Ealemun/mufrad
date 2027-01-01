@@ -534,13 +534,17 @@ out.phase = { ambDefaut, reglages: viewSettings().includes('data-act="ambiance" 
 // Lire l'arabe : le bloc apparaît sous l'alphabet avec une carte par planche ; il n'y a plus de leçon rédigée
 location.hash = "#parcours"; render();
 const lireVu = $view.innerHTML.includes('href="#lire"') && !$view.innerHTML.includes('data-act="g-pl-open"') && !$view.innerHTML.includes("Je sais déjà lire");
-// Page « Lire l'arabe » : une tuile par leçon (17 du livre, 9 ajoutées), dans l'ordre du parcours ; la carte de la leçon choisie lance sa prochaine étape
-// et garde les portes d'avant : la planche entière, la page du livre, l'alphabet pour la leçon 1
-location.hash = "#lire"; lireChoix = null; render(); const pageLire = $view.innerHTML;
+// Page « Lire l'arabe » : le sommaire du livre, sept chapitres qui couvrent les 26 leçons dans l'ordre du parcours ; un chapitre ouvert
+// montre ses leçons, la carte de la leçon choisie lance sa prochaine étape et garde les portes d'avant : la planche entière,
+// la page du livre, l'alphabet pour la leçon 1
+location.hash = "#lire"; lireChoix = null; lireChap = null; render(); const pageLire = $view.innerHTML;
 out.alphaOuvert = () => sheet === "alphabet";
 {
   const cartes = lecLecons().map(l => (plClick("g-pl-p-lecon", { dataset: { n: String(l.n) } }), viewLire()));
-  out.pageLire = { tuiles: (pageLire.match(/class="lire-tuile /g) || []).length, choisie: (pageLire.match(/aria-pressed="true"/g) || []).length,
+  out.pageLire = { chapitres: (pageLire.match(/class="lire-chap /g) || []).length, sansNumeros: !pageLire.includes("lire-tuile") && !/Leçon [0-9]/.test(pageLire),
+    couvre: LEC_CHAPITRES.flatMap(c => c.lecons).join(",") === LEC_ORDRE.join(","), noms: LEC_CHAPITRES.every(c => pageLire.includes(esc(c.fr)) && pageLire.includes(c.signe)),
+    lignes: LEC_CHAPITRES.map((c, i) => (plClick("g-pl-p-chap", { dataset: { c: String(i) } }), (viewLire().match(/class="lire-lecon /g) || []).length + (viewLire().match(/class="card lire-carte"/g) || []).length)).join(","),
+    retour: (plClick("g-pl-p-som", {}), viewLire().includes('data-act="g-pl-p-chap" data-c="0"')),
     pl1: cartes[2].includes('data-act="g-pl-open" data-id="pl1"'), pl2: cartes[9].includes('data-act="g-pl-open" data-id="pl2"'),
     planches: cartes.filter(c => c.includes('data-act="g-pl-open"')).length,
     alphabet: cartes[0].includes('data-act="g-pl-alpha"') && !cartes[0].includes("g-pl-p-go") && (plClick("g-pl-alpha", {}), location.hash === "#parcours"),
@@ -549,7 +553,21 @@ out.alphaOuvert = () => sheet === "alphabet";
     lecon2: cartes[1].includes('href="#graphies"'), livre: cartes.map(c => (c.match(/href="#graphies-[0-9]+"/) || [""])[0]).filter(Boolean).join(" "),
     recherche: (allerQuery = "sans voyelle", allerResultats().includes('data-act="g-pl-p-voir" data-n="10"')) && (allerQuery = "lecture 18", allerResultats().includes('data-n="15"')) && (allerQuery = "quatre ou six", allerResultats().includes('data-n="26"')) };
   allerQuery = "";
-  plClick("g-pl-p-voir", { dataset: { n: "10" } }); out.pageLire.voir = location.hash === "#lire" && viewLire().includes('data-n="10" aria-pressed="true"');
+  plClick("g-pl-p-som", {}); location.hash = "#parcours";
+  plClick("g-pl-p-voir", { dataset: { n: "10" } }); out.pageLire.voir = location.hash === "#lire" && viewLire().includes('class="card lire-carte" data-n="10"') && viewLire().includes("La lettre sans voyelle");
+  // « Vous pouvez déjà déchiffrer » : rien tant qu'aucune leçon n'est finie ; après les voyelles brèves, des mots de la leçon de
+  // lecture à venir, sans aucun signe qui n'a pas été vu
+  const gardeLec = JSON.stringify(S.lec || null), gardePl = [S.plVu, S.plIntro];
+  S.lec = { pas: {}, el: {} }; S.plVu = {}; S.plIntro = {};
+  const vide = lecLisibles().length; lireChap = null; const bientot = viewLire().includes("lire-bientot") && !viewLire().includes("lire-deja");
+  lecPasDe(4).forEach(x => { S.lec.pas[x.id] = today(); });
+  const m4 = lecLisibles(), texte6 = GRAPHIES[6].blocs.flatMap(bl => bl.cases).map(c => c[0]);
+  lecPasDe(5).forEach(x => { S.lec.pas[x.id] = today(); });
+  const m5 = lecLisibles(9);
+  out.lisibles = { vide, bientot, trois: m4.length, de6: m4.every(c => texte6.includes(c[0])), brefs: m4.every(c => !/[\u064B-\u064D\u0651\u0652\u0670]/.test(c[0])),
+    tanwin: m5.some(c => /[\u064B-\u064D]/.test(c[0])), sansLongue: m5.every(c => !/[\u064E-\u0650][اوي]/.test(c[0])), sansSukun: m5.every(c => !/[\u0651\u0652\u06E1]/.test(c[0])),
+    encart: viewLire().includes("Vous pouvez déjà déchiffrer") && (viewLire().match(/class="gr-case /g) || []).length === 3 };
+  S.lec = JSON.parse(gardeLec) || undefined; S.plVu = gardePl[0]; S.plIntro = gardePl[1]; lireChap = null;
 }
 // Les pas de lecture : chaque leçon découpée en étapes courtes, qui couvrent tout sans rien répéter ; la voix d'abord, puis
 // l'exercice sans la voix, la voix revient sur « À revoir » ; la progression et les statistiques gardent chaque syllabe
@@ -1327,9 +1345,11 @@ assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouver
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
-assert.deepStrictEqual(r.pageLire, { tuiles: 26, choisie: 1, pl1: true, pl2: true, planches: 2, alphabet: true, sousTitres: true, etapes: true, ordre: true, numeros: true, rattachees: "4,10", lecon2: true,
+assert.deepStrictEqual(r.pageLire, { chapitres: 7, sansNumeros: true, couvre: true, noms: true, lignes: "2,3,4,3,6,3,5", retour: true, pl1: true, pl2: true, planches: 2, alphabet: true, sousTitres: true, etapes: true, ordre: true, numeros: true, rattachees: "4,10", lecon2: true,
   livre: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 3, 17].map(n => `href="#graphies-${n}"`).join(" "), recherche: true, voir: true },
-  "Page Lire l'arabe : 26 tuiles dans l'ordre du parcours, numérotées par leur rang, une carte par leçon avec son étape à lancer, la planche entière des leçons 4 et 10, la page du livre des leçons 2 à 17, l'alphabet pour la leçon 1, et la recherche y mène");
+  "Page Lire l'arabe : sept chapitres sans grille de numéros, qui couvrent les 26 leçons dans l'ordre du parcours, une carte par leçon avec son étape à lancer, la planche entière des leçons 4 et 10, la page du livre des leçons 2 à 17, l'alphabet pour la leçon 1, et la recherche y mène");
+assert.deepStrictEqual(r.lisibles, { vide: 0, bientot: true, trois: 3, de6: true, brefs: true, tanwin: true, sansLongue: true, sansSukun: true, encart: true },
+  "Vous pouvez déjà déchiffrer : rien avant la première leçon finie, puis trois mots du livre faits des seuls signes déjà vus");
 assert.deepStrictEqual(r.pas, { lecons: 26, ordre: "1,2,4,5,6,7,8,25,9,10,11,19,12,21,13,18,14,15,26,16,3,17,20,22,23,24", progressif: true,
   parLecon: "0,8,13,4,3,2,7,5,6,7,13,4,3,4,6,4,3,2,6,2,1,13,4,4,5,4", uniques: true, rangs: true, pl1: true, pl2: true, tailles: "6,9,12",
   melanges: "12/12 12/12 12/12 12/12", graphies: true, grMax: 28, premier: "g2-b0-0", pret: false },

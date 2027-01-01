@@ -37,6 +37,18 @@ function lecLecons() {
   LEC_LECONS.forEach((l, i) => { l.rang = i + 1; });
   return LEC_LECONS;
 }
+// Les chapitres du sommaire (page « Lire l'arabe ») : les leçons de LEC_ORDRE regroupées, sans changer leur ordre.
+// « signe » : ce qu'on y apprend, montré en arabe à côté du nom du chapitre.
+const LEC_CHAPITRES = [
+  { fr: "Les lettres", signe: "ا ب ت", lecons: [1, 2] },
+  { fr: "Les voyelles brèves", signe: "بَ بِ بُ", lecons: [4, 5, 6] },
+  { fr: "Les voyelles longues", signe: "بَا بُو بِي", lecons: [7, 8, 25, 9] },
+  { fr: "La lettre sans voyelle", signe: "أَبْ", lecons: [10, 11, 19] },
+  { fr: "La lettre doublée", signe: "أَبَّ", lecons: [12, 21, 13, 18, 14, 15] },
+  { fr: "Les longues tenues", signe: "الٓمٓ", lecons: [26, 16, 3] },
+  { fr: "Les dernières règles", signe: "ٱقْرَأْ", lecons: [17, 20, 22, 23, 24] },
+];
+const lecChapDe = n => { const i = LEC_CHAPITRES.findIndex(c => c.lecons.includes(n)); return i < 0 ? null : i; };
 const lecRang = n => (lecLecons().find(l => l.n === n) || { rang: n }).rang;
 
 // --- Le découpage. Les identifiants sont stables : ils servent de clé à la progression.
@@ -107,6 +119,29 @@ function lecFait(x) {
   if (x.type === "intro") return Boolean(S.plIntro && S.plIntro[x.pl]);
   return x.type === "syl" && !x.melange && Boolean(S.plVu) && x.ids.every(id => S.plVu[id]);
 }
+// Ce que l'élève peut déjà déchiffrer : des mots du livre dont chaque lettre et chaque signe ont été vus dans une leçon finie.
+// Un alif, un wāw ou un yā' sans signe au milieu d'un mot allonge la voyelle d'avant : ces mots attendent la leçon des voyelles
+// longues (8), même si chacune de leurs lettres est connue. L'alif qui porte un tanwīn (ـًا) n'allonge rien.
+// Les mots des leçons de lecture à venir passent d'abord (ils sont neufs), puis ceux des leçons faites, la dernière en tête.
+// Le choix tourne avec la progression. Aucun son : ces mots se regardent.
+const LEC_LECTURES = [6, 9, 11, 13, 14, 15, 16, 17];
+function lecLisibles(max = 3) {
+  const faite = n => { const ps = lecPasDe(n); return ps.length > 0 && ps.every(lecFait); };
+  const cases = n => GRAPHIES[n] ? GRAPHIES[n].blocs.flatMap(bl => bl.cases) : [];
+  const connus = new Set();
+  Object.keys(GRAPHIES).forEach(n => { if (faite(+n)) cases(+n).forEach(c => { for (const ch of c[0]) connus.add(ch); }); });
+  if (!connus.size) return [];
+  const longue = t => /[\u064E-\u0650\u0651][اوىي](?![\u064B-\u0652\u0670])/.test(t);
+  const lisible = c => (faite(8) || !longue(c[0])) && !(c[3] || "").includes("libre") && !/[~ ]/.test(c[0]) && grBases(c[0]).length >= 3
+    && grBases(c[0]).every(l => /[\u0621-\u064A\u0671]/.test(l)) && GR_SIGNE.test(c[0]) && [...c[0]].every(ch => connus.has(ch));
+  const ordre = LEC_ORDRE.filter(n => LEC_LECTURES.includes(n));
+  const vus = new Set(), pris = c => !vus.has(c[0]) && Boolean(vus.add(c[0]));
+  let choix = ordre.filter(n => !faite(n)).flatMap(n => cases(n).filter(lisible)).filter(pris);
+  if (choix.length < max) choix = choix.concat(ordre.filter(faite).reverse().flatMap(n => cases(n).filter(lisible)).filter(pris));
+  if (choix.length <= max) return choix;
+  const de = lecPas().filter(lecFait).length * max % choix.length;
+  return choix.concat(choix).slice(de, de + max);
+}
 const lecSuivant = () => lecPas().find(x => !lecFait(x)) || null;
 // La séance ne propose la lecture qu'une fois les 28 lettres vues
 const LEC_ALPHABET = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
@@ -117,6 +152,7 @@ const lecTitre = x => `leçon ${lecRang(x.lecon)}, étape ${x.k} sur ${x.sur}`;
 // --- L'écran d'un pas
 let lp = null;   // pas ouvert : { id, seance, t : départ, phase, k : écran de l'explication, choisi, vu, file, i, revoir, repris, moi, rec, msg, res }
 let lireChoix = null;   // leçon choisie sur la page « Lire l'arabe »
+let lireChap = null;    // chapitre ouvert sur cette page (rang dans LEC_CHAPITRES) ; null : le sommaire
 function lecOuvrir(id, seance) {
   const x = lecPas().find(y => y.id === id); if (!x) return;
   lp = { id, seance: Boolean(seance), t: Date.now(), te: Date.now(), phase: "voir", k: 0, choisi: null, vu: {}, file: [], i: 0,
@@ -222,7 +258,9 @@ function lecFinir(x, juste) {
   if (seance) { lp = null; jourFait("lire"); location.hash = "#accueil"; return; }
   const suite = juste && lecPasDe(x.lecon).find(y => !lecFait(y));
   if (suite) { lecOuvrir(suite.id); return; }
-  lp = null; lireChoix = juste ? (lecSuivant() || x).lecon : x.lecon; location.hash = "#lire";
+  lp = null; lireChoix = juste ? (lecSuivant() || x).lecon : x.lecon;
+  if (lireChap !== null && lecChapDe(lireChoix) !== lireChap) lireChap = null;   // chapitre fini : retour au sommaire
+  location.hash = "#lire";
 }
 // S'enregistrer sur la syllabe de l'exercice : un appui démarre, le suivant arrête. L'essai reste en mémoire, il n'est ni gardé
 // ni envoyé ; il est confié à lectureCorriger, qui ne répond pour l'instant que « non disponible ».
@@ -253,8 +291,10 @@ function lecClick(act, el) {
   const x = lp && lecPas().find(y => y.id === lp.id), id = el && el.dataset ? el.dataset.id : null;
   switch (act) {
     // Page « Lire l'arabe »
-    case "g-pl-p-lecon": lireChoix = +el.dataset.n; break;
-    case "g-pl-p-voir": lireChoix = +el.dataset.n; location.hash = "#lire"; break;
+    case "g-pl-p-chap": lireChap = +el.dataset.c; break;
+    case "g-pl-p-som": lireChap = null; break;
+    case "g-pl-p-lecon": lireChoix = +el.dataset.n; lireChap = lecChapDe(lireChoix); break;
+    case "g-pl-p-voir": lireChoix = +el.dataset.n; lireChap = lecChapDe(lireChoix); location.hash = "#lire"; break;
     case "g-pl-p-go": { const ps = lecPasDe(+el.dataset.n), s = ps.find(y => !lecFait(y)) || ps[0]; if (s) lecOuvrir(s.id); break; }
   }
   if (!x) return true;
