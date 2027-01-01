@@ -183,6 +183,7 @@ function hardItems() { return ITEMS.filter(it => isSeen(it) && S.cards[it.id].la
 //            sinon par son nom écrit en lettres latines ;
 //   tour 2 : reconnaître la lettre sous une autre forme (début, milieu ou fin de mot), sans aucune phonétique.
 function letterEx(it, round) {
+  if (it.id === "l29") return !S.translit && canListen(it.id) ? "listen" : "l2n";   // la hamza ne se colle pas : pas de question sur les formes
   if (round === 2) return "f2l";
   return !S.translit && canListen(it.id) ? "listen" : "l2n";
 }
@@ -224,6 +225,12 @@ function blankSession(kind, title, l) {
 // Ce qui décrit une séance dans les statistiques
 const sessStats = () => ({ l: sess.l == null ? null : String(sess.l), rep: sess.answers, justes: sess.correct, duree_s: Math.round((Date.now() - sess.t0) / 1000) });
 
+// Cartes de présentation d'un élément : une seule fiche, sauf la hamza dont les explications tiennent en quatre pages courtes
+function introTasks(it) {
+  if (it.id !== "l29") return [{ kind: "intro", id: it.id }];
+  return [0, 1, 2, 3].map(page => ({ kind: "intro", id: it.id, page }));
+}
+
 // Apprendre : les prochains éléments jamais vus d'une leçon.
 // Chacun est présenté par une fiche, interrogé aussitôt, puis réinterrogé dans l'autre sens en fin de séance.
 // Apprendre : les nouveautés d'une leçon, par petits paquets (fiche, question, association, question inverse).
@@ -238,7 +245,7 @@ function startLearn(l, redo) {
   sess.redo = Boolean(redo);
   fresh.forEach(it => {
     sess.st[it.id] = { need: 2, err: false };
-    sess.tasks.push({ kind: "intro", id: it.id });
+    introTasks(it).forEach(t => sess.tasks.push(t));   // une fiche, ou plusieurs pages pour la hamza
     sess.tasks.push({ kind: "q", id: it.id, ex: it.type === "letter" ? letterEx(it, 1) : "ar2fr" });
   });
   const fw = fresh.filter(i => i.type === "word");
@@ -279,7 +286,7 @@ function resumeLearn(l) {
 function startFiches(items, title) {
   if (!items.length) return;
   sess = blankSession("fiches", title);
-  items.forEach(it => sess.tasks.push({ kind: "intro", id: it.id }));
+  items.forEach(it => introTasks(it).forEach(t => sess.tasks.push(t)));
   sess.n = items.length;
   showTask();
 }
@@ -291,7 +298,7 @@ function startDrill(items, title) {
   sess = blankSession("drill", title);
   shuffle(items.slice()).forEach(it => {
     sess.st[it.id] = { need: 2, err: false };
-    if (!isSeen(it)) sess.tasks.push({ kind: "intro", id: it.id }); // jamais vu : on montre d'abord la fiche
+    if (!isSeen(it)) introTasks(it).forEach(t => sess.tasks.push(t)); // jamais vu : on montre d'abord la fiche
     sess.tasks.push({ kind: "q", id: it.id, ex: it.type === "letter" ? letterEx(it, 1) : "ar2fr" });
   });
   sess.n = items.length;
@@ -1015,7 +1022,7 @@ function reglagesSeance() {
 function snapshot() { return sess.peek !== null ? sess.hist[sess.peek] : { task: sess.tasks[sess.i], cur: sess.cur }; }
 function viewTask() {
   const { task, cur } = snapshot(), ro = sess.peek !== null;
-  if (task.kind === "intro") return viewIntro(BY_ID[task.id]);
+  if (task.kind === "intro") return viewIntro(BY_ID[task.id], task.page || 0);
   if (task.kind === "match") return viewMatch(cur, ro);
   return viewQuestion(task, cur, ro);
 }
@@ -1059,32 +1066,47 @@ function introRacine(it) {
     ${deja.length ? `<p class="muted">Déjà vu avec cette racine :</p>${deja.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}</span></div>`).join("")}` : ""}</div>`;
 }
 
-// Fiche de la hamza (lettre l29) : version courte pour un débutant. Le son, les cinq appuis, les deux sortes,
-// et la différence avec l'alif. Pas de racine, pas de règles fines : le lexique s'occupe du reste.
-function corpsHamza(it) {
-  const H = HAMZA_CARTE;
-  const ex = id => { const w = BY_ID[id]; return w ? `<span class="hz-ex">${AR(w.ar)} <span class="muted">${esc(w.fr)}</span></span>` : ""; };
-  const siege = s => `<div class="hz-row"><span class="hz-seat">${AR(s.ar)}</span><div class="hz-txt"><b>${esc(s.nom)}</b><span>${esc(s.regle)}</span><span>${ex(s.ex)}</span></div></div>`;
-  const comp = t => `<div class="hz-comp"><b>${AR(t.ar)}</b><p>${esc(t.desc)}</p><div class="hz-exs">${t.ex.map(ex).join("")}</div></div>`;
-  return `${AR(it.ar, "glyph")}<p class="fr">${esc(it.name)} · ${AR(H.nameAr)}</p><p>Son : <b>${esc(H.son)}</b>. ${esc(it.desc)}</p>
-    <p class="muted">Elle sort du fond de la gorge, comme le ه.</p>
-    <h3>Ses cinq appuis</h3>
-    <p class="muted">La hamza n'a pas de forme à elle : on l'écrit sur un appui.</p>
-    <div class="hz-liste">${H.sieges.map(siege).join("")}</div>
-    <h3>Deux sortes de hamza</h3>
-    <div class="hz-liste">${comp(H.qat)}${comp(H.wasl)}</div>
-    <h3>Alif ou hamza ?</h3>
-    <p>L'alif ${AR("ا")} n'est pas un coup de glotte : il allonge le « a ». La hamza ${AR("ء")} est une consonne. Dans ${AR("أَنا")} « moi », la hamza est posée sur un alif : l'alif n'est qu'un support.</p>`;
+// Page de la fiche hamza : son, appuis, sortes de hamza, alif ou hamza
+function corpsHamzaPage(it, page) {
+  const mot = id => { const m = BY_ID[id]; return `<span class="hz-ex">${AR(m.ar)} <span class="muted">${esc(m.fr)}</span></span>`; };
+  if (page === 1) {   // les cinq appuis, avec un exemple chacun
+    return `<p><b>Cinq appuis</b></p><p>La hamza ne se colle pas aux lettres voisines. Elle s'écrit sur un appui, ou seule sur la ligne.</p>
+      <div class="hz-liste">${HAMZA_CARTE.sieges.map(s => `<div class="hz-row"><span class="hz-seat">${AR(s.ar)}</span><span class="hz-txt"><b>${esc(s.nom)}</b>${mot(s.ex)}</span></div>`).join("")}</div>`;
+  }
+  if (page === 2) {   // les deux sortes
+    return `<p><b>Deux sortes de hamza</b></p>
+      <div class="hz-liste">
+        <div class="hz-comp">${AR(HAMZA_CARTE.qat.ar, "hz-name")}<p>${esc(HAMZA_CARTE.qat.desc)}</p><div class="hz-exs">${HAMZA_CARTE.qat.ex.map(mot).join("")}</div></div>
+        <div class="hz-comp">${AR(HAMZA_CARTE.wasl.ar, "hz-name")}<p>${esc(HAMZA_CARTE.wasl.desc)}</p><div class="hz-exs">${HAMZA_CARTE.wasl.ex.map(mot).join("")}</div></div>
+      </div>`;
+  }
+  if (page === 3) {   // alif ou hamza ?
+    return `<p><b>Alif ou hamza ?</b></p><p>Au début d'un mot, un alif sans signe ne porte pas la hamza, c'est la hamza wasl. Un alif qui porte la hamza, en haut ou en dessous, c'est la hamza qat.</p>
+      <div class="hz-liste">
+        <div class="hz-comp">${mot("w03")} <span class="muted">— hamza wasl (simple alif)</span></div>
+        <div class="hz-comp">${mot("w12")} <span class="muted">— hamza qat (alif avec hamza)</span></div>
+      </div>`;
+  }
+  // page 0 : le son, au gabarit d'une fiche de lettre, avec les appuis à la place des formes
+  return `${AR(it.ar, "glyph")}<p class="fr">${esc(it.name)}</p><p>${esc(it.desc)}</p>
+    <p class="muted hz-note">Les savants de la langue ne comptent pas tous de la même façon. Certains comptent 28 lettres, d'autres 29. L'écart porte sur la hamza et l'alif : pour les uns, la hamza est une forme de l'alif ; pour les autres, c'est une lettre à part.</p>
+    ${makhrajHtml(it)}
+    <div class="formes hz-formes">${HAMZA_CARTE.sieges.map(s => `<div>${AR(s.ar)}<span>${esc(s.court)}</span></div>`).join("")}</div>
+    <p class="muted">Cette lettre ne s'attache jamais à la suivante : elle se pose sur un appui, ou seule sur la ligne.</p>
+    <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`;
 }
 
 // Fiche de présentation d'un élément nouveau
-function viewIntro(it) {
-  const body = it.type === "letter"
-    ? (it.id === "l29" ? corpsHamza(it) : `${AR(it.ar, "glyph")}<p class="fr">${esc(it.name)}</p><p>${esc(it.desc)}</p>
+function viewIntro(it, page) {
+  page = page || 0;
+  const body = it.id === "l29"
+    ? `<p class="muted hz-page">Page ${page + 1} sur 4</p>${corpsHamzaPage(it, page)}`
+    : it.type === "letter"
+    ? `${AR(it.ar, "glyph")}<p class="fr">${esc(it.name)}</p><p>${esc(it.desc)}</p>
        ${makhrajHtml(it)}
        <div class="formes">${Object.entries({ "Seule": "isolee", "Début": "debut", "Milieu": "milieu", "Fin": "fin" }).map(([nom, k]) => `<div>${AR(formsOf(it)[k])}<span>${nom}</span></div>`).join("")}</div>
        ${it.join ? "" : `<p class="muted">Cette lettre ne s'attache jamais à la suivante.</p>`}
-       <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`)
+       <p>Exemple : ${AR(it.ex)} <span class="muted">(${esc(it.exFr)})</span></p>`
     : `${AR(it.ar)}${translit(it)}<p class="fr">${esc(it.fr)}</p>${it.note ? `<p class="muted">${it.note.replace(/[؀-ۿ ]{2,}/g, m => AR(m.trim()) + " ")}</p>` : ""}${verbeDico(it.id) ? `<p class="intro-verbe">Le verbe ${AR(verbeDico(it.id), "vdic")}</p>` : ""}${introRacine(it)}`;
   // Quand on refait une leçon ou qu'on revoit ses fiches, la fiche n'annonce pas une nouveauté : c'est un rappel
   const titre = sess && (sess.redo || sess.kind === "fiches") ? (it.type === "letter" ? "Rappel : la lettre" : "Rappel : le mot") : (it.type === "letter" ? "Nouvelle lettre" : "Nouveau mot");

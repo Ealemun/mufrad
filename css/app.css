@@ -499,6 +499,10 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 .hz-exs { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .hz-ex { display: inline-flex; align-items: baseline; gap: 4px; }
 .hz-note { font-size: 13px; }
+.hz-formes { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.hz-formes .ar { font-size: 32px !important; }
+.hz-formes span:last-child { font-size: 11px; }
+.hz-page { margin: 0 0 6px; font-size: 13px; }
 /* Avertissement sous un enregistrement à refaire (son saturé) */
 .alerte { background: var(--bad-bg); color: var(--bad-deep); border: 2px solid var(--bad); border-radius: 12px; padding: 8px 12px; text-align: start; }
 

@@ -776,9 +776,9 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
   S.cards = JSON.parse(sauf); sess = null;
 }
 // Revoir les fiches sans exercice : seulement des fiches, rien de noté (calendrier et réponses inchangés),
-// puis retour au panneau ; le tableau de l'alphabet range les 28 lettres dans l'ordre et n'ouvre que les lettres vues
+// puis retour au panneau ; le tableau de l'alphabet range les 29 lettres dans l'ordre et n'ouvre que les lettres vues
 {
-  const l = UNITS[0].lessons[0][0], its = itemsOf(l), sauf = JSON.stringify(S.cards), journal = S.log.length;
+  const l = UNITS[0].lessons.find(([x]) => itemsOf(x).length >= 2)[0], its = itemsOf(l), sauf = JSON.stringify(S.cards), journal = S.log.length;
   markKnown(its.slice(0, 2));
   const lien = viewSheet(l).includes('data-act="fiches-l"');
   const avant = JSON.stringify(S.cards);
@@ -791,35 +791,39 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
     ouvrables: (grille.match(/data-act="fiches-a"/g) || []).length === its.slice(0, 2).length };
   S.cards = JSON.parse(sauf);
 }
-// La hamza : lettre l29 apprise dans le premier groupe, avec une fiche courte pour un débutant
+// La hamza : lettre l29, leçon dédiée dans l'alphabet, explications en quatre pages courtes
 {
-  const g = viewAlphabet(), it29 = BY_ID["l29"], f = viewIntro(it29);
-  // Elle est bien une lettre du parcours : en tête de LETTERS, dans le groupe A1 (avec ا ب ت ث)
+  const g = viewAlphabet(), it29 = BY_ID["l29"];
   const ids = LETTERS.map(x => x.id);
   const grp101 = ITEMS.filter(x => x.type === "letter" && x.l === 101).map(x => x.ar);
-  const hz = { dansLettres: LETTERS.length === 29 && ids[0] === "l29" && it29 && it29.ar === "ء" && grp101.includes("ء"),
+  const pages = [0, 1, 2, 3].map(k => viewIntro(it29, k));
+  const taches = [...introTasks(it29), { kind: "q", id: "l29", ex: letterEx(it29, 1) }, { kind: "q", id: "l29", ex: letterEx(it29, 2) }];
+  const hz = { dansLettres: LETTERS.length === 29 && ids[0] === "l29" && it29 && it29.ar === "ء" && grp101.join("") === "ابتث",
+    lecon: it29.l === 108 && itemsOf(108).length === 1 && LESSON_TITLE[108] === "هَمْزَة" && UNITS[0].lessons[0][0] === 108,
     case: g.includes('alpha-case') && !g.includes('hamza-open') && (g.match(/class="alpha-case/g) || []).length === 29,
-    // La fiche courte : nom, son, les cinq appuis, les deux hamzas, alif ou hamza, l'endroit dans la gorge
-    nom: f.includes("هَمْزَة") && f.includes("coup de glotte") && f.includes("/ʔ/"),
-    appuis: HAMZA_CARTE.sieges.length === 5 && ["أ", "إ", "ؤ", "ئ", "ء"].every(x => HAMZA_CARTE.sieges.some(s => s.ar === x) && f.includes(">" + x + "<")),
-    sortes: f.includes(HAMZA_CARTE.qat.ar) && f.includes(HAMZA_CARTE.wasl.ar) && f.includes("Deux sortes de hamza"),
-    alif: f.includes("Alif ou hamza") && f.includes("n'est pas un coup de glotte"),
-    gorge: f.includes("du fond de la gorge") && f.includes("comme le"),
-    // Fiche débutant : le verbiage retiré (racine, note classique, planche dans la fiche)
-    court: !f.includes("Racine du mot") && !f.includes("D'où sort la lettre") && !f.includes("leçon 4") && !f.includes("La hamza est un son"),
-    // Chaque exemple de la fiche est un vrai mot du lexique, et il montre bien l'appui annoncé
-    exemples: [...new Set([...HAMZA_CARTE.sieges.flatMap(s => s.ex), ...HAMZA_CARTE.qat.ex, ...HAMZA_CARTE.wasl.ex])].filter(id => !BY_ID[id] || !f.includes(BY_ID[id].fr)),
+    pages: taches.filter(t => t.kind === "intro").map(t => t.page).join(",") === "0,1,2,3",
+    // La hamza ne se colle pas : aucune question de forme (f2l), même en révision
+    sansForme: !taches.some(t => t.ex === "f2l") && letterEx(it29, 2) !== "f2l" && reviewExercise(it29) !== "f2l",
+    nom: pages[0].includes("hamza") && pages[0].includes("coup de glotte") && pages[0].includes("Page 1 sur 4"),
+    // Le désaccord des savants sur le nombre de lettres est dit simplement
+    savants: /28 lettres/.test(pages[0]) && /29/.test(pages[0]) && pages[0].includes("savants de la langue") && pages[0].includes("alif"),
+    // Page 1 : le gabarit d'une lettre, les cinq appuis à la place des formes de position, la remarque et l'exemple
+    commune: pages[0].includes("D'où sort la lettre") && pages[0].includes('class="formes hz-formes"') && pages[0].includes("ne s'attache jamais") && pages[0].includes("Exemple :")
+      && (pages[0].match(/class="ar[ "]/g) || []).length >= 5 && ["alif", "sous alif", "wāw", "yā", "seule"].every(x => pages[0].includes(x)),
+    // Les explications sont réparties : appuis avec exemples, deux sortes, alif ou hamza
+    appuis: pages[1].includes("Page 2 sur 4") && pages[1].includes("Cinq appuis") && ["أ", "إ", "ؤ", "ئ", "ء"].every(x => pages[1].includes(x)),
+    sortes: pages[2].includes("Page 3 sur 4") && pages[2].includes("Deux sortes de hamza") && pages[2].includes("هَمْزَةُ الوَصْل"),
+    alif: pages[3].includes("Page 4 sur 4") && pages[3].includes("Alif ou hamza ?") && pages[3].includes(BY_ID.w03.ar) && pages[3].includes(BY_ID.w12.ar),
+    dataExemples: [...new Set([...HAMZA_CARTE.sieges.flatMap(s => s.ex), ...HAMZA_CARTE.qat.ex, ...HAMZA_CARTE.wasl.ex])].filter(id => !BY_ID[id]),
   };
   const contient = (id, c) => BY_ID[id] && BY_ID[id].ar.includes(c);
-  hz.appuisOk = contient("w12", "أ") && contient("x33", "إ") && contient("u3-51", "ؤ") && contient("u5-44", "ئ") && contient("u5-23", "ء")
+  hz.appuisOk = HAMZA_CARTE.sieges.length === 5 && HAMZA_CARTE.sieges.every(s => s.court) && contient("w12", "أ") && contient("x33", "إ") && contient("u3-51", "ؤ") && contient("u5-44", "ئ") && contient("u5-23", "ء")
     && BY_ID["w03"] && !/[أإؤئء]/.test(BY_ID["w03"].ar);
-  // Cohérence avec les makhārij : la hamza (ء) et le ه sortent du même endroit, halq-aqsa, le premier de la gorge
   const aqsa = MAKHARIJ.find(m => m.id === "halq-aqsa"), pl1 = PLANCHES.find(p => p.id === "pl1");
   hz.makhraj = aqsa && aqsa.lettres.includes("ء") && aqsa.lettres.includes("ه")
     && MAKHARIJ[0].id === "jawf" && aqsa.id === "halq-aqsa"
     && pl1 && pl1.groupes && pl1.groupes[0][0] === "halq-aqsa" && pl1.groupes[0][1] === 2
     && pl1.lettres[0] === "ا" && HAMZA.a === "أَ" && HAMZA.i === "إِ" && HAMZA.u === "أُ";
-  // Le panneau s'ouvre par les actions de l'application (pas seulement le rendu)
   document.dispatchClic("alphabet-open"); const s1 = sheet; document.dispatchClic("sheet-close"); const s2 = sheet;
   hz.actions = s1 === "alphabet" && !s2;
   out.hamza = hz;
@@ -828,7 +832,7 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
 {
   const u2 = UNITS.find(u => u.n === 2), [l1, t1] = u2.lessons[0], [l2] = u2.lessons[1];
   const insere = rangsLecons([{ n: 2, lessons: [u2.lessons[0], [999, "Nouvelle"], ...u2.lessons.slice(1), [998, "À la fin"]] }]);
-  out.numeros = { label: lessonLabel(l1) === "Unité 2 · Leçon 1 · " + t1, court: lessonShort(l2) === "2.2", alphabet: lessonLabel(101).startsWith("Alphabet 1 · "),
+  out.numeros = { label: lessonLabel(l1) === "Unité 2 · Leçon 1 · " + t1, court: lessonShort(l2) === "2.2", alphabet: lessonLabel(108).startsWith("Alphabet 1 · ") && lessonLabel(101).startsWith("Alphabet 2 · "),
     insertion: insere[999].k === 2 && insere[l2].k === 3 && insere[998].k === u2.lessons.length + 2, interne: itemsOf(l1).length > 0 };
 }
 // Arabe brut dans une phrase française de la grammaire : une liste de trois mots ou plus passe seule sur sa ligne
@@ -903,7 +907,7 @@ if (!out.lexiqueVide) {
 }
 out.horsLecon = WORDS.filter(m => !UNITS.find(x => x.n === m.u).lessons.some(([l]) => l === m.l)).map(m => m.id);
 const nums = UNITS.flatMap(x => x.lessons.map(([l]) => l)); out.leconsDoubles = nums.length - new Set(nums).size;
-out.leconsVides = nums.filter(l => itemsOf(l).length < 3);
+out.leconsVides = nums.filter(l => l !== 108 && itemsOf(l).length < 3);   // la leçon de la hamza a un seul élément, sa fiche est en quatre pages
 const vus = {}; out.traductionsDoubles = WORDS.filter(m => (vus[m.fr] = (vus[m.fr] || 0) + 1) > 1).map(m => m.id + " : " + m.fr);
 // Statistiques : une vue qui dépasse le délai de la base ne doit pas empêcher d'afficher les autres
 out.statsLent = async () => {
@@ -963,8 +967,8 @@ out.statsProgressif = async () => {
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
-assert.strictEqual(r.formes, 5, "le premier groupe de l'alphabet pose une question de forme par lettre (hamza comprise)");
-assert.strictEqual(r.lettres, 5, "une séance d'alphabet introduit tout le groupe, hamza comprise");
+assert.strictEqual(r.formes, 4, "le premier groupe de lettres pose une question de forme par lettre");
+assert.strictEqual(r.lettres, 4, "une séance d'alphabet introduit tout le groupe de lettres");
 assert.strictEqual(r.alif, "ا|ا|ـا|ـا", "alif ne s'attache pas à la lettre suivante");
 assert.ok(r.makharij === 17 && r.makharijIds === 17, "dix-sept makhārij, aux identifiants tous différents");
 assert.ok(r.makharijLettres.length === 29 && r.makharijLettres.every(n => n === 1), "chaque lettre de l'alphabet a un makhraj et un seul : " + r.makharijLettres);
@@ -995,7 +999,7 @@ assert.strictEqual(r.voixRepli, 2, "si aucun lecteur choisi n'a enregistré l'é
 assert.ok(r.maVoixDabord === "local" && r.boutonAutre, "sa propre voix passe d'abord ; le bouton « autre voix » n'apparaît que s'il y en a plusieurs");
 assert.deepStrictEqual(r.voc, ["essai", true, 1, 1, true], "seuls les corrections et les mots publiés s'appliquent, dans une leçon qui existe");
 assert.deepStrictEqual(r.vocDefait, [true, true, true], "retirer une correction ou un mot remet le contenu d'origine");
-assert.strictEqual(r.listeRepliee, 5, "sans progression, la liste ne déroule que le premier groupe de lettres (hamza comprise)");
+assert.strictEqual(r.listeRepliee, 1, "sans progression, la liste ne déroule que la première leçon de l'alphabet (la hamza)");
 assert.ok(r.rechercheAr && r.rechercheFr, "la recherche trouve un mot sans ses voyelles ni ses accents");
 assert.deepStrictEqual(r.fusion, { rienPerdu: true, cartes: true, plusRecente: true, ordre: true, stable: true },
   "deux appareils hors ligne qui se synchronisent ne perdent aucune réponse, dans n'importe quel ordre");
@@ -1173,10 +1177,10 @@ assert.strictEqual(r.doublons, 0, "deux éléments portent le même identifiant"
 assert.deepStrictEqual(r.incomplets, [], "mots incomplets (id, ar, tr, fr, l obligatoires)");
 assert.deepStrictEqual(r.horsLecon, [], "mots rattachés à une leçon absente de leur unité");
 assert.strictEqual(r.leconsDoubles, 0, "un numéro de leçon est utilisé deux fois");
-assert.deepStrictEqual(r.leconsVides, [], "une leçon doit compter au moins 3 éléments");
+assert.deepStrictEqual(r.leconsVides, [], "une leçon doit compter au moins 3 éléments (sauf la leçon de la hamza, à sa fiche en pages)");
 assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la même traduction : préciser entre parenthèses");
-assert.deepStrictEqual(r.hamza, { dansLettres: true, case: true, nom: true, appuis: true, sortes: true, alif: true, gorge: true, court: true, exemples: [], appuisOk: true, makhraj: true, actions: true },
-  "Hamza : lettre l29 du premier groupe, fiche courte pour débutant, cinq appuis, qaṭʿ et waṣl, alif/hamza, exemples du lexique, cohérente avec halq-aqsa et la planche 1");
+assert.deepStrictEqual(r.hamza, { dansLettres: true, lecon: true, case: true, pages: true, sansForme: true, nom: true, savants: true, commune: true, appuis: true, sortes: true, alif: true, dataExemples: [], appuisOk: true, makhraj: true, actions: true },
+  "Hamza : lettre l29, leçon dédiée en tête de l'alphabet, quatre pages courtes (son et appuis, cinq appuis, deux sortes, alif ou hamza), aucune question de forme, cohérence avec halq-aqsa et la planche 1");
 if (r.lexiqueVide) console.log("Lexique vide : contrôle des fiches sauté.");
 else assert.deepStrictEqual(r.lexique, [], "Lexique : fiches fautives\n  " + r.lexique.join("\n  "));
 assert.strictEqual(r.dieu, false);

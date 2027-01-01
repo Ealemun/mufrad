@@ -10,7 +10,7 @@
 const LETTERS = [
   // La hamza : apprise avec le premier groupe, en tête, comme dans la planche 1 du livre.
 
-  { id: "l29", l: 101, ar: "ء", nameAr: "هَمْزَة", name: "hamza", s: "/ʔ/", join: false, desc: "Un coup de glotte, le petit bruit sec au début de « ah ! ». En français, ce bruit ne s'écrit pas.", ex: "أَنا", exFr: "moi" },
+  { id: "l29", l: 108, ar: "ء", nameAr: "هَمْزَة", name: "hamza", s: "/ʔ/", join: false, desc: "Un coup de glotte, le petit bruit sec au début de \"ah !\". En français, ce bruit ne s'écrit pas.", ex: "أَنا", exFr: "moi" },
   { id: "l1",  l: 101, ar: "ا", nameAr: "أَلِف", name: "alif", s: "ā",     join: false, desc: "voyelle longue « ā », ou simple support de la hamza",        ex: "أَنا",        exFr: "je" },
   { id: "l7",  l: 101, ar: "ب", nameAr: "باء",   name: "bāʾ",  s: "b",     join: true,  desc: "« b » comme en français",                                    ex: "أَب",         exFr: "père" },
   { id: "l8",  l: 101, ar: "ت", nameAr: "تاء",   name: "tāʾ",  s: "t",     join: true,  desc: "« t » comme en français",                                    ex: "أُخْت",       exFr: "sœur" },
@@ -54,15 +54,15 @@ function formsOf(it) {
 // Chaque exemple est l'identifiant d'un mot du lexique (js/unites/) ; tests/simulation.js vérifie ces renvois.
 const HAMZA_CARTE = {
   ar: "ء", nameAr: "هَمْزَة", name: "hamza", son: "/ʔ/",
-  desc: "Un coup de glotte, le petit bruit sec qu'on entend au début de « ah ! ». En français, ce bruit ne s'écrit pas.",
+  desc: "Un coup de glotte, le petit bruit sec qu'on entend au début de \"ah !\". En français, ce bruit ne s'écrit pas.",
   // Les cinq appuis (on dit aussi les cinq sièges) : la hamza n'a pas de forme à elle, elle s'écrit sur un appui.
   // regle : phrase simple pour retrouver le siège ; ex : un mot du lexique qui montre cet appui.
   sieges: [
-    { ar: "أ", nom: "sur un alif", regle: "en tête de mot, quand la hamza se dit « a » ou « ou »", ex: "w12" },
-    { ar: "إ", nom: "sous un alif", regle: "en tête de mot, quand la hamza se dit « i »", ex: "x33" },
-    { ar: "ؤ", nom: "sur un wāw", regle: "au milieu d'un mot, après un son « ou »", ex: "u3-51" },
-    { ar: "ئ", nom: "sur un yā sans points", regle: "quand la hamza se dit avec un « i »", ex: "u5-44" },
-    { ar: "ء", nom: "seule, sur la ligne", regle: "à la fin du mot, ou après une longue voyelle (ā, ū, ī)", ex: "u5-23" },
+    { ar: "أ", nom: "sur un alif", court: "alif", regle: "en tête de mot, quand la hamza se dit « a » ou « ou »", ex: "w12" },
+    { ar: "إ", nom: "sous un alif", court: "sous alif", regle: "en tête de mot, quand la hamza se dit « i »", ex: "x33" },
+    { ar: "ؤ", nom: "sur un wāw", court: "wāw", regle: "au milieu d'un mot, après un son « ou »", ex: "u3-51" },
+    { ar: "ئ", nom: "sur un yā sans points", court: "yā", regle: "quand la hamza se dit avec un « i »", ex: "u5-44" },
+    { ar: "ء", nom: "seule, sur la ligne", court: "seule", regle: "à la fin du mot, ou après une longue voyelle (ā, ū, ī)", ex: "u5-23" },
   ],
   // hamzat al-qaṭʿ : toujours prononcée. hamzat al-waṣl : muette quand on relie le mot au précédent.
   qat: { ar: "هَمْزَةُ القَطْع", desc: "Toujours prononcée, avec ou sans le mot précédent. Son signe est toujours écrit : أ إ ؤ ئ ء.", ex: ["w12", "x33"] },
