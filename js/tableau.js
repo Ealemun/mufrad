@@ -26,6 +26,24 @@ const TB_REFS_KEY = "mufrad-traces-modeles";
 let tbEssaiLettre = null;             // prototype : lettre choisie dans Réglages pour essayer la lecture en direct (sinon null)
 let tbEssaiLibre = false;             // prototype : écran vierge, on lit tout ce qui est écrit (aucun modèle affiché)
 const TB_FORMES_NOMS = { isolee: "lettre isolée", debut: "début de mot", milieu: "milieu de mot", fin: "fin de mot" };
+// --- Petites options de dessin (pour l'instant réservées à l'essai : rien n'est envoyé)
+// Tailles du pinceau (multiplicateur de la largeur de base) et couleurs (variable du thème ou code hexadécimal)
+const TB_TAILLES = [{ n: "fin", k: 0.55 }, { n: "moyen", k: 1 }, { n: "gros", k: 1.9 }];
+const TB_COULEURS = ["--ink", "--gold", "#e06c5a", "#5b9bd5", "#58b368"];
+let tbTaille = 1, tbCouleur = 0, tbMode = "pen";   // choix courants : taille moyenne, encre du thème, pinceau
+// Icônes du tableau (SVG en ligne, trait = couleur du texte, aucun fichier à charger)
+const TB_ICO = {
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  undo: '<path d="M9 6L4 11l5 5"/><path d="M4 11h10a6 6 0 0 1 0 12h-4"/>',
+  again: '<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/>',
+  done: '<path d="M4 13l5 5L20 6"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+  pen: '<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',
+  erase: '<path d="M7 17L17 7l4 4-10 10H7z"/><path d="M4 21h16"/>',
+  move: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'
+};
+const TB_FORMES_COURT = { isolee: "isolée", debut: "début", milieu: "milieu", fin: "fin" };   // libellés courts des boutons de position
+const tbIco = (nom, cls) => `<svg class="${cls || ""}" viewBox="0 0 24 24" aria-hidden="true">${TB_ICO[nom]}</svg>`;
 let tbl = null;                       // tableau ouvert : éléments de la page, traits en cours, cible
 let tbRefs = null;                    // chemins posés par des contributeurs : "identifiant:forme" -> { traits }
 let tbMemo = { owner: null, pas: -1, items: {} };   // ce qu'on a écrit sur la page en cours de la séance : clé -> { traits, envoye }
@@ -98,12 +116,16 @@ function tableauOpen() {
   root.className = "tb"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Tableau d'écriture");
   // En mode essai (lettre choisie ou écran vierge) : pas de rappel de la page derrière, l'écran de lecture en haut
   if (ctx.contexte === "essai-libre" || ctx.contexte === "essai-live") root.classList.add("tb-essai");
-  root.innerHTML = `<div class="tb-bar"><button class="icon" data-tb="close" aria-label="Fermer le tableau">✕</button><b>Tableau${root.classList.contains("tb-essai") ? " — essai de lecture" : ""}</b></div>
+  root.innerHTML = `<div class="tb-bar"><button class="tb-ico" data-tb="close" aria-label="Fermer le tableau">${tbIco("close")}</button><b>Tableau</b>
+      <span class="tb-bar-vide"></span>
+      <button class="tb-ico" data-tb="undo" aria-label="Annuler le dernier trait">${tbIco("undo")}</button>
+      <button class="tb-ico" data-tb="trash" aria-label="Tout effacer">${tbIco("trash")}</button>
+      <button class="tb-ico" data-tb="again" aria-label="Recommencer">${tbIco("again")}</button>
+      <button class="tb-ico tb-ico-valider" data-tb="done" aria-label="Terminé">${tbIco("done")}</button></div>
     <div class="tb-live" dir="ltr" aria-label="Lecture en direct" aria-live="polite"></div>
     <div class="tb-rappel" aria-label="Rappel de l'écran en cours"><div class="tb-rappel-in"></div></div>
     <div class="tb-stage"><canvas class="tb-guide"></canvas><canvas class="tb-ink" aria-label="Zone d'écriture"></canvas></div>
-    <div class="tb-tools"></div><div class="tb-msg" role="status"></div>
-    <div class="tb-foot"><button class="btn small ghost" data-tb="again">Recommencer</button><button class="btn small" data-tb="done">Terminé</button></div>`;
+    <div class="tb-tools"></div><div class="tb-msg" role="status"></div>`;
   // Le rappel : une copie, en petit et sans boutons actifs, de ce qui est affiché derrière (carte de cours ou question)
   const copie = root.querySelector(".tb-rappel-in"); copie.innerHTML = $view.innerHTML;
   copie.querySelectorAll(".scrim, .sheet, .gsrc, .gkb, .gkb-note").forEach(x => x.remove());
@@ -114,8 +136,8 @@ function tableauOpen() {
   // Ce qu'on avait déjà écrit revient sur le tableau, tant qu'on est resté sur la même page de la séance
   if (tbMemo.owner !== tbOwner() || tbMemo.pas !== tbStep()) tbMemo = { owner: tbOwner(), pas: tbStep(), items: {} };
   const memo = tbMemo.items[ctx.cle];
-  tbl = { root, ctx, forme: "isolee", modele: ctx.montre, fleches: true, traits: memo ? memo.traits.map(t => t.slice()) : [], envoye: memo ? memo.envoye : 0,
-    cur: null, t0: 0, ouvert: Date.now(), appareil: "", anim: 0, path: null, guide: root.querySelector(".tb-guide"), ink: root.querySelector(".tb-ink") };
+  tbl = { root, ctx, forme: "isolee", modele: ctx.montre, fleches: true, traits: memo ? memo.traits.map(t => t.slice()) : [], styles: [], envoye: memo ? memo.envoye : 0,
+    cur: null, curSt: null, eraseId: null, pan: null, t0: 0, ouvert: Date.now(), appareil: "", anim: 0, path: null, guide: root.querySelector(".tb-guide"), ink: root.querySelector(".tb-ink") };
   root.addEventListener("click", tbClick);
   tbl.ink.addEventListener("pointerdown", tbDown); tbl.ink.addEventListener("pointermove", tbMove);
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => tbl.ink.addEventListener(ev, tbUp));
@@ -160,14 +182,29 @@ function tbResize() {
 }
 const tbColor = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
 
-// --- Les boutons sous le tableau, refaits à chaque changement d'état
+// Les boutons sous le tableau, refaits à chaque changement d'état
 function tbChrome() {
-  const c = tbl.ctx, contrib = typeof isContributor === "function" && me && isContributor() && c.lettre;
-  tbl.root.querySelector(".tb-tools").innerHTML = `<button class="mini txt" data-tb="undo" ${tbl.traits.length ? "" : "disabled"}>Annuler le trait</button>
-    ${c.text && c.montre ? `<button class="mini txt" data-tb="modele" aria-pressed="${tbl.modele}">${tbl.modele ? "Masquer le modèle" : "Montrer le modèle"}</button>` : ""}
-    ${c.lettre && c.montre && tbl.modele ? `<button class="mini txt" data-tb="play">Voir le tracé</button><button class="mini txt" data-tb="fleches" aria-pressed="${tbl.fleches}">${tbl.fleches ? "Sans les flèches" : "Avec les flèches"}</button>` : ""}
-    ${contrib ? `<button class="mini txt" data-tb="ref" ${tbl.traits.length ? "" : "disabled"}>Enregistrer comme modèle de tracé</button>` : ""}
-    ${c.contexte === "essai-libre" ? ["isolee", "debut", "milieu", "fin"].map(f => `<button class="mini txt" data-tb="forme" data-f="${f}" aria-pressed="${tbl.forme === f}">${TB_FORMES_NOMS[f]}</button>`).join("") : ""}`;
+  const c = tbl.ctx, essai = c.contexte === "essai-libre" || c.contexte === "essai-live";
+  const contrib = typeof isContributor === "function" && me && isContributor() && c.lettre;
+  // Dans la barre du haut : « annuler » et « tout effacer » ne s'allument que s'il y a quelque chose à effacer
+  const bar = tbl.root.querySelector(".tb-bar");
+  bar.querySelector('[data-tb="undo"]').disabled = !tbl.traits.length;
+  bar.querySelector('[data-tb="trash"]').disabled = !tbl.traits.length;
+  const outils = [];
+  if (c.text && c.montre) outils.push(`<button class="mini txt" data-tb="modele" aria-pressed="${tbl.modele}">${tbl.modele ? "Masquer le modèle" : "Montrer le modèle"}</button>`);
+  if (c.lettre && c.montre && tbl.modele) outils.push(`<button class="mini txt" data-tb="play">Voir le tracé</button><button class="mini txt" data-tb="fleches" aria-pressed="${tbl.fleches}">${tbl.fleches ? "Sans les flèches" : "Avec les flèches"}</button>`);
+  if (contrib) outils.push(`<button class="mini txt" data-tb="ref" ${tbl.traits.length ? "" : "disabled"}>Enregistrer comme modèle de tracé</button>`);
+  if (essai) {
+    // Modes : pinceau, gomme (efface le trait touché), déplacer (tout le dessin suit le doigt)
+    const mode = (m, ico, lab) => `<button class="tb-ico" data-tb="mode" data-m="${m}" aria-pressed="${tbMode === m}" aria-label="${lab}" title="${lab}">${tbIco(ico)}</button>`;
+    // Tailles du pinceau : un rond de plus en plus gros ; couleurs : une pastille
+    const tailles = TB_TAILLES.map((t, i) => `<button class="tb-taille" data-tb="taille" data-i="${i}" aria-pressed="${tbTaille === i}" aria-label="Pinceau ${t.n}" title="Pinceau ${t.n}"><span style="width:${7 + i * 6}px;height:${7 + i * 6}px"></span></button>`).join("");
+    const couleurs = TB_COULEURS.map((col, i) => `<button class="tb-pastille" data-tb="couleur" data-i="${i}" aria-pressed="${tbCouleur === i}" ${i === 0 ? 'aria-label="Encre du thème" title="Encre du thème"' : `aria-label="Couleur ${i}" title="Couleur ${i}"`} style="--p:${i === 0 ? "var(--ink)" : col}"></button>`).join("");
+    const formes = ["isolee", "debut", "milieu", "fin"].map(f => `<button class="mini txt" data-tb="forme" data-f="${f}" aria-pressed="${tbl.forme === f}">${TB_FORMES_COURT[f]}</button>`).join("");
+    tbl.root.querySelector(".tb-tools").innerHTML = `${outils.join("")}<span class="tb-gr">${mode("pen", "pen", "Pinceau")}${mode("erase", "erase", "Gomme : effacer un trait touché")}${mode("move", "move", "Déplacer le dessin")}</span><span class="tb-gr">${tailles}</span><span class="tb-gr">${couleurs}</span><span class="tb-gr">${formes}</span>`;
+  } else {
+    tbl.root.querySelector(".tb-tools").innerHTML = outils.join("");
+  }
 }
 function tbMsg(html) { tbl.root.querySelector(".tb-msg").innerHTML = html || ""; }
 
@@ -605,22 +642,56 @@ function tbPlay() {
 function tbPoint(e) { const r = tbl.ink.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / tbl.w * 1000), Math.round((e.clientY - r.top) / tbl.w * 1000), Math.round(performance.now() - tbl.t0)]; }
 function tbDown(e) {
   e.preventDefault(); try { tbl.ink.setPointerCapture(e.pointerId); } catch (x) {}
+  // Gomme : le trait touché disparaît (et lui seul) ; aucun nouveau tracé
+  if (tbMode === "erase") { tbl.eraseId = e.pointerId; tbEraseAt(e); return; }
+  // Déplacer : tout le dessin suit le doigt ; on garde une copie pour mesurer depuis le point de départ
+  if (tbMode === "move") { tbl.pan = { id: e.pointerId, x: e.clientX, y: e.clientY, orig: tbl.traits.map(tr => tr.map(p => p.slice())) }; return; }
   // L'horloge du tracé reprend là où elle s'était arrêtée, même si le tableau a été fermé entre-temps
   if (!tbl.t0) { const last = tbl.traits.length ? tbl.traits[tbl.traits.length - 1] : null; tbl.t0 = performance.now() - (last ? last[last.length - 1][2] + 400 : 0); }
-  tbl.appareil = e.pointerType || ""; tbl.cur = [tbPoint(e)]; tbl.traits.push(tbl.cur);
-  const g = tbl.ink.getContext("2d"); tbPen(g); tbStroke(g, tbl.cur, 1);   // le point de départ apparaît tout de suite
+  tbl.appareil = e.pointerType || ""; tbl.curSt = { t: tbTaille, c: tbCouleur }; tbl.cur = [tbPoint(e)]; tbl.traits.push(tbl.cur);
+  tbl.styles[tbl.traits.length - 1] = tbl.curSt;   // taille et couleur de ce trait, gardées à côté des points
+  const g = tbl.ink.getContext("2d"); tbPen(g, tbl.curSt); tbStroke(g, tbl.cur, 1, tbl.curSt);   // le point de départ apparaît tout de suite
 }
 function tbMove(e) {
+  // Gomme : tant que le doigt glisse, on efface aussi les traits qu'il rencontre
+  if (tbMode === "erase" && tbl.eraseId === e.pointerId) { tbEraseAt(e); return; }
+  // Déplacer : le dessin entier se décale du mouvement du doigt (coordonnées en millièmes de largeur)
+  if (tbl.pan && tbl.pan.id === e.pointerId) {
+    const k = 1000 / tbl.w, dx = Math.round((e.clientX - tbl.pan.x) * k), dy = Math.round((e.clientY - tbl.pan.y) * k);
+    tbl.traits = tbl.pan.orig.map(tr => tr.map(p => [p[0] + dx, p[1] + dy, p[2]])); tbDrawInk(); return;
+  }
   if (!tbl.cur) return;
   // Les navigateurs regroupent parfois plusieurs positions par signal : on les prend toutes, le tracé est plus fidèle
   const lot = e.getCoalescedEvents ? e.getCoalescedEvents() : [], avant = tbl.cur.length;
   (lot.length ? lot : [e]).forEach(ev => { const p = tbPoint(ev), l = tbl.cur[tbl.cur.length - 1]; if (p[0] !== l[0] || p[1] !== l[1]) tbl.cur.push(p); });
   // Pendant qu'on écrit, on n'ajoute que le nouveau morceau : pas de retard, même sur un long tracé
-  if (tbl.cur.length > avant) { const g = tbl.ink.getContext("2d"); tbPen(g); tbStroke(g, tbl.cur, Math.max(1, avant - 1)); }
+  if (tbl.cur.length > avant) { const g = tbl.ink.getContext("2d"); tbPen(g, tbl.curSt); tbStroke(g, tbl.cur, Math.max(1, avant - 1), tbl.curSt); }
   tbOcrLive();   // lecture en direct : au plus une toutes les 200 ms, pendant que le doigt écrit
 }
-function tbUp() { if (tbl && tbl.cur) { tbl.cur = null; tbDrawInk(); tbChrome(); tbOcrVerifier(); tbOcrLive(); } }
-function tbPen(g) { g.strokeStyle = g.fillStyle = tbColor("--ink"); g.lineWidth = Math.max(4, tbl.w / 90); g.lineCap = "round"; g.lineJoin = "round"; }
+// Gomme : efface le trait dont un point est à moins d'environ 5 % de la largeur du doigt (rayon de 3 cm sur téléphone)
+function tbEraseAt(e) {
+  const r = tbl.ink.getBoundingClientRect(), k = 1000 / tbl.w, px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k, R = 55;
+  let efface = false;
+  for (let i = tbl.traits.length - 1; i >= 0; i--) if (tbl.traits[i].some(p => Math.hypot(p[0] - px, p[1] - py) < R)) { tbl.traits.splice(i, 1); tbl.styles.splice(i, 1); efface = true; }
+  if (efface) { tbDrawInk(); tbChrome(); tbOcrLiveReset(); }
+}
+function tbUp() {
+  if (!tbl) return;
+  // Selon le geste qui se termine : un trait (on vérifie et on lit), une gomme (on relit le reste), ou un déplacement (rien à relire)
+  const geste = tbl.cur ? "trait" : (tbl.eraseId != null ? "gomme" : (tbl.pan ? "deplace" : null));
+  tbl.cur = null; tbl.eraseId = null; tbl.pan = null;
+  if (geste === "trait") { tbDrawInk(); tbChrome(); tbOcrVerifier(); tbOcrLive(); }
+  else if (geste === "gomme") { tbDrawInk(); tbChrome(); tbOcrLiveReset(); }
+  else if (geste === "deplace") tbChrome();
+}
+// Styles par défaut d'un trait : encre du thème, pinceau moyen (les anciens tracés n'ont pas de style enregistré)
+const TB_ST_DEFAUT = { t: 1, c: 0 };
+// Règle le stylo pour un trait : couleur et épaisseur selon la taille choisie
+function tbPen(g, st) {
+  st = st || TB_ST_DEFAUT; const col = TB_COULEURS[st.c] || "--ink";
+  g.strokeStyle = g.fillStyle = col.startsWith("--") ? tbColor(col) : col;
+  g.lineWidth = Math.max(4, tbl.w / 90) * TB_TAILLES[st.t].k; g.lineCap = "round"; g.lineJoin = "round";
+}
 // Dessine un trait en courbe douce : chaque point sert de point de contrôle, la ligne passe par les milieux
 function tbStroke(g, tr, from) {
   const k = tbl.w / 1000, P = i => [tr[i][0] * k, tr[i][1] * k], mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -634,8 +705,9 @@ function tbStroke(g, tr, from) {
 }
 function tbDrawInk() {
   const g = tbl.ink.getContext("2d");
-  g.clearRect(0, 0, tbl.w, tbl.h); tbPen(g);
-  tbl.traits.forEach(tr => tbStroke(g, tr, 1));
+  g.clearRect(0, 0, tbl.w, tbl.h);
+  // Chaque trait reprend sa propre couleur et sa propre épaisseur (utile si on a changé d'outil entre deux traits)
+  tbl.traits.forEach((tr, i) => { tbPen(g, tbl.styles[i]); tbStroke(g, tr, 1); });
 }
 
 // --- Garder ce qui est écrit. Les tracés sont envoyés sauf si le réglage « Garder mes tracés » a été désactivé ;
@@ -668,14 +740,20 @@ function tbClick(e) {
   switch (el.dataset.tb) {
     case "close": tbQuitter("croix"); return;   // la croix garde le tracé comme « Terminé »
     case "done": tbNoterFin("termine"); tbKeep(false); tbRemember(); tableauClose(); return;
-    case "again": tbNoterFin("recommencer"); tbKeep(false); tbl.traits = []; tbl.envoye = 0; tbl.t0 = 0; tbRemember(); tbDrawInk(); tbMsg(""); tbOcrLiveReset(); break;
+    case "again": tbNoterFin("recommencer"); tbKeep(false); tbl.traits = []; tbl.styles = []; tbl.envoye = 0; tbl.t0 = 0; tbRemember(); tbDrawInk(); tbMsg(""); tbOcrLiveReset(); break;
+    // Tout effacer sans toucher au minuteur (barre du haut)
+    case "trash": tbl.traits = []; tbl.styles = []; tbl.cur = null; tbRemember(); tbDrawInk(); tbMsg(""); tbOcrLiveReset(); break;
+    // Outils d'essai : mode (pinceau, gomme, déplacer), taille du pinceau, couleur ; changer de couleur ou de taille rend le pinceau
+    case "mode": tbMode = el.dataset.m; break;
+    case "taille": tbTaille = +el.dataset.i; tbMode = "pen"; break;
+    case "couleur": tbCouleur = +el.dataset.i; tbMode = "pen"; break;
     // Écran vierge : on choisit la position (isolée, début, milieu, fin de mot) lue par le modèle
     case "forme": if (TB_FORMES_NOMS[el.dataset.f]) { tbl.forme = el.dataset.f; tbChrome(); tbOcrLiveLire(); } break;
-    case "undo": tbl.traits.pop(); tbDrawInk(); tbOcrVerifier(); tbOcrLiveReset(); break;
+    case "undo": tbl.traits.pop(); tbl.styles.pop(); tbDrawInk(); tbOcrVerifier(); tbOcrLiveReset(); break;
     case "modele": tbl.modele = !tbl.modele; cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); tbDrawGuide(); break;
     case "fleches": tbl.fleches = !tbl.fleches; cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); tbDrawGuide(); break;
     case "play": tbPlay(); return;
-    case "ref": tbKeep(true); tbl.traits = []; tbl.envoye = 0; tbDrawInk(); tbDrawGuide(); break;
+    case "ref": tbKeep(true); tbl.traits = []; tbl.styles = []; tbl.envoye = 0; tbDrawInk(); tbDrawGuide(); break;
   }
   if (tbl) tbChrome();
 }

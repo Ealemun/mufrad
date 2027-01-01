@@ -9,7 +9,22 @@
 .tb-stage { position: relative; flex: 0 0 auto; border-radius: 16px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); overflow: hidden; }
 .tb-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tb-ink { touch-action: none; cursor: crosshair; }
-.tb-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.tb-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
+/* Barre du haut : des icônes seules (croix, annuler, tout effacer, recommencer, terminer), avec une infobulle au survol */
+.tb-bar b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-ico { width: 44px; height: 44px; flex: 0 0 auto; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tb-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tb-ico[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, var(--surface)); }
+.tb-ico:disabled { opacity: .3; }
+.tb-ico-valider { background: var(--ink); color: var(--paper); border-color: var(--ink); margin-left: auto; }
+.tb-bar-vide { flex: 1 1 auto; }
+/* Groupes d'outils : pinceau / gomme / déplacer, tailles du pinceau, pastilles de couleur */
+.tb-gr { display: inline-flex; gap: 4px; align-items: center; padding: 3px 4px; border-radius: 14px; background: color-mix(in srgb, var(--line) 35%, transparent); }
+.tb-taille, .tb-pastille { width: 40px; height: 40px; border-radius: 50%; border: 2px solid transparent; background: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tb-taille span { display: block; border-radius: 50%; background: var(--ink); }
+.tb-taille[aria-pressed="true"] span { background: var(--gold); }
+.tb-pastille { width: 34px; height: 34px; background: var(--p); border-color: var(--line); }
+.tb-taille[aria-pressed="true"], .tb-pastille[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--gold); }
 .tb-msg { max-width: 520px; text-align: center; font-size: 15px; }
 .tb-msg:empty { display: none; }
 /* Lecture en direct (prototype) : un petit écran au-dessus du tableau — la lettre lue en grand, son score,
