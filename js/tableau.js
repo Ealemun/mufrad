@@ -26,6 +26,8 @@ const TB_REFS_KEY = "mufrad-traces-modeles";
 let tbEssaiLettre = null;             // prototype : lettre choisie dans Réglages pour essayer la lecture en direct (sinon null)
 let tbEssaiLibre = false;             // prototype : écran vierge, on lit tout ce qui est écrit (aucun modèle affiché)
 const TB_FORMES_NOMS = { isolee: "lettre isolée", debut: "début de mot", milieu: "milieu de mot", fin: "fin de mot" };
+// Descriptions des positions affichées en bulle d'aide (survol à la souris, appui maintenu sur téléphone)
+const TB_FORMES_AIDE = { auto: "Position devinée automatiquement (début, milieu, fin ou isolée)", isolee: "Lettre isolée", debut: "Début de mot", milieu: "Milieu de mot", fin: "Fin de mot" };
 // --- Petites options de dessin (pour l'instant réservées à l'essai : rien n'est envoyé)
 // Tailles du pinceau (multiplicateur de la largeur de base) et couleurs (variable du thème ou code hexadécimal)
 const TB_TAILLES = [{ n: "fin", k: 0.55 }, { n: "moyen", k: 1 }, { n: "gros", k: 1.9 }];
@@ -42,7 +44,7 @@ const TB_ICO = {
   erase: '<path d="M7 17L17 7l4 4-10 10H7z"/><path d="M4 21h16"/>',
   move: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>'
 };
-const TB_FORMES_COURT = { isolee: "isolée", debut: "début", milieu: "milieu", fin: "fin" };   // libellés courts des boutons de position
+const TB_FORMES_COURT = { auto: "auto", isolee: "isolée", debut: "début", milieu: "milieu", fin: "fin" };   // libellés courts des boutons de position
 const tbIco = (nom, cls) => `<svg class="${cls || ""}" viewBox="0 0 24 24" aria-hidden="true">${TB_ICO[nom]}</svg>`;
 let tbl = null;                       // tableau ouvert : éléments de la page, traits en cours, cible
 let tbRefs = null;                    // chemins posés par des contributeurs : "identifiant:forme" -> { traits }
@@ -119,24 +121,25 @@ function tableauOpen() {
   root.innerHTML = `<div class="tb-bar"><button class="tb-ico" data-tb="close" aria-label="Fermer le tableau">${tbIco("close")}</button><b>Tableau</b>
       <span class="tb-bar-vide"></span>
       <button class="tb-ico" data-tb="undo" aria-label="Annuler le dernier trait">${tbIco("undo")}</button>
-      <button class="tb-ico" data-tb="trash" aria-label="Tout effacer">${tbIco("trash")}</button>
-      <button class="tb-ico" data-tb="again" aria-label="Recommencer">${tbIco("again")}</button>
-      <button class="tb-ico tb-ico-valider" data-tb="done" aria-label="Terminé">${tbIco("done")}</button></div>
+      <button class="tb-ico" data-tb="trash" aria-label="Tout effacer (vide le tableau)">${tbIco("trash")}</button>
+      <button class="tb-ico" data-tb="again" aria-label="Recommencer l'exercice (vide le tableau et remet le chrono à zéro)">${tbIco("again")}</button>
+      <button class="tb-ico tb-ico-valider" data-tb="done" aria-label="Terminé : enregistrer l'écriture">${tbIco("done")}</button></div>
     <div class="tb-live" dir="ltr" aria-label="Lecture en direct" aria-live="polite"></div>
     <div class="tb-rappel" aria-label="Rappel de l'écran en cours"><div class="tb-rappel-in"></div></div>
     <div class="tb-stage"><canvas class="tb-guide"></canvas><canvas class="tb-ink" aria-label="Zone d'écriture"></canvas></div>
-    <div class="tb-tools"></div><div class="tb-msg" role="status"></div>`;
+    <div class="tb-tools"></div><div class="tb-msg" role="status"></div><div class="tb-bulle" role="tooltip" hidden></div>`;
   // Le rappel : une copie, en petit et sans boutons actifs, de ce qui est affiché derrière (carte de cours ou question)
   const copie = root.querySelector(".tb-rappel-in"); copie.innerHTML = $view.innerHTML;
   copie.querySelectorAll(".scrim, .sheet, .gsrc, .gkb, .gkb-note").forEach(x => x.remove());
   copie.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
   copie.querySelectorAll("[data-act]").forEach(x => { x.removeAttribute("data-act"); x.setAttribute("tabindex", "-1"); });
   document.body.appendChild(root);
+  tbAide(root);   // bulles d'aide des boutons (survol / appui maintenu)
   if (ctx.lettre || ctx.contexte === "essai-libre") tbOcrCharger();   // le modèle est chargé dès l'ouverture : la lecture sera prête au premier trait
   // Ce qu'on avait déjà écrit revient sur le tableau, tant qu'on est resté sur la même page de la séance
   if (tbMemo.owner !== tbOwner() || tbMemo.pas !== tbStep()) tbMemo = { owner: tbOwner(), pas: tbStep(), items: {} };
   const memo = tbMemo.items[ctx.cle];
-  tbl = { root, ctx, forme: "isolee", modele: ctx.montre, fleches: true, traits: memo ? memo.traits.map(t => t.slice()) : [], styles: [], envoye: memo ? memo.envoye : 0,
+  tbl = { root, ctx, forme: ctx.contexte === "essai-libre" ? "auto" : "isolee", formeLue: null, modele: ctx.montre, fleches: true, traits: memo ? memo.traits.map(t => t.slice()) : [], styles: [], envoye: memo ? memo.envoye : 0,
     cur: null, curSt: null, eraseId: null, pan: null, t0: 0, ouvert: Date.now(), appareil: "", anim: 0, path: null, guide: root.querySelector(".tb-guide"), ink: root.querySelector(".tb-ink") };
   root.addEventListener("click", tbClick);
   tbl.ink.addEventListener("pointerdown", tbDown); tbl.ink.addEventListener("pointermove", tbMove);
@@ -190,21 +193,44 @@ function tbChrome() {
   const bar = tbl.root.querySelector(".tb-bar");
   bar.querySelector('[data-tb="undo"]').disabled = !tbl.traits.length;
   bar.querySelector('[data-tb="trash"]').disabled = !tbl.traits.length;
+  bar.querySelector('[data-tb="again"]').hidden = essai;   // en essai, « tout effacer » suffit : pas de chrono à relancer
   const outils = [];
-  if (c.text && c.montre) outils.push(`<button class="mini txt" data-tb="modele" aria-pressed="${tbl.modele}">${tbl.modele ? "Masquer le modèle" : "Montrer le modèle"}</button>`);
-  if (c.lettre && c.montre && tbl.modele) outils.push(`<button class="mini txt" data-tb="play">Voir le tracé</button><button class="mini txt" data-tb="fleches" aria-pressed="${tbl.fleches}">${tbl.fleches ? "Sans les flèches" : "Avec les flèches"}</button>`);
-  if (contrib) outils.push(`<button class="mini txt" data-tb="ref" ${tbl.traits.length ? "" : "disabled"}>Enregistrer comme modèle de tracé</button>`);
+  if (c.text && c.montre) outils.push(`<button class="mini txt" data-tb="modele" aria-pressed="${tbl.modele}" aria-label="Montrer ou masquer le tracé modèle de la lettre">${tbl.modele ? "Masquer le modèle" : "Montrer le modèle"}</button>`);
+  if (c.lettre && c.montre && tbl.modele) outils.push(`<button class="mini txt" data-tb="play" aria-label="Rejouer le tracé modèle pas à pas">Voir le tracé</button><button class="mini txt" data-tb="fleches" aria-pressed="${tbl.fleches}" aria-label="Montrer ou cacher les flèches de sens du tracé">${tbl.fleches ? "Sans les flèches" : "Avec les flèches"}</button>`);
+  if (contrib) outils.push(`<button class="mini txt" data-tb="ref" ${tbl.traits.length ? "" : "disabled"} aria-label="Enregistrer ce tracé comme modèle pour la classe">Enregistrer comme modèle de tracé</button>`);
   if (essai) {
     // Modes : pinceau, gomme (efface le trait touché), déplacer (tout le dessin suit le doigt)
     const mode = (m, ico, lab) => `<button class="tb-ico" data-tb="mode" data-m="${m}" aria-pressed="${tbMode === m}" aria-label="${lab}" title="${lab}">${tbIco(ico)}</button>`;
     // Tailles du pinceau : un rond de plus en plus gros ; couleurs : une pastille
     const tailles = TB_TAILLES.map((t, i) => `<button class="tb-taille" data-tb="taille" data-i="${i}" aria-pressed="${tbTaille === i}" aria-label="Pinceau ${t.n}" title="Pinceau ${t.n}"><span style="width:${7 + i * 6}px;height:${7 + i * 6}px"></span></button>`).join("");
-    const couleurs = TB_COULEURS.map((col, i) => `<button class="tb-pastille" data-tb="couleur" data-i="${i}" aria-pressed="${tbCouleur === i}" ${i === 0 ? 'aria-label="Encre du thème" title="Encre du thème"' : `aria-label="Couleur ${i}" title="Couleur ${i}"`} style="--p:${i === 0 ? "var(--ink)" : col}"></button>`).join("");
-    const formes = ["isolee", "debut", "milieu", "fin"].map(f => `<button class="mini txt" data-tb="forme" data-f="${f}" aria-pressed="${tbl.forme === f}">${TB_FORMES_COURT[f]}</button>`).join("");
+    const couleurs = TB_COULEURS.map((col, i) => `<button class="tb-pastille" data-tb="couleur" data-i="${i}" aria-pressed="${tbCouleur === i}" ${i === 0 ? 'aria-label="Encre du thème" title="Encre du thème"' : `aria-label="Couleur ${i}" title="Couleur ${i}"`} style="--p:${i === 0 ? "var(--ink)" : col.startsWith("--") ? `var(${col})` : col}"></button>`).join("");
+    const formes = ["auto", "isolee", "debut", "milieu", "fin"].map(f => `<button class="mini txt" data-tb="forme" data-f="${f}" aria-pressed="${tbl.forme === f}" aria-label="${TB_FORMES_AIDE[f]}" title="${TB_FORMES_AIDE[f]}">${TB_FORMES_COURT[f]}</button>`).join("");
     tbl.root.querySelector(".tb-tools").innerHTML = `${outils.join("")}<span class="tb-gr">${mode("pen", "pen", "Pinceau")}${mode("erase", "erase", "Gomme : effacer un trait touché")}${mode("move", "move", "Déplacer le dessin")}</span><span class="tb-gr">${tailles}</span><span class="tb-gr">${couleurs}</span><span class="tb-gr">${formes}</span>`;
   } else {
     tbl.root.querySelector(".tb-tools").innerHTML = outils.join("");
   }
+  // Sur ordinateur, le survol affiche la phrase d'aide des boutons qui n'ont pas déjà leur title
+  tbl.root.querySelectorAll("button[aria-label]").forEach(b => { if (!b.title) b.title = b.getAttribute("aria-label"); });
+}
+
+// --- Bulles d'aide : survol à la souris (title natif) ; sur téléphone, maintenir le bouton appuyé ~0,5 s affiche la même phrase
+// et relâcher n'actionne pas le bouton (sinon un appui long pour lire l'aide effacerait le dessin par accident)
+let tbBulleT = 0, tbBulleVu = false;
+function tbAide(root) {
+  const bulle = root.querySelector(".tb-bulle");
+  const bouton = e => (e.target && e.target.closest ? e.target.closest("button") : null);
+  const montrer = b => { const r = b.getBoundingClientRect();
+    bulle.textContent = b.getAttribute("aria-label") || b.getAttribute("title") || ""; bulle.hidden = false;
+    bulle.style.left = Math.round(Math.max(110, Math.min(window.innerWidth - 110, r.left + r.width / 2))) + "px";
+    // Bouton du haut : pas de place au-dessus → la bulle passe en dessous du bouton
+    const bas = r.top < 80; bulle.classList.toggle("tb-bulle-bas", bas);
+    bulle.style.top = Math.round(bas ? r.bottom + 8 : r.top - 10) + "px"; };
+  const cacher = () => { bulle.hidden = true; };
+  root.addEventListener("pointerdown", e => { const b = bouton(e); if (!b) return; tbBulleVu = false; clearTimeout(tbBulleT);
+    if (e.pointerType === "mouse") return;
+    tbBulleT = setTimeout(() => { tbBulleVu = true; montrer(b); }, 500); }, true);
+  ["pointerup", "pointercancel"].forEach(t => root.addEventListener(t, () => { clearTimeout(tbBulleT); setTimeout(cacher, 900); }, true));
+  root.addEventListener("click", e => { if (tbBulleVu) { e.preventDefault(); e.stopPropagation(); tbBulleVu = false; } }, true);
 }
 function tbMsg(html) { tbl.root.querySelector(".tb-msg").innerHTML = html || ""; }
 
@@ -254,16 +280,16 @@ let tbOcrLiveDernier = 0, tbOcrLiveMinuteur = 0, tbOcrLivePause = TB_LIVE_PAUSE;
 // Écran de lecture au repos : même structure et même hauteur que pendant une lecture, pour ne rien voir bouger quand on commence à écrire
 function tbOcrLiveVide(msg) {
   const attendue = tbl && tbl.ctx.lettre ? tbl.ctx.lettre.ar : null;
-  const forme = TB_FORMES_NOMS[tbl ? tbl.forme : "isolee"] || "lettre isolée";
+  const forme = tbl && tbl.forme === "auto" ? "position automatique" : (TB_FORMES_NOMS[tbl ? tbl.forme : "isolee"] || "lettre isolée");
   const entete = attendue ? "Lecture en direct" : `Lecture en direct · ${forme}`;
   return `<div class="tb-live-tete">${entete}</div><div class="tb-live-corps"><bdi class="tb-live-lu tb-live-fantome">·</bdi><span class="tb-live-pc tb-live-fantome">—</span></div><div class="tb-live-pied"><span class="tb-live-alt">${msg || "écris pour voir la lecture"}</span></div>`;
 }
 // Petit écran de lecture, au-dessus du tableau : la lettre lue en grand, son score, les autres choix, le refus, la durée
-function tbOcrLiveTexte(res, ms) {
+function tbOcrLiveTexte(res, ms, formeLue, auto) {
   const top = res.lettres.slice(0, 3);
   const attendue = tbl && tbl.ctx.lettre ? tbl.ctx.lettre.ar : null;
-  const forme = TB_FORMES_NOMS[tbl ? tbl.forme : "isolee"] || "lettre isolée";
-  const entete = attendue ? "Lecture en direct" : `Lecture en direct · ${forme}`;
+  const forme = TB_FORMES_NOMS[formeLue || (tbl ? tbl.forme : "isolee")] || "lettre isolée";
+  const entete = attendue ? "Lecture en direct" : auto ? `Lecture en direct · auto → ${forme}` : `Lecture en direct · ${forme}`;
   const refus = `<span class="tb-live-alt">refus ${Math.round((res.refus || 0) * 100)} %</span><span class="tb-live-ms">${Math.round(ms)} ms</span>`;
   if (!top.length) return `<div class="tb-live-tete">${entete}</div><div class="tb-live-vide">rien de reconnu</div><div class="tb-live-pied">${refus}</div>`;
   const [ar, sc] = top[0], juste = attendue && ar === attendue && sc >= TB_OCR_SEUIL;
@@ -281,13 +307,23 @@ function tbOcrLiveLire() {
   const modele = tbOcrModele || (tbOcrCharger(), null);
   if (!modele) { zone.innerHTML = tbOcrLiveVide("Chargement du modèle…"); return; }
   if (!t.traits.length) { zone.innerHTML = tbOcrLiveVide(); return; }   // au repos : le cadre reste en place, rien ne saute
-  const debut = performance.now(); let res;
-  try { res = ocrLettre(modele, t.traits, t.forme); } catch (e) { return; }   // une erreur ne doit jamais gêner l'écriture
+  const debut = performance.now(); let res, formeLue = t.forme, auto = t.forme === "auto";
+  try {
+    if (auto) {
+      // Position automatique : on essaie les quatre positions et on garde celle où le modèle est le plus sûr
+      let meilleur = -1;
+      ["isolee", "debut", "milieu", "fin"].forEach(f => {
+        const r = ocrLettre(modele, t.traits, f), sc = r.lettres.length ? r.lettres[0][1] : 0;
+        if (sc > meilleur) { meilleur = sc; res = r; formeLue = f; }
+      });
+    } else res = ocrLettre(modele, t.traits, t.forme);
+  } catch (e) { return; }   // une erreur ne doit jamais gêner l'écriture
   const ms = performance.now() - debut;
   if (t !== tbl) return;                       // tableau fermé ou rouvert pendant le calcul
+  t.formeLue = formeLue;                       // position retenue quand on est en « auto » (sert aussi à l'enregistrement)
   tbOcrLiveDernier = performance.now();
   tbOcrLivePause = ms > 90 ? Math.min(800, Math.round(ms * 2)) : TB_LIVE_PAUSE;   // adapte le rythme à la vitesse du téléphone
-  zone.innerHTML = tbOcrLiveTexte(res, ms);
+  zone.innerHTML = tbOcrLiveTexte(res, ms, formeLue, auto);
 }
 // Appelée à chaque mouvement du doigt : au plus une lecture toutes les « pause » millisecondes,
 // et une dernière juste après que le doigt s'est arrêté (sinon la fin du trait ne serait jamais montrée).
@@ -722,7 +758,7 @@ function tbDrawInk() {
 function tbKeep(commeModele) {
   const n = tbCount(tbl.traits);
   if (!tbl.traits.length || (!commeModele && n === tbl.envoye)) return;
-  const rec = tbRecord(tbl.ctx, tbl.forme, tbl.traits, tbl.w, tbl.appareil, tbl.modele, commeModele, tbl.envoye > 0);
+  const rec = tbRecord(tbl.ctx, tbl.forme === "auto" ? (tbl.formeLue || "isolee") : tbl.forme, tbl.traits, tbl.w, tbl.appareil, tbl.modele, commeModele, tbl.envoye > 0);
   if (commeModele || S.traces !== false) { tbSetQueue([...tbQueue(), rec]); tbFlush().then(ok => { if (commeModele) { if (ok) tbLoadRefs(); if (tbl) tbMsg(ok ? "<b>Modèle de tracé enregistré.</b>" : ESSAI ? "Version d'essai : rien n'est envoyé à la base." : "Pas encore envoyé : nouvel essai à la prochaine ouverture."); } }); }
   if (commeModele && tbRefs) { tbRefs[tbRefKey()] = { traits: tbl.traits.map(t => t.slice()) }; tbl.path = null; }   // visible tout de suite sur cet appareil
   tbl.envoye = n;
