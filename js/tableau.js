@@ -23,14 +23,19 @@
 const TB_RATIO = 0.6;                 // hauteur du tableau = largeur × 0,6
 const TB_QUEUE = "mufrad-traces-attente";   // tracés pas encore envoyés (hors ligne, ou table pas encore créée)
 const TB_REFS_KEY = "mufrad-traces-modeles";
+let tbEssaiLettre = null;             // prototype : lettre choisie dans Réglages pour essayer la lecture en direct (sinon null)
 let tbl = null;                       // tableau ouvert : éléments de la page, traits en cours, cible
 let tbRefs = null;                    // chemins posés par des contributeurs : "identifiant:forme" -> { traits }
 let tbMemo = { owner: null, pas: -1, items: {} };   // ce qu'on a écrit sur la page en cours de la séance : clé -> { traits, envoye }
 
+// Ouvre le tableau sur une lettre choisie dans Réglages (essai de la lecture en direct)
+function tableauEssai(id) { tbEssaiLettre = BY_ID[id] || null; tableauOpen(); }
 // --- Ce qu'on écrit : déduit de ce qui est à l'écran au moment où le tableau s'ouvre.
 // Renvoie { id, text, contexte, montre (le modèle peut s'afficher sans donner la réponse), lettre, cle (pour retrouver son tracé) }.
 function tbContext() {
   const libre = { id: null, text: "", contexte: "libre", montre: false, lettre: null, cle: "libre" };
+  // Prototype de lecture en direct : lettre choisie dans Réglages, on montre son modèle et on lit le tracé
+  if (tbEssaiLettre) return { ...libre, id: tbEssaiLettre.id, text: tbEssaiLettre.ar, contexte: "essai-live", montre: true, lettre: tbEssaiLettre, cle: "live:" + tbEssaiLettre.ar };
   if (typeof gs !== "undefined" && gs && !gs.over && route() === "grammaire") {
     const st = gs.steps[gs.i], vu = st.t === "q" ? String(st.q.prompt || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "";
     return { ...libre, text: /[؀-ۿ]/.test(vu) ? vu.slice(0, 120) : "", contexte: "grammaire:" + st.t, cle: "g:" + gs.i };

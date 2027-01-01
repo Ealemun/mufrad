@@ -1635,6 +1635,9 @@ function viewSettings() {
       <p class="muted">Cette version est en cours de test. Le contenu n'est pas encore entièrement relu et la progression peut être remise à zéro d'une version à l'autre.</p>
       <a class="btn ghost" href="https://github.com/Ealemun/mufrad/issues">Signaler un problème</a>
       <a class="linkbtn" href="confidentialite.html">Conditions d'utilisation et confidentialité</a></section>
+    <section class="panel"><h3>Lecture d'écriture — essai</h3>
+      <p class="muted">Choisissez une lettre : le tableau s'ouvre avec son modèle, et la ligne sous le tableau indique <b>en direct</b> ce que le modèle lit dans votre tracé (lettres reconnues, score en %, durée).</p>
+      <div class="alpha-grille">${lettresAlphabet().map(it => `<button class="alpha-case" data-act="tb-essai" data-id="${it.id}" aria-label="Essayer le tableau sur ${esc(it.name)}">${AR(it.ar)}<span>${esc(it.name)}</span></button>`).join("")}</div></section>
     <section class="panel"><h3>Outils de test</h3>
       <p class="muted">Avancer la date permet de vérifier qu'un mot raté revient plus tôt qu'un mot réussi. Décalage actuel : ${S.offset} jour${S.offset > 1 ? "s" : ""}.</p>
       <div class="row"><button class="btn small ghost" data-act="skip">Avancer d'un jour</button>
@@ -2485,7 +2488,8 @@ document.addEventListener("click", e => {
   // Les appuis répétés à chaque carte (choisir, vérifier, continuer, touches du clavier) ne sont pas notés comme clics :
   // les réponses les décrivent déjà, et ils feraient l'essentiel du volume.
   if (!CLICS_MUETS.includes(act)) noter("clic", [act, el.dataset.l, el.dataset.u, el.dataset.m, el.dataset.on, el.dataset.g, el.dataset.w].filter(x => x != null && x !== "").join(":"));
-  if (act === "t-open") { tableauOpen(); return; }             // tableau d'écriture : traité dans js/tableau.js
+  if (act === "t-open") { tbEssaiLettre = null; tableauOpen(); return; }   // tableau d'écriture : traité dans js/tableau.js
+  if (act === "tb-essai") { tableauEssai(el.dataset.id); return; }   // prototype : tableau sur une lettre choisie (lecture en direct)
   if (act.startsWith("kb-")) { kbClick(act, el); return; }   // clavier arabe : js/clavier.js
   if (act.startsWith("kt-")) { ktClick(act); return; }       // tuto du clavier : js/clavier.js
   if (act.startsWith("ac-")) { accueilClick(act, el, e); return; }   // accueil guidé : js/accueil.js
