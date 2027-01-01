@@ -24,17 +24,22 @@ const TB_RATIO = 0.6;                 // hauteur du tableau = largeur × 0,6
 const TB_QUEUE = "mufrad-traces-attente";   // tracés pas encore envoyés (hors ligne, ou table pas encore créée)
 const TB_REFS_KEY = "mufrad-traces-modeles";
 let tbEssaiLettre = null;             // prototype : lettre choisie dans Réglages pour essayer la lecture en direct (sinon null)
+let tbEssaiLibre = false;             // prototype : écran vierge, on lit tout ce qui est écrit (aucun modèle affiché)
+const TB_FORMES_NOMS = { isolee: "lettre isolée", debut: "début de mot", milieu: "milieu de mot", fin: "fin de mot" };
 let tbl = null;                       // tableau ouvert : éléments de la page, traits en cours, cible
 let tbRefs = null;                    // chemins posés par des contributeurs : "identifiant:forme" -> { traits }
 let tbMemo = { owner: null, pas: -1, items: {} };   // ce qu'on a écrit sur la page en cours de la séance : clé -> { traits, envoye }
 
 // Ouvre le tableau sur une lettre choisie dans Réglages (essai de la lecture en direct)
-function tableauEssai(id) { tbEssaiLettre = BY_ID[id] || null; tableauOpen(); }
+function tableauEssai(id) { tbEssaiLibre = false; tbEssaiLettre = BY_ID[id] || null; tableauOpen(); }
+// Écran vierge : aucun modèle, on écrit ce qu'on veut et la ligne indique en direct ce que le modèle lit
+function tableauEssaiLibre() { tbEssaiLettre = null; tbEssaiLibre = true; tableauOpen(); }
 // --- Ce qu'on écrit : déduit de ce qui est à l'écran au moment où le tableau s'ouvre.
 // Renvoie { id, text, contexte, montre (le modèle peut s'afficher sans donner la réponse), lettre, cle (pour retrouver son tracé) }.
 function tbContext() {
   const libre = { id: null, text: "", contexte: "libre", montre: false, lettre: null, cle: "libre" };
   // Prototype de lecture en direct : lettre choisie dans Réglages, on montre son modèle et on lit le tracé
+  if (tbEssaiLibre) return { ...libre, contexte: "essai-libre" };   // écran vierge : rien à déduire de la page, aucun modèle
   if (tbEssaiLettre) return { ...libre, id: tbEssaiLettre.id, text: tbEssaiLettre.ar, contexte: "essai-live", montre: true, lettre: tbEssaiLettre, cle: "live:" + tbEssaiLettre.ar };
   if (typeof gs !== "undefined" && gs && !gs.over && route() === "grammaire") {
     const st = gs.steps[gs.i], vu = st.t === "q" ? String(st.q.prompt || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "";
@@ -158,7 +163,8 @@ function tbChrome() {
   tbl.root.querySelector(".tb-tools").innerHTML = `<button class="mini txt" data-tb="undo" ${tbl.traits.length ? "" : "disabled"}>Annuler le trait</button>
     ${c.text && c.montre ? `<button class="mini txt" data-tb="modele" aria-pressed="${tbl.modele}">${tbl.modele ? "Masquer le modèle" : "Montrer le modèle"}</button>` : ""}
     ${c.lettre && c.montre && tbl.modele ? `<button class="mini txt" data-tb="play">Voir le tracé</button><button class="mini txt" data-tb="fleches" aria-pressed="${tbl.fleches}">${tbl.fleches ? "Sans les flèches" : "Avec les flèches"}</button>` : ""}
-    ${contrib ? `<button class="mini txt" data-tb="ref" ${tbl.traits.length ? "" : "disabled"}>Enregistrer comme modèle de tracé</button>` : ""}`;
+    ${contrib ? `<button class="mini txt" data-tb="ref" ${tbl.traits.length ? "" : "disabled"}>Enregistrer comme modèle de tracé</button>` : ""}
+    ${c.contexte === "essai-libre" ? ["isolee", "debut", "milieu", "fin"].map(f => `<button class="mini txt" data-tb="forme" data-f="${f}" aria-pressed="${tbl.forme === f}">${TB_FORMES_NOMS[f]}</button>`).join("") : ""}`;
 }
 function tbMsg(html) { tbl.root.querySelector(".tb-msg").innerHTML = html || ""; }
 
@@ -209,14 +215,15 @@ let tbOcrLiveDernier = 0, tbOcrLiveMinuteur = 0, tbOcrLivePause = TB_LIVE_PAUSE;
 function tbOcrLiveTexte(res, ms) {
   const top = res.lettres.slice(0, 3); if (!top.length) return "Lecture en direct : rien de reconnu";
   const attendue = tbl && tbl.ctx.lettre ? tbl.ctx.lettre.ar : null;
+  const entete = attendue ? "Lecture en direct" : `Lecture en direct (${TB_FORMES_NOMS[tbl ? tbl.forme : "isolee"] || "lettre isolée"})`;
   // <bdi> isole la lettre arabe : sans lui, le texte se remet dans l'ordre de droite à gauche et les pourcentages se collent au mauvais endroit
   const morceaux = top.map(x => `<bdi style="font-size:20px;font-weight:700">${x[0]}</bdi> ${Math.round(x[1] * 100)} %${x[0] === attendue ? " ✓" : ""}`);
   const refus = res.refus > 0 ? ` · refus ${Math.round(res.refus * 100)} %` : "";
-  return `Lecture en direct : ${morceaux.join(" · ")}${refus} — ${Math.round(ms)} ms`;
+  return `${entete} : ${morceaux.join(" · ")}${refus} — ${Math.round(ms)} ms`;
 }
 // Relit tout de suite le tracé courant et met à jour la ligne du dessous (aucun calcul si le modèle n'est pas prêt)
 function tbOcrLiveLire() {
-  if (!tbl || !tbl.ctx.lettre) return;
+  if (!tbl || !(tbl.ctx.lettre || tbl.ctx.contexte === "essai-libre")) return;
   const t = tbl, zone = t.root.querySelector(".tb-live"); if (!zone) return;
   const modele = tbOcrModele || (tbOcrCharger(), null);
   if (!modele) { zone.textContent = "Modèle en cours de chargement…"; return; }
@@ -232,7 +239,7 @@ function tbOcrLiveLire() {
 // Appelée à chaque mouvement du doigt : au plus une lecture toutes les « pause » millisecondes,
 // et une dernière juste après que le doigt s'est arrêté (sinon la fin du trait ne serait jamais montrée).
 function tbOcrLive() {
-  if (!tbl || !tbl.ctx.lettre) return;
+  if (!tbl || !(tbl.ctx.lettre || tbl.ctx.contexte === "essai-libre")) return;
   const reste = tbOcrLivePause - (performance.now() - tbOcrLiveDernier);
   if (reste <= 0) { clearTimeout(tbOcrLiveMinuteur); tbOcrLiveMinuteur = 0; tbOcrLiveLire(); return; }
   if (tbOcrLiveMinuteur) return;
@@ -653,6 +660,8 @@ function tbClick(e) {
     case "close": tbQuitter("croix"); return;   // la croix garde le tracé comme « Terminé »
     case "done": tbNoterFin("termine"); tbKeep(false); tbRemember(); tableauClose(); return;
     case "again": tbNoterFin("recommencer"); tbKeep(false); tbl.traits = []; tbl.envoye = 0; tbl.t0 = 0; tbRemember(); tbDrawInk(); tbMsg(""); tbOcrLiveReset(); break;
+    // Écran vierge : on choisit la position (isolée, début, milieu, fin de mot) lue par le modèle
+    case "forme": if (TB_FORMES_NOMS[el.dataset.f]) { tbl.forme = el.dataset.f; tbChrome(); tbOcrLiveLire(); } break;
     case "undo": tbl.traits.pop(); tbDrawInk(); tbOcrVerifier(); tbOcrLiveReset(); break;
     case "modele": tbl.modele = !tbl.modele; cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); tbDrawGuide(); break;
     case "fleches": tbl.fleches = !tbl.fleches; cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); tbDrawGuide(); break;
