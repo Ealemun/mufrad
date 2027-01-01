@@ -126,8 +126,11 @@ const attParPosition = { debut: [0, 0], milieu: [0, 0], fin: [0, 0] };
 console.log("\n--- lettres attachées (tracé isolé + attaches synthétiques ocrAttaches, comme la lecture en direct) ---");
 ATTCHEES.forEach(lettre => {
   const ligne = [];
+  // Comme la lecture en direct (js/tableau.js) : les lettres non jointantes ne reçoivent pas de
+  // raccord avant factice (sinon د en « debut » se lit ل — mesuré 01/01/2027).
+  const joignant = !("ادذرزوةأإآؤىء".includes(lettre));
   ["debut", "milieu", "fin"].forEach(forme => {
-    const r = ocrLettre(modele, TB_LETTRES[lettre], forme, 379);
+    const r = ocrLettre(modele, TB_LETTRES[lettre], forme, 379, joignant);
     const lue = r.lettres.length ? r.lettres[0][0] : "";
     const score = r.lettres.length ? r.lettres[0][1] : 0;
     const ok = lue === lettre;
