@@ -517,13 +517,20 @@ location.hash = ""; render();
 const lireVu = $view.innerHTML.includes('href="#lire"') && !$view.innerHTML.includes('data-act="g-pl-open"') && !$view.innerHTML.includes("Je sais déjà lire");
 // Page « Lire l'arabe » : les 17 leçons du livre, les planches s'ouvrent, la leçon 1 renvoie à l'alphabet, le reste est à venir
 location.hash = "#lire"; render(); const pageLire = $view.innerHTML;
+// Les leçons du livre d'abord, puis le bloc « Après le livre » (7 leçons, js/lecture/apres-17.js) : on compte à part
+const pageLireLivre = pageLire.split('class="ap-titre"')[0], pageLireApres = pageLire.slice(pageLireLivre.length);
 out.alphaOuvert = () => sheet === "alphabet";
-out.pageLire = { lecons: (pageLire.match(/class="glesson lire-lecon/g) || []).length, pl1: pageLire.includes('data-act="g-pl-open" data-id="pl1"'),
+out.pageLire = { lecons: (pageLireLivre.match(/class="glesson lire-lecon/g) || []).length, pl1: pageLire.includes('data-act="g-pl-open" data-id="pl1"'),
   pl2: pageLire.includes('data-act="g-pl-open" data-id="pl2"'), alphabet: pageLire.includes('data-act="g-pl-alpha"') && (plClick("g-pl-alpha", {}), location.hash === "#accueil"),
   sousTitres: LECONS_LIVRE.every(l => l.fr && pageLire.includes(esc(l.fr))),
   aVenir: (pageLire.match(/a-venir/g) || []).length, ordre: LECONS_LIVRE.every((l, i) => l.n === i + 1), rattachees: PLANCHES.map(p => p.lecon).join(","),
   lecon2: pageLire.includes('href="#graphies"'), livre: (pageLire.match(/href="#graphies-[0-9]+"/g) || []).join(" "),
-  lienPlanche: pageLire.includes('class="lire-livre" href="#graphies-4"') };
+  lienPlanche: pageLire.includes('class="lire-livre" href="#graphies-4"'),
+  apres: APRES17.map(l => pageLireApres.includes('href="#apres-17-' + l.n + '"')).join(","),
+  apresTitre: pageLireApres.includes("Après le livre"), apresNombre: (pageLireApres.match(/href="#apres-17-/g) || []).length };
+// Chaque leçon d'après le livre s'ouvre : titre arabe, règle, exemple et source
+out.pageApres17 = APRES17.map(l => { location.hash = "#apres-17-" + l.n; render(); const v = $view.innerHTML;
+  return l.n + ":" + v.includes(esc(l.ar)) + "," + ((v.match(/class="ap-ar"/g) || []).length === l.ex.length) + "," + v.includes("ap-regle"); }).join(" ");
 // Pages du livre : chaque leçon écrite a ses tableaux, une couleur par lettre (les signes à part) ; toucher une case la montre en grand,
 // la retoucher la ferme ; une voyelle « auto » prend la couleur de la famille de sa lettre, dans la couche du dessous
 {
@@ -1065,8 +1072,10 @@ assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContri
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
 assert.deepStrictEqual(r.pageLire, { lecons: 17, pl1: true, pl2: true, alphabet: true, sousTitres: true, aVenir: 0, ordre: true, rattachees: "4,10", lecon2: true,
-  livre: Array.from({ length: 15 }, (_, i) => "#graphies-" + (i + 3)).join(" ").replace(/#/g, 'href="#').replace(/(\d)( |$)/g, '$1"$2'), lienPlanche: true },
-  "Page Lire l'arabe : les 17 leçons dans l'ordre, planches des leçons 4 et 10, leçon 1 vers l'alphabet, leçons 2, 3 et 5 à 17 vers leurs pages, la 4 par un lien sous sa planche, aucune à venir");
+  livre: Array.from({ length: 15 }, (_, i) => "#graphies-" + (i + 3)).join(" ").replace(/#/g, 'href="#').replace(/(\d)( |$)/g, '$1"$2'), lienPlanche: true,
+  apres: "true,true,true,true,true,true,true", apresTitre: true, apresNombre: 7 },
+  "Page Lire l'arabe : les 17 leçons dans l'ordre, planches des leçons 4 et 10, leçon 1 vers l'alphabet, leçons 2, 3 et 5 à 17 vers leurs pages, la 4 par un lien sous sa planche, aucune à venir ; bloc « Après le livre » : sept leçons, lien sur chacune");
+assert.deepStrictEqual(r.pageApres17, "18:true,true,true 19:true,true,true 20:true,true,true 21:true,true,true 22:true,true,true 23:true,true,true 24:true,true,true", "Leçons d'après le livre : titre, tous les exemples, la règle");
 assert.deepStrictEqual(r.graphies, { tableaux: "2=7:54,8:60,9:10,9:3 3=9:14 4=10:72,11:12 5=11:64,12:20 6=12:36,13:18 7=13:35 8=14:63,15:70,16:7 9=16:42,17:57,18:2 10=18:48 "
     + "11=19:6,19:6,19:6,19:5,19:6,19:6,19:6,19:5,19:5,20:5,20:5,20:5,20:5,20:5,20:4,20:5,20:4,20:4,20:5,21:5,21:4,21:5,21:4,21:4,21:5,21:5,21:3,21:3,21:2,22:2,22:2,22:2,22:1,22:1,22:2 "
     + "12=22:21,23:49 13=23:5,23:6,24:5,24:5,24:5,24:5,24:6,24:5,24:4,24:3,24:3,24:3,25:2 14=25:6,25:4,25:4,25:4,25:3,25:2,25:2 15=25:2,26:4,26:3,26:2 "
