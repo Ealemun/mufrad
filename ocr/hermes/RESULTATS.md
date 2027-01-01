@@ -426,3 +426,78 @@ C'est la limite S4 quantifiée sur des données réelles, et elle est attendue :
 3. **SAQR (1 575 lignes)** : utile plus tard pour la lecture de lignes, pas pour le format actuel.
 4. Le cas d'usage en direct (tracé au doigt, lettres grandes et séparées) reste couvert par le
    `.bin` actuel (ref_doux_3jeux, 188,7 Ko) et les bancs verts.
+### 9. Correctif « positions non jointantes » + Pratiwi débloqué (nuit du 1er janvier 2027)
+
+#### 9.1 La cause du « أ début → ل 96 % » : deux bugs de pipeline, pas de modèle
+
+Diagnostic (`/tmp/dbg-attache-hamza.js`, mesuré) : un **alif seul**, sans aucune hamza, lu en
+forme « debut » donnait déjà **ل à 96 %** (isolee : ا 90 %, fin : ا 95 %). Deux causes cumulées :
+
+1. `ocrAttaches` ajoutait un **raccord avant factice** (trait horizontal vers la lettre suivante)
+   à toute forme début/milieu — y compris aux lettres qui ne se raccordent jamais vers l'avant
+   (ا د ذ ر ز و ة أ إ آ ؤ ى ء). Le glyphe était déformé.
+2. `ocrLettre` filtrait les classes sur la position (`begin`/`middle`), or **dans les jeux
+   d'entraînement un alif en tête de mot est étiqueté `regular`** (il ne se raccorde pas vers
+   l'avant : même glyphe en tête). Filtrer sur `*_begin` ne laissait que des classes inadaptées
+   au glyphe rendu → ل à 0-96 % selon les cas.
+
+Correctif (JS pur, `.bin` inchangé, poids et latence inchangés) :
+
+- `ocrAttaches(traits, forme, ligne, joignant)` : `joignant === false` supprime le raccord avant
+  (défaut `true` = comportement inchangé, rétrocompat).
+- `ocrLettre(modele, traits, forme, ligne, joignant)` : pour une lettre non jointante,
+  `debut → position regular` et `milieu → position end` (elle ne se raccorde qu'en arrière).
+- `js/tableau.js` (lecture en direct) : la lettre attendue est connue (`t.ctx.lettre.ar`) →
+  drapeau calculé via `tbOcrJoingante` (ensemble « ادذرزوةأإآؤىء »). Essai libre : défaut.
+- `js/ocr-mots.js` : quand une lecture initiale est faible en début/milieu, une relecture sans
+  raccord avant est essayée (coût borné : une lecture de plus, seulement en cas de faiblesse).
+- `ocr/hermes/banc-hamza.js` : S3 répercute le comportement réel (drapeau `joignant` faux pour
+  أ/إ/ؤ en début/milieu).
+
+Mesures après correctif (`node ocr/hermes/banc-hamza.js`) :
+
+| cas S3 | avant | après |
+|---|---|---|
+| أ début / milieu / fin | ل 96 % / ل 96 % / أ 97 % | **أ 92 % / أ 97 % / أ 97 %** |
+| إ début / fin | ل 96 % / إ 95 % | **إ 90 % / إ 95 %** |
+| ؤ début / fin | ح 2 % / ؤ 88 % | **ؤ 96 % / ؤ 88 %** |
+| ئ début | ي 0 % | ي 0 % (classe `yeh_hamza_begin` réellement manquante) |
+| ؤ raccordée fin | و 46 % | و 46 % (classe `waw_hamza_end` réellement manquante) |
+
+Résumé hamza : 14/39 → **18/39** (S3 : 6/14 → 10/14). Non-régressions vérifiées :
+`regle-test.js` 45/45, `tests/simulation.js` vert (383/24/24), attachées 21/30, harakats 133/140.
+
+Il reste deux classes **réellement absentes** du `.bin` et du discours arabe : `yeh_hamza_begin`
+(ئـ initial, le yeh se raccorde vers l'avant) et `waw_hamza_end` (ـؤ final). Ce sont les
+candidats naturels de la synthèse de formes (étape suivante), pas un bug de pipeline.
+
+#### 9.2 Pratiwi débloqué via le miroir Kaggle + géométrie réelle des marques
+
+Le endpoint zip Mendeley renvoie une URL S3 **non signée** (403 AccessDenied, revérifié avec les
+en-têtes corrigés). Solution trouvée : **miroir Kaggle** `warcoder/dataset-of-handwritten-arabic-
+characters` (même DOI 10.17632/xxcnvz8n4t.1, crédit « Pratiwi, Nunik (2022) »), téléchargeable
+sans authentification : 2 464 PNG 300×300, 101 classes → `~/work/ocr/donnees-nouvelles/pratiwi/`
+sur le pod B (données conservées sur le pod B uniquement, comme convenu).
+
+Nomenclature décodée par mesure (`mesure_pratiwi.py`, géométrie dans
+`hermes/logs/geometry_pratiwi.json`) : noms latins, suffixes A/I/U = fatha/kasra/damma
+(BA = ب nu, BU = ب+damma, YI = ي+kasra…). Mesures clés (remplissage bbox = aire/(l×h)) :
+
+- **points** (TA = ت : 2 points au-dessus) : remplissage ≈ **0,72** — blob plein ;
+- **damma** (WU = و+damma, boucle au-dessus) : remplissage ≈ **0,37** — boucle creuse ;
+- ya+kasra (YI) : 3 marques en dessous (2 points + kasra) — la position et le nombre distinguent.
+
+**La séparation point (blob plein) / damma (boucle creuse) se vérifie donc sur des écritures
+réelles**, pas seulement sur les formes synthétiques du tableau. Le classifieur JS reste
+cependant conservateur sur damma/sukun : le dataset ne contient **pas de sukun** (que fatha,
+kasra, damma), et nommer « boucle au-dessus = damma » risquerait de confondre avec un sukun mal
+tracé — or la mission exige « faux positif pire que refus ». La lettre reste juste dans tous les
+cas (boucles ≠ points dans le classifieur), seule la haraka n'est pas nommée.
+
+#### 9.3 Suite
+
+1. Synthèse des deux classes manquantes (`yeh_hamza_begin`, `waw_hamza_end`) à partir des formes
+   raccordées du tableau + réentraînement (GPU) : ce sont les seuls ERS S3 restants.
+2. Banc harakat enrichi avec des marques réelles Pratiwi (fatha/kasra/damma découpées) pour
+   valider les seuils du classifieur sur des écritures réelles.
+3. Cursif réel (Egyptian-Handwriting) : étape suivante du plan, inchangée.
