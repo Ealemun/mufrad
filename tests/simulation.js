@@ -6,7 +6,7 @@ const lire = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter(f => f.endsWith(".js")).sort();
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
-const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"),
+const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"), lire("js/suites.js"),
   lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/textes.js"), lire("js/seance.js"), lire("js/app.js")].join("\n");
 gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
@@ -71,6 +71,7 @@ const run = failOnce => {
       c.checked = true; answer(t, c.opts[c.picked].id === t.id, 4000, c.opts[c.picked].id); sessFoot();   // comme le bouton « Vérifier »
     }
     if (t.kind === "match") t.ids.forEach(id => { c.done[id] = true; });
+    if (t.kind === "ordre") { c.slots = suiteIds(suiteParId(t.suite)).slice(); c.pool = []; verifierOrdre(); sessFoot(); }   // cartes posées dans l'ordre
     sess.hist.push({ task: t, cur: c }); sess.i++; showTask();
   }
   sess.peek = 0; viewTask(); sessFoot(); sess.peek = null;   // la relecture d'une carte passée s'affiche aussi
@@ -1082,6 +1083,36 @@ out.statsProgressif = async () => {
     S.days = {}; t.recents = t.recents && recentsGlossaire() === ""; S.days = garde; }
   out.jour = t;
 }
+// Remettre dans l'ordre : chaque élément des suites existe ; la suite s'ouvre une fois ses mots vus ; une carte touchée va
+// dans la première case libre ; les cartes mal placées reviennent dans la pioche ; après trois réussites du premier coup,
+// on écrit toute la suite, dans l'ordre, sans que les erreurs ne la mélangent
+S.cards = {}; S.days = {}; S.log = []; S.ordre = {};
+out.ordre = { inconnus: SUITES.flatMap(s => s.ids).filter(id => !BY_ID[id]) };
+out.ordre.fermee = viewSheet(4).includes('data-s="nombres-5"') === false && viewSheet(4).includes("une fois tous ces mots vus");
+markKnown(itemsOf(4));
+out.ordre.ouverte = viewSheet(4).includes('data-s="nombres-5"') && !viewSheet(4).includes('data-s="nombres-10"');
+document.dispatchClic("ordre", { s: "nombres-5" });
+{
+  const c = sess.cur, ids = suiteParId("nombres-5").ids;
+  out.ordre.melange = c.pool.length === 5 && !c.pool.every((id, k) => id === ids[k]) && viewTask().includes('data-ocase="4"');
+  document.dispatchClic("o-pose", { oid: ids[4] });
+  out.ordre.toucher = c.slots[0] === ids[4] && c.pool.length === 4;
+  ids.slice(0, 4).reverse().forEach((id, k) => ordrePoser(c, id, k + 1));   // tout à l'envers : seule la case du milieu est juste
+  document.dispatchClic("o-check");
+  out.ordre.faux = { faux: c.faux, pioche: c.pool.length, fixe: Object.keys(c.fixes).join(), verdict: sessFoot().includes("4 cartes mal placées") };
+  ordrePoser(c, ids[1], 2);                                                 // case validée : la carte ne s'y pose pas
+  out.ordre.fixeGarde = c.slots[2] === ids[2];
+  [0, 1, 3, 4].forEach(k => ordrePoser(c, ids[k], k)); verifierOrdre();
+  out.ordre.fini = { fini: c.fini, essais: c.essais, compte: S.ordre["nombres-5"].cartes };
+}
+for (let i = 0; i < 3; i++) { startOrdre("nombres-5"); run(false); }
+out.ordre.reussites = S.ordre["nombres-5"].cartes; out.ordre.bilan = viewSummary().includes("Réussites du premier coup");
+startOrdre("nombres-5");
+out.ordre.ecrire = sess.tasks.map(t => t.kind === "q" ? t.ex + ":" + t.id : t.kind).join();
+sess.i = 3; showTask(); out.ordre.deja = viewTask().includes("suite-deja") && viewTask().includes("Écrivez la suite dans l'ordre"); sess.i = 0; showTask();
+run(true); out.ordre.apresFaute = { taches: sess.tasks.length, ecrit: S.ordre["nombres-5"].ecrit };
+startOrdre("nombres-5"); run(false); out.ordre.sansFaute = { ecrit: S.ordre["nombres-5"].ecrit, titre: viewSummary().includes("Suite écrite sans faute") };
+S.cards = {}; S.days = {}; S.log = []; S.ordre = {};
 return out;`)();
 
 assert.ok(r.items >= 110, "au moins 110 éléments attendus (28 lettres, 82 mots des unités 1 et 2)");
@@ -1175,6 +1206,11 @@ assert.deepStrictEqual(r.arc, { coran: true, ye: true, cls: true }, "écriture d
   const absents = BASEsw.filter(f => f !== "./" && !copie.includes(f.split("/")[0]));
   assert.deepStrictEqual(absents, [], "fichiers gardés hors ligne mais jamais mis en ligne (absents de la copie de site.yml)");
 }
+assert.deepStrictEqual(r.ordre, { inconnus: [], fermee: true, ouverte: true, melange: true, toucher: true,
+  faux: { faux: 4, pioche: 4, fixe: "2", verdict: true }, fixeGarde: true, fini: { fini: true, essais: 2, compte: 0 },
+  reussites: 3, bilan: true, ecrire: "ordre,ecrire:w40,ecrire:w41,ecrire:w42,ecrire:w43,ecrire:w44", deja: true,
+  apresFaute: { taches: 6, ecrit: 0 }, sansFaute: { ecrit: 1, titre: true } },
+  "Remettre dans l'ordre : suites valides, cartes touchées et glissées, retour des cartes fausses, puis écriture de la suite après trois réussites");
 assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouverte" }, "Planche : « Je m'exerce » prend l'ambiance des exercices, le tableau celle de la découverte");
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
