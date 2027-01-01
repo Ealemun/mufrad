@@ -271,7 +271,10 @@ function grMot([t, c, v, cl, a]) {
   // (sélecteurs U+FE00 à U+FE0F pour N de 0 à 15, puis U+E0100 et suivants)
   for (const [, i, n] of (cl || "").matchAll(/(?:^|\s)v(\d+)-(\d+)(?=\s|$)/g)) if (groupes[i - 1]) groupes[i - 1].x = String.fromCodePoint(+n < 16 ? 0xFE00 + +n : 0xE00F0 + +n);
   const lie = !t.includes("لا") && !(cl || "").includes("pile");
-  const lien = i => lie && i < groupes.length - 1 && !GR_SANS_LIEN.includes(groupes[i].l) && groupes[i + 1].l !== " " ? ZWJ : "";
+  // Un lam suivi d'un alif, même avec une voyelle entre les deux (لَا, لًا) : jamais de liant, il casserait la ligature et
+  // collerait l'alif au lam (ـلـا), alors que le livre dessine toujours لا
+  const lamAlif = i => groupes[i].l === "ل" && "اأإآ".includes(groupes[i + 1].l);
+  const lien = i => lie && i < groupes.length - 1 && !GR_SANS_LIEN.includes(groupes[i].l) && groupes[i + 1].l !== " " && !lamAlif(i) ? ZWJ : "";
   let k = 0;   // couleur de chaque lettre (les espaces n'en ont pas)
   const coul = groupes.map(g => g.l === " " ? "" : c[k++]);
   const ecrire = cs => groupes.map((g, i) => g.l === " " ? " " : `<span class="gr-${cs[i]}">${g.l}${g.x || ""}${g.s}${lien(i)}</span>`).join("");

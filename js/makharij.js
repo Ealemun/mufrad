@@ -44,7 +44,8 @@ const MAKHARIJ = [
 const MAKHRAJ_IMAGE = {
   "ا": "alif-madd", "ب": "ba", "ت": "dal-ta", "ث": "dhal-tha", "ج": "jim", "ح": "hha", "خ": "kha", "د": "dal-ta", "ذ": "dhal-tha",
   "ر": "ra", "ز": "sin-zay", "س": "sin-zay", "ش": "shin", "ص": "sad", "ض": "dad", "ط": "tta", "ظ": "zza", "ع": "ayn", "غ": "ghayn",
-  "ف": "fa", "ق": "qaf", "ك": "kaf", "ل": "lam", "م": "mim", "ن": "nun", "ه": "hamza-ha", "و": "waw", "ي": "ya"
+  "ف": "fa", "ق": "qaf", "ك": "kaf", "ل": "lam", "م": "mim", "ن": "nun", "ه": "hamza-ha", "و": "waw", "ي": "ya",
+  "ء": "hamza-ha"  // la hamza sort du même endroit que le ه : même dessin de coupe (fond de la gorge)
 };
 // Deux lettres ont un second makhraj quand elles ne font qu'allonger une voyelle : le جَوْف, avec son propre dessin
 const MAKHRAJ_MADD = { "و": "waw-madd", "ي": "ya-madd" };
@@ -60,7 +61,7 @@ const makhrajImg = (nom, alt, legende) => `<span class="mk"><img src="sources/ma
 function makhrajHtml(it) {
   const m = makhrajOf(it.ar), nom = MAKHRAJ_IMAGE[it.ar];
   if (!m || !nom) return "";
-  const autres = m.lettres.filter(l => l !== it.ar && l !== "ء");
+  const autres = m.lettres.filter(l => l !== it.ar);   // toutes les lettres du même endroit, hamza comprise
   const madd = MAKHRAJ_MADD[it.ar];
   return `<div class="makhraj"><span class="mk-titre">D'où sort la lettre</span>
     <div class="mk-haut">${makhrajImg(nom, "Coupe de la bouche et de la gorge : " + m.fr, it.nameAr)}

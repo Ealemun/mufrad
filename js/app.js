@@ -183,6 +183,7 @@ function hardItems() { return ITEMS.filter(it => isSeen(it) && S.cards[it.id].la
 //            sinon par son nom écrit en lettres latines ;
 //   tour 2 : reconnaître la lettre sous une autre forme (début, milieu ou fin de mot), sans aucune phonétique.
 function letterEx(it, round) {
+  if (it.id === "l29") return !S.translit && canListen(it.id) ? "listen" : "l2n";   // la hamza ne se colle pas : pas de question sur les formes
   if (round === 2) return "f2l";
   return !S.translit && canListen(it.id) ? "listen" : "l2n";
 }
@@ -240,6 +241,12 @@ function blankSession(kind, title, l) {
 // Ce qui décrit une séance dans les statistiques
 const sessStats = () => ({ l: sess.l == null ? null : String(sess.l), rep: sess.answers, justes: sess.correct, duree_s: Math.round((Date.now() - sess.t0) / 1000) });
 
+// Cartes de présentation d'un élément : une seule fiche, sauf la hamza dont les explications tiennent en quatre pages courtes
+function introTasks(it) {
+  if (it.id !== "l29") return [{ kind: "intro", id: it.id }];
+  return [0, 1, 2, 3].map(page => ({ kind: "intro", id: it.id, page }));
+}
+
 // Apprendre : les prochains éléments jamais vus d'une leçon.
 // Chacun est présenté par une fiche, interrogé aussitôt, puis réinterrogé dans l'autre sens en fin de séance.
 // Apprendre : les nouveautés d'une leçon, par petits paquets (fiche, question, association, question inverse).
@@ -254,7 +261,7 @@ function startLearn(l, redo) {
   sess.redo = Boolean(redo);
   fresh.forEach(it => {
     sess.st[it.id] = { need: 2, err: false };
-    sess.tasks.push({ kind: "intro", id: it.id });
+    introTasks(it).forEach(t => sess.tasks.push(t));
     sess.tasks.push({ kind: "q", id: it.id, ex: it.type === "letter" ? letterEx(it, 1) : "ar2fr" });
   });
   const fw = fresh.filter(i => i.type === "word");
@@ -348,7 +355,7 @@ function resumeLearn(l) {
 function startFiches(items, title) {
   if (!items.length) return;
   sess = blankSession("fiches", title);
-  items.forEach(it => sess.tasks.push({ kind: "intro", id: it.id }));
+  items.forEach(it => introTasks(it).forEach(t => sess.tasks.push(t)));
   sess.n = items.length;
   showTask();
 }
@@ -360,7 +367,7 @@ function startDrill(items, title) {
   sess = blankSession("drill", title);
   shuffle(items.slice()).forEach(it => {
     sess.st[it.id] = { need: 2, err: false };
-    if (!isSeen(it)) sess.tasks.push({ kind: "intro", id: it.id }); // jamais vu : on montre d'abord la fiche
+    if (!isSeen(it)) introTasks(it).forEach(t => sess.tasks.push(t)); // jamais vu : on montre d'abord la fiche
     sess.tasks.push({ kind: "q", id: it.id, ex: it.type === "letter" ? letterEx(it, 1) : "ar2fr" });
   });
   sess.n = items.length;
@@ -753,7 +760,7 @@ const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
 
 // Le lien de connexion revient avec ses jetons dans l'adresse (#access_token=…) : c'est le parcours, le temps que la base les lise
 function route() { const h = (location.hash || "#accueil").slice(1); return /(^|&)(access_token|error)=/.test(h) ? "accueil" : h; }
-let sheet = null; // panneau ouvert sur le parcours : numéro de leçon, "choix" pour « Réviser au choix », "alphabet" pour les 28 lettres
+let sheet = null; // panneau ouvert sur le parcours : numéro de leçon, "choix" pour « Réviser au choix », "alphabet" pour la grille des lettres
 
 // Trois onglets : la séance du jour, « Aller à… » (le manuel, le glossaire, la grammaire, la lecture, les voix), les réglages.
 const TABS = [["accueil", "Aujourd'hui"], ["aller", "Aller à…"], ["reglages", "Réglages"]];
@@ -1024,7 +1031,7 @@ function viewHome() {
     const skip = us === its.length ? "" : askKnown === u.n
       ? `<div class="row center"><button class="btn small" data-act="known-unit-yes" data-u="${u.n}">Oui, tout passer en révision</button><button class="btn small ghost" data-act="known-no">Annuler</button></div>`
       : `<button class="linkbtn" data-act="known-unit" data-u="${u.n}">Je connais déjà ${u.n === 0 ? "l'alphabet" : "cette unité"}</button>`;
-    // Unité de l'alphabet : accès au tableau des 28 lettres, pour revoir une fiche sans faire d'exercice
+    // Unité de l'alphabet : accès au tableau des lettres, pour revoir une fiche sans faire d'exercice
     const alpha = u.n === 0 && us ? `<button class="linkbtn" data-act="alphabet-open">📖 Voir l'alphabet et revoir une lettre</button>` : "";
     return banner + `<div class="path">${stops}${alpha}${skip}</div>`;
   // « Lire l'arabe » vient juste après l'alphabet (unité 0), que celui-ci soit replié ou non (js/lecture.js)
@@ -1040,9 +1047,9 @@ function viewHome() {
     ${path}${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}`;
 }
 
-// Panneau « L'alphabet » : les 28 lettres dans l'ordre de l'alphabet. Une lettre déjà vue ouvre sa fiche, puis les suivantes ;
+// Panneau « L'alphabet » : les 28 lettres dans l'ordre de l'alphabet, puis la hamza. Une lettre déjà vue ouvre sa fiche, puis les suivantes ;
 // une lettre pas encore vue est estompée et ne s'ouvre pas (sa fiche viendra avec la leçon de découverte).
-const ORDRE_ALPHABET = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
+const ORDRE_ALPHABET = "ابتثجحخدذرزسشصضطظعغفقكلمنهويء";
 function lettresAlphabet() {
   const rang = it => { const k = ORDRE_ALPHABET.indexOf(it.ar); return k < 0 ? 99 : k; };
   return ITEMS.filter(it => it.type === "letter" && it.u === 0).sort((a, b) => rang(a) - rang(b));
@@ -1111,7 +1118,7 @@ function reglagesSeance() {
 function snapshot() { return sess.peek !== null ? sess.hist[sess.peek] : { task: sess.tasks[sess.i], cur: sess.cur }; }
 function viewTask() {
   const { task, cur } = snapshot(), ro = sess.peek !== null;
-  if (task.kind === "intro") return viewIntro(BY_ID[task.id]);
+  if (task.kind === "intro") return viewIntro(BY_ID[task.id], task.page || 0);
   if (task.kind === "match") return viewMatch(cur, ro);
   if (task.kind === "ordre") return viewOrdre(task, cur, ro);
   return viewQuestion(task, cur, ro);
@@ -1162,9 +1169,36 @@ function introRacine(it) {
     ${deja.length ? `<p class="muted">Déjà vu avec cette racine :</p>${deja.map(w => `<div class="rfrere">${AR(w.ar)}<span>${esc(w.fr)}</span></div>`).join("")}` : ""}</div>`;
 }
 
+// Page de la fiche de la hamza : le son, les cinq appuis, les deux sortes, alif ou hamza
+function corpsHamzaPage(it, page) {
+  const mot = id => { const m = BY_ID[id]; return `<span class="hz-ex">${AR(m.ar)} <span class="muted">${esc(m.fr)}</span></span>`; };
+  if (page === 1) {
+    return `<p><b>Cinq appuis</b></p><p>La hamza s'écrit posée sur une autre lettre, ou seule sur la ligne.</p>
+      <div class="hz-liste">${HAMZA_CARTE.sieges.map(s => `<div class="hz-row"><span class="hz-seat">${AR(s.ar)}</span><span class="hz-txt"><b>${esc(s.nom)}</b>${mot(s.ex)}</span></div>`).join("")}</div>`;
+  }
+  if (page === 2) {
+    return `<p><b>Deux sortes de hamza</b></p>
+      <div class="hz-liste">${[HAMZA_CARTE.qat, HAMZA_CARTE.wasl].map(h => `<div class="hz-comp">${AR(h.ar, "hz-name")}<p>${esc(h.desc)}</p><div class="hz-exs">${h.ex.map(mot).join("")}</div></div>`).join("")}</div>`;
+  }
+  if (page === 3) {
+    return `<p><b>Alif ou hamza ?</b></p><p>Regardez l'alif au début du mot. S'il est nu, la hamza est une hamza wasl. S'il porte le petit signe, dessus ou dessous, c'est une hamza qat.</p>
+      <div class="hz-liste">
+        <div class="hz-comp">${mot("w03")} <span class="muted">(alif nu, hamza wasl)</span></div>
+        <div class="hz-comp">${mot("w12")} <span class="muted">(alif avec son signe, hamza qat)</span></div>
+      </div>`;
+  }
+  return `${AR(it.ar, "glyph")}<p class="fr">${esc(it.name)}</p><p>${esc(it.desc)}</p>
+    ${makhrajHtml(it)}
+    <div class="formes hz-formes">${HAMZA_CARTE.sieges.map(s => `<div>${AR(s.ar)}<span>${esc(s.court)}</span></div>`).join("")}</div>
+    <p class="muted hz-note">Certains savants de la langue comptent 28 lettres et voient dans la hamza une forme de l'alif. D'autres en comptent 29, la hamza à part.</p>`;
+}
+
 // Fiche de présentation d'un élément nouveau
-function viewIntro(it) {
-  const body = it.type === "letter"
+function viewIntro(it, page) {
+  page = page || 0;
+  const body = it.id === "l29"
+    ? `<p class="muted hz-page">Page ${page + 1} sur 4</p>${corpsHamzaPage(it, page)}`
+    : it.type === "letter"
     ? `${AR(it.ar, "glyph")}<p class="fr">${esc(it.name)}</p><p>${esc(it.desc)}</p>
        ${makhrajHtml(it)}
        <div class="formes">${Object.entries({ "Seule": "isolee", "Début": "debut", "Milieu": "milieu", "Fin": "fin" }).map(([nom, k]) => `<div>${AR(formsOf(it)[k])}<span>${nom}</span></div>`).join("")}</div>
@@ -2642,7 +2676,7 @@ document.addEventListener("click", e => {
     // Parcours
     case "node": accueilNoeud(); sheet = Number(el.dataset.l); break;   // à la dernière étape de l'accueil, ce rond le termine
     case "pick-open": sheet = "choix"; break;                // panneau « Réviser au choix »
-    case "alphabet-open": sheet = "alphabet"; break;         // panneau des 28 lettres
+    case "alphabet-open": sheet = "alphabet"; break;         // panneau des lettres
     // Revoir des fiches sans exercice : le panneau reste ouvert dessous (sheet n'est pas remis à zéro)
     case "fiches-l": { const l = Number(el.dataset.l); startFiches(itemsOf(l).filter(isSeen), lessonLabel(l)); return; }
     case "fiches-a": { const lv = lettresAlphabet().filter(isSeen), k = lv.findIndex(it => it.id === el.dataset.id); startFiches(lv.slice(Math.max(k, 0)), "L'alphabet"); return; }

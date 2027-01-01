@@ -908,7 +908,7 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
   S.cards = JSON.parse(sauf); sess = null;
 }
 // Revoir les fiches sans exercice : seulement des fiches, rien de noté (calendrier et réponses inchangés),
-// puis retour au panneau ; le tableau de l'alphabet range les 28 lettres dans l'ordre et n'ouvre que les lettres vues
+// puis retour au panneau ; le tableau de l'alphabet range les 28 lettres dans l'ordre, puis la hamza, et n'ouvre que les lettres vues
 {
   const l = UNITS[0].lessons[0][0], its = itemsOf(l), sauf = JSON.stringify(S.cards), journal = S.log.length;
   markKnown(its.slice(0, 2));
@@ -919,9 +919,41 @@ toast("Voix remise dans le partage."); render(); out.toast = $foot.innerHTML.inc
   while (sess) { sess.hist.push({ task: sess.tasks[sess.i], cur: sess.cur }); sess.i++; showTask(); }   // « Continuer » jusqu'au bout
   const grille = viewAlphabet(), lettres = lettresAlphabet();
   out.fiches = { lien, queFiches, rienNote: JSON.stringify(S.cards) === avant && S.log.length === journal,
-    alphabet: lettres.length === 28 && lettres[0].ar === "ا" && lettres[1].ar === "ب" && lettres[27].ar === "ي",
+    alphabet: lettres.length === 29 && lettres[0].ar === "ا" && lettres[1].ar === "ب" && lettres[27].ar === "ي" && lettres[28].ar === "ء",
     ouvrables: (grille.match(/data-act="fiches-a"/g) || []).length === its.slice(0, 2).length };
   S.cards = JSON.parse(sauf);
+}
+// La hamza : lettre l29, dernière de l'alphabet, seule dans son groupe, expliquée en quatre pages courtes
+{
+  const g = viewAlphabet(), it29 = BY_ID["l29"], der = UNITS[0].lessons[UNITS[0].lessons.length - 1];
+  const pages = [0, 1, 2, 3].map(k => viewIntro(it29, k));
+  const taches = [...introTasks(it29), { kind: "q", id: "l29", ex: letterEx(it29, 1) }, { kind: "q", id: "l29", ex: letterEx(it29, 2) }];
+  const contient = (id, c) => Boolean(BY_ID[id]) && BY_ID[id].ar.includes(c);
+  const aqsa = MAKHARIJ.find(m => m.lettres.includes("ء"));
+  out.hamza = {
+    derniere: LETTERS.length === 29 && LETTERS[28].id === "l29" && it29.ar === "ء" && der[0] === 108 && itemsOf(108).length === 1 && lessonShort(108) === "A8",
+    grille: (g.match(/class="alpha-case/g) || []).length === 29,
+    pages: taches.filter(t => t.kind === "intro").map(t => t.page).join(",") === "0,1,2,3" && introTasks(BY_ID["l1"]).length === 1,
+    sansForme: !taches.some(t => t.ex === "f2l") && reviewExercise(it29) !== "f2l",
+    son: pages[0].includes("Page 1 sur 4") && pages[0].includes("coup de glotte") && pages[0].includes("D'où sort la lettre") && pages[0].includes("28 lettres") && pages[0].includes("29"),
+    appuis: pages[1].includes("Cinq appuis") && ["أ", "إ", "ؤ", "ئ", "ء"].every(x => pages[1].includes(x)),
+    sortes: pages[2].includes("Deux sortes de hamza") && pages[2].includes("هَمْزَةُ الوَصْل") && pages[2].includes("هَمْزَةُ القَطْع"),
+    alif: pages[3].includes("Page 4 sur 4") && pages[3].includes(BY_ID.w03.ar) && pages[3].includes(BY_ID.w12.ar),
+    typo: pages.every(p => !p.includes("—") && !p.includes('"ah')),
+    exemples: contient("w12", "أ") && contient("x33", "إ") && contient("u3-51", "ؤ") && contient("u5-44", "ئ") && contient("u5-23", "ء") && Boolean(BY_ID.w03) && !/[أإؤئء]/.test(BY_ID.w03.ar),
+    makhraj: Boolean(aqsa) && aqsa.lettres.includes("ه"),
+    // La lecture n'attend pas la hamza : ses planches s'ouvrent dès les 28 lettres vues
+    lecture: !LEC_ALPHABET.includes("ء"),
+  };
+}
+// Lām suivi d'un alif dans les pages de graphies : jamais de liant entre les deux, même avec une voyelle sur le lām,
+// sinon l'alif se colle au lām au lieu de former لا comme dans le livre
+{
+  const colles = [];
+  lecPas().filter(x => x.type === "gr").forEach(x => { lecOuvrir(x.id); const h = lecVueGraphies(x);
+    if (/ل[\u064B-\u0652\u0670]*\u200D[\u064B-\u0652\u0670]*[اأإآ]/.test(h)) colles.push(x.id); });
+  lp = null;
+  out.lamAlif = colles;
 }
 // Numéros de leçons affichés : rang dans l'unité ; une leçon insérée ou ajoutée renumérote l'affichage, pas les numéros internes
 {
@@ -1002,7 +1034,7 @@ if (!out.lexiqueVide) {
 }
 out.horsLecon = WORDS.filter(m => !UNITS.find(x => x.n === m.u).lessons.some(([l]) => l === m.l)).map(m => m.id);
 const nums = UNITS.flatMap(x => x.lessons.map(([l]) => l)); out.leconsDoubles = nums.length - new Set(nums).size;
-out.leconsVides = nums.filter(l => itemsOf(l).length < 3);
+out.leconsVides = nums.filter(l => l !== 108 && itemsOf(l).length < 3);   // la hamza est seule dans son groupe, sa fiche tient en quatre pages
 const vus = {}; out.traductionsDoubles = WORDS.filter(m => (vus[m.fr] = (vus[m.fr] || 0) + 1) > 1).map(m => m.id + " : " + m.fr);
 // Statistiques : une vue qui dépasse le délai de la base ne doit pas empêcher d'afficher les autres
 out.statsLent = async () => {
@@ -1200,7 +1232,7 @@ assert.strictEqual(r.formes, 4, "le premier groupe de l'alphabet pose une questi
 assert.strictEqual(r.lettres, 4, "une séance d'alphabet introduit tout le groupe");
 assert.strictEqual(r.alif, "ا|ا|ـا|ـا", "alif ne s'attache pas à la lettre suivante");
 assert.ok(r.makharij === 17 && r.makharijIds === 17, "dix-sept makhārij, aux identifiants tous différents");
-assert.ok(r.makharijLettres.length === 28 && r.makharijLettres.every(n => n === 1), "chaque lettre de l'alphabet a un makhraj et un seul : " + r.makharijLettres);
+assert.ok(r.makharijLettres.length === 29 && r.makharijLettres.every(n => n === 1), "chaque lettre de l'alphabet a un makhraj et un seul : " + r.makharijLettres);
 assert.deepStrictEqual(r.makharijHors, [], "makhārij : lettre sans image, ou image absente de sources/makharij/");
 assert.deepStrictEqual(r.makharijInconnues, [], "makhārij : lettre absente de l'alphabet");
 assert.deepStrictEqual(r.makharijFiche, [true, true, true, true, false, ""], "la fiche d'une lettre montre son makhraj ; و rappelle le جَوْف, ب non ; une lettre inconnue ne montre rien");
@@ -1445,6 +1477,9 @@ assert.deepStrictEqual(r.incomplets, [], "mots incomplets (id, ar, tr, fr, l obl
 assert.deepStrictEqual(r.horsLecon, [], "mots rattachés à une leçon absente de leur unité");
 assert.strictEqual(r.leconsDoubles, 0, "un numéro de leçon est utilisé deux fois");
 assert.deepStrictEqual(r.leconsVides, [], "une leçon doit compter au moins 3 éléments");
+assert.deepStrictEqual(r.hamza, { derniere: true, grille: true, pages: true, sansForme: true, son: true, appuis: true, sortes: true, alif: true, typo: true, exemples: true, makhraj: true, lecture: true },
+  "Hamza : lettre l29, dernière de l'alphabet, quatre pages courtes, aucune question de forme, exemples pris au lexique");
+assert.deepStrictEqual(r.lamAlif, [], "Pages de graphies : un liant sépare un lām de son alif (l'alif serait collé au lām)");
 assert.deepStrictEqual(r.traductionsDoubles, [], "deux mots ont exactement la même traduction : préciser entre parenthèses");
 if (r.lexiqueVide) console.log("Lexique vide : contrôle des fiches sauté.");
 else assert.deepStrictEqual(r.lexique, [], "Lexique : fiches fautives\n  " + r.lexique.join("\n  "));

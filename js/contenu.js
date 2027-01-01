@@ -4,7 +4,7 @@
 
 /* ---------- 1. CONTENU ---------- */
 
-// L'alphabet, appris avant l'unité 1 : les 28 lettres, regroupées par formes voisines (l = numéro du groupe, 101 à 107).
+// L'alphabet, appris avant l'unité 1 : les 28 lettres regroupées par formes voisines, puis la hamza en dernier (l = numéro du groupe, 101 à 108).
 // s = son court ; join = false pour les six lettres qui ne s'attachent pas à la lettre suivante.
 // Les identifiants l1 à l9 sont ceux des premières versions : ils ne changent pas, pour garder la progression déjà faite.
 const LETTERS = [
@@ -45,6 +45,24 @@ function formsOf(it) {
   return it.join ? { isolee: L, debut: L + T, milieu: T + L + T, fin: T + L }
                  : { isolee: L, debut: L, milieu: T + L, fin: T + L };
 }
+
+// La hamza (الهَمْزَة), le coup de glotte : dernière lettre apprise, seule dans son groupe (108), après les 28 autres.
+// Elle n'a pas de forme à elle : HAMZA_CARTE garde ce que sa fiche ajoute à celle d'une lettre, ses cinq appuis et ses deux sortes.
+// Chaque exemple est l'identifiant d'un mot du lexique (js/unites/) ; tests/simulation.js vérifie ces renvois.
+LETTERS.push({ id: "l29", l: 108, u: 0, type: "letter", ar: "ء", nameAr: "هَمْزَة", name: "hamza", s: "ʾ", join: false,
+  desc: "Un coup de glotte, le petit bruit sec qu'on entend au début de « ah ! ». Le français le prononce sans jamais l'écrire.", ex: "أَنا", exFr: "je" });
+const HAMZA_CARTE = {
+  sieges: [
+    { ar: "أ", nom: "sur un alif", court: "alif", ex: "w12" },
+    { ar: "إ", nom: "sous un alif", court: "sous alif", ex: "x33" },
+    { ar: "ؤ", nom: "sur un wāw", court: "wāw", ex: "u3-51" },
+    { ar: "ئ", nom: "sur un yā sans points", court: "yā", ex: "u5-44" },
+    { ar: "ء", nom: "seule, sur la ligne", court: "seule", ex: "u5-23" },
+  ],
+  // hamzat al-qaṭʿ : toujours prononcée. hamzat al-waṣl : elle tombe quand on relie le mot au précédent.
+  qat: { ar: "هَمْزَةُ القَطْع", desc: "On la prononce toujours, que le mot soit en tête de phrase ou relié au précédent. Son petit signe est écrit.", ex: ["w12", "x33"] },
+  wasl: { ar: "هَمْزَةُ الوَصْل", desc: "On la prononce quand on commence par ce mot. Elle tombe dès qu'on le relie au mot d'avant, et s'écrit comme un alif nu.", ex: ["w03"] },
+};
 
 // Registre des unités : chaque fichier de js/unites/ y ajoute la sienne par UNITES.push({ ... }).
 const UNITES = [];

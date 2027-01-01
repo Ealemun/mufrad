@@ -12,10 +12,10 @@ const WORDS = UNITES.flatMap(u => u.mots.map(m => ({ note: "", ...m, u: u.n, typ
 // il ne change jamais. Le numéro affiché, lui, est calculé plus bas d'après la place de la leçon dans son unité.
 const UNITS = [
   { n: 0, ar: "الحُروف", fr: "L'alphabet", relu: false,
-    lessons: [[101, "ا ب ت ث"], [102, "ج ح خ"], [103, "د ذ ر ز"], [104, "س ش ص ض"], [105, "ط ظ ع غ"], [106, "ف ق ك ل"], [107, "م ن ه و ي"]] },
+    lessons: [[101, "ا ب ت ث"], [102, "ج ح خ"], [103, "د ذ ر ز"], [104, "س ش ص ض"], [105, "ط ظ ع غ"], [106, "ف ق ك ل"], [107, "م ن ه و ي"], [108, "هَمْزَة"]] },
   ...UNITES.map(u => ({ n: u.n, ar: u.ar, fr: u.fr, relu: Boolean(u.relu), lessons: u.lecons }))
 ];
-// Les groupes de l'alphabet portent les numéros 101 à 107 en interne et s'affichent « A1 » à « A7 »
+// Les groupes de l'alphabet portent les numéros 101 à 108 en interne et s'affichent « A1 » à « A8 » (le dernier : la hamza, seule)
 const isAlpha = l => l > 100 && l < 200;   // 201 et plus : leçons ajoutées hors manuel (les mois…)
 const unitName = u => u.n === 0 ? "Pour commencer" : "Unité " + u.n;
 const LESSON_TITLE = Object.fromEntries(UNITS.flatMap(u => u.lessons));

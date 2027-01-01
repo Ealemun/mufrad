@@ -91,7 +91,7 @@ function startJour() {
   shuffle(due).forEach(it => { sess.st[it.id] = { need: 1, err: false }; sess.tasks.push({ kind: "q", id: it.id, ex: reviewExercise(it) }); });
   neufs.forEach(it => {
     sess.st[it.id] = { need: 2, err: false };
-    sess.tasks.push({ kind: "intro", id: it.id });
+    introTasks(it).forEach(t => sess.tasks.push(t));   // une fiche, ou plusieurs pages pour la hamza
     sess.tasks.push({ kind: "q", id: it.id, ex: it.type === "letter" ? letterEx(it, 1) : "ar2fr" });
   });
   const mots = neufs.filter(i => i.type === "word");
