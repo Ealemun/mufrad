@@ -55,13 +55,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      # On ne publie que les fichiers du site, pas les tests ni les outils
+      # On ne publie que les fichiers du site, pas les tests ni les outils (google…html : preuve de propriété pour Google Search Console, à garder)
       - name: Rassembler les fichiers du site
-        run: mkdir _site && cp -r index.html confidentialite.html manifest.webmanifest sw.js css js icons sources _site/
+        run: mkdir _site && cp -r index.html confidentialite.html manifest.webmanifest sitemap.xml google36e6a8277467485f.html sw.js css js icons sources _site/
       # Chaque autre branche non fusionnée dont le test passe est publiée dans essai/<nom>/ ; fusionnée ou supprimée, elle disparaît
       - name: Ajouter les versions d'essai des autres branches
         run: |
           mkdir -p _site/essai
+          # Porte commune à toutes les versions d'essai : seuls les contributeurs connectés les voient
+          cp essai-porte.js _site/essai/porte.js
           liste=""
           for ref in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin | grep -v -e '^origin/main$' -e '^origin/HEAD$' -e '^origin$'); do
             nom=$(echo "${ref#origin/}" | tr '/' '-')
@@ -74,13 +76,17 @@ jobs:
               for f in index.html confidentialite.html manifest.webmanifest sw.js css js icons sources; do
                 if [ -e "/tmp/essai-$nom/$f" ]; then cp -r "/tmp/essai-$nom/$f" "_site/essai/$nom/"; fi
               done
+              # Une copie d'essai ne doit pas apparaître dans les moteurs de recherche à la place du vrai site
+              for p in "_site/essai/$nom/"*.html; do sed -i 's|<head>|<head><meta name="robots" content="noindex, nofollow">|' "$p"; done
+              # Et elle est réservée à l'équipe : la porte (essai-porte.js) passe avant tout le reste de la page
+              sed -i 's|<head>|<head><script src="../porte.js" charset="utf-8"></script>|' "_site/essai/$nom/index.html"
               liste="$liste<li><a href=\"$nom/\">$nom</a> — $(git log -1 --format='%s (%cd)' --date=format:'%d/%m %H:%M' "$ref" | sed 's/&/\&amp;/g; s/</\&lt;/g')</li>"
             else
               liste="$liste<li>$nom — non publiée : son test échoue</li>"
             fi
           done
           [ -n "$liste" ] || liste="<li>Aucune branche à l'essai pour le moment.</li>"
-          printf '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mufrad — versions à l’essai</title><body style="font-family:sans-serif;max-width:40em;margin:2em auto;padding:0 1em;line-height:1.6"><h1>Versions à l’essai</h1><p>Chaque lien ouvre une branche en cours de relecture. Sa progression est séparée de celle de l’application principale.</p><ul>%s</ul><p><a href="../">Retour à l’application</a></p></body></html>' "$liste" > _site/essai/index.html
+          printf '<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><script src="porte.js" charset="utf-8"></script><title>Mufrad — versions à l’essai</title><body style="font-family:sans-serif;max-width:40em;margin:2em auto;padding:0 1em;line-height:1.6"><h1>Versions à l’essai</h1><p>Chaque lien ouvre une branche en cours de relecture. Sa progression est séparée de celle de l’application principale.</p><ul>%s</ul><p><a href="../">Retour à l’application</a></p></body></html>' "$liste" > _site/essai/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

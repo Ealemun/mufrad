@@ -1,7 +1,21 @@
 /* Direction : une application de pratique quotidienne, ronde et tactile. Un parcours de pastilles
    (une par leçon du manuel), de gros boutons à tranche, une barre de progression épaisse et un
    bandeau de correction en bas d'écran. Palette conservée : lapis et or sur papier, or sur indigo la nuit. */
+/* Polices de l'interface, servies avec l'application et gardées hors ligne (sw.js) : sans réseau,
+   le texte garde sa police au lieu d'une police de secours. Fredoka est variable, un seul fichier
+   couvre les graisses 400 à 600. Licences : polices/OFL-Fredoka.txt et polices/OFL-Scheherazade.txt. */
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(polices/fredoka-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fredoka"; font-style: normal; font-weight: 400 600; font-display: swap; src: url(polices/fredoka-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Scheherazade New"; font-style: normal; font-weight: 400; font-display: swap; src: url(polices/scheherazade-arabe.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EEFF; }
+@font-face { font-family: "Scheherazade New"; font-style: normal; font-weight: 400; font-display: swap; src: url(polices/scheherazade-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Scheherazade New"; font-style: normal; font-weight: 400; font-display: swap; src: url(polices/scheherazade-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Scheherazade New"; font-style: normal; font-weight: 700; font-display: swap; src: url(polices/scheherazade-gras-arabe.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC7, U+10EC9-10EEE, U+10EF0-10EFF, U+1EE00-1EEFF; }
+@font-face { font-family: "Scheherazade New"; font-style: normal; font-weight: 700; font-display: swap; src: url(polices/scheherazade-gras-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Scheherazade New"; font-style: normal; font-weight: 700; font-display: swap; src: url(polices/scheherazade-gras-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 :root {
+  /* Le mode clair est déclaré : sans cela, avec un appareil en mode sombre et l'appli réglée sur « clair »,
+     certains navigateurs prennent la couleur sombre des light-dark() (fonds des ambiances) sous un texte clair. */
+  color-scheme: light;
   --paper: #f3eee2;
   --surface: #fcfaf4;
   --ink: #191c2c;
@@ -120,13 +134,19 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 
 /* Séance */
 .sess-head { display: flex; align-items: center; gap: 10px; padding: 12px 18px 0; }
+/* Sous la barre d'une séance de grammaire : leçon, page ou exercice */
+.sess-info { margin: 6px 18px 0; font-size: 14px; color: var(--muted); text-align: center; line-height: 1.6; }
+.sess-info > span { white-space: nowrap; }
 .icon { font: inherit; font-size: 24px; line-height: 1; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 12px; }
 .icon:disabled { opacity: .3; cursor: default; }
 /* Engrenage des séances, au bout de la barre de progression, et ses réglages déroulés sous l'en-tête */
 .gear-sess { display: grid; place-items: center; flex: none; }
 .gear-sess svg { width: 22px; height: 22px; }
 .gear-sess[aria-expanded="true"] { color: var(--gold); }
-.sess-opts { margin: 10px 18px 0; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; gap: 6px; }
+/* Réglages de séance : panneau en bas d'écran, par-dessus la carte (l'en-tête ne grandit plus, « Vérifier » reste visible) */
+.sess-opts { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; max-width: 520px; max-height: 85vh; overflow-y: auto; margin: 0 auto;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); border-top: 2px solid var(--line); border-radius: 22px 22px 0 0; background: var(--surface); display: grid; gap: 6px; }
+.sess-opts h2 { margin: 0 0 2px; font-size: 18px; }
 .sess-opts .muted { margin: 4px 0 0; font-size: 14px; }
 .sess-opts .btn { justify-self: end; }
 /* Curseur de volume (réglages et engrenage des séances) : zone de 44 px de haut pour le doigt ; la partie remplie suit --p,
@@ -155,6 +175,15 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .prompt .fr { font-size: 28px; font-weight: 600; text-wrap: balance; }
 .tr { font-style: italic; color: var(--muted); font-size: 17px; }
 .opts { display: grid; gap: 10px; }
+/* Exercices : la consigne dans une bulle aux couleurs inversées, dont la pointe désigne ce qu'il faut regarder (le cadre dessous),
+   pour qu'on lise la phrase et pas seulement le mot du milieu. vers-choix : pas de mot à regarder, la pointe va vers les réponses */
+.consigne { position: relative; display: block; width: fit-content; max-width: 100%; margin: 8px auto 0; padding: 8px 14px; border-radius: 14px;
+  background: var(--ink); color: var(--paper); text-align: center; line-height: 1.3; }
+.consigne::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -9px; border: 9px solid transparent; border-bottom: 0; border-top-color: var(--ink); }
+.consigne .gloss { color: color-mix(in srgb, var(--paper) 62%, var(--ink)); }
+.ask:has(.vers-choix) { margin-bottom: 18px; }
+/* Ce que désigne la bulle : un cadre, juste sous la pointe */
+.prompt.cadre { margin-top: 14px; padding: 8px 12px 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .opts.two { grid-template-columns: 1fr 1fr; align-items: start; }
 .opt { font: inherit; font-weight: 500; text-align: center; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 5px; border-radius: 16px; padding: 12px 14px; min-height: 60px; cursor: pointer; }
 /* Réponses en arabe : de la place au-dessus (hamza et voyelle empilées, ex. أَنْتَ, montent jusqu'à 11 px hors de la boîte) et dessous */
@@ -166,10 +195,18 @@ h3 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 600; text-tra
 .opt:disabled { cursor: default; color: var(--ink); }
 .fiche { align-items: center; text-align: center; }
 .fiche .ar { font-size: 56px; line-height: 1.8; }
-/* Un verbe au passé et au présent (كَنَسَ / يَكْنُسُ) : sur une seule ligne, un peu moins grand pour tenir sur un téléphone */
+/* Un verbe au passé et au présent (كَنَسَ / يَكْنُسُ) : sur une seule ligne, un peu moins grand pour tenir sur un téléphone.
+   La taille suit la largeur de l'écran : la paire la plus longue (اِسْتَيْقَظَ / يَسْتَيْقِظُ) fait environ 6,1 fois la taille
+   de la police, et la carte laisse à peu près 76 px de marges. Sans cela, elle déborde de la carte sous 360 px et n'est plus centrée. */
 .ar.vpaire { white-space: nowrap; }
-.prompt .ar.vpaire, .fiche .ar.vpaire { font-size: 46px; }
-.wrow .ar.vpaire { font-size: 24px; flex: 0 0 auto; }
+.prompt .ar.vpaire, .fiche .ar.vpaire { font-size: min(46px, calc((100vw - 76px) / 6.4)); }
+/* Dans la liste, la paire garde la même colonne que les autres mots (les traductions restent alignées)
+   et passe sur deux lignes, le passé au-dessus, quand elle ne tient pas sur une. */
+.wrow .ar.vpaire { font-size: 24px; white-space: normal; }
+/* Association des paires : passé et présent l'un sous l'autre, en plus petit, et les deux colonnes alignées ligne à ligne */
+.opts.two.assoc { grid-auto-flow: column; align-items: stretch; }
+.opts.two.assoc > .opts { display: contents; }
+.opt.ar.paire { font-size: 25px; line-height: 1.45; padding-top: .25em; padding-bottom: .3em; }
 .fiche .glyph { font-size: 108px; line-height: 1.2; padding-bottom: .36em; }
 .fiche .fr { font-size: 26px; font-weight: 600; }
 .fiche p .ar { font-size: 30px; }
@@ -286,6 +323,8 @@ select.field { appearance: auto; }
 .racine-fiche p { margin: 4px 0; }
 .rfrere { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
 .rfrere .ar { font-size: 28px; flex: 0 0 40%; }
+/* Une paire de verbes parmi les mots de la même racine : la taille de la liste, pas celle de la fiche où le bloc est posé */
+.rfrere .ar.vpaire, .fiche .rfrere .ar.vpaire { font-size: 24px; white-space: normal; }
 .rfrere > span { flex: 1; min-width: 0; overflow-wrap: break-word; }
 /* Fiche d'un mot nouveau : sa racine et les mots déjà vus de même racine */
 .intro-racine { margin-top: 14px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 12px; text-align: start; font-size: 15px; }
@@ -486,4 +525,28 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 .ac-points i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-deep); }
 .ac-points i.on { background: var(--gold); }
 .ac-bulle .row.between { align-items: center; }
+/* Carte du compte : le champ de l'adresse apparaît un instant après la carte, puis « M'inscrire plus tard » en petit */
+.ac-compte { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.ac-compte .field { width: 100%; }
+.ac-label { font-weight: 700; font-size: 15px; }
+.ac-cgu { font-size: 13px; color: var(--muted); text-align: center; }
+.ac-msg { font-weight: 700; }
+.ac-bulle .ac-plus-tard { font-size: 13px; min-height: 36px; padding: 4px; align-self: center; }
+.ac-bulle .ac-essai { margin: 4px 0 0; padding: 6px 10px; border: 1px dashed var(--line); border-radius: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+.ac-bulle .ac-essai .linkbtn { font-size: 12px; min-height: 32px; padding: 2px 4px; }
+/* Lien envoyé : l'enveloppe arrive, puis flotte doucement avec sa pastille, pour inviter à ouvrir les courriels */
+.ac-courrier { display: flex; justify-content: center; }
+@keyframes ac-arrive { from { opacity: 0; transform: translateY(-30px) rotate(-12deg) scale(.6); } 70% { transform: translateY(4px) rotate(4deg) scale(1.05); } to { opacity: 1; transform: none; } }
+@keyframes ac-flotte { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes ac-pastille { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ac-courrier svg { animation: ac-arrive .6s cubic-bezier(.2, .9, .3, 1.2) both, ac-flotte 2.4s ease-in-out .6s infinite; }
+  .ac-courrier circle { transform-box: fill-box; transform-origin: center; animation: ac-pastille 1.2s ease-in-out .6s infinite; }
+}
+@keyframes ac-surgit { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .ac-compte.surgit { animation: ac-surgit .45s cubic-bezier(.2, .9, .3, 1.25) .3s both; } }
 @media (prefers-reduced-motion: no-preference) { .ac-spot { transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease; } }
+/* Texte de départ de index.html (référencement, chargement) : remplacé par l'application dès son premier affichage */
+.intro-statique { line-height: 1.55; }
+.intro-statique h1 { font-size: 22px; margin: 8px 0 4px; }
+.intro-statique p { color: var(--muted); margin: 8px 0; }

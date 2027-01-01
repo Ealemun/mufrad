@@ -36,8 +36,6 @@ UNITES.push({
     { id: "u7-19", l: 55, ar: "الأُسْبوع", tr: "al-usbūʿ", fr: "la semaine", note: "relevé dans le dialogue" },
     { id: "u7-20", l: 55, ar: "شَهْر", tr: "shahr", fr: "mois", note: "relevé dans le dialogue" },
     { id: "u7-21", l: 55, ar: "أَشْهُر", tr: "ashhur", fr: "mois (pluriel)", note: "relevé dans le dialogue ; pluriel de شَهْر" },
-    { id: "u7-22", l: 55, ar: "شَعْبان", tr: "shaʿbān", fr: "chaabane (8e mois de l'année hégirienne)", note: "relevé dans le dialogue" },
-    { id: "u7-23", l: 55, ar: "رَمَضان", tr: "ramaḍān", fr: "ramadan (9e mois de l'année hégirienne)", note: "relevé dans le dialogue" },
     { id: "u7-24", l: 55, ar: "العامُ الدِّراسِيّ", tr: "al-ʿāmu d-dirāsī", fr: "l'année scolaire", note: "relevé dans le dialogue" },
     { id: "u7-25", l: 55, ar: "العُطْلَة", tr: "al-ʿuṭla", fr: "les vacances", note: "relevé dans le dialogue" },
     { id: "u7-26", l: 55, ar: "طَويلَة", tr: "ṭawīla", fr: "longue", note: "relevé dans le dialogue ; masculin طَويل" },

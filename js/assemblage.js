@@ -16,17 +16,21 @@ const UNITS = [
   ...UNITES.map(u => ({ n: u.n, ar: u.ar, fr: u.fr, relu: Boolean(u.relu), lessons: u.lecons }))
 ];
 // Les groupes de l'alphabet portent les numéros 101 à 107 en interne et s'affichent « A1 » à « A7 »
-const isAlpha = l => l > 100;
+const isAlpha = l => l > 100 && l < 200;   // 201 et plus : leçons ajoutées hors manuel (les mois…)
 const unitName = u => u.n === 0 ? "Pour commencer" : "Unité " + u.n;
 const LESSON_TITLE = Object.fromEntries(UNITS.flatMap(u => u.lessons));
+// Mots ajoutés sans leçon du manuel : ils sont rangés sous ce numéro, hors des unités. Ils n'ont pas de rond dans le manuel :
+// ils arrivent dans la séance du jour, un peu à chaque fois, et se retrouvent au glossaire (voir js/seance.js).
+const LECON_LIBRE = 900;
+LESSON_TITLE[LECON_LIBRE] = "Mots ajoutés";
 // Numéro affiché = rang de la leçon dans la liste de son unité (1, 2, 3…). Insérer une leçon entre deux autres,
 // ou en ajouter une à la fin, renumérote l'affichage tout seul, sans toucher aux numéros internes.
 const rangsLecons = units => Object.fromEntries(units.flatMap(u => u.lessons.map(([l], k) => [l, { u: u.n, k: k + 1 }])));
 const LESSON_POS = rangsLecons(UNITS);
 // « Alphabet 3 » ou « Unité 2 · Leçon 3 » (numéro interne inconnu : affiché tel quel)
-const lessonNum = l => !LESSON_POS[l] ? "Leçon " + l : isAlpha(l) ? "Alphabet " + LESSON_POS[l].k : "Unité " + LESSON_POS[l].u + " · Leçon " + LESSON_POS[l].k;
+const lessonNum = l => l === LECON_LIBRE ? "Hors manuel" : !LESSON_POS[l] ? "Leçon " + l : isAlpha(l) ? "Alphabet " + LESSON_POS[l].k : "Unité " + LESSON_POS[l].u + " · Leçon " + LESSON_POS[l].k;
 // Version courte pour les étiquettes : « A3 » ou « 2.3 »
-const lessonShort = l => !LESSON_POS[l] ? String(l) : isAlpha(l) ? "A" + LESSON_POS[l].k : LESSON_POS[l].u + "." + LESSON_POS[l].k;
+const lessonShort = l => l === LECON_LIBRE ? "+" : !LESSON_POS[l] ? String(l) : isAlpha(l) ? "A" + LESSON_POS[l].k : LESSON_POS[l].u + "." + LESSON_POS[l].k;
 const lessonLabel = l => lessonNum(l) + " · " + LESSON_TITLE[l];
 
 // Nom arabe de chaque lettre, lu par la voix quand aucun enregistrement n'existe encore

@@ -69,7 +69,7 @@ async function statsPlus(v) {
 // (le mot arabe sur une seule ligne, la traduction en petit dessous)
 const statsMot = id => (BY_ID[id] ? `<span class="st-mot">${AR(BY_ID[id].ar)}<small>${esc(BY_ID[id].fr || "")}</small></span>` : `<code>${esc(id || "")}</code>`);
 // Nom court des exercices : du mot arabe vers le français, l'inverse, à l'écoute, lettres
-const STATS_EX = { ar2fr: "ar → fr", fr2ar: "fr → ar", listen: "écoute", n2l: "nom → lettre", l2n: "lettre → nom", f2l: "forme → lettre" };
+const STATS_EX = { ar2fr: "ar → fr", fr2ar: "fr → ar", listen: "écoute", n2l: "nom → lettre", l2n: "lettre → nom", f2l: "forme → lettre", ecrire: "écrire", dictee: "dictée" };
 const statsNb = n => (n == null ? "—" : esc(String(n).replace(".", ",")));
 
 // Un tableau simple : en-têtes, puis une ligne par entrée (cellules déjà en HTML)

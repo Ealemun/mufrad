@@ -18,11 +18,40 @@
 .gex { display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: 16px; overflow: hidden; }
 .gex > div { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px; border-bottom: 2px solid var(--line); background: var(--surface); }
 .gex > div:last-child { border-bottom: 0; }
+/* Tableau à apprendre par cœur : violet, une teinte qu'aucune ambiance de l'appli n'emploie, pour qu'on ne le prenne pas pour de simples exemples */
+.gcoeur { --coeur: light-dark(#6b2fd6, #b991ff); --coeur-fond: light-dark(#efe6ff, #2e1f57);
+  position: relative; margin-top: 18px; padding: 22px 8px 8px; border-radius: 18px; border: 3px solid var(--coeur); background: var(--coeur-fond); }
+.gcoeur-tag { position: absolute; top: -14px; right: 14px; background: var(--coeur); color: light-dark(#fff, #1a1033); font-size: 12px; font-weight: 700;
+  padding: 3px 10px; border-radius: 999px; letter-spacing: .02em; }
+.gcoeur .gex { border-color: color-mix(in srgb, var(--coeur) 50%, transparent); }
+.gcoeur .gex > div { background: color-mix(in srgb, var(--coeur) 9%, var(--surface)); border-bottom-color: color-mix(in srgb, var(--coeur) 35%, transparent); }
+/* le pronom posé devant le verbe : bleu, plus petit, pour qu'on voie d'un coup où commence le verbe */
+.gdam { color: var(--mid); font-size: .78em; font-weight: 600; }
+.gex > div.pile { flex-direction: column; align-items: stretch; gap: 2px; }   /* arabe trop long pour sa colonne : au-dessus du français */
+.gex > div.pile > .ar { max-width: 100%; white-space: normal; }   /* sur toute la largeur, une longue suite de formes peut passer à la ligne */
+/* Ṣarf : choix de la partie, familles de racines, schèmes et formes du verbe */
+.seg.gpart { margin: 6px 0 12px; }
+.seg.gpart .ar { font-size: 20px; margin-inline-start: 6px; }
+.gex .ar.rac, .sfam .ar.rac { font-size: 22px; display: inline-block; margin-inline: 4px; }
+.sfam > p { margin: 0 0 8px; }
+.sscheme { text-align: center; }
+.sscheme .ar { font-size: 40px; line-height: 1.6; color: var(--primary); }
+.sformes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sforme { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
+.sforme > .ar { font-size: 24px; line-height: 1.6; }
+.sforme small { color: var(--muted); font-size: 14px; }
+.sforme .sex { font-size: 14px; }
+.sforme .sex .ar { font-size: 24px; }
+.sforme .sex .ar.vpaire { white-space: normal; }   /* paire trop longue pour la carte : elle passe à la ligne après la barre */
 .gex > div > .ar { font-size: 28px; line-height: 1.6; flex: 0 0 auto; max-width: 48%; text-align: right; }
 .gex > div > span:last-child { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; }
 .gex small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
 /* Partie d'un exemple dont parle l'explication : orange vif */
 .gmark { color: var(--vif-ex); }
+.gfixe { color: var(--mid); }   /* lettres fixes d'un schème (le مـ de مَفْعَل) */
+.slegende { font-size: 14px; font-weight: 600; margin: 4px 0 8px; text-align: center; }
+.gex small .ar { white-space: nowrap; }
+.gex .ar.nw { white-space: nowrap; }   /* « ذَهَبَ ← ذاهِب » reste sur une ligne, la flèche ne part pas seule */   /* une racine « ز ل ز ل » ne se coupe pas en fin de ligne */
 /* Voyelle seule en couleur : le texte entier en orange dessous, le même texte sans la voyelle par-dessus (voir gMark).
    Pas de passage à la ligne dans le mot, sinon les deux couches ne se recouvriraient plus. */
 .gvoy { position: relative; display: inline-block; white-space: nowrap; color: var(--vif-ex); }
@@ -33,6 +62,7 @@
 .regle-tag { position: absolute; top: -13px; left: 14px; background: var(--vif-regle); color: var(--paper); font-size: 12px; font-weight: 600;
   letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 3px 12px; }
 .gpage .regle p { margin: 0; font-weight: 500; }
+.gpage .regle p + p { margin-top: 8px; }
 
 /* Un vers : les deux hémistiches l'un sous l'autre, le second décalé, comme dans les recueils */
 .verse { display: flex; flex-direction: column; gap: 2px; width: 100%; direction: rtl; }
@@ -48,6 +78,9 @@
 .gprompt .ar { font-size: 40px; }
 .gprompt .verse .ar { font-size: 26px; }
 .gprompt .tr { font-size: 16px; color: var(--muted); }
+/* définition d'un terme, posée en question : du texte courant, l'arabe à peine plus grand */
+.gprompt .gdef { display: block; font-size: 17px; line-height: 1.55; text-align: start; }
+.gprompt .gdef .ar { font-size: 1.3em; }
 .opt.gopt { font-size: 24px; line-height: 1.7; padding: 6px 12px 8px; }
 
 /* Ligne d'une leçon dans l'onglet */
@@ -59,6 +92,7 @@
 .term { font-family: var(--font-ar); background: none; border: 0; border-bottom: 2px dotted var(--gold); color: inherit; padding: 0 2px; cursor: pointer; }
 .gloss { color: var(--muted); font-size: .9em; font-weight: 400; }
 .gterm { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 2px solid var(--line); }
+.ggenre { font-size: 14px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .gterm:last-child { border-bottom: 0; }
 .gterm > .ar { font-size: 26px; flex: 0 0 auto; }
 .gterm > span:last-child { flex: 1; min-width: 0; font-size: 15px; }
@@ -110,6 +144,9 @@ h3 .gi, small .gi, .muted .gi, .gloss .gi, .pill .gi { font-size: 1.9em; }
 .gkb.alpha .gkrow .gkey { max-width: none; }
 .gkey { font-family: var(--font-ar); font-size: 24px; line-height: 1; min-height: 46px; padding: 0 0 6px; border-radius: 12px; border: 2px solid var(--line); border-bottom-width: 4px; background: var(--surface); color: var(--ink); cursor: pointer; }
 .gkey:active { transform: translateY(2px); border-bottom-width: 2px; }
+.gkrow .gkey.espace { flex: 1 1 auto; max-width: 280px; padding: 0; display: flex; align-items: center; justify-content: center; }
+/* Le petit trait de la barre d'espace, à la place d'un mot */
+.gkrow .gkey.espace::after { content: ""; width: 38%; height: 3px; border-radius: 2px; background: var(--muted); opacity: .6; }
 .gkrow .gkey.wide { flex: 1.6 1 0; max-width: 70px; font-family: inherit; font-size: 20px; padding: 0; }
 /* Touches des voyelles (harakat) : le signe, petit par nature, est écrit nettement plus grand que les lettres, sur une tatwīl (ـ).
    Scheherazade place ses signes bas : interligne nul et marge du bas pour remonter le trait au milieu de la touche,
@@ -123,6 +160,32 @@ h3 .gi, small .gi, .muted .gi, .gloss .gi, .pill .gi { font-size: 1.9em; }
 .gkb-head .gear[aria-expanded="true"] { color: var(--gold); }
 .gkb-opts { margin-top: 8px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); }
 .gkb-opts .muted { margin: 4px 0; font-size: 14px; }
+/* Écran bas (petit téléphone, navigateur avec sa barre) : quand le clavier est à l'écran, tout se resserre pour que
+   le mot demandé, la réponse, le clavier entier et ses voyelles tiennent sans faire défiler. On retire le badge de la phase
+   et le nom de la leçon, on réduit les marges, les touches passent à 38 px de haut (44 px pour les voyelles). */
+@media (max-height: 800px) {
+  main:has(.gkb) { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
+  main:has(.gkb) .phase, main:has(.gkb) .ask small { display: none; }
+  main:has(.gkb) .ask { font-size: 18px; }
+  main:has(.gkb) .consigne { margin-top: 0; padding: 6px 12px; }
+  main:has(.gkb) .prompt.cadre { margin-top: 6px; padding: 2px 12px 0; }
+  main:has(.gkb) .prompt .fr { font-size: 22px; }
+  main:has(.gkb) .gfield { min-height: 46px; margin-top: 0; padding: 2px 12px; font-size: 28px; line-height: 1.4; }
+  main:has(.gkb) .gkb-head { margin-top: 0; }
+  main:has(.gkb) .gkb-head .gear { width: 36px; height: 36px; }
+  main:has(.gkb) .gkb-note { font-size: 13px; }
+  .gkb { gap: 4px; margin-top: 0; }
+  .gkey { min-height: 38px; font-size: 22px; padding-bottom: 4px; border-radius: 10px; }
+  .gkey.haraka { min-height: 44px; font-size: 36px; padding-bottom: 20px; }
+  .app:has(.gkb) .act { padding-top: 8px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .app:has(.gkb) .act .btn { min-height: 46px; padding-top: 11px; padding-bottom: 11px; }
+}
+/* Écran encore plus bas : touches de 34 px (40 px pour les voyelles) */
+@media (max-height: 560px) {
+  .gkey { min-height: 34px; font-size: 21px; }
+  .gkey.haraka { min-height: 40px; font-size: 34px; padding-bottom: 18px; }
+  main:has(.gkb) .prompt .fr { font-size: 20px; }
+}
 /* Tuto du clavier (js/clavier.js, ktVue) : une carte au milieu de l'écran, au-dessus de tout (panneaux, onglets, messages).
    Les exemples reprennent l'allure des touches du clavier ; l'arabe y est plus grand que le texte pour bien se lire. */
 .gkb-opts .kt-revoir { display: block; margin: 6px auto 0; }
@@ -161,3 +224,4 @@ p .kt-touche { min-height: 38px; min-width: 44px; vertical-align: middle; margin
 .gson svg { width: 16px; height: 16px; vertical-align: -2px; }
 .gson:disabled { cursor: default; opacity: .75; }
 .sheet .linkbtn svg { width: 18px; height: 18px; vertical-align: -3px; }   /* micro de « Enregistrer ces sons » à la taille du texte */
+.nobr { white-space: nowrap; }

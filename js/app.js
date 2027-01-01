@@ -66,7 +66,8 @@ function loadState() {
   } catch (e) {}
   return blankState();
 }
-function saveState() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+// Chaque enregistrement prévoit aussi l'envoi automatique vers le compte (voir prevoirSync)
+function saveState() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} prevoirSync(15000); }
 let S = loadState();
 // Thème clair ou sombre choisi dans les réglages : data-theme sur <html> (css/app.css et css/lecture.css le lisent).
 // Sans choix, rien n'est posé et les couleurs suivent l'appareil. La barre du navigateur prend la couleur du fond.
@@ -190,21 +191,45 @@ function reviewExercise(it) {
   if (it.type === "letter") return letterEx(it, Math.random() < 0.5 ? 1 : 2);
   if (canListen(it.id) && Math.random() < 0.3) return "listen";
   if (!(isSeen(it) && S.cards[it.id].s >= 7)) return "ar2fr";
-  // Mot bien installé : le produire, une fois sur deux en l'écrivant au clavier arabe (si l'apprenant écrit, voir gWrite)
-  return peutEcrire(it) && Math.random() < 0.5 ? "ecrire" : "fr2ar";
+  // Mot bien installé et enregistré par une voix : de temps en temps en dictée (on l'entend, on l'écrit au clavier)
+  if (peutDicter(it) && clavierPermis(PART_CLAVIER / 2)) return "dictee";
+  // Sinon le produire, de temps en temps en l'écrivant au clavier arabe (si l'apprenant écrit, voir gWrite)
+  return peutEcrire(it) && clavierPermis(PART_CLAVIER) ? "ecrire" : "fr2ar";
+}
+// Écrire au clavier arabe est utile mais fatigant : une question sur quatre au plus quand c'est possible,
+// et jamais plus de MAX_CLAVIER par séance. Le reste se fait en touchant une réponse.
+const PART_CLAVIER = 0.25, MAX_CLAVIER = 2;
+function clavierPermis(part) {
+  if (sess && (sess.clav || 0) >= MAX_CLAVIER) return false;
+  if (Math.random() >= part) return false;
+  if (sess) sess.clav = (sess.clav || 0) + 1;
+  return true;
 }
 // Un mot peut être demandé à l'écrit : un seul mot (le clavier n'a pas d'espace), pas trop long, et l'apprenant écrit.
-const peutEcrire = it => it.type === "word" && gWrite() && !/\s/.test(it.ar.trim()) && gBare(it.ar).length <= 12;
+// Une expression de plusieurs mots s'écrit aussi (le clavier a une barre d'espace), jusqu'à 20 lettres ;
+// un mot seul, jusqu'à 12. Toutes ses lettres doivent exister sur le clavier.
+const peutEcrire = it => it.type === "word" && gWrite() && gBare(it.ar).length <= (/\s/.test(it.ar.trim()) ? 20 : 12)
+  && [...gNorm(it.ar)].every(ch => G_ROWS.classique.flat().includes(ch));
+// Nombre de mots d'une réponse, ponctuation mise à part
+const nbMots = t => String(t).replace(/[«»،؛:.!؟?]/g, " ").trim().split(/\s+/).filter(Boolean).length;
+// Dictée : seulement pour un mot qu'une voix a enregistré (pas la voix de synthèse de l'appareil)
+const peutDicter = it => peutEcrire(it) && canListen(it.id);
+// Questions où l'on écrit au clavier arabe : à partir du français, ou sous la dictée
+const auClavier = ex => ex === "ecrire" || ex === "dictee";
 // Les voyelles sont exigées si l'apprenant l'a choisi, ou si le mot a un jumeau qui ne diffère que par elles (مِنْ / مَنْ)
 const voyellesExigees = it => gHarakat() || gTwins(it.ar).length > 0;
 // Le mot écrit est-il juste ? Sans les voyelles, on compare les lettres seules (formes de l'alif et ى / ي confondus).
-const ecritJuste = (it, typed) => (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar));
-const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr" };
+// Les espaces comptent : il faut autant de mots que la réponse (السلامعليكم d'un seul tenant est faux)
+const ecritJuste = (it, typed) => nbMots(typed) === nbMots(it.ar)
+  && (voyellesExigees(it) ? gVocal(typed) === gVocal(it.ar) : gNorm(typed) === gNorm(it.ar));
+const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr", dictee: "ar2fr" };
 function otherWay(task) {
   const it = BY_ID[task.id];
   if (it.type === "letter") return letterEx(it, task.ex === "f2l" ? 1 : 2);
-  // Mot reconnu une première fois : la seconde question le fait produire, une fois sur deux en l'écrivant au clavier
-  if (FLIP[task.ex] === "fr2ar" && peutEcrire(it) && Math.random() < 0.5) return "ecrire";
+  // Mot entendu et reconnu parmi quatre : la seconde question le fait parfois écrire sous la dictée
+  if (task.ex === "listen" && peutDicter(it) && clavierPermis(PART_CLAVIER)) return "dictee";
+  // Mot reconnu une première fois : la seconde question le fait produire, parfois en l'écrivant au clavier
+  if (FLIP[task.ex] === "fr2ar" && peutEcrire(it) && clavierPermis(PART_CLAVIER)) return "ecrire";
   return FLIP[task.ex];
 }
 
@@ -364,7 +389,9 @@ function showTask() {
   const task = sess.tasks[sess.i];
   if (task.kind === "q") {
     sess.cur = { opts: shuffle([BY_ID[task.id], ...distractors(BY_ID[task.id], task.ex)]), picked: null, checked: false, t0: Date.now() };
-    if (task.ex === "ecrire") sess.cur.typed = "";   // mot à écrire au clavier arabe : le champ part vide
+    if (auClavier(task.ex)) sess.cur.typed = "";   // mot à écrire au clavier arabe : le champ part vide
+    // Dictée : la voix se fait entendre d'elle-même à l'arrivée de la carte (le bouton « Écouter » la rejoue)
+    if (task.ex === "dictee") setTimeout(() => { if (sess && sess.tasks[sess.i] === task && !sess.cur.checked) speak(task.id, "dictee"); }, 300);
     // Pour la question sur les formes, on tire une fois pour toutes la forme montrée (jamais la forme isolée)
     if (task.ex === "f2l") { const f = formsOf(BY_ID[task.id]); sess.cur.form = shuffle([f.debut, f.milieu, f.fin].filter(x => x !== f.isolee))[0]; }
   }
@@ -416,7 +443,7 @@ function noterReponse(task, ok, ms, choix, st) {
 //    (s'entraîner en avance ne doit pas gonfler artificiellement la maîtrise).
 function finalize(task, st, ms) {
   const card = S.cards[task.id], t = today();
-  const production = task.ex === "fr2ar" || task.ex === "n2l" || task.ex === "ecrire";
+  const production = task.ex === "fr2ar" || task.ex === "n2l" || auClavier(task.ex);
   if (!card) {
     S.cards[task.id] = schedule(undefined, st.err ? 1 : 3, t);
     dayRec(t).newIds.push(task.id); sess.learned++;
@@ -432,6 +459,7 @@ function finishSession() {
   // Revue de fiches : pas de bilan (aucune réponse), retour direct au panneau d'où l'on vient
   if (sess.kind === "fiches") { noter("seance_fin", sess.kind, sessStats()); sess = null; render(); return; }
   if (sess.kind === "learn" && S.reprise) delete S.reprise[sess.l];   // leçon menée au bout : plus rien à reprendre
+  if (sess.kind === "jour") jourFait("mots");   // étape « mots » de la séance du jour (js/seance.js)
   if (sess.answers > 0) dayRec(today()).done = true;
   saveState();
   noter("seance_fin", sess.kind, { ...sessStats(), appris: sess.learned });   // statistiques
@@ -445,7 +473,7 @@ function finishSession() {
 function verifier() {
   const task = sess.tasks[sess.i], c = sess.cur;
   if (sess.peek !== null || c.checked) return false;
-  if (task.ex === "ecrire") {
+  if (auClavier(task.ex)) {
     if (!c.typed) return false;
     c.checked = true; c.ok = ecritJuste(BY_ID[task.id], c.typed);
     sfx(c.ok ? "ok" : "ko");
@@ -660,10 +688,18 @@ const translit = it => S.translit && it.tr ? `<span class="tr">${esc(it.tr)}</sp
 const lessonHtml = l => esc(lessonNum(l)) + " · <bdi>" + esc(LESSON_TITLE[l]) + "</bdi>";   // numéro affiché : voir lessonNum
 const plural = (n, w) => n + " " + w + (n > 1 ? "s" : "");
 
-function route() { return (location.hash || "#accueil").slice(1); }
+// Le lien de connexion revient avec ses jetons dans l'adresse (#access_token=…) : c'est le parcours, le temps que la base les lise
+function route() { const h = (location.hash || "#accueil").slice(1); return /(^|&)(access_token|error)=/.test(h) ? "accueil" : h; }
 let sheet = null; // panneau ouvert sur le parcours : numéro de leçon, "choix" pour « Réviser au choix », "alphabet" pour les 28 lettres
 
-const TABS = [["accueil", "Parcours"], ["mots", "Glossaire"], ["grammaire", "Grammaire"], ["voix", "Voix"], ["reglages", "Réglages"]];
+// Trois onglets : la séance du jour, « Aller à… » (le manuel, le glossaire, la grammaire, la lecture, les voix), les réglages.
+const TABS = [["accueil", "Aujourd'hui"], ["aller", "Aller à…"], ["reglages", "Réglages"]];
+// Icône au trait de chaque onglet
+const TAB_ICONES = { accueil: '<path d="M5 12h14M13 6l6 6-6 6"/>', aller: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
+  reglages: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' };
+// Écrans rangés sous « Aller à… » (pour marquer l'onglet) et écrans où une séance de mots s'affiche
+const SOUS_ALLER = r => ["aller", "parcours", "mots", "grammaire", "voix", "partage", "enregistrer", "lire", "planche", "texte"].includes(r) || r.startsWith("graphies");
+const ECRANS_SEANCE = ["accueil", "parcours", "aller"];
 // Position de défilement quand on change d'écran. La zone centrale ($view) défile ; on remplace son contenu sans la recréer,
 // donc sans ce réglage on restait plus bas en ouvrant une leçon ou en passant à la carte suivante.
 // Un écran est repéré par une clé : onglet, carte d'une séance, ou étape d'une leçon de grammaire. Même clé : on ne bouge pas
@@ -677,7 +713,9 @@ function cleEcran(r, inSess) {
   return r;
 }
 function placeEcran(cle, avant) {
+  gererPanneau();   // ouverture/fermeture d'un panneau depuis le dernier rendu : focus dedans, ou focus rendu à l'opener
   if (cle === ecranCle) return;
+  const etait = ecranCle;   // l'écran quitté : null au tout premier rendu, qui n'est pas un « changement de vue »
   if (ecranCle) ecranPos[ecranCle] = avant;   // position de l'écran qu'on quitte, lue avant de le redessiner
   ecranCle = cle;
   const pos = cle === "grammaire" || cle === "mots" ? ecranPos[cle] || 0 : 0;
@@ -689,7 +727,112 @@ function placeEcran(cle, avant) {
     $view.style.overflowY = "hidden";
     setTimeout(() => { $view.style.overflowY = ""; if (ecranCle === cle) $view.scrollTop = pos; }, 60);   // pas si on a déjà changé d'écran
   }
+  // Le focus clavier suit les changements de vue : au clavier ou au lecteur d'écran, on atterrit sur
+  // le titre de la nouvelle vue (ou sur la zone principale quand la vue n'a pas de titre), et non plus
+  // en haut du document à re-tabuler depuis le début. Le tout premier rendu n'est pas un changement de
+  // vue (on ouvre l'application) : il ne déplace pas le focus. preventScroll laisse le défilement géré
+  // ci-dessus ; tabindex="-1" rend le titre recevable au focus sans l'ajouter à l'ordre de Tab.
+  if (etait !== null) {
+    const titre = $view.querySelector("h1, h2, h3");
+    const cible = titre || $view;
+    cible.setAttribute("tabindex", "-1");
+    cible.focus({ preventScroll: true });
+  }
 }
+
+// --- Panneaux ouverts : le même comportement partout ----------------------------------------
+// Les feuilles (.sheet : leçon, alphabet, révision au choix, formulaire d'un mot), la visionneuse
+// d'édition de référence (.gsrc), le tableau d'écriture (.tb) et les réglages de séance (.sess-opts)
+// partagent le même comportement au clavier :
+//   - à l'ouverture, le focus va dans le panneau, qui annonce son nom (aria-label) et sa modalité ;
+//   - Échap le ferme, comme son bouton « Fermer » ;
+//   - Tab tourne en dedans : premier → dernier → premier ;
+//   - à la fermeture, le focus revient sur l'élément qui l'avait ouvert.
+// (L'accueil guidé, js/accueil.js, et le tutoriel du clavier, js/clavier.js, ont déjà leur propre
+// gestion d'Échap et du focus ; ils ne passent pas par ici.)
+
+let panneauAvant = null;    // identifiant du panneau au dernier passage : permet de savoir s'il vient de s'ouvrir ou de se fermer
+let openerPanneau = null;   // l'élément qui a ouvert le panneau, et sa description : pour lui rendre le focus
+let dernierClic = null;     // dernier bouton touché — le rendu suivant remplace l'élément, sa description non
+
+// Un panneau se reconnaît par sa classe et son nom annoncé : ces deux-ci survivent aux rendus,
+// l'élément lui-même est remplacé à chaque fois.
+const clePanneau = p => p.className + "|" + (p.getAttribute("aria-label") || "");
+// Décrire un bouton par sa balise, sa première classe et ses données identifiables (data-*) : la
+// première classe (« node », « term », « icon »…) et les identifiants (data-act, data-id, data-l…)
+// restent stables d'un rendu à l'autre, contrairement aux classes d'état et à l'aria-label. Les
+// données « libres » — celles dont la valeur renferme des guillemets, des barres ou des obliques
+// (data-esp : mesures de police) — ne servent pas à reconnaître le bouton et sont laissées de côté :
+// elles sont de plus changeantes d'un rendu à l'autre.
+const descriptionBouton = el => ({
+  tag: el.tagName.toLowerCase(),
+  classe: typeof el.className === "string" && el.className.trim() ? el.className.trim().split(/\s+/)[0] : "",
+  donnees: [...el.attributes].filter(a => a.name.startsWith("data-") && !/["'|\\]/.test(a.value)).map(a => [a.name, a.value]),
+});
+// Retrouver à l'écran le bouton décrit : on compare en JavaScript (et non par un sélecteur CSS,
+// dont certaines valeurs sont impossibles à échapper). Premier bouton de la même balise, de la même
+// première classe et portant les mêmes données.
+function retrouverDecrit(d) {
+  if (!d) return null;
+  for (const el of document.getElementsByTagName(d.tag)) {
+    if (d.classe && !(typeof el.className === "string" && el.className.trim().split(/\s+/)[0] === d.classe)) continue;
+    if (d.donnees.every(([k, v]) => el.getAttribute(k) === v)) return el;
+  }
+  return null;
+}
+// Le panneau le plus au-dessus à l'écran, ou rien : le tableau est ajouté au document après tout le
+// reste, et entre deux feuilles c'est la dernière dessinée qui recouvre l'autre.
+function panneauSommet() {
+  const tous = document.querySelectorAll(".tb, .sheet, .gsrc, .sess-opts");
+  return tous.length ? tous[tous.length - 1] : null;
+}
+// Un panneau doit pouvoir recevoir le focus et annoncer sa modalité ; ces deux attributs sont remis
+// à chaque rendu, qui remplace l'élément.
+function ancrePanneau(p) {
+  p.setAttribute("tabindex", "-1");
+  if (p.getAttribute("role") === "dialog") p.setAttribute("aria-modal", "true");
+}
+function gererPanneau() {
+  const p = panneauSommet(), id = p ? clePanneau(p) : null;
+  if (id === panneauAvant) { if (p) ancrePanneau(p); return; }   // le même panneau, redessiné : le focus reste où il est
+  if (!p) {
+    // Panneau fermé : le focus revient sur l'élément qui l'avait ouvert — lui-même s'il est encore
+    // à l'écran (le tableau n'a pas redessiné la page), sinon l'équivalent retrouvé par sa description.
+    const b = openerPanneau && (openerPanneau.el.isConnected ? openerPanneau.el : retrouverDecrit(openerPanneau.desc));
+    openerPanneau = null; panneauAvant = null;
+    if (b) b.focus({ preventScroll: true });
+    return;
+  }
+  // Panneau qui s'ouvre (ou remplacé par un autre) : on retient qui l'a ouvert, et le focus va dedans
+  openerPanneau = dernierClic ? { el: dernierClic, desc: descriptionBouton(dernierClic) } : null;
+  ancrePanneau(p);
+  p.focus({ preventScroll: true });
+  panneauAvant = id;
+}
+// Le dernier bouton touché, capturé avant que l'application ne redessine : sa description retrouvera
+// l'équivalent à l'écran, pour y rendre le focus quand le panneau qu'il ouvre se ferme.
+document.addEventListener("click", e => { dernierClic = e.target.closest("[data-act], [data-tb]"); }, true);
+// Échap ferme le panneau affiché comme le fait son bouton « Fermer » ; Tab y reste piégé.
+document.addEventListener("keydown", e => {
+  const p = panneauSommet();
+  if (!p) return;
+  if (e.key === "Escape") {
+    // Sa croix ou son « Fermer », ou l'ombre cliquable derrière la feuille (selon les panneaux)
+    const b = p.querySelector('[data-act$="-close"], [data-act="s-opts"], [data-tb="close"]')
+      || (p.previousElementSibling && p.previousElementSibling.matches(".scrim") ? p.previousElementSibling : null);
+    if (b) { e.preventDefault(); b.click(); }
+    return;
+  }
+  if (e.key !== "Tab") return;
+  // Piège à Tab : premier → dernier → premier, et le focus est ramené dedans s'il s'est échappé.
+  const pis = [...p.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")]
+    .filter(x => x.tabIndex >= 0 && !x.disabled && x.getClientRects().length);
+  if (!pis.length) return;
+  const cur = document.activeElement;
+  if (!p.contains(cur)) { e.preventDefault(); (e.shiftKey ? pis[pis.length - 1] : pis[0]).focus(); }
+  else if (e.shiftKey && (cur === pis[0] || cur === p)) { e.preventDefault(); pis[pis.length - 1].focus(); }
+  else if (!e.shiftKey && cur === pis[pis.length - 1]) { e.preventDefault(); pis[0].focus(); }
+});
 
 // Phase de l'écran pendant une séance : « decouverte » (on lit et on écoute pour retenir, rien à répondre)
 // ou « exercice » (on répond). L'attribut data-phase de la zone centrale permet au style de changer tout l'écran,
@@ -716,7 +859,7 @@ function posePhase(p) {
 }
 
 function render() {
-  const r = route(), inSess = sess && r === "accueil";
+  const r = route(), inSess = sess && ECRANS_SEANCE.includes(r);
   const cle = cleEcran(r, inSess), avant = $view.scrollTop || 0;   // défilement de l'écran affiché, avant qu'on le remplace
   if (gramRender(r)) { accueilPlacer(); return placeEcran(cle, avant); }   // une leçon de grammaire en cours dessine elle-même tout l'écran (js/grammaire.js)
   if (inSess) {
@@ -729,9 +872,9 @@ function render() {
     accueilSiPremier();   // tout premier lancement : l'accueil guidé (js/accueil.js)
     const known = ITEMS.filter(isKnown).length;
     $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>${enLigneHtml()}
-      <span class="alpha">${ESSAI ? "essai · " + esc(ESSAI) : "alpha"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
+      <span class="alpha">${ESSAI ? esc(etiquetteEssai()) : "Beta"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
     const sh = document.querySelector ? document.querySelector(".sheet") : null, shTop = sh ? sh.scrollTop : 0;
-    $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : viewHome();
+    $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : r === "parcours" ? viewHome() : r === "aller" ? viewAller() : r === "texte" ? viewTexte() : viewJour();
     const sh2 = document.querySelector ? document.querySelector(".sheet") : null;
     if (sh2 && shTop) sh2.scrollTop = shTop;   // même panneau ouvert : on reste là où on était
     // Planche de lecture : l'explication et le tableau se découvrent, « Je m'exerce » prend l'ambiance des exercices
@@ -740,12 +883,12 @@ function render() {
     placeEcran(cle, avant);   // avant le recentrage du parcours sur la leçon en cours, qui passe après
     if (r === "voix" || r === "enregistrer") pending.forEach(drawWave);
     if (r.startsWith("graphies")) graphiesPlacer();   // pages du livre : chaque mot prend sa taille et sa place d'après son encre (js/lecture/graphies.js) // les pistes se dessinent une fois les éléments en place
-    if (wantScroll && !sheet && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
+    if (wantScroll && !sheet && r === "parcours" && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
       wantScroll = false;
       const go = document.querySelector ? document.querySelector(".go") : null;
       if (go && go.scrollIntoView) go.scrollIntoView({ block: "center" });
     }
-    $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "voix" && (r === "partage" || r === "enregistrer")) || (h === "reglages" && (r === "statistiques" || r === "avance")) || (h === "accueil" && !TABS.some(t => t[0] === r) && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance") ? 'aria-current="page"' : ""}>${label}${h === "voix" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
+    $foot.innerHTML = (toastMsg ? `<div class="toast" role="status">${esc(toastMsg)}</div>` : "") + `<nav class="tabs" aria-label="Navigation">` + TABS.map(([h, label]) => `<a href="#${h}" ${h === r || (h === "aller" && SOUS_ALLER(r)) || (h === "reglages" && (r === "statistiques" || r === "avance")) ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONES[h]}</svg>${label}${h === "aller" && aTraiter() ? `<i class="tbadge" aria-label="${aTraiter()} à traiter">${aTraiter()}</i>` : ""}</a>`).join("") + `</nav>`;
   }
   accueilPlacer();   // calque de l'accueil guidé : replacé sur l'écran qu'on vient de dessiner, ou retiré
 }
@@ -866,6 +1009,7 @@ function viewSheet(l) {
       ${unseen ? `<button class="btn ${r ? "ghost" : ""}" data-act="learn" data-l="${l}">Apprendre ${plural(chunk, "nouveauté")}</button>` : ""}
       ${s.seen ? `<button class="btn ${unseen || r ? "ghost" : ""}" data-act="redo" data-l="${l}">Refaire la leçon${unseen ? ` (${plural(s.seen, "élément")} ${s.seen > 1 ? "vus" : "vu"})` : ""}</button>` : ""}
       ${s.seen ? `<button class="btn ghost" data-act="review" data-l="${l}">Réviser ce que j'ai vu (${s.seen})</button>` : ""}
+      ${unseen ? `<button class="btn ghost" data-act="j-tete" data-l="${l}">${S.tete === l ? "✓ En tête de ma séance du jour" : "Mettre en tête de ma séance du jour"}</button>` : ""}
       ${unseen ? `<button class="btn ghost" data-act="known-lesson" data-l="${l}">Je connais déjà : passer en révision</button>` : ""}
       <button class="btn ghost" data-act="cram" data-l="${l}">Tout réviser d'un coup (${s.total})</button></div>`;
 }
@@ -883,10 +1027,13 @@ function sessHead() {
     <button class="icon gear-sess" data-act="s-opts" aria-expanded="${sessOpts}" aria-label="Réglages de la séance">${ICON_GEAR}</button></div>
     ${sessOpts ? reglagesSeance() : ""}`;
 }
-// Engrenage de la séance : les réglages qu'on change sur le moment, sans quitter la séance. D'autres pourront s'y ajouter.
+// Engrenage de la séance : les réglages qu'on change sur le moment, sans quitter la séance, dans un panneau en bas d'écran. D'autres pourront s'y ajouter.
 let sessOpts = false;
 function reglagesSeance() {
-  return `<div class="sess-opts" role="group" aria-label="Réglages de la séance">
+  // Panneau posé en bas de l'écran, par-dessus la carte : l'exercice et « Vérifier » ne bougent pas pendant qu'on règle
+  return `<button class="scrim" data-act="s-opts" aria-label="Fermer les réglages"></button>
+    <div class="sess-opts" role="dialog" aria-label="Réglages de la séance">
+    <h2>Réglages de la séance</h2>
     <p class="muted">Volume</p>${volumeCurseur()}
     <p class="muted">Bruitages</p><div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div>
     <p class="muted">Affichage</p><div class="seg"><button data-act="translit" data-on="1" aria-pressed="${S.translit}">Avec translittération</button><button data-act="translit" data-on="0" aria-pressed="${!S.translit}">Arabe seul</button></div>
@@ -907,20 +1054,20 @@ function sessFoot() {
   const { task, cur } = snapshot(), ro = sess.peek !== null;
   let verdict = "", tone = "";
   if (task.kind === "q" && cur.checked) {
-    const it = BY_ID[task.id], ok = task.ex === "ecrire" ? cur.ok : cur.opts[cur.picked].id === it.id;
+    const it = BY_ID[task.id], ok = auClavier(task.ex) ? cur.ok : cur.opts[cur.picked].id === it.id;
     const detail = it.type === "letter" ? `${AR(it.ar)} ${esc(it.name)}` : `${AR(it.ar)} ${S.translit ? `<span class="tr">${esc(it.tr)}</span>` : ""} · ${esc(it.fr)}`;
     tone = ok ? "ok" : "ko";
     // Le verdict est porté par un signe et un texte, pas seulement par la couleur
     // Mot écrit faux par ses seules voyelles : on le dit, pour qu'on ne cherche pas l'erreur dans les lettres
-    const presque = task.ex === "ecrire" && !ok && gNorm(cur.typed) === gNorm(it.ar);
-    verdict = `<div class="verdict" role="status"><b>${ok ? "✓ Bien joué" : presque ? "✗ Les lettres sont justes, revoyez les voyelles :" : "✗ Bonne réponse :"}</b><span>${detail}</span></div>`;
+    const presque = auClavier(task.ex) && !ok && gNorm(cur.typed) === gNorm(it.ar);
+    verdict = `<div class="verdict" role="status"><b>${ok ? "✓ Bien joué" : presque ? "✗ Les lettres sont justes, revoyez les voyelles :" : "✗ La bonne réponse était :"}</b><span>${detail}</span></div>`;
   }
   let button;
   if (ro) button = `<button class="btn ${tone === "ko" ? "bad" : tone === "ok" ? "good" : ""}" data-act="fwd">${sess.peek === sess.hist.length - 1 ? "Revenir à la carte en cours" : "Carte suivante"}</button>`;
   else if (task.kind === "intro") button = `<button class="btn" data-act="next">Continuer</button>`;
   else if (task.kind === "match") button = `<button class="btn" data-act="next" ${cur.left.every(id => cur.done[id]) ? "" : "disabled"}>Continuer</button>`;
   else if (cur.checked) button = `<button class="btn ${tone === "ok" ? "good" : "bad"}" data-act="next">Continuer</button>`;
-  else button = `<button class="btn" data-act="check" ${(task.ex === "ecrire" ? !cur.typed : cur.picked === null) ? "disabled" : ""}>Vérifier</button>`;
+  else button = `<button class="btn" data-act="check" ${(auClavier(task.ex) ? !cur.typed : cur.picked === null) ? "disabled" : ""}>Vérifier</button>`;
   // Fiche (découverte ou rappel) : rien à répondre, le bouton du tableau se place au-dessus de « Continuer »
   const ecrire = task.kind === "intro" ? `<button class="btn ghost ecrire-bas ${S.crayonVu ? "" : "pulse"}" data-act="t-open">✎ Écrire au tableau</button>` : "";
   return `<div class="act ${tone}">${verdict}${ecrire}${button}</div>`;
@@ -958,7 +1105,7 @@ function viewIntro(it) {
 // Question à quatre choix : on sélectionne, puis on vérifie
 function viewQuestion(task, c, ro) {
   const it = BY_ID[task.id], ex = task.ex;
-  if (ex === "ecrire") return viewEcrire(it, c, ro);
+  if (auClavier(ex)) return viewEcrire(it, c, ro, ex === "dictee");
   let prompt, optLabel, optCls = "", two = false, ask;
   if (ex === "ar2fr")  { ask = "Que signifie ce mot ?";             prompt = AR(it.ar) + translit(it) + speakBtn(it.id);  optLabel = o => esc(o.fr); }
   if (ex === "fr2ar")  { ask = "Comment le dit-on en arabe ?";      prompt = `<span class="fr">${esc(it.fr)}</span>`; optLabel = o => esc(o.ar); optCls = "ar"; }
@@ -975,14 +1122,17 @@ function viewQuestion(task, c, ro) {
     const attrs = optCls ? ' lang="ar" dir="rtl"' : "";
     return `<button class="${cls}"${attrs} data-act="pick" data-k="${k}" ${c.checked || ro ? "disabled" : ""}>${optLabel(o)}</button>`;
   }).join("");
-  return `<p class="ask"><small>${lessonHtml(it.l)}</small>${ask}</p><div class="prompt">${prompt}</div><div class="opts ${two ? "two" : ""}">${opts}</div>`;
+  return `<p class="ask"><small>${lessonHtml(it.l)}</small><span class="consigne">${ask}</span></p><div class="prompt cadre">${prompt}</div><div class="opts ${two ? "two" : ""}">${opts}</div>`;
 }
 
-// Écrire le mot au clavier arabe, à partir du français. Le champ montre ce qui est tapé ; le clavier disparaît une fois
-// la réponse vérifiée (ou quand on relit une carte déjà faite). Les voyelles s'affichent si la réponse les exige.
-function viewEcrire(it, c, ro) {
+// Écrire le mot au clavier arabe, à partir du français, ou sous la dictée (dictee : on n'a que la voix enregistrée).
+// Le champ montre ce qui est tapé ; le clavier disparaît une fois la réponse vérifiée (ou quand on relit une carte déjà faite).
+// Les voyelles s'affichent si la réponse les exige.
+function viewEcrire(it, c, ro, dictee) {
   const etat = c.checked ? (c.ok ? "right" : "wrong") : "";
-  return `<p class="ask"><small>${lessonHtml(it.l)}</small>Écrivez ce mot en arabe</p><div class="prompt"><span class="fr">${esc(it.fr)}</span></div>
+  const consigne = dictee ? "Écrivez ce que vous entendez" : "Écrivez ce mot en arabe";
+  const prompt = dictee ? speakBtn(it.id, "Écouter") : `<span class="fr">${esc(it.fr)}</span>`;
+  return `<p class="ask"><small>${lessonHtml(it.l)}</small><span class="consigne">${consigne}</span></p><div class="prompt cadre">${prompt}</div>
     <div class="gfield ar ${etat}" lang="ar" dir="rtl" aria-live="polite" aria-label="Votre réponse">${esc(c.typed) || `<span class="muted">…</span>`}</div>
     ${c.checked || ro ? "" : gKeyboard(gTwins(it.ar).length > 0)}`;
 }
@@ -991,21 +1141,21 @@ function viewEcrire(it, c, ro) {
 function viewMatch(c, ro) {
   const col = (ids, side) => ids.map(id => {
     const it = BY_ID[id];
-    let cls = "opt" + (side === "L" ? " ar" : "");
+    let cls = "opt" + (side === "L" ? " ar" + (it.ar.includes(" / ") ? " paire" : "") : "");
     if (c.done[id]) cls += " locked";
     else if (c.sel && c.sel.side === side && c.sel.id === id) cls += " sel";
     else if (c.bad && c.bad.side === side && c.bad.id === id) cls += " wrong";
     const attrs = side === "L" ? ' lang="ar" dir="rtl"' : "";
     return `<button class="${cls}"${attrs} data-act="match" data-side="${side}" data-id="${id}" ${c.done[id] || ro ? "disabled" : ""}>${side === "L" ? esc(it.ar).replace(" / ", "<br>") : esc(it.fr)}</button>`;   // passé et présent l'un sous l'autre : la colonne est étroite
   }).join("");
-  return `<p class="ask"><small>${esc(sess.title)}</small>Associez les paires</p>
-    <div class="opts two"><div class="opts">${col(c.left, "L")}</div><div class="opts">${col(c.right, "R")}</div></div>`;
+  return `<p class="ask"><small>${esc(sess.title)}</small><span class="consigne vers-choix">Associez les paires</span></p>
+    <div class="opts two assoc" style="grid-template-rows: repeat(${c.left.length}, auto)"><div class="opts">${col(c.left, "L")}</div><div class="opts">${col(c.right, "R")}</div></div>`;   // une ligne par paire : chaque mot face à une traduction de même hauteur
 }
 
 // Bilan de fin de séance
 function viewSummary() {
   const pct = sess.answers ? Math.round(100 * sess.correct / sess.answers) : 100;
-  const head = sess.kind === "drill" ? "Tout est maîtrisé" : sess.kind === "learn" ? (sess.redo ? "Leçon refaite" : "Leçon avancée") : "Révision terminée";
+  const head = sess.kind === "jour" ? "Mots du jour : c'est fait" : sess.kind === "drill" ? "Tout est maîtrisé" : sess.kind === "learn" ? (sess.redo ? "Leçon refaite" : "Leçon avancée") : "Révision terminée";
   const tomorrow = addDays(today(), 1), dueTomorrow = ITEMS.filter(it => isSeen(it) && S.cards[it.id].due <= tomorrow).length;
   return `<p class="ask"><small>${esc(sess.title)}</small>${head}</p>
     <div class="tiles"><div><b>${sess.answers}</b>réponses</div><div><b>${pct} %</b>de réussite</div><div><b>${streak()}</b>${streak() > 1 ? "jours de suite" : "jour de suite"}</div></div>
@@ -1063,13 +1213,15 @@ function ficheRacine(id, r) {
 // dépliée seulement pour la leçon en cours (ou celles ouvertes à la main).
 function wordList() {
   const q = plain(wordQuery.trim());
+  const termes = typeof gTermesGlossaire === "function" ? gTermesGlossaire(q) : "";   // les termes de grammaire (js/grammaire.js)
   if (q) {
     const hits = ITEMS.filter(it => plain(it.ar).includes(q) || plain(it.fr).includes(q) || plain(it.tr).includes(q) || plain(it.name).includes(q));
-    return `<section class="panel"><h3>${plural(hits.length, "résultat")}</h3><div>${hits.slice(0, 60).map(it => wordRow(it)).join("")}</div>
+    if (!hits.length && termes) return termes;   // seul un terme de grammaire répond : pas de liste de mots vide en dessous
+    return termes + `<section class="panel"><h3>${plural(hits.length, "mot")}</h3><div>${hits.slice(0, 60).map(it => wordRow(it)).join("")}</div>
       ${hits.length > 60 ? `<p class="muted">Seuls les 60 premiers sont affichés : précisez la recherche.</p>` : ""}</section>`;
   }
   const next = nextLesson();
-  return UNITS.map(u => {
+  return termes + UNITS.map(u => {
     const open = isOpen(u, next), its = ITEMS.filter(it => it.u === u.n);
     const head = `<button class="unit-banner todo slim" data-act="fold" data-u="${u.n}" aria-expanded="${open}">
         <span class="ub-n">${unitName(u)} <i class="chev">${open ? "▾" : "▸"}</i></span><span class="ub-t"><b>${esc(u.fr)}</b></span>
@@ -1081,7 +1233,7 @@ function wordList() {
           <span>${lessonHtml(l)}</span><span class="muted">${s.known} / ${s.total} ${lo ? "▾" : "▸"}</span></button>
         ${lo ? `<div>${s.its.map(it => wordRow(it)).join("")}</div>${me && !isAlpha(l) && motsOk ? `<button class="btn small ghost" data-act="voc-add" data-l="${l}">Ajouter un mot</button>` : ""}` : ""}</section>`;
     }).join("");
-  }).join("");
+  }).join("") + motsLibresGlossaire();
 }
 let drillOpen = {};  // unités dépliées à la main dans « Réviser au choix » : numéro d'unité -> true ou false
 // Panneau « Réviser au choix », ouvert depuis le parcours : on coche des leçons, rangées par unité repliable
@@ -1110,8 +1262,8 @@ function viewPick() {
 function viewWords() {
   return viewContentRecos() +
     `<div class="row between"><h3>Tous les mots</h3><button class="linkbtn" data-act="${UNITS.some(u => isOpen(u, nextLesson())) ? "fold-all" : "unfold-all"}">${UNITS.some(u => isOpen(u, nextLesson())) ? "Tout replier" : "Tout déplier"}</button></div>
-    <label class="vh" for="wq">Chercher un mot</label><input type="search" id="wq" class="field" placeholder="Chercher un mot, en arabe ou en français" value="${esc(wordQuery)}" data-wq="1">
-    <div id="wlist">${wordList()}</div>` + viewEditForm();
+    <label class="vh" for="wq">Chercher un mot</label><input type="search" id="wq" class="field" placeholder="Chercher un mot ou un terme, en arabe ou en français" value="${esc(wordQuery)}" data-wq="1">
+    <div id="wlist">${wordList()}</div>` + viewEditForm() + (typeof gTermSheet === "function" ? gTermSheet() : "");
 }
 
 // --- Voix : enregistrer soi-même les lettres et les mots, à la place de la voix de l'appareil.
@@ -1453,7 +1605,7 @@ function viewSettings() {
     ${viewAccount()}
     ${viewReaders()}
     <section class="panel"><h3>Objectif quotidien</h3><div class="seg">${seg}</div>
-      <p class="muted">Fixe le nombre maximal d'éléments dans la révision du jour (${GOALS[S.goal]}).</p></section>
+      <p class="muted">La séance du jour est composée pour tenir dans cette durée. Une révision lancée à part compte ${GOALS[S.goal]} éléments au plus.</p></section>
     <section class="panel"><h3>Affichage</h3>
       <div class="seg"><button data-act="translit" data-on="1" aria-pressed="${S.translit}">Avec translittération</button><button data-act="translit" data-on="0" aria-pressed="${!S.translit}">Arabe seul</button></div></section>
     <section class="panel"><h3>Thème</h3>
@@ -1468,8 +1620,8 @@ function viewSettings() {
       <p class="muted">Bruitages</p>
       <div class="seg"><button data-act="sfx" data-on="1" aria-pressed="${S.sfx !== false}">Activés</button><button data-act="sfx" data-on="0" aria-pressed="${S.sfx === false}">Coupés</button></div></section>
     <section class="panel"><h3>Sauvegarde</h3>
-      ${sb && me ? `<p class="muted">Votre progression peut être gardée dans votre compte. Synchronisez sur chaque appareil : les réponses de tous vos appareils sont réunies, même celles faites hors ligne, sans rien effacer.</p>
-        <button class="btn" data-act="sync">Synchroniser avec mon compte</button>${syncMsg ? `<p role="status"><b>${esc(syncMsg)}</b></p>` : ""}`
+      ${sb && me ? `<p class="muted">Votre progression est sauvegardée dans votre compte automatiquement, sur chaque appareil où vous êtes connecté. Les réponses de tous vos appareils sont réunies, même celles faites hors ligne, sans rien effacer. Le bouton envoie tout de suite, sans attendre.</p>
+        <button class="btn" data-act="sync">Synchroniser maintenant</button>${syncMsg ? `<p role="status"><b>${esc(syncMsg)}</b></p>` : ""}`
         : sb ? `<p class="muted">Connectez-vous (plus haut) pour garder une copie de votre progression dans votre compte.</p>` : ""}
       <p class="muted">Sans compte, la progression est gardée dans ce navigateur seulement. Pour la transférer, copiez ce texte et collez-le sur l'autre appareil.</p>
       <label for="io" class="muted">Données de progression</label>
@@ -1604,6 +1756,7 @@ async function onSession(session) {
   await loadVoices();
   await loadContent();
   refresh();
+  prevoirSync(1000);   // dès la connexion (ou l'ouverture, déjà connecté) : progression réunie avec le compte
 }
 
 // Lit les voix et prépare, pour chaque élément, la liste des lecteurs qui l'ont enregistré
@@ -1654,18 +1807,37 @@ async function setName(nom) {
 // (voir mergeProgress), puis on renvoie le résultat et on le garde aussi sur l'appareil.
 // Si un autre appareil a écrit entre notre lecture et notre écriture, la version ne correspond plus :
 // l'écriture est refusée, et on recommence avec la copie à jour.
-let syncMsg = "";
-async function syncAccount() {
+// Sauvegarde automatique : une fois connecté, la progression part dans le compte sans qu'on ait à y penser,
+// à l'ouverture, au retour du réseau, quand l'application passe en arrière-plan et 15 s après la dernière réponse.
+// En automatique, rien ne s'affiche et l'écran n'est pas redessiné (un exercice en cours n'est pas dérangé) ;
+// seul un échec reste écrit dans Réglages. Le bouton garde son rôle : forcer l'envoi tout de suite.
+let syncMsg = "", syncMinuteur = null, syncEnCours = false;
+function prevoirSync(ms) {
+  try {
+    if (ESSAI || syncEnCours || !sb || !me || typeof setTimeout === "undefined") return;
+    clearTimeout(syncMinuteur); syncMinuteur = setTimeout(() => syncAccount(true), ms);
+  } catch (e) {}   // appelé avant que la base soit déclarée (au tout premier chargement) : rien à envoyer
+}
+async function syncAccount(auto) {
   if (ESSAI) return;   // une version d'essai n'écrit jamais dans la sauvegarde du compte
-  if (!sb || !me) return;
-  syncMsg = "Synchronisation en cours…"; refresh();
+  if (!sb || !me || syncEnCours) return;
+  if (auto && typeof navigator !== "undefined" && navigator.onLine === false) return;   // hors ligne : on réessaiera au retour du réseau
+  clearTimeout(syncMinuteur); syncEnCours = true;
+  try { await syncFaire(auto); } finally { syncEnCours = false; }
+}
+async function syncFaire(auto) {
+  const montrer = () => { if (!auto) refresh(); };
+  if (!auto) { syncMsg = "Synchronisation en cours…"; refresh(); }
   try {
     for (let essai = 0; essai < 3; essai++) {
       const lu = await sb.from("sauvegardes").select("donnees,version").eq("utilisateur", me.id).maybeSingle();
       if (lu.error) { syncMsg = "Synchronisation indisponible : la base n'a pas encore reçu le fichier supabase/0004_sauvegarde.sql."; break; }
       const compte = lu.data ? lu.data.donnees : {}, avant = S.log.length, avantCompte = (compte.log || []).length;
       const m = mergeProgress(S, compte), donnees = { cards: m.cards, log: m.log, days: m.days };
-      const w = lu.data
+      // Le compte a déjà tout ce que sait l'appareil : pas besoin de le réécrire
+      const taille = d => [(d.log || []).length, Object.keys(d.cards || {}).length, Object.values(d.days || {}).filter(j => j.done).length].join("|");
+      const inutile = lu.data && taille(donnees) === taille(compte);
+      const w = inutile ? { data: [lu.data] } : lu.data
         ? await sb.from("sauvegardes").update({ donnees, version: lu.data.version + 1, maj_le: new Date().toISOString() }).eq("utilisateur", me.id).eq("version", lu.data.version).select("version")
         : await sb.from("sauvegardes").insert({ donnees }).select("version");
       // Seul « copie déjà créée par un autre appareil » (code 23505) mérite de relire ; toute autre erreur est un vrai échec
@@ -1677,12 +1849,17 @@ async function syncAccount() {
       syncMsg = "Synchronisé." + (recus ? " " + plural(recus, "réponse") + " d'un autre appareil récupérée" + (recus > 1 ? "s." : ".") : "")
         + (envoyes ? " " + plural(envoyes, "réponse") + " de cet appareil envoyée" + (envoyes > 1 ? "s." : ".") : "")
         + (recus || envoyes ? "" : " Rien de nouveau.");
-      refresh(); return;
+      if (auto) syncMsg = "";
+      montrer(); return;
     }
+    if (auto) { prevoirSync(60000); return; }   // un autre appareil écrivait : nouvel essai dans une minute
     if (syncMsg === "Synchronisation en cours…") syncMsg = "Un autre appareil synchronise en même temps : réessayez dans un instant.";
-  } catch (e) { syncMsg = "Synchronisation impossible : vérifiez le réseau, puis réessayez. Rien n'a été perdu."; }
-  refresh();
+  } catch (e) { syncMsg = auto ? "La dernière sauvegarde automatique n'a pas abouti. Elle sera retentée, rien n'a été perdu." : "Synchronisation impossible : vérifiez le réseau, puis réessayez. Rien n'a été perdu."; }
+  montrer();
 }
+// Déclencheurs de la sauvegarde automatique : retour du réseau, passage en arrière-plan
+if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("online", () => prevoirSync(2000));
+if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") syncAccount(true); });
 
 // Connexion par lien reçu par courriel : pas de mot de passe
 async function signIn(email) {
@@ -1691,7 +1868,13 @@ async function signIn(email) {
   sbMsg = r.error ? "Envoi impossible : " + r.error.message : "Lien envoyé. Ouvrez le courriel sur cet appareil et touchez le lien pour vous connecter.";
   refresh();
 }
-async function signOut() { if (sb) { await sb.auth.signOut(); sbMsg = ""; } }
+// Déconnexion sur cet appareil seulement (sans appel au serveur, qui pouvait échouer sans rien dire, en version d'essai
+// surtout). La version principale et les versions d'essai partagent la même connexion dans ce navigateur.
+async function signOut() {
+  if (!sb) return;
+  try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+  sbMsg = ""; await onSession(null);
+}
 
 // Accord électronique : rattaché au compte, daté, retirable à tout moment
 async function signConsent(training) {
@@ -1956,10 +2139,11 @@ function applyContent(corrs, mots) {
   for (let i = WORDS.length - 1; i >= 0; i--) if (WORDS[i].added) WORDS.splice(i, 1);
   // 2. on remet les valeurs d'origine
   WORDS.forEach(m => Object.assign(m, ORIG[m.id]));
-  // 3. mots ajoutés (rattachés à une leçon qui existe)
-  mots.filter(m => m.etat === "publie" && LESSON_TITLE[m.lecon] && !isAlpha(m.lecon)).forEach(m => {
-    const u = UNITS.find(x => x.lessons.some(([l]) => l === m.lecon));
-    const it = { id: "m-" + m.id, l: m.lecon, ar: m.arabe, tr: m.translitteration || "", fr: m.traduction, note: m.note || "", u: u.n, type: "word", added: true };
+  // 3. mots ajoutés. Rattachés à une leçon du manuel quand elle existe ; sinon (pas de leçon, leçon inconnue de cette version,
+  // groupe de l'alphabet) ils vont dans « Mots ajoutés » : aucun mot publié n'est écarté en silence.
+  mots.filter(m => m.etat === "publie").forEach(m => {
+    const u = isAlpha(m.lecon) ? null : UNITS.find(x => x.lessons.some(([l]) => l === m.lecon));
+    const it = { id: "m-" + m.id, l: u ? m.lecon : LECON_LIBRE, ar: m.arabe, tr: m.translitteration || "", fr: m.traduction, note: m.note || "", u: u ? u.n : -1, type: "word", added: true };
     WORDS.push(it); ITEMS.push(it); BY_ID[it.id] = it;
   });
   // 4. corrections, de la plus ancienne à la plus récente : la dernière publiée l'emporte
@@ -2210,13 +2394,18 @@ function noter(type, detail, donnees) {
 // Envoie la file par lots de 50 ; en cas d'échec, les événements restent pour le prochain essai
 function envoyerMesure() {
   if (minuterieMesure) { clearTimeout(minuterieMesure); minuterieMesure = null; }
-  if (!sb || S.mesure === false || !fileMesure.length) return;
+  if (!sb || typeof sb.rpc !== "function" || S.mesure === false || !fileMesure.length) return;
   const id = appareilId(); if (!id) return;
   const lot = fileMesure.splice(0, 50);
   const remettre = () => { fileMesure = lot.concat(fileMesure).slice(0, 300); };
   sb.rpc("noter_evenements_v2", { appareil: id, visite: VISITE, installee: depuisIcone(), ecran: sorteEcran(),
                                   version: versionApp || null, essai: ESSAI || null, liste: lot })
-    .then(r => { if (r.error) remettre(); else if (fileMesure.length) envoyerMesure(); }, remettre);
+    .then(r => {
+      if (r.error) { remettre(); return; }
+      if (fileMesure.length) envoyerMesure();
+      // Cet appareil vient d'être compté : la pastille « en ligne » l'inclut tout de suite, sans attendre la lecture suivante
+      else if (typeof lireEnLigne === "function") lireEnLigne();
+    }, remettre);
 }
 // Garde dans le navigateur ce qui n'est pas encore parti (on quitte la page, ou pas de réseau)
 function garderFile() { try { if (fileMesure.length) localStorage.setItem(FILE_KEY, JSON.stringify(fileMesure.slice(-300))); else localStorage.removeItem(FILE_KEY); } catch (e) {} }
@@ -2234,17 +2423,37 @@ function noterOuverture() {
   reprendreFile();
   if (S.mesure === false) return;
   noter("ouverture", null, contexteOuverture());
-  lireVersion();
+  // L'ouverture part dès que la version est lue (au plus tard après 2 s), au lieu d'attendre 10 s :
+  // la personne se compte ainsi elle-même dans la pastille « en ligne » presque aussitôt
+  let parti = false;
+  const partir = () => { if (!parti) { parti = true; envoyerMesure(); } };
+  lireVersion().then(partir);
+  if (typeof setTimeout !== "undefined") setTimeout(partir, 2000);
   // À la toute première visite, la copie hors ligne n'existe pas encore : on relit un peu plus tard
   if (typeof setTimeout !== "undefined") setTimeout(lireVersion, 8000);
 }
+// Étiquette des versions d'essai, en haut de l'accueil : « Essai : lexique · v140 »
+var versionEssai = "";   // (var : lu par le premier affichage, avant cette ligne) numéro lu dans sw.js, pour l'étiquette des versions d'essai
+function etiquetteEssai() { const v = versionEssai || versionApp; return "Essai : " + ESSAI + (v ? " · v" + v : ""); }
+function afficherEtiquetteEssai() {
+  if (document.querySelectorAll) document.querySelectorAll(".top .alpha").forEach(e => { e.textContent = etiquetteEssai(); });
+}
+// Le numéro vient de sw.js lui-même : la copie hors ligne n'existe pas toujours (première visite, navigateur sans service worker)
+if (ESSAI && typeof fetch !== "undefined") fetch("sw.js", { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => {
+  const m = t.match(/const CACHE = PREFIXE \+ "(\d+)"/);
+  if (m) { versionEssai = m[1]; afficherEtiquetteEssai(); }
+}).catch(() => {});
+// Renvoie une promesse tenue une fois la lecture finie (réussie ou non)
 function lireVersion() {
   try {
-    if (typeof caches !== "undefined" && caches.keys) caches.keys().then(ks => {
+    if (typeof caches !== "undefined" && caches.keys) return caches.keys().then(ks => {
       const nums = ks.map(k => (k.match(/^mufrad-(?:essai-.+-)?v(\d+)$/) || [])[1]).filter(Boolean).map(Number);
       if (nums.length) versionApp = String(Math.max(...nums));
+      // Version d'essai : le numéro s'affiche en haut dès qu'on le connaît
+      if (ESSAI) afficherEtiquetteEssai();
     }).catch(() => {});
   } catch (e) {}
+  return Promise.resolve();
 }
 // Temps actif : on note le temps passé dans l'application quand elle passe en arrière-plan, et l'absence au retour
 document.addEventListener("visibilitychange", () => {
@@ -2281,6 +2490,7 @@ document.addEventListener("click", e => {
   if (act.startsWith("kt-")) { ktClick(act); return; }       // tuto du clavier : js/clavier.js
   if (act.startsWith("ac-")) { accueilClick(act, el, e); return; }   // accueil guidé : js/accueil.js
   if (act.startsWith("g-")) { gramClick(act, el); return; }   // grammaire : traitée dans js/grammaire.js
+  if (act.startsWith("j-") || act.startsWith("tx-")) { jourClick(act, el); return; }   // séance du jour, textes, « Aller à… » : js/seance.js
   if (act !== "copy" && act !== "import") uiMsg = "";
   switch (act) {
     // Parcours
@@ -2320,8 +2530,8 @@ document.addEventListener("click", e => {
     }
     case "drill-all": UNITS.forEach(u => u.lessons.forEach(([l]) => { drillSel[l] = true; })); break;
     case "drill-none": drillSel = {}; break;
-    case "drill-start": sheet = null; startDrill(drillItems(), "Révision choisie"); location.hash = "#accueil"; return;
-    case "drill-hard": sheet = null; startDrill(hardItems(), "Éléments en difficulté"); location.hash = "#accueil"; return;
+    case "drill-start": sheet = null; startDrill(drillItems(), "Révision choisie"); location.hash = "#parcours"; return;
+    case "drill-hard": sheet = null; startDrill(hardItems(), "Éléments en difficulté"); location.hash = "#parcours"; return;
     // Séance
     case "speak": speak(el.dataset.id); return;
     case "stats-plus": statsPlus(el.dataset.v); return;   // « Voir plus » d'une liste de l'écran Statistiques
@@ -2496,6 +2706,7 @@ document.addEventListener("input", e => {
   if (e.target.dataset && e.target.dataset.vol) { glisserVolume(e.target); return; }   // curseur de volume en mouvement
   // Recherche dans la liste des mots : on ne redessine que la liste, pour garder le curseur dans le champ
   if (e.target.dataset && e.target.dataset.wq) { wordQuery = e.target.value; const box = document.getElementById("wlist"); if (box) box.innerHTML = wordList(); return; }
+  if (e.target.dataset && e.target.dataset.aq) { allerQuery = e.target.value; const box = document.getElementById("alist"); if (box) box.innerHTML = allerResultats(); return; }
   const el = e.target;
   if (!el.dataset || !el.dataset.trim) return;
   const p = pending.find(x => x.id === el.dataset.id); if (!p || !p.data) return;

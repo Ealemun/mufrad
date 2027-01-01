@@ -4,11 +4,39 @@
 <meta charset="utf-8">
 <!-- viewport-fit=cover : sur iPhone, donne la hauteur de la barre de geste en bas (utilisée dans css/app.css) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mufrad</title>
-<meta name="description" content="Réviser le vocabulaire arabe leçon par leçon, un peu chaque jour.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<title>Mufrad (مفرد) : apprendre et réviser le vocabulaire arabe, leçon par leçon</title>
+<meta name="description" content="Mufrad est une application gratuite pour apprendre l'alphabet arabe et réviser le vocabulaire leçon par leçon, un peu chaque jour, avec la révision espacée. Sans compte, même hors ligne.">
+<!-- Référencement : adresse officielle (les copies d'essai/ portent noindex, ajouté par .github/workflows/site.yml) -->
+<link rel="canonical" href="https://ealemun.github.io/mufrad/">
+<!-- Aperçu du lien quand on le partage (messageries, réseaux) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mufrad">
+<meta property="og:title" content="Mufrad (مفرد) : le vocabulaire arabe, leçon par leçon">
+<meta property="og:description" content="Application gratuite pour apprendre l'alphabet arabe et réviser le vocabulaire un peu chaque jour.">
+<meta property="og:url" content="https://ealemun.github.io/mufrad/">
+<meta property="og:image" content="https://ealemun.github.io/mufrad/icons/icone-512.png">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary">
+<!-- Données structurées : les moteurs de recherche y lisent le nom, la langue et la gratuité de l'application -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Mufrad",
+  "alternateName": ["مفرد", "Mufrad arabe"],
+  "url": "https://ealemun.github.io/mufrad/",
+  "description": "Application gratuite pour apprendre l'alphabet arabe et réviser le vocabulaire leçon par leçon, avec la révision espacée.",
+  "inLanguage": "fr",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "about": { "@type": "Language", "name": "Arabe", "alternateName": "ar" }
+}
+</script>
+<!-- Polices de l'interface : préchargées pour éviter un passage par la police de secours -->
+<link rel="preload" href="css/polices/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="css/polices/scheherazade-arabe.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Installation sur l'écran d'accueil du téléphone -->
 <link rel="manifest" href="manifest.webmanifest">
 <!-- Couleur de la barre du navigateur, accordée au thème clair ou sombre -->
@@ -25,11 +53,21 @@
 <link rel="stylesheet" href="css/tableau.css">
 <link rel="stylesheet" href="css/makharij.css">
 <link rel="stylesheet" href="css/lecture.css">
+<link rel="stylesheet" href="css/seance.css">
 </head>
 <body>
 <div class="app">
   <header id="top"></header>
-  <main id="view"></main>
+  <!-- Texte de départ, lisible par les moteurs de recherche et pendant le chargement : l'application le remplace dès son premier affichage -->
+  <main id="view">
+    <section class="intro-statique">
+      <h1>Mufrad (مفرد) : le vocabulaire arabe, leçon par leçon</h1>
+      <p>Mufrad est une application gratuite pour apprendre l'arabe à son rythme : on commence par l'alphabet et la lecture, puis on avance unité par unité dans le vocabulaire d'un manuel pour non-arabophones.</p>
+      <p>Chaque mot est présenté, interrogé aussitôt, puis revient au bon moment grâce à la révision espacée. On peut l'écrire au clavier arabe, l'écouter, s'enregistrer et retrouver tous les mots dans le glossaire.</p>
+      <p>Sans compte et sans publicité. L'application s'installe sur l'écran d'accueil du téléphone et marche hors ligne.</p>
+      <noscript><p>Mufrad a besoin de JavaScript : activez-le pour commencer.</p></noscript>
+    </section>
+  </main>
   <footer class="foot" id="foot"></footer>
 </div>
 <!-- Bibliothèque de la base de données (comptes, partage des voix). Sans réseau, l'application s'en passe. -->
@@ -54,6 +92,10 @@
 <script src="js/grammaire/sources.js"></script>
 <script src="js/grammaire/natures.js"></script>
 <script src="js/grammaire/chapitre-01.js"></script>
+<script src="js/grammaire/sarf-01.js"></script>
+<script src="js/grammaire/sarf-02.js"></script>
+<script src="js/grammaire/sarf-03.js"></script>
+<script src="js/grammaire/sarf-04.js"></script>
 <script src="js/lecture.js"></script>
 <script src="js/lecture/livre.js"></script>
 <script src="js/lecture/graphies.js"></script>
@@ -66,6 +108,8 @@
 <script src="js/makharij.js"></script>
 <script src="js/statistiques.js"></script>
 <script src="js/accueil.js"></script>
+<script src="js/textes.js"></script>
+<script src="js/seance.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
