@@ -31,8 +31,9 @@ if (typeof ocrLettre === "undefined" && typeof module !== "undefined" && typeof 
   try { Object.assign(globalThis, require("./ocr-lettres.js")); } catch (e) { /* moteur déjà chargé ailleurs */ }
 }
 
-// Les six lettres qui ne se raccordent jamais à la lettre suivante (pas de forme début ni milieu).
-const OCR_NON_JOIGNANT_GAUCHE = "ادذرزو";
+// Les lettres qui ne se raccordent jamais à la lettre suivante (pas de forme début ni milieu) : les six
+// (ا د ذ ر ز و) plus l'alif et le waw hamzés (أ إ آ ؤ) — mêmes formes, même règle (mission hamza 01/01/2027).
+const OCR_NON_JOIGNANT_GAUCHE = "ادذرزو" + "أإآؤ";
 
 // Sépare le tracé en lettres : zones d'encre sur le profil binaire, coupes aux vallées, traits et
 // points affectés aux zones. Retourne les segments de droite à gauche (ordre de lecture arabe).
@@ -187,15 +188,22 @@ function ocrMots(modele, traits, opts) {
     return best;
   };
   const fusionner = (a, b) => ({ x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1),
+                                 y0: Math.min(a.y0, b.y0), y1: Math.max(a.y1, b.y1),
                                  traits: a.traits.concat(b.traits), petits: a.petits.concat(b.petits) });
+  // Garde « ne peut pas être une lettre » : une lettre (queues de raccord compris) n'est jamais plus
+  // large que ~1,7 × sa hauteur. Un MOT large lu en une seule lettre avec un score élevé = le réseau
+  // qui sature sur un squelette inconnu (أحمد -> « س » 99 %, mesuré 01/01/2027) : vaut mieux garder
+  // les segments et un score faible que d'inventer une lettre sûre en apparence.
+  const peutEtreUneLettre = (x0, x1, y0, y1) => (x1 - x0) <= 1.7 * Math.max(y1 - y0, 1e-9);
   // Passe « fusionner si c'est mieux » : deux moitiés d'une même lettre (bateau coupé) se lisent
-  // moins bien que réunies. On compare le meilleur score des deux lectures séparées au score réunis.
+  // moins bien que réunies. On compare le meilleur score des deux lectures séparées au score réunies.
   let lectures = segments.map((sg, i) => lireSegment(sg, i, segments));
   let change = true;
   while (change && segments.length > 1) {
     change = false;
     for (let i = 0; i + 1 < segments.length; i++) {
       const uni = fusionner(segments[i], segments[i + 1]);
+      if (!peutEtreUneLettre(uni.x0, uni.x1, uni.y0, uni.y1)) continue;   // trop large : pas une lettre
       const lu = lireSegment(uni, i, segments.slice(0, i).concat([uni], segments.slice(i + 2)));
       if (lu.score > Math.max(lectures[i].score, lectures[i + 1].score)) {
         segments = segments.slice(0, i).concat([uni], segments.slice(i + 2));
@@ -206,7 +214,8 @@ function ocrMots(modele, traits, opts) {
     }
   }
   // Repli « lettre unique » : si tout le tracé se lit mieux que la moyenne des segments, c'est une lettre.
-  if (segments.length > 1) {
+  // Même garde géométrique : un mot large ne devient jamais une lettre unique.
+  if (segments.length > 1 && peutEtreUneLettre(cadre[0], cadre[2], cadre[1], cadre[3])) {
     const tout = { x0: cadre[0], x1: cadre[2], traits: segments.reduce((a, sg) => a.concat(sg.traits), []),
                    petits: segments.reduce((a, sg) => a.concat(sg.petits), []) };
     let meilleur = null;

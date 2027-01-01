@@ -152,22 +152,34 @@ const OCR_GROUPES = {
 // "" veut dire : rien des 28 lettres (on refuse plutôt que d'inventer une lettre).
 // En début et milieu de mot, ب ن ي partagent le squelette de beh (fusion de l'entraînement), ف ق celui de feh ;
 // en isolé et en fin, ن et ي ont leur propre squelette.
-function ocrLettreRegle(groupe, forme, haut, bas) {
+// base (optionnel) = nom de classe sans le suffixe de position : les classes hamza portent la hamza DANS le
+// corps (les images d'entraînement l'ont) — la classe décide alors directement de la lettre. Avant correctif
+// (mission hamza 01/01/2027), alif_hamza était lu « ا » : la hamza se perdait même quand le réseau la lisait bien.
+// hamza (optionnel) = [dessus, dessous] le nombre de hamzas DÉTACHÉES, classées par forme (ocrClasserPetits) ;
+// en leur absence (anciens appels, tests), les comptes de points haut/bas font double emploi.
+function ocrLettreRegle(groupe, forme, haut, bas, base, hamza) {
+  if (base === "alif_hamza") return "أ";                    // أ isolée ou en fin (classes alif_hamza[_end])
+  if (base === "alif_hamza_below") return "إ";              // إ isolée ou en fin (classes alif_hamza_below[_end])
+  if (base === "waw_hamza") return "ؤ";
+  if (base === "yeh_hamza") return "ئ";                     // ئـ milieu ou ـئ fin (classes yeh_hamza[_middle/_end])
+  const hzH = hamza ? hamza[0] : haut, hzB = hamza ? hamza[1] : bas;
   const reg = forme === "isolee" || forme === "fin";
   const cle = groupe === "beh" ? (reg ? "beh_r" : "beh_m") : groupe;
   switch (cle) {
-    // Hamza sur alif : au-dessus -> أ, en dessous -> إ, deux petits traits au-dessus (madda) -> آ (heuristique à confirmer)
+    // Hamza sur alif : une hamza détachée au-dessus -> أ, en dessous -> إ, deux au-dessus (madda) -> آ.
+    // Seules les HAMZAS classées comptent : un point ou une haraka ne déclenche aucune de ces lettres
+    // (اُ se lit ا). Les combinaisons mixtes (points en haut et en bas) sont refusées, jamais inventées.
     case "alif":
-      if (haut === 0 && bas === 0) return "ا";
-      if (haut === 0 && bas >= 1) return "إ";
-      if (bas === 0 && haut === 1) return "أ";
-      if (bas === 0 && haut === 2) return "آ";
+      if (hzH === 0 && hzB === 0) return "ا";
+      if (hzH === 0 && hzB >= 1) return "إ";
+      if (hzB === 0 && hzH === 1) return "أ";
+      if (hzB === 0 && hzH === 2) return "آ";
       return "";
     case "beh_r": return haut === 0 && bas === 1 ? "ب" : haut === 2 && bas === 0 ? "ت" : haut === 3 && bas === 0 ? "ث" : "";
     case "beh_m": return haut === 0 && bas === 1 ? "ب" : haut === 2 && bas === 0 ? "ت" : haut === 3 && bas === 0 ? "ث"
       : haut === 1 && bas === 0 ? "ن" : haut === 0 && bas === 2 ? "ي" : "";
     case "noon": return haut === 1 && bas === 0 ? "ن" : "";
-    case "yaa": return haut === 0 && bas === 2 ? "ي" : haut >= 1 && bas <= 2 ? "ئ" : "";   // hamza sur le yeh -> ئ (indulgent : points du yeh tolérés dessous)
+    case "yaa": return hzH >= 1 && bas <= 2 ? "ئ" : haut === 0 && bas === 2 ? "ي" : haut >= 1 && bas <= 2 ? "ئ" : "";
     case "jeem": return haut === 0 && bas === 0 ? "ح" : haut === 0 && bas === 1 ? "ج" : haut === 1 && bas === 0 ? "خ" : "";
     case "dal": return haut === 0 && bas === 0 ? "د" : haut === 1 && bas === 0 ? "ذ" : "";
     case "raa": return haut === 0 && bas === 0 ? "ر" : haut === 1 && bas === 0 ? "ز" : "";
@@ -180,13 +192,14 @@ function ocrLettreRegle(groupe, forme, haut, bas) {
     case "kaf": return haut === 0 && bas === 0 ? "ك" : "";
     case "lam": return haut === 0 && bas === 0 ? "ل" : "";
     case "meem": return haut === 0 && bas === 0 ? "م" : "";
-    case "waw": return haut === 0 && bas === 0 ? "و" : haut >= 1 && bas === 0 ? "ؤ" : "";   // hamza sur le waw -> ؤ
+    case "waw": return hzH === 0 && bas === 0 ? "و" : hzH >= 1 && bas === 0 ? "ؤ" : "";   // hamza seule au-dessus du waw -> ؤ
     case "hamza": return "ء";   // hamza seule : son corps est la lettre (classe « hamza », sans points à compter)
     default: return "";   // lam_alif (ligature لا), alif_maqsura (ى) : pas une des 28 lettres, on refuse
   }
 }
 
-// Nombre de petits traits au-dessus et au-dessous du corps
+// Nombre de petits traits au-dessus et au-dessous du corps (points seuls — conservé pour compatibilité ;
+// ocrLettre utilise désormais ocrClasserPetits, qui sépare aussi hamzas et harakats).
 function ocrCompterPoints(sep) {
   if (!sep.petits.length) return [0, 0];
   const c = ocrCadre(sep.corps), milieu = (c[1] + c[3]) / 2;
@@ -195,13 +208,52 @@ function ocrCompterPoints(sep) {
   return [haut, bas];
 }
 
+// Classe chaque petit trait (au-dessus/en dessous du corps) en trois familles — mission hamza/harakat
+// (01/01/2027) :
+//   points (i'jam) : tas ronds fermés, points-tap, marques courtes — le défaut sûr ;
+//   hamza          : zigzag étroit (l/h ≤ 0,7) ou grand zigzag ouvert (≥ 2 changements de direction et
+//                    ≥ 16 unités de haut) ;
+//   harakats       : fatha/kasra = trait oblique FIN ouvert (l/h ≥ 1,2, ≤ 4 points) ; shadda = « w » large
+//                    (l/h ≥ 1,2 avec ≥ 3 changements de direction).
+// CHOIX CONSERVATEURS (un faux positif vaut pire qu'un refus) : une BOUCLE FERMÉE (damma, sukun) compte
+// comme un point — en espace de traits, une boucle de damma et un point rond sont indiscernables (mesures
+// réelles à faire sur écritures manuscrites, voir RESULTATS.md). Effet voulu : اُ se lit ا, jamais أ.
+// Un damma au-dessus de ت ajoute donc un « point » (تُ lu ث) : limite connue et documentée.
+function ocrClasserPetits(sep) {
+  const haut = [0, 0, 0], bas = [0, 0, 0];          // [points, hamzas, harakats] au-dessus, puis en dessous
+  if (!sep.petits.length) return { haut, bas };
+  const c = ocrCadre(sep.corps.length ? sep.corps : sep.petits), milieu = (c[1] + c[3]) / 2;
+  sep.petits.forEach(t => {
+    const p = ocrCadre([t]), w = p[2] - p[0], h = p[3] - p[1];
+    const lh = w / Math.max(h, 1e-9);
+    let inv = 0, fermee = false;
+    if (t.length > 1) {
+      const dx = t[t.length - 1][0] - t[0][0], dy = t[t.length - 1][1] - t[0][1];
+      fermee = Math.hypot(dx, dy) <= 0.4 * Math.max(w, h, 1e-9);
+      for (let i = 1; i < t.length - 1; i++) {
+        const ax = t[i][0] - t[i - 1][0], ay = t[i][1] - t[i - 1][1];
+        const bx = t[i + 1][0] - t[i][0], by = t[i + 1][1] - t[i][1];
+        if (ax * bx + ay * by < 0) inv++;
+      }
+    }
+    const dest = (p[1] + p[3]) / 2 < milieu ? haut : bas;
+    if (t.length <= 1) dest[0]++;                                            // un tap seul : point (pas de forme)
+    else if (lh >= 1.2 && !fermee && (t.length <= 4 || inv >= 3)) dest[2]++;  // fatha/kasra oblique, ou shadda en « w »
+    else if (lh <= 0.7 || (inv >= 2 && h >= 16)) dest[1]++;                  // hamza : zigzag étroit ou grand ouvert
+    else dest[0]++;                                                           // point : tas rond, boucle, marque courte
+  });
+  return { haut, bas };
+}
+
 // Reconnaissance d'une lettre : traits bruts du tableau ([[x, y, …], …]), forme ("isolee", "debut", "milieu", "fin").
 // Rend { lettres: [[lettre, score], …] trié (score = part de la probabilité du réseau pour ce squelette),
-//         refus: score des classes dont la lettre n'est pas une des 28, points: [haut, bas], image: 32×32 }.
+//         refus: score des classes dont la lettre n'est pas une des 28, points: [haut, bas] points i'jam,
+//         petits: { haut: [points, hamzas, harakats], bas: [ … ] }, image: 32×32 }.
 const OCR_LIGNE = 379;   // hauteur de la ligne d'écriture dans le repère du tableau (comme js/tableau-lettres.js)
 function ocrLettre(modele, traits, forme, ligne) {
   const sep = ocrSeparer(traits), rendus = ocrAttaches(sep.corps, forme, ligne === undefined ? OCR_LIGNE : ligne);
-  const image = ocrRendre(rendus), p = ocrPredire(modele, image), [haut, bas] = ocrCompterPoints(sep);
+  const image = ocrRendre(rendus), p = ocrPredire(modele, image), petits = ocrClasserPetits(sep);
+  const haut = petits.haut[0], bas = petits.bas[0];
   const pos = { isolee: "regular", debut: "begin", milieu: "middle", fin: "end" }[forme];
   const scores = {}; let refus = 0;
   modele.classes.forEach((nom, k) => {
@@ -209,11 +261,11 @@ function ocrLettre(modele, traits, forme, ligne) {
     // alif_hamza, waw_hamza…) sont des formes isolées : elles comptent pour « isolee »
     const m = nom.match(/_(regular|begin|middle|end)$/), p2 = m ? m[1] : "regular", base = m ? nom.slice(0, m.index) : nom;
     if (p2 !== pos) return;                                   // une classe d'une autre position ne compte pas
-    const lettre = ocrLettreRegle(OCR_GROUPES[base], forme, haut, bas);
+    const lettre = ocrLettreRegle(OCR_GROUPES[base], forme, haut, bas, base, [petits.haut[1], petits.bas[1]]);
     if (lettre) scores[lettre] = (scores[lettre] || 0) + p[k]; else refus += p[k];
   });
   const lettres = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-  return { lettres, refus, points: [haut, bas], image };
+  return { lettres, refus, points: [haut, bas], petits: { haut: petits.haut, bas: petits.bas }, image };
 }
 
-if (typeof module !== "undefined") module.exports = { ocrAttaches, ocrLire, ocrSeparer, ocrRendre, ocrPredire, ocrCadre, ocrLettre, ocrLettreRegle, ocrCompterPoints, OCR_GROUPES, OCR_LIGNE };
+if (typeof module !== "undefined") module.exports = { ocrAttaches, ocrLire, ocrSeparer, ocrRendre, ocrPredire, ocrCadre, ocrLettre, ocrLettreRegle, ocrCompterPoints, ocrClasserPetits, OCR_GROUPES, OCR_LIGNE };
