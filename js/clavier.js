@@ -22,7 +22,7 @@ function gKeyboard(voyelles) {
   // Une voyelle se pose sur la lettre qu'on vient d'écrire. Sur la touche, le signe est posé sur un petit trait (ـ, la tatwīl)
   // plutôt que sur le rond pointillé ◌ : le rond prenait toute la place et le signe restait petit.
   // Classe « haraka » : ces touches sont écrites plus grand (css/grammaire.css)
-  // La barre d'espace, sous les lettres, sans libellé comme sur un vrai clavier (le nom reste lu par les lecteurs d'écran) : pour les expressions de plusieurs mots (السَّلامُ عَلَيْكُم)
+  // La barre d'espace, tout en bas (sous les voyelles quand elles sont affichées), sans libellé comme sur un vrai clavier (le nom reste lu par les lecteurs d'écran) : pour les expressions de plusieurs mots (السَّلامُ عَلَيْكُم)
   const espace = `<div class="gkrow"><button class="gkey espace" data-act="kb-espace" aria-label="Espace"></button></div>`;
   const marks = avecVoyelles ? `<div class="gkrow" dir="rtl">${G_HARAKAT.map(([m, nom]) => `<button class="gkey ar haraka" lang="ar" data-act="kb-key" data-k="${m}" aria-label="${nom}">ـ${m}</button>`).join("")}</div>` : "";
   // Consigne : elle dit si les voyelles comptent, et pourquoi quand c'est le mot qui les impose
@@ -32,7 +32,7 @@ function gKeyboard(voyelles) {
   const head = `<div class="gkb-head"><p class="muted gkb-note">${note}</p>
     <button class="gear" data-act="kb-opts" aria-expanded="${gKbOpts}" aria-label="Réglages du clavier">${typeof ICON_GEAR === "string" ? ICON_GEAR : "⚙"}</button></div>`;
   ktOuvrirSiDu(Boolean(voyelles));   // première apparition du clavier, ou premier mot à jumeau qui impose les voyelles
-  return `${head}${gKbOpts ? gKbSettings() : ""}<div class="gkb ${lay}" role="group" aria-label="Clavier arabe">${rows}${espace}${marks}</div>${ktVue()}`;
+  return `${head}${gKbOpts ? gKbSettings() : ""}<div class="gkb ${lay}" role="group" aria-label="Clavier arabe">${rows}${marks}${espace}</div>${ktVue()}`;
 }
 // Réglages du clavier, ouverts par l'engrenage : les mêmes que dans le panneau du poème.
 // Ici pas de « Choix seulement » : on est déjà en train d'écrire. Le changement vaut tout de suite, mot en cours compris.

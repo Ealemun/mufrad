@@ -13,6 +13,12 @@
 const LIBRES_PAR_SEANCE = 2;   // places réservées aux mots hors manuel parmi les nouveautés d'une séance
 const LIBRES_APRES = 20;       // nombre de mots à connaître avant d'en recevoir : un débutant commence par le manuel
 
+// Durées moyennes, en secondes : elles servent à composer une séance qui tient dans l'objectif choisi (réglages)
+// et à annoncer sa durée d'après ce qui est réellement servi
+const T_REVOIR = 9, T_MOT = 35, T_LETTRE = 30, T_CARTE = 15, T_PAGE = 30, T_TEXTE = 60, T_QUESTION = 12, T_PLANCHE = 90;
+const PART_MOTS = 0.25;        // part de l'objectif que les mots gardent quoi qu'il arrive
+const budget = () => S.goal * 60;
+
 let jourSait = false;          // « Je sais déjà lire » : la confirmation est affichée
 let allerQuery = "";           // texte cherché dans « Aller à… »
 
@@ -29,7 +35,7 @@ const motsLibres = () => ITEMS.filter(it => it.l === LECON_LIBRE);
 
 // Les nouveautés de la prochaine séance. L'alphabet d'abord, par groupes entiers. Ensuite les mots : ceux de la leçon
 // mise en tête par l'élève (S.tete), puis le manuel dans l'ordre, avec quelques places pour les mots hors manuel.
-function nouveautesDuJour() {
+function nouveautesDuJour(max = CHUNK_WORDS) {
   const groupe = UNITS[0].lessons.map(([l]) => itemsOf(l).filter(it => !isSeen(it))).find(g => g.length);
   if (groupe) return groupe.slice(0, CHUNK_LETTERS);
   const neuf = it => it.type === "word" && !isSeen(it);
@@ -37,15 +43,32 @@ function nouveautesDuJour() {
   const manuel = leconsManuel().filter(l => l !== S.tete).flatMap(l => itemsOf(l).filter(neuf));
   const vus = WORDS.filter(isSeen).length;
   const libres = vus >= LIBRES_APRES || !manuel.length ? motsLibres().filter(neuf) : [];
-  const file = [...tete, ...manuel], place = Math.min(LIBRES_PAR_SEANCE, libres.length);
-  const choisis = file.slice(0, CHUNK_WORDS - place);
-  return [...choisis, ...libres.slice(0, CHUNK_WORDS - choisis.length)];
+  // Séance plus courte : les mots hors manuel gardent une place sur trois
+  const file = [...tete, ...manuel], place = Math.min(LIBRES_PAR_SEANCE, libres.length, Math.floor(max / 3));
+  const choisis = file.slice(0, max - place);
+  return [...choisis, ...libres.slice(0, max - choisis.length)];
 }
 const revisionsDuJour = () => ITEMS.filter(isDue).sort((a, b) => S.cards[a.id].s - S.cards[b.id].s).slice(0, GOALS[S.goal]);
 
+// Les mots de la séance : ce qui tient dans le temps laissé par la règle et la lecture. Les révisions passent d'abord,
+// mais quelques nouveautés gardent leur place ; ce qui ne tient pas attend « Une séance de plus » ou le lendemain.
+function motsDuJour(reste = budget()) {
+  const dues = revisionsDuJour(), file = nouveautesDuJour();
+  if (file.length && file[0].type === "letter") return { due: dues.slice(0, Math.max(0, Math.floor((reste - file.length * T_LETTRE) / T_REVOIR))), neufs: file };
+  const garde = Math.min(file.length, Math.max(2, Math.floor(0.4 * reste / T_MOT)));
+  const due = dues.slice(0, Math.max(0, Math.floor((reste - garde * T_MOT) / T_REVOIR)));
+  const n = Math.min(file.length, Math.max(garde, Math.floor((reste - due.length * T_REVOIR) / T_MOT)));
+  return { due, neufs: nouveautesDuJour(n) };
+}
+const coutMots = m => m.due.length * T_REVOIR + m.neufs.length * (m.neufs.length && m.neufs[0].type === "letter" ? T_LETTRE : T_MOT);
+const coutRegle = r => r.revoir ? r.revoir * T_CARTE
+  : r.lecon.pages.length * T_PAGE + (gQuestions(r.lecon).length + (gNazmOn() ? (r.lecon.vers || []).length : 0)) * T_CARTE;
+const coutLecture = l => l.planche ? T_PLANCHE
+  : T_TEXTE + (3 + l.texte.comprendre.length + (typeof txCibles === "function" ? txCibles(l.texte).length : 0)) * T_QUESTION;
+
 // Étape 1 : une seule séance, les révisions puis les nouveautés (présentation, question, association, question inverse)
 function startJour() {
-  const due = revisionsDuJour(), neufs = nouveautesDuJour();
+  const { due, neufs } = jourEtapes().mots || motsDuJour();
   if (!due.length && !neufs.length) return false;
   sess = blankSession("jour", "Séance du jour");
   shuffle(due).forEach(it => { sess.st[it.id] = { need: 1, err: false }; sess.tasks.push({ kind: "q", id: it.id, ex: reviewExercise(it) }); });
@@ -66,11 +89,12 @@ function startJour() {
 function regleDuJour() {
   if (typeof gLessons !== "function" || !LETTERS.every(isSeen)) return null;
   const due = gramDue().length;
-  if (due) return { revoir: Math.min(due, 15) };
+  if (due) return { revoir: Math.min(due, 15, Math.max(4, Math.floor(budget() / 4 / T_CARTE))) };   // un quart de la séance au plus
   const j = jourEtat();
   if (j.tours || j.regleNeuve) return null;
+  // Une leçon trop longue pour l'objectif choisi n'entre pas dans la séance : elle reste dans « Aller à… », Grammaire
   const l = gLessons().find(x => !gDone(x));
-  return l ? { lecon: l } : null;
+  return l && coutRegle({ lecon: l }) <= (1 - PART_MOTS) * budget() ? { lecon: l } : null;
 }
 // Étape 3 : la lecture du jour. Un texte jamais lu dont les mots sont connus passe devant ; sinon la première planche
 // non finie dont les lettres sont vues ; sinon un texte à relire.
@@ -83,24 +107,33 @@ function lectureDuJour() {
   return t ? { texte: t } : null;
 }
 
-// Le programme : les étapes qui ont un objet, avec leur état. Une étape déjà faite reste affichée, cochée.
+// Le programme : les étapes qui ont un objet, avec leur état et leur durée (s, en secondes). Une étape déjà faite reste
+// affichée, cochée. Le tout est composé pour tenir dans l'objectif choisi : les mots prennent le temps que laissent
+// la règle et la lecture ; si ces deux-là ne tiennent pas ensemble, une seule est proposée ce jour-là (j.sans).
 function jourEtapes() {
   const j = jourEtat(), etapes = [];
-  const due = revisionsDuJour().length, neufs = nouveautesDuJour();
-  if (j.fait.mots || due || neufs.length) {
-    const quoi = neufs.length && neufs[0].type === "letter" ? "lettre" : "mot";
-    const detail = [due ? `${due} à revoir` : "", neufs.length ? `${neufs.length} ${quoi}${neufs.length > 1 ? "s" : ""} à découvrir` : ""].filter(Boolean).join(" · ");
-    etapes.push({ id: "mots", titre: neufs.length && quoi === "lettre" ? "Les lettres" : "Les mots", detail: j.fait.mots ? "Fait" : detail, fait: Boolean(j.fait.mots),
-      due, neufs: neufs.length, quoi, libres: neufs.filter(it => it.l === LECON_LIBRE).length });
-  }
-  const r = regleDuJour();
-  if (j.fait.regle || r) etapes.push({ id: "regle", titre: "Une règle", fait: Boolean(j.fait.regle),
-    detail: j.fait.regle ? "Fait" : r.revoir ? `${r.revoir} carte${r.revoir > 1 ? "s" : ""} de grammaire à revoir` : "Nouvelle leçon : " + gText(r.lecon.titre, true), html: true });
-  const l = lectureDuJour();
+  let r = j.sans === "regle" && !j.fait.regle ? null : regleDuJour();
+  let l = j.sans === "lire" && !j.fait.lire ? null : lectureDuJour();
   // Planche : faite dès qu'une syllabe de plus a été écoutée depuis son ouverture
   const plFaite = j.pl && typeof PLANCHES !== "undefined" && PLANCHES.some(p => p.id === j.pl.id && plVues(p) > j.pl.v);
   const lu = Boolean(j.fait.lire || plFaite);
-  if (lu || l) etapes.push({ id: "lire", titre: "De la lecture", fait: lu,
+  if (!j.sans && r && l && !j.fait.regle && !lu && coutRegle(r) + coutLecture(l) > (1 - PART_MOTS) * budget()) {
+    j.sans = Number(today().slice(-2)) % 2 ? "lire" : "regle";   // la règle un jour, la lecture l'autre
+    if (j.sans === "regle") r = null; else l = null;
+  }
+  const sr = r && !j.fait.regle ? coutRegle(r) : 0, sl = l && !lu ? coutLecture(l) : 0;
+  const m = motsDuJour(Math.max(PART_MOTS * budget(), budget() - sr - sl));
+  const due = m.due.length, neufs = m.neufs;
+  etapes.mots = m;
+  if (j.fait.mots || due || neufs.length) {
+    const quoi = neufs.length && neufs[0].type === "letter" ? "lettre" : "mot";
+    const detail = [due ? `${due} à revoir` : "", neufs.length ? `${neufs.length} ${quoi}${neufs.length > 1 ? "s" : ""} à découvrir` : ""].filter(Boolean).join(" · ");
+    etapes.push({ id: "mots", titre: neufs.length && quoi === "lettre" ? "Les lettres" : "Les mots", detail: j.fait.mots ? "Fait" : detail, fait: Boolean(j.fait.mots), s: j.fait.mots ? 0 : coutMots(m),
+      due, neufs: neufs.length, quoi, libres: neufs.filter(it => it.l === LECON_LIBRE).length });
+  }
+  if (j.fait.regle || r) etapes.push({ id: "regle", titre: "Une règle", fait: Boolean(j.fait.regle), s: sr,
+    detail: j.fait.regle ? "Fait" : r.revoir ? `${r.revoir} carte${r.revoir > 1 ? "s" : ""} de grammaire à revoir` : "Nouvelle leçon : " + gText(r.lecon.titre, true), html: true });
+  if (lu || l) etapes.push({ id: "lire", titre: "De la lecture", fait: lu, s: sl,
     detail: lu ? "Fait" : l.texte ? "Un texte : " + l.texte.titre : "Une planche de syllabes : " + l.planche.fr });
   return etapes;
 }
@@ -113,6 +146,7 @@ function jourLancer() {
   if (e.id === "regle") {
     const r = regleDuJour(); if (!r) { jourFait("regle"); return; }
     if (r.revoir) gStartReview(); else gStartLesson(r.lecon.id);
+    if (gs && r.revoir) gs.steps = gs.steps.slice(0, r.revoir);   // pas plus de cartes qu'annoncé
     if (gs) { gs.jour = true; location.hash = "#grammaire"; }
     return;
   }
@@ -139,10 +173,12 @@ function viewJour() {
     return (e.due ? ligne(e, "revoir", `${e.due} à revoir`) : "")
       + (e.neufs ? ligne(e, "neuf", `${e.neufs} ${e.quoi}${e.neufs > 1 ? "s" : ""} à découvrir`, e.libres ? `dont ${e.libres} hors manuel` : "") : "");
   }).join("");
-  // La barre montre la part de chaque matière dans la séance ; une part faite s'éteint
+  // La barre montre la part de chaque matière dans la durée de la séance ; une part faite s'éteint
   const part = (m, poids, fait) => poids ? `<span class="m-${m} ${fait ? "fait" : ""}" style="flex:${poids}"></span>` : "";
-  const parts = etapes.map(e => e.id !== "mots" ? part(e.id, 6, e.fait)
-    : e.fait ? part("neuf", 8, true) : part("revoir", e.due, false) + part("neuf", e.neufs * 3, false)).join("");
+  const parts = etapes.map(e => e.id !== "mots" ? part(e.id, e.fait ? 90 : e.s, e.fait)
+    : e.fait ? part("neuf", 120, true) : part("revoir", e.due * T_REVOIR, false) + part("neuf", e.s - e.due * T_REVOIR, false)).join("");
+  // Durée annoncée : celle de ce qui reste réellement à faire, pas l'objectif
+  const minutes = Math.max(1, Math.round(reste.reduce((t, e) => t + e.s, 0) / 60));
   const titre = !etapes.length ? "Rien à revoir aujourd'hui" : fini ? "Séance du jour terminée" : commence ? "Votre séance continue" : j.tours ? "Une séance de plus" : "Votre séance du jour";
   // Tout est fait : on peut continuer tant qu'il reste des nouveautés ou des cartes à revoir
   const bouton = !etapes.length ? "" : !fini ? `<button class="btn" data-act="j-go">${commence ? "Continuer" : "Commencer"}</button>`
@@ -153,9 +189,9 @@ function viewJour() {
       : `<button class="linkbtn" data-act="j-sait">Je sais déjà lire l'arabe</button>`) : "";
   const tete = S.tete && itemsOf(S.tete).some(it => !isSeen(it))
     ? `<p class="jour-tete">En tête de vos nouveautés : ${lessonHtml(S.tete)} <button class="linkbtn" data-act="j-tete" data-l="${S.tete}">Retirer</button></p>` : "";
-  // Tant qu'il reste à faire, le grand titre est la durée visée (l'objectif choisi dans les réglages)
+  // Tant qu'il reste à faire, le grand titre est la durée de ce qui reste, composé d'après l'objectif des réglages
   const duree = etapes.length && !fini;
-  return `<section class="card jour" id="jour-carte"><h3>${duree ? titre : "Aujourd'hui"}</h3><h2>${duree ? `${S.goal} minutes` : titre}</h2>
+  return `<section class="card jour" id="jour-carte"><h3>${duree ? titre : "Aujourd'hui"}</h3><h2>${duree ? `Environ ${minutes} minute${minutes > 1 ? "s" : ""}` : titre}</h2>
       ${etapes.length ? `<ol class="jour-etapes">${lignes}</ol><div class="jour-parts" aria-hidden="true">${parts}</div>` : `<p class="muted">Aucune carte n'arrive à échéance aujourd'hui et il ne reste rien à découvrir. Les prochaines révisions arriveront à leur date.</p>`}
       ${tete}${bouton}${fini ? `<p class="muted jour-fin">Le programme d'aujourd'hui est fait. Revenez demain, ou continuez si vous en avez envie.</p>` : ""}</section>
     ${alphabet}

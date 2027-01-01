@@ -191,10 +191,19 @@ function reviewExercise(it) {
   if (it.type === "letter") return letterEx(it, Math.random() < 0.5 ? 1 : 2);
   if (canListen(it.id) && Math.random() < 0.3) return "listen";
   if (!(isSeen(it) && S.cards[it.id].s >= 7)) return "ar2fr";
-  // Mot bien installé et enregistré par une voix : parfois en dictée (on l'entend, on l'écrit au clavier)
-  if (peutDicter(it) && Math.random() < 0.3) return "dictee";
-  // Sinon le produire, une fois sur deux en l'écrivant au clavier arabe (si l'apprenant écrit, voir gWrite)
-  return peutEcrire(it) && Math.random() < 0.5 ? "ecrire" : "fr2ar";
+  // Mot bien installé et enregistré par une voix : de temps en temps en dictée (on l'entend, on l'écrit au clavier)
+  if (peutDicter(it) && clavierPermis(PART_CLAVIER / 2)) return "dictee";
+  // Sinon le produire, de temps en temps en l'écrivant au clavier arabe (si l'apprenant écrit, voir gWrite)
+  return peutEcrire(it) && clavierPermis(PART_CLAVIER) ? "ecrire" : "fr2ar";
+}
+// Écrire au clavier arabe est utile mais fatigant : une question sur quatre au plus quand c'est possible,
+// et jamais plus de MAX_CLAVIER par séance. Le reste se fait en touchant une réponse.
+const PART_CLAVIER = 0.25, MAX_CLAVIER = 2;
+function clavierPermis(part) {
+  if (sess && (sess.clav || 0) >= MAX_CLAVIER) return false;
+  if (Math.random() >= part) return false;
+  if (sess) sess.clav = (sess.clav || 0) + 1;
+  return true;
 }
 // Un mot peut être demandé à l'écrit : un seul mot (le clavier n'a pas d'espace), pas trop long, et l'apprenant écrit.
 // Une expression de plusieurs mots s'écrit aussi (le clavier a une barre d'espace), jusqu'à 20 lettres ;
@@ -217,10 +226,10 @@ const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr",
 function otherWay(task) {
   const it = BY_ID[task.id];
   if (it.type === "letter") return letterEx(it, task.ex === "f2l" ? 1 : 2);
-  // Mot entendu et reconnu parmi quatre : la seconde question le fait écrire sous la dictée, une fois sur deux
-  if (task.ex === "listen" && peutDicter(it) && Math.random() < 0.5) return "dictee";
-  // Mot reconnu une première fois : la seconde question le fait produire, une fois sur deux en l'écrivant au clavier
-  if (FLIP[task.ex] === "fr2ar" && peutEcrire(it) && Math.random() < 0.5) return "ecrire";
+  // Mot entendu et reconnu parmi quatre : la seconde question le fait parfois écrire sous la dictée
+  if (task.ex === "listen" && peutDicter(it) && clavierPermis(PART_CLAVIER)) return "dictee";
+  // Mot reconnu une première fois : la seconde question le fait produire, parfois en l'écrivant au clavier
+  if (FLIP[task.ex] === "fr2ar" && peutEcrire(it) && clavierPermis(PART_CLAVIER)) return "ecrire";
   return FLIP[task.ex];
 }
 
@@ -1595,7 +1604,7 @@ function viewSettings() {
     ${viewAccount()}
     ${viewReaders()}
     <section class="panel"><h3>Objectif quotidien</h3><div class="seg">${seg}</div>
-      <p class="muted">Fixe le nombre maximal d'éléments dans la révision du jour (${GOALS[S.goal]}).</p></section>
+      <p class="muted">La séance du jour est composée pour tenir dans cette durée. Une révision lancée à part compte ${GOALS[S.goal]} éléments au plus.</p></section>
     <section class="panel"><h3>Affichage</h3>
       <div class="seg"><button data-act="translit" data-on="1" aria-pressed="${S.translit}">Avec translittération</button><button data-act="translit" data-on="0" aria-pressed="${!S.translit}">Arabe seul</button></div></section>
     <section class="panel"><h3>Thème</h3>

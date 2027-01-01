@@ -335,11 +335,16 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
   const seul = WORDS.find(w => peutEcrire(w)), phrase = WORDS.find(w => /\\s/.test(w.ar.trim()));
   const jum = WORDS.find(w => peutEcrire(w) && gTwins(w.ar).length), sans = WORDS.find(w => peutEcrire(w) && !gTwins(w.ar).length && !/\\s/.test(w.ar.trim()));
   const garde = S.cards[seul.id]; S.cards[seul.id] = { ...schedule(undefined, 3, today()), s: 30 };
-  const exs = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = false;
+  const sessAvant = sess; sess = null;   // hors séance : pas de plafond d'écriture au clavier
+  const exs = Array.from({ length: 200 }, () => reviewExercise(seul)); S.ecrire = false;
   const exsSans = Array.from({ length: 60 }, () => reviewExercise(seul)); S.ecrire = true;
+  // En séance : jamais plus de MAX_CLAVIER questions au clavier, et bien moins d'une sur deux hors séance
+  sess = blankSession("daily", "Révision du jour"); const enSeance = Array.from({ length: 200 }, () => reviewExercise(seul)).filter(auClavier).length;
+  sess = null; const plafond = enSeance <= MAX_CLAVIER && exs.filter(auClavier).length < 90;
   if (garde) S.cards[seul.id] = garde; else delete S.cards[seul.id];
-  const autres = Array.from({ length: 60 }, () => otherWay({ id: seul.id, ex: "ar2fr" }));   // révision d'une leçon : seconde question
-  out.vocabEcrit = { revisionLecon: autres.includes("ecrire") && autres.includes("fr2ar"), seul: Boolean(seul), phrase: WORDS.filter(peutEcrire).every(w => [...gNorm(w.ar)].every(ch => G_ROWS.classique.flat().includes(ch))) && Boolean(phrase), demande: exs.includes("ecrire"), jamaisSiChoix: !exsSans.includes("ecrire"),
+  const autres = Array.from({ length: 200 }, () => otherWay({ id: seul.id, ex: "ar2fr" }));   // révision d'une leçon : seconde question
+  sess = sessAvant;
+  out.vocabEcrit = { plafond, revisionLecon: autres.includes("ecrire") && autres.includes("fr2ar"), seul: Boolean(seul), phrase: WORDS.filter(peutEcrire).every(w => [...gNorm(w.ar)].every(ch => G_ROWS.classique.flat().includes(ch))) && Boolean(phrase), demande: exs.includes("ecrire"), jamaisSiChoix: !exsSans.includes("ecrire"),
     lettresSeules: ecritJuste(sans, gBare(sans.ar)), jumeauStrict: !ecritJuste(jum, gBare(jum.ar)) && ecritJuste(jum, jum.ar),
     rangeeJumeau: viewEcrire(jum, { typed: "" }, false).includes("fatha") && !viewEcrire(sans, { typed: "" }, false).includes("fatha") };
   // Les touches remplissent le champ de la carte en cours, et « Vérifier » corrige le mot
@@ -362,7 +367,7 @@ gKbOpts = true; { const k = gKeyboard(); out.clavierReglages = k.includes('data-
     const typed = sess.cur.typed; document.dispatchClic("check"); const r = { typed, ok: sess.cur.ok }; sess = null; return r;
   };
   const avec = ecrire(true), sans = ecrire(false);
-  out.espace = { expr: Boolean(expr), touche: gKeyboard(false).includes("kb-espace"), pasEnTete: !avec.typed.startsWith(" "), pasDoublee: !avec.typed.includes("  "),
+  out.espace = { expr: Boolean(expr), touche: gKeyboard(false).includes("kb-espace"), sousVoyelles: gKeyboard(true).indexOf("kb-espace") > gKeyboard(true).lastIndexOf("haraka"), pasEnTete: !avec.typed.startsWith(" "), pasDoublee: !avec.typed.includes("  "),
     juste: avec.ok === true, collee: sans.ok === false, nbExpressions: WORDS.filter(w => peutEcrire(w) && /\\s/.test(w.ar.trim())).length > 10 };
 }
 // Après une erreur écrite, le bandeau annonce « La bonne réponse était : », pour qu'on ne lise pas « Bonne réponse » comme un succès
@@ -983,9 +988,10 @@ out.statsProgressif = async () => {
 };
 // Séance du jour, « Aller à… », mots hors manuel et textes (js/seance.js, js/textes.js)
 {
-  const g = { cards: S.cards, days: S.days, jour: S.jour, tete: S.tete, textes: S.textes, hash: location.hash, beta: S.betaVu, vu: S.accueilVu }, t = {};
+  const g = { goal: S.goal, cards: S.cards, days: S.days, jour: S.jour, tete: S.tete, textes: S.textes, hash: location.hash, beta: S.betaVu, vu: S.accueilVu }, t = {};
   const vue = it => { S.cards[it.id] = schedule(undefined, 3, today()); };
   S.cards = {}; S.days = {}; delete S.jour; delete S.tete; S.textes = {}; sess = null; gs = null; tx = null; S.betaVu = true; S.accueilVu = true; location.hash = "";
+  S.goal = 15;   // objectif large : la règle et la lecture tiennent dans la même séance
   // Débutant : une seule étape, un groupe de lettres ; le lien pour passer l'alphabet demande une confirmation
   let e = jourEtapes(), n = nouveautesDuJour();
   t.debutant = e.length === 1 && e[0].id === "mots" && n.length === Math.min(CHUNK_LETTERS, itemsOf(101).length) && n.every(i => i.type === "letter") && n.every(i => i.l === 101);
@@ -1024,6 +1030,17 @@ out.statsProgressif = async () => {
   finishSession(); t.seance = t.seance && S.jour.fait.mots === true && viewSummary().includes("Mots du jour"); sess = null;
   // Étapes suivantes : une règle (la première leçon de grammaire), puis de la lecture
   e = jourEtapes(); t.etapes = e.map(x => x.id + (x.fait ? "+" : "")).join() === "mots+,regle,lire";
+  // Objectif de 10 minutes : la règle et la lecture ne tiennent pas ensemble, une seule est proposée, et le choix tient toute la journée
+  S.goal = 10; e = jourEtapes(); const une = e.map(x => x.id).join();
+  t.uneSeule = (une === "mots,regle" || une === "mots,lire") && jourEtapes().map(x => x.id).join() === une && Boolean(S.jour.sans);
+  // La séance tient dans l'objectif, et l'écran annonce la durée de ce qui est servi
+  delete S.jour.fait.mots; for (const obj of [5, 10, 15]) {
+    S.goal = obj; delete S.jour.sans; e = jourEtapes(); const total = e.reduce((a, x) => a + x.s, 0); render();
+    t["duree" + obj] = total > 0 && total <= obj * 60 + 30 && $view.innerHTML.includes("Environ " + Math.max(1, Math.round(total / 60)) + " minute") && coutMots(e.mots) === e[0].s;
+  }
+  // 5 minutes : une leçon de grammaire entière n'y entre pas ; les cartes de grammaire à revoir, un quart du temps au plus
+  S.goal = 5; t.court = regleDuJour() === null;
+  S.jour.fait.mots = true; delete S.jour.sans; S.goal = 15;
   document.dispatchClic("j-go"); t.regle = Boolean(gs) && gs.jour === true && location.hash === "#grammaire";
   gs.over = true; document.dispatchClic("g-quit"); t.regle = t.regle && gs === null && S.jour.fait.regle === true && location.hash === "#accueil";
   // Texte : proposé seulement quand presque tous ses mots sont vus ; sans son ; les règles seulement si la leçon est étudiée
@@ -1048,7 +1065,7 @@ out.statsProgressif = async () => {
   // Le lendemain, le programme repart de zéro
   S.jour.d = addDays(today(), -1); t.lendemain = Object.keys(jourEtat().fait).length === 0 && S.jour.tours === 0;
   applyContent([], []);
-  S.cards = g.cards; S.days = g.days; S.jour = g.jour; S.tete = g.tete; S.textes = g.textes; S.betaVu = g.beta; S.accueilVu = g.vu; location.hash = g.hash; sess = null; gs = null; tx = null;
+  S.goal = g.goal; S.cards = g.cards; S.days = g.days; S.jour = g.jour; S.tete = g.tete; S.textes = g.textes; S.betaVu = g.beta; S.accueilVu = g.vu; location.hash = g.hash; sess = null; gs = null; tx = null;
   ["jour", "tete", "textes", "betaVu", "accueilVu"].forEach(k => { if (S[k] === undefined) delete S[k]; });
   out.jour = t;
 }
@@ -1222,8 +1239,8 @@ assert.deepStrictEqual(r.volume, { reglages: true, defaut: true, engrenage: true
 assert.ok(r.clavierEngrenage && r.clavierReglages, "les réglages du clavier s'ouvrent depuis son engrenage");
 assert.deepStrictEqual(r.tutoClavier, { premier: true, deuxieme: true, dernier: true, vu: true, jumeau: true, jumeauVu: true, avecVoyelles: true,
   ensemble: true, ensembleVu: true, passer: true, ligne: true, revoir: true, precedent: true, aide: true }, "Tuto du clavier");
-assert.deepStrictEqual(r.vocabEcrit, { revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
-assert.deepStrictEqual(r.espace, { expr: true, touche: true, pasEnTete: true, pasDoublee: true, juste: true, collee: true, nbExpressions: true }, "Barre d'espace : expressions de plusieurs mots écrites au clavier, espaces comptées");
+assert.deepStrictEqual(r.vocabEcrit, { plafond: true, revisionLecon: true, seul: true, phrase: true, demande: true, jamaisSiChoix: true, lettresSeules: true, jumeauStrict: true, rangeeJumeau: true, touches: true, corrige: true }, "Écrire un mot du vocabulaire au clavier");
+assert.deepStrictEqual(r.espace, { expr: true, touche: true, sousVoyelles: true, pasEnTete: true, pasDoublee: true, juste: true, collee: true, nbExpressions: true }, "Barre d'espace : expressions de plusieurs mots écrites au clavier, espaces comptées");
 assert.ok(r.mauvaiseReponse, "après une erreur, le bandeau dit « La bonne réponse était : », pas « Bonne réponse : »");
 assert.deepStrictEqual(r.focusEcran, { pose: true, memeEcran: true }, "le focus suit le changement d'écran (nouvelle vue ciblée) et reste en place quand l'écran ne change pas");
 assert.deepStrictEqual(r.clavier, [true, true], "une disposition du clavier n'a pas toutes les lettres");
