@@ -17,7 +17,7 @@ const LIBRES_APRES = 20;       // nombre de mots à connaître avant d'en recevo
 // et à annoncer sa durée d'après ce qui est réellement servi. Ce sont des valeurs de départ : chaque étape terminée
 // est chronométrée (jourMesure), ce qui ajuste le rythme de l'élève sur son appareil et alimente les statistiques
 // (événement « jour_etape » ; supabase/lecture_durees.sql donne les médianes pour recaler ces valeurs).
-const T_REVOIR = 9, T_MOT = 35, T_LETTRE = 30, T_CARTE = 15, T_PAGE = 30, T_TEXTE = 60, T_QUESTION = 12, T_PLANCHE = 90;
+const T_REVOIR = 12, T_MOT = 38, T_LETTRE = 24, T_CARTE = 15, T_PAGE = 30, T_TEXTE = 60, T_QUESTION = 12, T_PLANCHE = 90;
 const PART_MOTS = 0.25;        // part de l'objectif que les mots gardent quoi qu'il arrive
 const budget = () => S.goal * 60;
 // Rythme de l'élève par étape : durée mesurée / durée prévue, entre la moitié et le double ; 1 tant que rien n'est mesuré
