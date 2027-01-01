@@ -179,9 +179,15 @@ function ocrMots(modele, traits, opts) {
     const cands = formesPossibles(i, segs);
     let best = lire(sg, cands[0]);
     if (best.score < seuil) {
+      // Segment ISOLÉ (pas de raccord visuel avec les voisins) : les réessais en position
+      // « debut »/« milieu » ajouteraient un raccord AVANT synthétique qui déforme le glyphe —
+      // mesuré 01/01/2027 : ذ isolé + fatha → ذ 13 % (honnête) mais « debut » avec raccord → ن 19 %,
+      // et le comparateur de scores élisait alors la FAUSSE lettre. Pour un segment isolé, on ne
+      // réessaie donc qu'avec joignant=false (glyphe honnête, classes regular/end).
+      const joingForce = cands[0] === "isolee" ? false : undefined;
       ["isolee", "debut", "milieu", "fin"].forEach(f => {
         if (cands.indexOf(f) >= 0) return;
-        const r2 = lire(sg, f);
+        const r2 = lire(sg, f, joingForce);
         if (r2.score > best.score) best = r2;
       });
       // Lettre non jointante forcée en « debut »/« milieu » par un raccord visuel : sans le raccord
