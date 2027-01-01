@@ -471,6 +471,14 @@ Il reste deux classes **réellement absentes** du `.bin` et du discours arabe : 
 (ئـ initial, le yeh se raccorde vers l'avant) et `waw_hamza_end` (ـؤ final). Ce sont les
 candidats naturels de la synthèse de formes (étape suivante), pas un bug de pipeline.
 
+Note sur « ئ début » (lu ي dans le banc S3) : le banc appelle `ocrLettre` directement ; or la
+classe `yeh_begin` n'existe pas (fondue dans `beh_begin` à la préparation des données), le
+réseau lit l'image en `yaa_regular` (52-59 %) que le filtre de position `begin` écarte → la
+règle hamza ne peut pas se déclencher sur ce chemin. Les deux chemins réels s'auto-corrigent
+(mesuré) : `ocrMots` (mots) recharge en `isolee` quand le score est faible → **ئ 59 %** ; le
+mode « auto » du tableau essaie les quatre positions → idem. Le cas du banc (forme « debut »
+forcée, lecture directe) reste donc un cas limite documenté, pas une régression du direct.
+
 #### 9.2 Pratiwi débloqué via le miroir Kaggle + géométrie réelle des marques
 
 Le endpoint zip Mendeley renvoie une URL S3 **non signée** (403 AccessDenied, revérifié avec les
