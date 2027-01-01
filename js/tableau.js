@@ -249,6 +249,10 @@ function tbOcrCharger() {
   return tbOcrChargement;
 }
 function tbOcrNom(ar) { const l = typeof LETTERS !== "undefined" && LETTERS.find(x => x.ar === ar); return l ? l.name : ar; }
+// Une lettre non jointante (ا د ذ ر ز و ة أ إ آ ؤ ى ء) ne se raccorde jamais à la lettre suivante :
+// sans ce drapeau, ocrAttaches ajoutait un raccord avant factice qui déformait le glyphe
+// (alif en « debut » lu ل à 96 %). Lettre inconnue (essai-libre) : comportement par défaut.
+function tbOcrJoingante(ar) { return !("ادذرزوةأإآؤىء".includes(ar || "")); }
 function tbOcrVerifier() {
   if (!tbl || !tbl.ctx.lettre || typeof ocrLettre !== "function") return;
   clearTimeout(tbOcrMinuteur);
@@ -256,7 +260,7 @@ function tbOcrVerifier() {
   tbOcrMinuteur = setTimeout(() => {
     const t = tbl; if (!t || !t.traits.length) return;
     const modele = tbOcrModele || (tbOcrCharger(), null); if (!modele) return;
-    const debut = performance.now(), res = ocrLettre(modele, t.traits, t.forme), ms = performance.now() - debut;
+    const debut = performance.now(), res = ocrLettre(modele, t.traits, t.forme, undefined, tbOcrJoingante(t.ctx.lettre && t.ctx.lettre.ar)), ms = performance.now() - debut;
     if (t !== tbl) return;                                     // tableau fermé ou rouvert entre-temps
     const attendue = t.ctx.lettre.ar, top = res.lettres.slice(0, 3);
     const g = ar => `<b style="font-size:22px">${ar}</b> ${tbOcrNom(ar)}`;
@@ -309,14 +313,15 @@ function tbOcrLiveLire() {
   if (!t.traits.length) { zone.innerHTML = tbOcrLiveVide(); return; }   // au repos : le cadre reste en place, rien ne saute
   const debut = performance.now(); let res, formeLue = t.forme, auto = t.forme === "auto";
   try {
+    const joing = tbOcrJoingante(t.ctx.lettre && t.ctx.lettre.ar);
     if (auto) {
       // Position automatique : on essaie les quatre positions et on garde celle où le modèle est le plus sûr
       let meilleur = -1;
       ["isolee", "debut", "milieu", "fin"].forEach(f => {
-        const r = ocrLettre(modele, t.traits, f), sc = r.lettres.length ? r.lettres[0][1] : 0;
+        const r = ocrLettre(modele, t.traits, f, undefined, joing), sc = r.lettres.length ? r.lettres[0][1] : 0;
         if (sc > meilleur) { meilleur = sc; res = r; formeLue = f; }
       });
-    } else res = ocrLettre(modele, t.traits, t.forme);
+    } else res = ocrLettre(modele, t.traits, t.forme, undefined, joing);
   } catch (e) { return; }   // une erreur ne doit jamais gêner l'écriture
   const ms = performance.now() - debut;
   if (t !== tbl) return;                       // tableau fermé ou rouvert pendant le calcul

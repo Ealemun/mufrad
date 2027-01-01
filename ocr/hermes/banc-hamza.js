@@ -88,8 +88,8 @@ function lireIsole(traits) {
   const r = ocrMots(modele, traits, { forme: "isolee" });
   return { lu: r.texte || "?", meilleure: r.lettres.length ? `${r.lettres[0][0]} ${Math.round(r.lettres[0][1] * 100)}%` : "—", refus: Math.round(r.refus * 100) };
 }
-function lirePosition(traits, forme) {
-  const r = ocrLettre(modele, traits, forme, 379);
+function lirePosition(traits, forme, joignant) {
+  const r = ocrLettre(modele, traits, forme, 379, joignant);
   return { lu: r.lettres.length ? r.lettres[0][0] : "?", score: r.lettres.length ? Math.round(r.lettres[0][1] * 100) : 0, points: r.points.join("/") };
 }
 
@@ -133,24 +133,26 @@ S2.forEach(([nom, fab, attendu]) => {
 
 // --- S3 : positions attachées (lecture en direct : ocrLettre + ocrAttaches) --
 console.log("--- S3 hamza en position attachée (ocrLettre, comme la lecture en direct) ---");
+// 5e élément (optionnel) : joignant = faux pour les lettres non jointantes (أ إ ؤ) en position
+// début/milieu — sans ce drapeau le raccord avant factice déformait le glyphe (alif -> ل à 96 %).
 const S3 = [
-  ["أ début", () => hamzaDetachee("ا", "isolée", -1), "debut", "أ"],
-  ["أ milieu", () => hamzaDetachee("ا", "isolée", -1), "milieu", "أ"],
+  ["أ début", () => hamzaDetachee("ا", "isolée", -1), "debut", "أ", false],
+  ["أ milieu", () => hamzaDetachee("ا", "isolée", -1), "milieu", "أ", false],
   ["أ fin", () => hamzaDetachee("ا", "isolée", -1), "fin", "أ"],
-  ["إ début", () => hamzaDetachee("ا", "isolée", 1), "debut", "إ"],
+  ["إ début", () => hamzaDetachee("ا", "isolée", 1), "debut", "إ", false],
   ["إ fin", () => hamzaDetachee("ا", "isolée", 1), "fin", "إ"],
-  ["ؤ début", () => hamzaDetachee("و", "isolée", -1), "debut", "ؤ"],
+  ["ؤ début", () => hamzaDetachee("و", "isolée", -1), "debut", "ؤ", false],
   ["ؤ fin", () => hamzaDetachee("و", "isolée", -1), "fin", "ؤ"],
   ["ئ début", () => hamzaDetachee("ي", "isolée", -1), "debut", "ئ"],
   ["ئ milieu", () => hamzaDetachee("ي", "isolée", -1), "milieu", "ئ"],
   ["ئ fin", () => hamzaDetachee("ي", "isolée", -1), "fin", "ئ"],
   ["آ fin", () => madda("ا", "isolée"), "fin", "آ"],
-  ["أ raccordée début", () => hamzaRaccordee("ا", "isolée", -1), "debut", "أ"],
+  ["أ raccordée début", () => hamzaRaccordee("ا", "isolée", -1), "debut", "أ", false],
   ["ؤ raccordée fin", () => hamzaRaccordee("و", "isolée", -1), "fin", "ؤ"],
   ["ئ raccordée milieu", () => hamzaRaccordee("ي", "isolée", -1), "milieu", "ئ"]
 ];
-S3.forEach(([nom, fab, forme, attendu]) => {
-  const r = lirePosition(fab(), forme);
+S3.forEach(([nom, fab, forme, attendu, joignant]) => {
+  const r = lirePosition(fab(), forme, joignant);
   const verdict = r.lu === attendu ? "OK" : (r.lu === "?" ? "REFUS (sûr)" : "ERS");
   nTotal++; const ok = verdict === "OK"; nOk += ok;
   console.log(`   ${nom}  attendu « ${attendu} »  lu « ${r.lu} » ${r.score}%  points=${r.points}  ${verdict}`);

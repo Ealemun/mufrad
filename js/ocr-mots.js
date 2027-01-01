@@ -160,8 +160,8 @@ function ocrMots(modele, traits, opts) {
     })));
     return n >= 2;
   };
-  const lire = (sg, forme) => {
-    const r = ocrLettre(modele, sg.traits.concat(sg.petits), forme, ligne);
+  const lire = (sg, forme, joignant) => {
+    const r = ocrLettre(modele, sg.traits.concat(sg.petits), forme, ligne, joignant);
     return { lettre: r.lettres.length ? r.lettres[0][0] : "", score: r.lettres.length ? r.lettres[0][1] : 0,
              refus: r.refus, points: r.points, forme: forme, haraka: r.haraka };
   };
@@ -184,6 +184,13 @@ function ocrMots(modele, traits, opts) {
         const r2 = lire(sg, f);
         if (r2.score > best.score) best = r2;
       });
+      // Lettre non jointante forcée en « debut »/« milieu » par un raccord visuel : sans le raccord
+      // avant factice, le glyphe redevient celui que le réseau connaît (alif -> أ et non ل).
+      // Coût borné : une lecture de plus, seulement quand la première était faible.
+      if (best.score < seuil && (cands[0] === "debut" || cands[0] === "milieu")) {
+        const r3 = lire(sg, cands[0], false);
+        if (r3.score > best.score) best = r3;
+      }
     }
     return best;
   };

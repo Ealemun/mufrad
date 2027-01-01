@@ -46,11 +46,15 @@ function ocrSeparer(traits) {
 // les raccords pour coller aux cibles (coefficients 0,75/0,80/0,62) A MESURÉ DONNÉ 19/30 AU BANC DES
 // ATTACHÉES CONTRE 23/30 AVEC 0,5 : la taille n'est pas le verrou, la FORME des raccords (courbes,
 // hauteur par lettre) l'est — à apprendre de vraies images de mots, pas à bricoler à l'aveugle.
-function ocrAttaches(traits, forme, ligne) {
+// joignant (optionnel, défaut vrai) : la lettre se raccorde-t-elle à la lettre suivante (à gauche) ?
+// Faux pour les lettres non jointantes (ا د ذ ر ز و ة أ إ آ ؤ ى ء) : un raccord avant factice
+// déforme le glyphe et le réseau le lit mal (alif en « debut » -> ل à 96 %, mesuré 01/01/2027).
+function ocrAttaches(traits, forme, ligne, joignant) {
   if (forme === "isolee" || !traits.length) return traits;
   const [x0, y0, x1, y1] = ocrCadre(traits), l = 0.5 * Math.max(x1 - x0, y1 - y0);
   const extra = [];
-  if (forme === "debut" || forme === "milieu") extra.push([[x0 + 0.05 * l, ligne], [x0 - l, ligne]]);   // vers la lettre suivante, à gauche
+  const avant = joignant === undefined ? true : joignant;
+  if ((forme === "debut" || forme === "milieu") && avant) extra.push([[x0 + 0.05 * l, ligne], [x0 - l, ligne]]);   // vers la lettre suivante, à gauche
   if (forme === "fin" || forme === "milieu") extra.push([[x1 + l, ligne], [x1 - 0.05 * l, ligne]]);     // depuis la lettre précédente, à droite
   return traits.concat(extra);
 }
@@ -284,11 +288,15 @@ function ocrNommerHaraka(harakats) {
 //                 ou null (damma/sukun non nommés — voir ocrNommerHaraka),
 //         petits: { haut: [points, hamzas, harakats], bas: [ … ] }, image: 32×32 }.
 const OCR_LIGNE = 379;   // hauteur de la ligne d'écriture dans le repère du tableau (comme js/tableau-lettres.js)
-function ocrLettre(modele, traits, forme, ligne) {
-  const sep = ocrSeparer(traits), rendus = ocrAttaches(sep.corps, forme, ligne === undefined ? OCR_LIGNE : ligne);
+function ocrLettre(modele, traits, forme, ligne, joignant) {
+  const sep = ocrSeparer(traits), rendus = ocrAttaches(sep.corps, forme, ligne === undefined ? OCR_LIGNE : ligne, joignant);
   const image = ocrRendre(rendus), p = ocrPredire(modele, image), petits = ocrClasserPetits(sep);
   const haut = petits.haut[0], bas = petits.bas[0];
-  const pos = { isolee: "regular", debut: "begin", milieu: "middle", fin: "end" }[forme];
+  const posBrut = { isolee: "regular", debut: "begin", milieu: "middle", fin: "end" }[forme];
+  // Lettre non jointante (joignant faux) : même glyphe en tête de mot (les jeux d'entraînement l'appellent
+  // « regular ») et ne se raccorde qu'en arrière (« end »). Les positions begin/middle n'existent pas pour
+  // elle : filtrer sur ces classes donnait ل à 96 % pour un alif en « debut » (mesuré 01/01/2027).
+  const pos = joignant === false ? (posBrut === "begin" ? "regular" : posBrut === "middle" ? "end" : posBrut) : posBrut;
   const scores = {}; let refus = 0;
   modele.classes.forEach((nom, k) => {
     // Position lue dans le suffixe (_regular, _begin, _middle, _end) ; les classes sans suffixe (hamza, lam_alif,
