@@ -89,7 +89,7 @@ function tableauOpen() {
   root.innerHTML = `<div class="tb-bar"><button class="icon" data-tb="close" aria-label="Fermer le tableau">✕</button><b>Tableau</b></div>
     <div class="tb-rappel" aria-label="Rappel de l'écran en cours"><div class="tb-rappel-in"></div></div>
     <div class="tb-stage"><canvas class="tb-guide"></canvas><canvas class="tb-ink" aria-label="Zone d'écriture"></canvas></div>
-    <div class="tb-tools"></div><div class="tb-msg" role="status"></div>
+    <div class="tb-tools"></div><div class="tb-msg" role="status"></div><div class="tb-live" dir="ltr" aria-label="Lecture en direct"></div>
     <div class="tb-foot"><button class="btn small ghost" data-tb="again">Recommencer</button><button class="btn small" data-tb="done">Terminé</button></div>`;
   // Le rappel : une copie, en petit et sans boutons actifs, de ce qui est affiché derrière (carte de cours ou question)
   const copie = root.querySelector(".tb-rappel-in"); copie.innerHTML = $view.innerHTML;
@@ -168,7 +168,7 @@ function tbOcrCharger() {
   if (typeof ocrLire !== "function" || typeof fetch !== "function") return null;
   tbOcrChargement = fetch(TB_OCR_URL).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
     // Une fois le modèle arrivé (la première fois), on refait l'avis du tracé déjà présent
-    .then(b => { tbOcrModele = ocrLire(b); if (tbl) tbOcrVerifier(); return tbOcrModele; }).catch(() => null);   // pas de modèle (hors ligne, vieux navigateur) : l'avis reste absent
+    .then(b => { tbOcrModele = ocrLire(b); if (tbl) { tbOcrVerifier(); tbOcrLiveLire(); } return tbOcrModele; }).catch(() => null);   // pas de modèle (hors ligne, vieux navigateur) : l'avis reste absent
   return tbOcrChargement;
 }
 function tbOcrNom(ar) { const l = typeof LETTERS !== "undefined" && LETTERS.find(x => x.ar === ar); return l ? l.name : ar; }
@@ -192,6 +192,51 @@ function tbOcrVerifier() {
     // Durée et justesse parties dans les statistiques, pour mesurer sur téléphone (les traits ne partent pas ici)
     if (typeof noter === "function") noter("ocr_lettre", t.ctx.contexte, { ms: Math.round(ms), juste: top[0][0] === attendue, score: Math.round(top[0][1] * 100) / 100, forme: t.forme });
   }, 350);
+}
+
+// --- Lecture en direct (prototype) : pendant que le doigt écrit, on relit le tracé en cours et on affiche
+// ce que le modèle reconnaît, avec son score. Ce n'est qu'une indication : l'avis définitif reste dans .tb-msg.
+// Pour ne jamais ralentir l'écriture sur un téléphone lent, on attend au moins TB_LIVE_PAUSE entre deux lectures :
+// si une lecture a pris plus de 90 ms, la pause suivante vaut le double de sa durée.
+const TB_LIVE_PAUSE = 200;
+let tbOcrLiveDernier = 0, tbOcrLiveMinuteur = 0, tbOcrLivePause = TB_LIVE_PAUSE;
+// Texte affiché sous le tableau : « Lecture en direct : ب 82 % · ل 4 % · م 3 % — 26 ms »
+function tbOcrLiveTexte(res, ms) {
+  const top = res.lettres.slice(0, 3); if (!top.length) return "Lecture en direct : rien de reconnu";
+  const attendue = tbl && tbl.ctx.lettre ? tbl.ctx.lettre.ar : null;
+  // <bdi> isole la lettre arabe : sans lui, le texte se remet dans l'ordre de droite à gauche et les pourcentages se collent au mauvais endroit
+  const morceaux = top.map(x => `<bdi style="font-size:20px;font-weight:700">${x[0]}</bdi> ${Math.round(x[1] * 100)} %${x[0] === attendue ? " ✓" : ""}`);
+  const refus = res.refus > 0 ? ` · refus ${Math.round(res.refus * 100)} %` : "";
+  return `Lecture en direct : ${morceaux.join(" · ")}${refus} — ${Math.round(ms)} ms`;
+}
+// Relit tout de suite le tracé courant et met à jour la ligne du dessous (aucun calcul si le modèle n'est pas prêt)
+function tbOcrLiveLire() {
+  if (!tbl || !tbl.ctx.lettre) return;
+  const t = tbl, zone = t.root.querySelector(".tb-live"); if (!zone) return;
+  const modele = tbOcrModele || (tbOcrCharger(), null);
+  if (!modele) { zone.textContent = "Modèle en cours de chargement…"; return; }
+  if (!t.traits.length) { zone.textContent = ""; return; }
+  const debut = performance.now(); let res;
+  try { res = ocrLettre(modele, t.traits, t.forme); } catch (e) { return; }   // une erreur ne doit jamais gêner l'écriture
+  const ms = performance.now() - debut;
+  if (t !== tbl) return;                       // tableau fermé ou rouvert pendant le calcul
+  tbOcrLiveDernier = performance.now();
+  tbOcrLivePause = ms > 90 ? Math.min(800, Math.round(ms * 2)) : TB_LIVE_PAUSE;   // adapte le rythme à la vitesse du téléphone
+  zone.innerHTML = tbOcrLiveTexte(res, ms);
+}
+// Appelée à chaque mouvement du doigt : au plus une lecture toutes les « pause » millisecondes,
+// et une dernière juste après que le doigt s'est arrêté (sinon la fin du trait ne serait jamais montrée).
+function tbOcrLive() {
+  if (!tbl || !tbl.ctx.lettre) return;
+  const reste = tbOcrLivePause - (performance.now() - tbOcrLiveDernier);
+  if (reste <= 0) { clearTimeout(tbOcrLiveMinuteur); tbOcrLiveMinuteur = 0; tbOcrLiveLire(); return; }
+  if (tbOcrLiveMinuteur) return;
+  tbOcrLiveMinuteur = setTimeout(() => { tbOcrLiveMinuteur = 0; tbOcrLiveLire(); }, reste);
+}
+// Vide la ligne (nouvelle lettre, « Recommencer ») et relance une lecture si un tracé est déjà là
+function tbOcrLiveReset() {
+  clearTimeout(tbOcrLiveMinuteur); tbOcrLiveMinuteur = 0; tbOcrLiveDernier = 0; tbOcrLivePause = TB_LIVE_PAUSE;
+  if (tbl) tbOcrLiveLire();
 }
 
 // --- Le modèle : le texte dans la police de l'application, à une taille qui ne dépend que de la largeur du tableau
@@ -551,8 +596,9 @@ function tbMove(e) {
   (lot.length ? lot : [e]).forEach(ev => { const p = tbPoint(ev), l = tbl.cur[tbl.cur.length - 1]; if (p[0] !== l[0] || p[1] !== l[1]) tbl.cur.push(p); });
   // Pendant qu'on écrit, on n'ajoute que le nouveau morceau : pas de retard, même sur un long tracé
   if (tbl.cur.length > avant) { const g = tbl.ink.getContext("2d"); tbPen(g); tbStroke(g, tbl.cur, Math.max(1, avant - 1)); }
+  tbOcrLive();   // lecture en direct : au plus une toutes les 200 ms, pendant que le doigt écrit
 }
-function tbUp() { if (tbl && tbl.cur) { tbl.cur = null; tbDrawInk(); tbChrome(); tbOcrVerifier(); } }
+function tbUp() { if (tbl && tbl.cur) { tbl.cur = null; tbDrawInk(); tbChrome(); tbOcrVerifier(); tbOcrLive(); } }
 function tbPen(g) { g.strokeStyle = g.fillStyle = tbColor("--ink"); g.lineWidth = Math.max(4, tbl.w / 90); g.lineCap = "round"; g.lineJoin = "round"; }
 // Dessine un trait en courbe douce : chaque point sert de point de contrôle, la ligne passe par les milieux
 function tbStroke(g, tr, from) {
@@ -601,8 +647,8 @@ function tbClick(e) {
   switch (el.dataset.tb) {
     case "close": tbQuitter("croix"); return;   // la croix garde le tracé comme « Terminé »
     case "done": tbNoterFin("termine"); tbKeep(false); tbRemember(); tableauClose(); return;
-    case "again": tbNoterFin("recommencer"); tbKeep(false); tbl.traits = []; tbl.envoye = 0; tbl.t0 = 0; tbRemember(); tbDrawInk(); tbMsg(""); break;
-    case "undo": tbl.traits.pop(); tbDrawInk(); tbOcrVerifier(); break;
+    case "again": tbNoterFin("recommencer"); tbKeep(false); tbl.traits = []; tbl.envoye = 0; tbl.t0 = 0; tbRemember(); tbDrawInk(); tbMsg(""); tbOcrLiveReset(); break;
+    case "undo": tbl.traits.pop(); tbDrawInk(); tbOcrVerifier(); tbOcrLiveReset(); break;
     case "modele": tbl.modele = !tbl.modele; cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); tbDrawGuide(); break;
     case "fleches": tbl.fleches = !tbl.fleches; cancelAnimationFrame(tbl.anim); clearTimeout(tbl.fin); tbDrawGuide(); break;
     case "play": tbPlay(); return;

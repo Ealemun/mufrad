@@ -12,6 +12,9 @@
 .tb-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .tb-msg { max-width: 520px; text-align: center; font-size: 15px; }
 .tb-msg:empty { display: none; }
+/* Lecture en direct (prototype) : ce que le modèle lit pendant l'écriture, avec le score en pourcentage */
+.tb-live { max-width: 520px; text-align: center; font-size: 14px; color: var(--muted, #6b6b6b); }
+.tb-live:empty { display: none; }
 .tb-foot { display: flex; gap: 10px; width: 100%; max-width: 520px; }
 .tb-foot .btn { flex: 1; }
 
@@ -30,7 +33,7 @@
   .tb-bar { grid-column: 1 / -1; justify-self: stretch; }
   .tb-rappel { grid-column: 1; grid-row: 2 / -1; justify-self: stretch; align-self: start; flex: none; max-height: calc(100vh - 90px); }
   .tb-rappel-in { zoom: .7; }
-  .tb-stage, .tb-tools, .tb-msg, .tb-foot { grid-column: 2; }
+  .tb-stage, .tb-tools, .tb-msg, .tb-live, .tb-foot { grid-column: 2; }
 }
 
 /* Toucher le rappel (au-dessus du tableau) ferme le tableau */
