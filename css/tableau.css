@@ -12,9 +12,25 @@
 .tb-tools { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 .tb-msg { max-width: 520px; text-align: center; font-size: 15px; }
 .tb-msg:empty { display: none; }
-/* Lecture en direct (prototype) : ce que le modèle lit pendant l'écriture, avec le score en pourcentage */
-.tb-live { max-width: 520px; text-align: center; font-size: 14px; color: var(--muted, #6b6b6b); }
+/* Lecture en direct (prototype) : un petit écran au-dessus du tableau — la lettre lue en grand, son score,
+   les deux autres choix possibles, le refus et la durée de la lecture */
+.tb-live { align-self: stretch; width: 100%; max-width: 560px; margin: 2px auto 2px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  border: 2px solid var(--line); border-radius: 14px; background: var(--surface); padding: 6px 10px 5px; text-align: center; }
 .tb-live:empty { display: none; }
+.tb-live-tete { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #6b6b6b); }
+.tb-live-corps { display: flex; align-items: baseline; justify-content: center; gap: 10px; min-height: 54px; padding-bottom: 4px; }
+.tb-live-lu { font-family: "Scheherazade New", serif; font-size: 38px; line-height: 1.35; font-weight: 700; color: var(--ink); }
+.tb-live-pc { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tb-live-ok { font-size: 14px; color: var(--muted, #6b6b6b); }
+.tb-live-ok.juste { color: var(--gold-ink, #8a6d1f); font-size: 20px; font-weight: 700; }
+.tb-live-vide { font-size: 15px; color: var(--muted, #6b6b6b); min-height: 44px; display: flex; align-items: center; }
+.tb-live-pied { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--muted, #6b6b6b); min-height: 18px; }
+.tb-live-pied bdi { font-family: "Scheherazade New", serif; font-size: 18px; font-weight: 700; color: var(--ink); }
+.tb-live-ms { font-variant-numeric: tabular-nums; }
+/* Mode essai : pas de rappel de la page derrière, une seule colonne centrée même sur grand écran */
+.tb-essai .tb-rappel { display: none; }
+.tb.tb-essai { display: flex; flex-direction: column; align-items: center; }
+.tb.tb-essai .tb-bar { align-self: stretch; }
 .tb-foot { display: flex; gap: 10px; width: 100%; max-width: 520px; }
 .tb-foot .btn { flex: 1; }
 

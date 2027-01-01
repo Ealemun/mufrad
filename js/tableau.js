@@ -96,10 +96,13 @@ function tableauOpen() {
   if (!S.crayonVu) { S.crayonVu = true; saveState(); document.querySelectorAll('[data-act="t-open"].pulse').forEach(b => b.classList.remove("pulse")); }
   const ctx = tbContext(), root = document.createElement("div");
   root.className = "tb"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Tableau d'écriture");
-  root.innerHTML = `<div class="tb-bar"><button class="icon" data-tb="close" aria-label="Fermer le tableau">✕</button><b>Tableau</b></div>
+  // En mode essai (lettre choisie ou écran vierge) : pas de rappel de la page derrière, l'écran de lecture en haut
+  if (ctx.contexte === "essai-libre" || ctx.contexte === "essai-live") root.classList.add("tb-essai");
+  root.innerHTML = `<div class="tb-bar"><button class="icon" data-tb="close" aria-label="Fermer le tableau">✕</button><b>Tableau${root.classList.contains("tb-essai") ? " — essai de lecture" : ""}</b></div>
+    <div class="tb-live" dir="ltr" aria-label="Lecture en direct" aria-live="polite"></div>
     <div class="tb-rappel" aria-label="Rappel de l'écran en cours"><div class="tb-rappel-in"></div></div>
     <div class="tb-stage"><canvas class="tb-guide"></canvas><canvas class="tb-ink" aria-label="Zone d'écriture"></canvas></div>
-    <div class="tb-tools"></div><div class="tb-msg" role="status"></div><div class="tb-live" dir="ltr" aria-label="Lecture en direct"></div>
+    <div class="tb-tools"></div><div class="tb-msg" role="status"></div>
     <div class="tb-foot"><button class="btn small ghost" data-tb="again">Recommencer</button><button class="btn small" data-tb="done">Terminé</button></div>`;
   // Le rappel : une copie, en petit et sans boutons actifs, de ce qui est affiché derrière (carte de cours ou question)
   const copie = root.querySelector(".tb-rappel-in"); copie.innerHTML = $view.innerHTML;
@@ -107,7 +110,7 @@ function tableauOpen() {
   copie.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
   copie.querySelectorAll("[data-act]").forEach(x => { x.removeAttribute("data-act"); x.setAttribute("tabindex", "-1"); });
   document.body.appendChild(root);
-  if (ctx.lettre) tbOcrCharger();     // le modèle est chargé dès l'ouverture : l'avis sera prêt au premier trait
+  if (ctx.lettre || ctx.contexte === "essai-libre") tbOcrCharger();   // le modèle est chargé dès l'ouverture : la lecture sera prête au premier trait
   // Ce qu'on avait déjà écrit revient sur le tableau, tant qu'on est resté sur la même page de la séance
   if (tbMemo.owner !== tbOwner() || tbMemo.pas !== tbStep()) tbMemo = { owner: tbOwner(), pas: tbStep(), items: {} };
   const memo = tbMemo.items[ctx.cle];
@@ -211,15 +214,21 @@ function tbOcrVerifier() {
 // si une lecture a pris plus de 90 ms, la pause suivante vaut le double de sa durée.
 const TB_LIVE_PAUSE = 200;
 let tbOcrLiveDernier = 0, tbOcrLiveMinuteur = 0, tbOcrLivePause = TB_LIVE_PAUSE;
-// Texte affiché sous le tableau : « Lecture en direct : ب 82 % · ل 4 % · م 3 % — 26 ms »
+// Petit écran de lecture, au-dessus du tableau : la lettre lue en grand, son score, les autres choix, le refus, la durée
 function tbOcrLiveTexte(res, ms) {
-  const top = res.lettres.slice(0, 3); if (!top.length) return "Lecture en direct : rien de reconnu";
+  const top = res.lettres.slice(0, 3);
   const attendue = tbl && tbl.ctx.lettre ? tbl.ctx.lettre.ar : null;
-  const entete = attendue ? "Lecture en direct" : `Lecture en direct (${TB_FORMES_NOMS[tbl ? tbl.forme : "isolee"] || "lettre isolée"})`;
-  // <bdi> isole la lettre arabe : sans lui, le texte se remet dans l'ordre de droite à gauche et les pourcentages se collent au mauvais endroit
-  const morceaux = top.map(x => `<bdi style="font-size:20px;font-weight:700">${x[0]}</bdi> ${Math.round(x[1] * 100)} %${x[0] === attendue ? " ✓" : ""}`);
-  const refus = res.refus > 0 ? ` · refus ${Math.round(res.refus * 100)} %` : "";
-  return `${entete} : ${morceaux.join(" · ")}${refus} — ${Math.round(ms)} ms`;
+  const forme = TB_FORMES_NOMS[tbl ? tbl.forme : "isolee"] || "lettre isolée";
+  const entete = attendue ? "Lecture en direct" : `Lecture en direct · ${forme}`;
+  const refus = `<span class="tb-live-alt">refus ${Math.round((res.refus || 0) * 100)} %</span><span class="tb-live-ms">${Math.round(ms)} ms</span>`;
+  if (!top.length) return `<div class="tb-live-tete">${entete}</div><div class="tb-live-vide">rien de reconnu</div><div class="tb-live-pied">${refus}</div>`;
+  const [ar, sc] = top[0], juste = attendue && ar === attendue && sc >= TB_OCR_SEUIL;
+  // <bdi> isole chaque lettre arabe : sans lui, le texte se remet dans l'ordre de droite à gauche et les pourcentages se collent au mauvais endroit
+  const note = attendue ? `<span class="tb-live-ok${juste ? " juste" : ""}">${juste ? "✓" : "attendu : " + attendue}</span>` : "";
+  const autres = top.slice(1).map(x => `<span class="tb-live-alt"><bdi>${x[0]}</bdi> ${Math.round(x[1] * 100)} %</span>`).join("");
+  return `<div class="tb-live-tete">${entete}</div>
+    <div class="tb-live-corps"><bdi class="tb-live-lu">${ar}</bdi><span class="tb-live-pc">${Math.round(sc * 100)} %</span>${note}</div>
+    <div class="tb-live-pied">${autres}${refus}</div>`;
 }
 // Relit tout de suite le tracé courant et met à jour la ligne du dessous (aucun calcul si le modèle n'est pas prêt)
 function tbOcrLiveLire() {
