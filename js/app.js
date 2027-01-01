@@ -1058,7 +1058,8 @@ function viewSheet(l) {
       ${unseen ? `<button class="btn ghost" data-act="known-lesson" data-l="${l}">Je connais déjà : passer en révision</button>` : ""}
       <button class="btn ghost" data-act="cram" data-l="${l}">Tout réviser d'un coup (${s.total})</button>
       ${suitesDe(l).map(su => suitePrete(su)
-        ? `<button class="btn ghost" data-act="ordre" data-s="${su.id}">Remettre dans l'ordre : ${esc(su.titre.charAt(0).toLowerCase() + su.titre.slice(1))}</button>`
+        ? `<button class="btn ghost" data-act="ordre" data-s="${su.id}">Remettre dans l'ordre : ${esc(su.titre.charAt(0).toLowerCase() + su.titre.slice(1))}</button>${
+          (r => r ? `<p class="muted ordre-bientot">Encore ${plural(r, "réussite")} du premier coup, puis il faudra l'écrire.</p>` : "")(Math.max(0, ORDRE_AVANT_ECRIT - ordreEtat(su.id).cartes))}`
         : `<p class="muted ordre-bientot">${esc(su.titre)} à remettre dans l'ordre : une fois tous ces mots vus.</p>`).join("")}</div>`;
 }
 
@@ -1215,17 +1216,15 @@ function viewMatch(c, ro) {
 // On touche une carte pour la poser dans la première case libre, ou on la fait glisser sur la case voulue.
 // Une carte posée se touche pour la renvoyer dans la pioche.
 function viewOrdre(task, c, ro) {
-  const s = suiteParId(task.suite), e = ordreEtat(s.id), reste = Math.max(0, ORDRE_AVANT_ECRIT - e.cartes);
+  const s = suiteParId(task.suite);
   const carte = (id, attrs, cls) => `<button class="ocarte ${cls || ""}" lang="ar" dir="rtl" data-oid="${id}" ${attrs}>${esc(BY_ID[id].ar)}</button>`;
   const cases = c.slots.map((id, k) => `<div class="ocase ${c.fixes[k] ? "juste" : ""}" data-ocase="${k}"><span class="onum">${k + 1}</span>${
     id ? carte(id, `data-act="o-retire" data-k="${k}" ${c.fixes[k] || ro || c.fini ? "disabled" : ""}`, c.fixes[k] ? "right" : "") : ""}</div>`).join("");
   const pioche = c.pool.map(id => carte(id, `data-act="o-pose" ${ro || c.fini ? "disabled" : ""}`)).join("");
-  const suite = sess.tasks.some(t => t.kind === "q");
-  const aide = suite ? "Ensuite, vous écrirez toute la suite." : reste ? `Encore ${plural(reste, "réussite")} du premier coup, puis il faudra l'écrire.` : "";
   return `<p class="ask"><small>${esc(s.titre)}</small><span class="consigne vers-choix">Remettez dans l'ordre</span></p>
-    <p class="muted ordre-aide">${esc(s.consigne)}. Touchez une carte ou faites-la glisser sur sa case.${aide ? " " + esc(aide) : ""}</p>
+    <p class="muted ordre-aide">${esc(s.consigne)}. Touchez une carte ou faites-la glisser.</p>
     <div class="ocases" dir="rtl">${cases}</div>
-    <div class="opioche" data-opioche="1" dir="rtl">${pioche || `<span class="muted">Toutes les cartes sont posées.</span>`}</div>`;
+    <div class="opioche ${pioche ? "" : "vide"}" data-opioche="1" dir="rtl">${pioche}</div>`;
 }
 
 // Glisser une carte : à la souris comme au doigt. Un simple appui reste un « toucher » (traité par les clics).

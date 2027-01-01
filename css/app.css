@@ -548,19 +548,20 @@ body:has(main[data-ambiance="jour"][data-phase="exercice"]) { color-scheme: dark
 .intro-statique h1 { font-size: 22px; margin: 8px 0 4px; }
 .intro-statique p { color: var(--muted); margin: 8px 0; }
 /* Remettre dans l'ordre : cases numérotées de droite à gauche, pioche des cartes en dessous */
-.ordre-aide { margin: -4px 0 12px; font-size: 15px; }
+.ordre-aide { margin: -8px 0 10px; font-size: 14px; }
 .ordre-bientot { font-size: 14px; margin: 6px 0 0; }
-.ocases, .opioche { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
-.ocase { position: relative; min-height: 64px; border: 2px dashed var(--line); border-radius: 14px; display: flex; align-items: stretch; }
+.ocases, .opioche { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.ocase { position: relative; min-height: 48px; border: 2px dashed var(--line); border-radius: 14px; display: flex; align-items: stretch; }
 .ocase.survol { border-color: var(--primary); background: var(--primary-soft); }
 .ocase.juste { border-style: solid; border-color: var(--good); }
 .onum { position: absolute; top: 2px; inset-inline-start: 7px; font-size: 12px; color: var(--muted); pointer-events: none; }
-.opioche { margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--line); min-height: 70px; }
-.opioche > .muted { grid-column: 1 / -1; text-align: center; align-self: center; }
-.ocarte { flex: 1; width: 100%; font-family: var(--font-ar); font-size: 24px; line-height: 1.5; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px; padding: .2em 6px .3em; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.opioche { margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--line); min-height: 52px; }
+/* toutes les cartes posées : la pioche vide ne prend plus de place */
+.opioche.vide { min-height: 0; padding-top: 0; }
+.ocarte { flex: 1; width: 100%; font-family: var(--font-ar); font-size: 21px; line-height: 1.35; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px; padding: .15em 4px .2em; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ocase .ocarte { margin: 0; }
 .ocarte.right { border-color: var(--good); background: var(--good-bg); cursor: default; }
 .ocarte:disabled { color: var(--ink); cursor: default; }
 .ofantome { position: fixed; z-index: 50; pointer-events: none; opacity: .9; box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: grabbing; }
 .suite-deja { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; font-family: var(--font-ar); font-size: 20px; color: var(--muted); margin: 0 0 10px; }
-@media (max-width: 330px) { .ocases, .opioche { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; } .ocarte { font-size: 20px; } }
+@media (max-width: 330px) { .ocases, .opioche { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 5px; } .ocarte { font-size: 18px; } }
