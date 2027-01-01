@@ -106,12 +106,31 @@ function ocrSegmenter(traits, opts) {
   };
   sep.corps.forEach(t => affecter(t, "traits"));
   sep.petits.forEach(t => affecter(t, "petits"));
-  // Boîtes réelles (étendue de l'encre) de chaque segment : les plages ne servent qu'à la coupe.
+  // Boîtes réelles DEPUIS SEULS LES CORPS (étendue de l'encre) ; les plages ne servent qu'à la coupe.
   segments.forEach(sg => {
-    const tout = sg.traits.concat(sg.petits);
-    if (tout.length) { const cc = ocrCadre(tout); sg.x0 = cc[0]; sg.x1 = cc[2]; }
+    if (sg.traits.length) { const cc = ocrCadre(sg.traits); sg.x0 = cc[0]; sg.x1 = cc[2]; sg.y0 = cc[1]; sg.y1 = cc[3]; }
   });
-  return { segments: segments.filter(sg => sg.traits.length), petits: sep.petits };
+  // Sauvetage : un point tombé dans une plage SANS corps (zone fine : bout de queue, vallée fantôme)
+  // partirait avec le segment vide — ces points-là sont réaffectés par proximité des boîtes réelles.
+  // (bug بَيْت -> « بين » : le 2e point du ت final tombait dans une plage sans corps, 01/01/2027.)
+  const garde = segments.filter(sg => sg.traits.length);
+  if (!garde.length) return { segments: [], petits: sep.petits };
+  const ecartBoite = (p, sg) => {
+    const cc = ocrCadre([p]);
+    const dx = Math.max(0, sg.x0 - cc[2], cc[0] - sg.x1);   // écart horizontal à la boîte (0 si dedans)
+    const dy = Math.max(0, sg.y0 - cc[3], cc[1] - sg.y1);   // écart vertical (0 si dedans)
+    return Math.hypot(dx, dy);
+  };
+  segments.forEach(sg => {
+    if (sg.traits.length) return;                          // plage avec corps : on ne touche pas à ses points
+    sg.petits.forEach(p => {
+      let best = null, bd = Infinity;
+      garde.forEach(g => { const d = ecartBoite(p, g); if (d < bd) { bd = d; best = g; } });
+      if (best) best.petits.push(p);
+    });
+    sg.petits = [];
+  });
+  return { segments: garde, petits: sep.petits };
 }
 
 // Lit un mot : sépare, fusionne si besoin, déduit les positions, relit chaque lettre. Voir l'en-tête.

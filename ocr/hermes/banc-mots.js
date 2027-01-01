@@ -78,6 +78,45 @@ CAS.forEach(c => {
 });
 console.log(`\nRésumé : segmentation ${segOk}/${total}, lettres ${lettreOk}/${total}, formes ${formeOk}/${total}`);
 
+// --- mots du manuel (01/01/2027) : mots simples de js/unites/*.js (voyelles ôtées), composés avec les
+// tracés du tableau. Rôles : les lettres qui ne se raccordent pas à la suivante (ا د ذ ر ز و) restent
+// isolées — sauf en fin de mot après une lettre raccordante (« fin ») ; les autres : « debut » en tête
+// ou après une non raccordante, « milieu » entre deux raccordantes, « fin » en dernière position.
+const MOTS_MANUEL = [
+  "اسمي", "ابن", "واحد",            // commence par ا
+  "دور", "دجاج",                     // commence par د
+  "ذاهب",                            // commence par ذ
+  "رقم", "رمضان",                    // commence par ر
+  "زوج",                             // commence par ز
+  "وجبات", "وزن",                    // commence par و
+  "بيت", "باب", "مسجد", "طبيب", "صديق", "طالب", "حمام", "معطف",   // courts courants
+  "في", "ما", "كم", "نعم", "هذا", "مصر",                          // deux lettres
+  "سوريا", "تركي", "بخير", "شكرا", "غرف", "مطبخ", "سرير",        // moyens
+  "مهندس", "تلفاز", "اليوم", "لماذا", "العلوم"                    // 5 à 7 lettres
+];
+function rolesDuMot(mot) {
+  const L = [...mot];
+  return L.map((ch, i) => {
+    const dernier = i === L.length - 1;
+    const precedentJoint = i > 0 && OCR_NON_JOIGNANT_GAUCHE.indexOf(L[i - 1]) < 0;
+    if (OCR_NON_JOIGNANT_GAUCHE.indexOf(ch) >= 0) return [ch, dernier && precedentJoint ? "fin" : "isolée"];
+    if (dernier) return [ch, "fin"];
+    if (i === 0 || !precedentJoint) return [ch, "debut"];
+    return [ch, "milieu"];
+  });
+}
+console.log("\n--- mots du manuel (composés avec les tracés du tableau, voyelles ôtées) ---");
+let motsOk = 0, motsSegOk = 0;
+MOTS_MANUEL.forEach(mot => {
+  const traits = formerMot(rolesDuMot(mot));
+  const r = ocrMots(modele, traits, {});
+  const okL = r.texte === mot, okS = r.n === mot.length;
+  motsOk += okL; motsSegOk += okS;
+  console.log(`   ${mot} -> « ${r.texte} » ${okL ? "OK" : "ERS"}  segmentation ${okS ? "OK" : "KO (" + r.n + ")"}  ${r.ms} ms`
+    + (okL ? "" : "  [" + r.lettres.map(l => `${l.lettre || "?"} ${Math.round(l.score * 100)}%/${l.forme}`).join(", ") + "]"));
+});
+console.log(`   mots du manuel : lettres ${motsOk}/${MOTS_MANUEL.length}, segmentation ${motsSegOk}/${MOTS_MANUEL.length}`);
+
 // --- attachées : le pipeline de la lecture en direct (tracé isolé + position choisie) ---
 // Le professeur écrit la lettre seule sur l'écran vierge et choisit « début / milieu / fin » ;
 // ocrLettre synthétise les raccords avec ocrAttaches. On mesure ce que ça donne, lettre par lettre.
