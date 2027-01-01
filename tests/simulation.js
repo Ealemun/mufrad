@@ -534,20 +534,20 @@ out.phase = { ambDefaut, reglages: viewSettings().includes('data-act="ambiance" 
 // Lire l'arabe : le bloc apparaît sous l'alphabet avec une carte par planche ; il n'y a plus de leçon rédigée
 location.hash = "#parcours"; render();
 const lireVu = $view.innerHTML.includes('href="#lire"') && !$view.innerHTML.includes('data-act="g-pl-open"') && !$view.innerHTML.includes("Je sais déjà lire");
-// Page « Lire l'arabe » : une tuile par leçon (17 du livre, 7 d'après) ; la carte de la leçon choisie lance sa prochaine étape
+// Page « Lire l'arabe » : une tuile par leçon (17 du livre, 9 ajoutées), dans l'ordre du parcours ; la carte de la leçon choisie lance sa prochaine étape
 // et garde les portes d'avant : la planche entière, la page du livre, l'alphabet pour la leçon 1
 location.hash = "#lire"; lireChoix = null; render(); const pageLire = $view.innerHTML;
 out.alphaOuvert = () => sheet === "alphabet";
 {
   const cartes = lecLecons().map(l => (plClick("g-pl-p-lecon", { dataset: { n: String(l.n) } }), viewLire()));
   out.pageLire = { tuiles: (pageLire.match(/class="lire-tuile /g) || []).length, choisie: (pageLire.match(/aria-pressed="true"/g) || []).length,
-    pl1: cartes[3].includes('data-act="g-pl-open" data-id="pl1"'), pl2: cartes[9].includes('data-act="g-pl-open" data-id="pl2"'),
+    pl1: cartes[2].includes('data-act="g-pl-open" data-id="pl1"'), pl2: cartes[9].includes('data-act="g-pl-open" data-id="pl2"'),
     planches: cartes.filter(c => c.includes('data-act="g-pl-open"')).length,
     alphabet: cartes[0].includes('data-act="g-pl-alpha"') && !cartes[0].includes("g-pl-p-go") && (plClick("g-pl-alpha", {}), location.hash === "#parcours"),
-    sousTitres: lecLecons().every((l, i) => l.fr && cartes[i].includes(esc(l.fr))), etapes: cartes.slice(1).every((c, i) => c.includes('data-act="g-pl-p-go" data-n="' + (i + 2) + '"')),
-    ordre: lecLecons().every((l, i) => l.n === i + 1), rattachees: PLANCHES.map(p => p.lecon).join(","),
+    sousTitres: lecLecons().every((l, i) => l.fr && cartes[i].includes(esc(l.fr))), etapes: cartes.slice(1).every((c, i) => c.includes('data-act="g-pl-p-go" data-n="' + lecLecons()[i + 1].n + '"')),
+    ordre: lecLecons().every((l, i) => l.rang === i + 1) && lecLecons().map(l => l.n).join(",") === LEC_ORDRE.join(","), numeros: cartes[7].includes("Leçon 8 · ") && cartes[7].includes('data-n="25"'), rattachees: PLANCHES.map(p => p.lecon).join(","),
     lecon2: cartes[1].includes('href="#graphies"'), livre: cartes.map(c => (c.match(/href="#graphies-[0-9]+"/) || [""])[0]).filter(Boolean).join(" "),
-    recherche: (allerQuery = "sans voyelle", allerResultats().includes('data-act="g-pl-p-voir" data-n="10"')) && (allerQuery = "lecture 18", allerResultats().includes('data-n="18"')) };
+    recherche: (allerQuery = "sans voyelle", allerResultats().includes('data-act="g-pl-p-voir" data-n="10"')) && (allerQuery = "lecture 18", allerResultats().includes('data-n="15"')) && (allerQuery = "quatre ou six", allerResultats().includes('data-n="26"')) };
   allerQuery = "";
   plClick("g-pl-p-voir", { dataset: { n: "10" } }); out.pageLire.voir = location.hash === "#lire" && viewLire().includes('data-n="10" aria-pressed="true"');
 }
@@ -558,7 +558,9 @@ out.alphaOuvert = () => sheet === "alphabet";
   S.mesure = true; delete S.lec; S.plVu = {}; S.plIntro = {};
   const pas = lecPas(), syl = p => pas.filter(x => x.pl === p && x.type === "syl" && !x.melange).flatMap(x => x.ids);
   const casesGr = n => lecPasDe(n).flatMap(x => x.parts.flatMap(([b, d, f]) => Array.from({ length: f - d }, (_, i) => b + "-" + (d + i))));
-  out.pas = { lecons: lecLecons().length, parLecon: lecLecons().map(l => lecPasDe(l.n).length).join(","), uniques: new Set(pas.map(x => x.id)).size === pas.length,
+  const avant_ = (a, b) => LEC_ORDRE.indexOf(a) < LEC_ORDRE.indexOf(b);
+  out.pas = { lecons: lecLecons().length, ordre: LEC_ORDRE.join(","),
+    progressif: [[8, 25], [25, 9], [11, 19], [12, 21], [13, 18], [12, 26], [10, 26], [26, 16], [26, 3], [16, 17], [18, 20], [20, 22], [19, 23]].every(([a, b]) => avant_(a, b)), parLecon: lecLecons().map(l => lecPasDe(l.n).length).join(","), uniques: new Set(pas.map(x => x.id)).size === pas.length,
     rangs: pas.every(x => x.k >= 1 && x.k <= x.sur && x.sur === lecPasDe(x.lecon).length),
     pl1: syl("pl1").join() === plSyllabes(PLANCHES[0]).join(), pl2: syl("pl2").join() === plSyllabes(PLANCHES[1]).join(),
     tailles: [...new Set(pas.filter(x => x.type === "syl").map(x => x.ids.length))].sort((x, y) => x - y).join(","),
@@ -577,7 +579,7 @@ out.alphaOuvert = () => sheet === "alphabet";
   plClick("g-pl-p-non", {}); plClick("g-pl-p-suite", {});
   let tours = 0; while (lp && lp.id === "pl1-0" && tours++ < 20) plClick("g-pl-p-oui", {});
   const el = S.lec.el[file[0]], essais = fileMesure.filter(e => e.type === "lecture_essai"), fin = fileMesure.filter(e => e.type === "lecture_pas");
-  out.pasSyllabes = { hash, ecran: voir.includes("Leçon 4 · étape 2 sur 13") && voir.includes('class="pl-grille') && (voir.match(/data-act="g-pl-p-case"/g) || []).length === 6,
+  out.pasSyllabes = { hash, ecran: voir.includes("Leçon 3 · étape 2 sur 13") && voir.includes('class="pl-grille') && (voir.match(/data-act="g-pl-p-case"/g) || []).length === 6,
     entendues, phVoir, phLire, melangee: file.join() !== x.ids.join() && file.slice().sort().join() === x.ids.slice().sort().join(),
     sansVoix: !exo.includes("g-pl-p-modele") && !exo.includes("pl-grille") && exo.includes("1 / 6") && exo.includes('data-act="g-pl-p-oui"'),
     revoir: revoir.includes('data-act="g-pl-p-suite"') && !revoir.includes("g-pl-p-oui"), rallonge, redit, tours,
@@ -595,8 +597,13 @@ out.alphaOuvert = () => sheet === "alphabet";
   // Une leçon d'après le livre : une règle par étape, puis les mots à lire
   lecOuvrir("r18-0"); const regle = viewPas(); plClick("g-pl-p-fini", {}); plClick("g-pl-p-fini", {}); plClick("g-pl-p-fini", {});
   const mots = viewPas(); plClick("g-pl-p-mot", { dataset: { id: "0" } }); const revele = viewPas(); plClick("g-pl-p-oui", {});
-  out.pasRegles = { regle: regle.includes('class="lp-regle"') && regle.includes("Leçon 18 · étape 1 sur 4"), mots: (mots.match(/class="lp-mot /g) || []).length,
+  out.pasRegles = { regle: regle.includes('class="lp-regle"') && regle.includes("Leçon 16 · étape 1 sur 4"), mots: (mots.match(/class="lp-mot /g) || []).length,
     cache: !mots.includes(REGLES_LECTURE[0].ex[0][1]), revele: revele.includes(esc(REGLES_LECTURE[0].ex[0][1])), faite: lecPasDe(18).every(lecFait), retour: lp === null && location.hash === "#lire" };
+  // Les temps du madd : un point par temps sous la syllabe, et aucun son
+  { const ec3 = ec(); lecOuvrir("r25-1"); const deux = viewPas(); lecOuvrir("r26-2"); const six = viewPas(); lecOuvrir("r26-0"); const sans = viewPas();
+    out.pasMadd = { deux: (deux.match(/<i style=/g) || []).length + ":" + (deux.match(/2 temps/g) || []).length, six: (six.match(/<i style=/g) || []).length + ":" + (six.match(/6 temps/g) || []).length,
+      sans: !sans.includes("lp-rythme"), titre: deux.includes("Leçon 8 · étape 2 sur 5") && six.includes("Leçon 19 · étape 3 sur 6"), muet: ec() === ec3,
+      source: REGLES_LECTURE.every(l => l.source && l.ex.length >= 3 && Object.keys(l.rythmes || {}).every(k => l.regles[k])) }; }
   // Lancé par la séance : l'étape « lire » est cochée et l'accueil revient
   x.ids.forEach(id => { delete AUDIO[id]; }); const ec2 = ec();
   S.jour = { d: today(), fait: {} }; lecOuvrir("pl1-2", true); const muet = viewPas(), retourSeance = muet.includes("‹ Ma séance");
@@ -1288,12 +1295,13 @@ assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouver
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
-assert.deepStrictEqual(r.pageLire, { tuiles: 24, choisie: 1, pl1: true, pl2: true, planches: 2, alphabet: true, sousTitres: true, etapes: true, ordre: true, rattachees: "4,10", lecon2: true,
-  livre: Array.from({ length: 15 }, (_, i) => `href="#graphies-${i + 3}"`).join(" "), recherche: true, voir: true },
-  "Page Lire l'arabe : 24 tuiles dans l'ordre, une carte par leçon avec son étape à lancer, la planche entière des leçons 4 et 10, la page du livre des leçons 2 à 17, l'alphabet pour la leçon 1, et la recherche y mène");
-assert.deepStrictEqual(r.pas, { lecons: 24, parLecon: "0,8,1,13,4,3,2,7,6,7,13,3,6,3,2,2,13,4,4,4,4,4,5,4", uniques: true, rangs: true, pl1: true, pl2: true, tailles: "6,9,12",
+assert.deepStrictEqual(r.pageLire, { tuiles: 26, choisie: 1, pl1: true, pl2: true, planches: 2, alphabet: true, sousTitres: true, etapes: true, ordre: true, numeros: true, rattachees: "4,10", lecon2: true,
+  livre: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 3, 17].map(n => `href="#graphies-${n}"`).join(" "), recherche: true, voir: true },
+  "Page Lire l'arabe : 26 tuiles dans l'ordre du parcours, numérotées par leur rang, une carte par leçon avec son étape à lancer, la planche entière des leçons 4 et 10, la page du livre des leçons 2 à 17, l'alphabet pour la leçon 1, et la recherche y mène");
+assert.deepStrictEqual(r.pas, { lecons: 26, ordre: "1,2,4,5,6,7,8,25,9,10,11,19,12,21,13,18,14,15,26,16,3,17,20,22,23,24", progressif: true,
+  parLecon: "0,8,13,4,3,2,7,5,6,7,13,4,3,4,6,4,3,2,6,2,1,13,4,4,5,4", uniques: true, rangs: true, pl1: true, pl2: true, tailles: "6,9,12",
   melanges: "12/12 12/12 12/12 12/12", graphies: true, grMax: 28, premier: "g2-b0-0", pret: false },
-  "Pas de lecture : 24 leçons découpées, chaque syllabe des planches et chaque case du livre une fois et une seule, 2 à 4 lettres par pas, deux mélanges de 12 lettres différentes");
+  "Pas de lecture : 26 leçons découpées dans un ordre où chaque notion suit ce qu'elle suppose, chaque syllabe des planches et chaque case du livre une fois et une seule, 2 à 4 lettres par pas, deux mélanges de 12 lettres différentes");
 assert.deepStrictEqual(r.pasSyllabes, { hash: "#pas", ecran: true, entendues: 6, phVoir: "decouverte", phLire: "exercice", melangee: true, sansVoix: true, revoir: true, rallonge: 7, redit: 1, tours: 6,
   el: '{"e":1,"b":1,"r":2}', vues: true, fait: true, essais: "8:6", source: true, fin: true, suite: "pl1-intro" },
   "Pas de syllabes : la voix à chaque case, puis l'exercice sans la voix dans un autre ordre ; « À revoir » rejoue la voix et fait repasser la syllabe une seule fois ; chaque essai est compté et noté");
@@ -1302,6 +1310,8 @@ assert.deepStrictEqual(r.pasGraphies, { id: "g2-b0-0", cases: 18, grand: true, p
   "Pas du livre : trois rangées, la case touchée en grand, « À revoir » laisse l'étape à refaire, « Bien lu » passe à la suivante");
 assert.deepStrictEqual(r.pasRegles, { regle: true, mots: 6, cache: true, revele: true, faite: true, retour: true },
   "Leçons d'après le livre : une règle par étape, puis les mots à lire, dont la lecture ne se montre qu'au toucher");
+assert.deepStrictEqual(r.pasMadd, { deux: "6:3", six: "6:1", sans: true, titre: true, muet: true, source: true },
+  "Temps du madd : deux temps après les voyelles longues, quatre et six après la shadda et le sukūn, un point par temps, aucun son, chaque leçon a sa source");
 assert.deepStrictEqual(r.pasSeance, { retourSeance: true, sansSon: true, fait: true, accueil: true, ferme: true, pret: true, pioche: true, cout: 75, annonce: "leçon 2, étape 2 sur 8" },
   "Pas lancé par la séance : sans enregistrement aucun son n'est joué, la description remplace la voix ; à la fin l'étape « lire » est cochée et l'accueil revient");
 assert.deepStrictEqual(r.correction, { modele: null, inconnu: 0, ba: "ب i", alif: "ء a", sk: "ء a ب sukun" }, "Correction : les phonèmes attendus d'une syllabe, aucun modèle pour l'instant");

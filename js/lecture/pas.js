@@ -18,8 +18,26 @@
    Les résultats du modèle s'ajouteront dans el (une case de plus par syllabe), sans rien changer à ce qui est gardé.
    Statistiques : « lecture_essai » pour chaque syllabe jugée, « lecture_pas » pour chaque pas terminé. */
 
-// Les leçons de lecture : les 17 du livre, puis celles d'après
-const lecLecons = () => LECONS_LIVRE.concat(typeof REGLES_LECTURE === "undefined" ? [] : REGLES_LECTURE);
+// L'ordre du parcours, par identifiant de leçon (1 à 17 : le livre ; 18 à 26 : les règles ajoutées).
+// Ce n'est pas l'ordre du livre : chaque notion vient quand tout ce qu'elle suppose a déjà été vu.
+//   25 (deux temps pour une longue) suit les voyelles longues (7, 8) et précède leur lecture (9) ;
+//   19 (ة, ت, ى) suit le sukūn (10, 11) ; 21 (shadda avec tanwin) suit la shadda (12) ;
+//   18 (lām solaire, qui double la lettre suivante) suit la lecture des shadda (13) ;
+//   26 (quatre et six temps) suit la shadda et le sukūn, et précède la leçon 16 qui les mêle au madd ;
+//   3 (les lettres qui ouvrent les sourates) vient après 26 : leurs noms se tiennent deux ou six temps ;
+//   17 clôt le livre, puis viennent la hamza, la rencontre de deux sukūn, l'arrêt et les sons proches.
+const LEC_ORDRE = [1, 2, 4, 5, 6, 7, 8, 25, 9, 10, 11, 19, 12, 21, 13, 18, 14, 15, 26, 16, 3, 17, 20, 22, 23, 24];
+// Les leçons de lecture dans cet ordre. « rang » est le numéro montré à l'élève ; « n » reste l'identifiant (clé de la progression).
+let LEC_LECONS = null;
+function lecLecons() {
+  if (LEC_LECONS) return LEC_LECONS;
+  const toutes = LECONS_LIVRE.concat(typeof REGLES_LECTURE === "undefined" ? [] : REGLES_LECTURE);
+  const place = l => { const i = LEC_ORDRE.indexOf(l.n); return i < 0 ? LEC_ORDRE.length + l.n : i; };   // une leçon oubliée va à la fin
+  LEC_LECONS = toutes.slice().sort((a, b) => place(a) - place(b));
+  LEC_LECONS.forEach((l, i) => { l.rang = i + 1; });
+  return LEC_LECONS;
+}
+const lecRang = n => (lecLecons().find(l => l.n === n) || { rang: n }).rang;
 
 // --- Le découpage. Les identifiants sont stables : ils servent de clé à la progression.
 function lecPasPlanche(p, l, pas) {
@@ -94,7 +112,7 @@ const lecSuivant = () => lecPas().find(x => !lecFait(x)) || null;
 const LEC_ALPHABET = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
 const lecPret = () => [...LEC_ALPHABET].every(c => { const l = LETTERS.find(y => y.ar === c); return !l || isSeen(l); });
 // Ce que la séance annonce pour un pas
-const lecTitre = x => `leçon ${x.lecon}, étape ${x.k} sur ${x.sur}`;
+const lecTitre = x => `leçon ${lecRang(x.lecon)}, étape ${x.k} sur ${x.sur}`;
 
 // --- L'écran d'un pas
 let lp = null;   // pas ouvert : { id, seance, t : départ, phase, k : écran de l'explication, choisi, vu, file, i, revoir, repris, moi, rec, msg, res }
@@ -165,7 +183,11 @@ function lecVueGraphies(x) {
     <div class="lp-bas">${lecVerdict()}</div>`;
 }
 function lecVueRegle(x, l) {
-  if (x.type === "regle") return `<p class="lp-regle">${lecRegleFr(l.regles[x.r])}</p>
+  // Le rythme d'une règle : un point par temps, allumés un à un (ce que la voix ferait entendre)
+  const ry = x.type === "regle" && l.rythmes && l.rythmes[x.r];
+  const rythme = ry ? `<div class="lp-rythme" dir="rtl">${ry.map(([ar, n]) => `<div class="lp-temps">${AR(ar)}<span aria-hidden="true">${
+    Array.from({ length: n }, (_, k) => `<i style="animation-duration:${(n + 3) * 0.5}s;animation-delay:${k * 0.5}s"></i>`).join("")}</span><small dir="ltr">${n} temps</small></div>`).join("")}</div>` : "";
+  if (x.type === "regle") return `<p class="lp-regle${ry ? " avec" : ""}">${lecRegleFr(l.regles[x.r])}</p>${rythme}
     <div class="lp-bas"><button class="btn" data-act="g-pl-p-fini">Compris ›</button></div>`;
   const vu = lp.choisi == null ? null : l.ex[+lp.choisi];
   return `<div class="lp-liste" dir="rtl">${l.ex.map(([ar], i) => `<button class="lp-mot ${lp.vu[i] ? "vu" : ""} ${String(i) === lp.choisi ? "on" : ""}" data-act="g-pl-p-mot" data-id="${i}">${AR(ar)}</button>`).join("")}</div>
@@ -177,7 +199,7 @@ function viewPas() {
   if (!x) return `<p><a class="btn" href="#lire">Retour aux leçons de lecture</a></p>`;
   const l = lecLecons().find(y => y.n === x.lecon);
   const corps = x.type === "intro" ? lecVueIntro(x) : x.type === "syl" ? lecVueSyllabes(x) : x.type === "gr" ? lecVueGraphies(x) : lecVueRegle(x, l);
-  return `<div class="lp lp-${x.type}"><div class="lp-tete"><div><h2>${AR(l.ar)}</h2><p class="muted lp-ou">Leçon ${l.n} · étape ${x.k} sur ${x.sur}</p></div>
+  return `<div class="lp lp-${x.type}"><div class="lp-tete"><div><h2>${AR(l.ar)}</h2><p class="muted lp-ou">Leçon ${l.rang} · étape ${x.k} sur ${x.sur}</p></div>
     ${lp.seance ? `<a class="btn small ghost" href="#accueil">‹ Ma séance</a>` : `<a class="btn small ghost" href="#lire">‹ Leçons</a>`}</div>${corps}</div>`;
 }
 

@@ -238,8 +238,8 @@ function allerResultats() {
   });
   // Leçons de lecture : par titre, ou « lecture 4 »
   if (typeof lecLecons === "function") lecLecons().forEach(l => {
-    if (res.length < 6 && (plain(l.fr).includes(q) || plain("lecture " + l.n).startsWith(q) && q.length > 3 || plain(l.ar).includes(q)))
-      res.push(`<button class="glesson" data-act="g-pl-p-voir" data-n="${l.n}"><span><b>${AR(l.ar)}</b><small>Lire l'arabe · leçon ${l.n} · ${esc(l.fr)}</small></span><span class="pill">Lecture ›</span></button>`);
+    if (res.length < 6 && (plain(l.fr).includes(q) || plain("lecture " + l.rang).startsWith(q) && q.length > 3 || plain(l.ar).includes(q)))
+      res.push(`<button class="glesson" data-act="g-pl-p-voir" data-n="${l.n}"><span><b>${AR(l.ar)}</b><small>Lire l'arabe · leçon ${l.rang} · ${esc(l.fr)}</small></span><span class="pill">Lecture ›</span></button>`);
   });
   // Mots : en français, en arabe ou en translittération. Le mot ouvre le glossaire sur lui.
   ITEMS.filter(it => it.type === "word" && (plain(it.fr).includes(q) || plain(it.ar).includes(q) || plain(it.tr).includes(q))).slice(0, Math.max(0, 6 - res.length)).forEach(it =>

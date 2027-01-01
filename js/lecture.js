@@ -14,7 +14,7 @@ function lectureParcours() {
 const ARC = (txt, cls) => AR(txt, "coran" + (txt.includes("\u06D2") ? " ye" : "") + (cls ? " " + cls : ""));
 // Chiffres arabes pour le numéro d'une leçon (١، ٢…)
 const chiffresAr = n => String(n).replace(/\d/g, c => "٠١٢٣٤٥٦٧٨٩"[c]);
-// Page « Lire l'arabe » : une tuile par leçon (les 17 du livre, puis celles d'après), et sous elles la carte de la leçon choisie.
+// Page « Lire l'arabe » : une tuile par leçon, dans l'ordre du parcours (LEC_ORDRE, js/lecture/pas.js), et sous elles la carte de la leçon choisie.
 // La carte lance la prochaine étape de la leçon (js/lecture/pas.js) et garde les portes d'avant : la page du livre, la planche
 // entière ; la leçon 1 ouvre le panneau de l'alphabet, qui la couvre déjà. Tout tient à l'écran, sans défiler.
 function viewLire() {
@@ -22,7 +22,7 @@ function viewLire() {
   if (!ls.some(l => l.n === lireChoix)) lireChoix = suiv ? suiv.lecon : 1;
   const compte = l => { const ps = lecPasDe(l.n); return [ps.filter(lecFait).length, ps.length]; };
   const tuiles = ls.map(l => { const [f, n] = compte(l);
-    return `<button class="lire-tuile ${!n || f >= n ? "done" : f ? "learn" : ""} ${l.n === lireChoix ? "on" : ""}" data-act="g-pl-p-lecon" data-n="${l.n}" aria-pressed="${l.n === lireChoix}" aria-label="Leçon ${l.n} : ${esc(l.fr)}">${AR(chiffresAr(l.n))}</button>`; }).join("");
+    return `<button class="lire-tuile ${!n || f >= n ? "done" : f ? "learn" : ""} ${l.n === lireChoix ? "on" : ""}" data-act="g-pl-p-lecon" data-n="${l.n}" aria-pressed="${l.n === lireChoix}" aria-label="Leçon ${l.rang} : ${esc(l.fr)}">${AR(chiffresAr(l.rang))}</button>`; }).join("");
   const l = ls.find(x => x.n === lireChoix), [f, n] = compte(l), p = PLANCHES.find(x => x.lecon === l.n), g = GRAPHIES[l.n];
   const bouton = l.n === 1 ? `<button class="btn" data-act="g-pl-alpha">Ouvrir l'alphabet ›</button>`
     : `<button class="btn" data-act="g-pl-p-go" data-n="${l.n}">${f >= n ? "Refaire" : f ? "Reprendre" : "Commencer"} ›</button>`;
@@ -30,7 +30,7 @@ function viewLire() {
     + (p ? `<button class="lire-livre" data-act="g-pl-open" data-id="${p.id}">Toute la planche</button>` : "");
   return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#aller">‹ Aller à…</a></div>
     <div class="lire-grille" dir="rtl">${tuiles}</div>
-    <section class="card lire-carte"><div class="lire-titre">${AR(l.ar)}<small>Leçon ${l.n} · ${esc(l.fr)}</small></div>
+    <section class="card lire-carte"><div class="lire-titre">${AR(l.ar)}<small>Leçon ${l.rang} · ${esc(l.fr)}</small></div>
       <p class="muted lire-compte">${n ? (f >= n ? "Leçon faite" : `${f} étape${f > 1 ? "s" : ""} sur ${n}`) : "Les 28 lettres, une à une"}</p>
       ${bouton}${liens ? `<div class="lire-liens">${liens}</div>` : ""}</section>`;
 }

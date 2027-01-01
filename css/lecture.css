@@ -67,7 +67,7 @@
 /* Page « Lire l'arabe » : une tuile par leçon, puis la carte de la leçon choisie. Tout tient à l'écran. */
 /* La liste des textes garde sa colonne de cartes */
 .lire-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.lire-grille { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.lire-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .lire-tuile { height: 44px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0; }
 .lire-tuile .ar { font-size: 22px; line-height: 1; }
 .lire-tuile.learn { border-color: var(--gold); }
@@ -189,11 +189,11 @@
 .lp-tete h2 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
 .lp-tete h2 .ar { font-size: 22px; line-height: 1.6; }
 .lp-tete .btn { margin: 0; flex: none; }
-.lp-ou { font-size: 14px; margin: 0; }
+.lp-ou { font-size: 14px; margin: 0; white-space: nowrap; }
 .lp-bas { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 .lp-bas .btn { margin: 0; }
 .lp-verdict { display: flex; gap: 8px; }
-.lp-verdict .btn { flex: 1; }
+.lp-verdict .btn { flex: 1; white-space: nowrap; }
 .lp .pl-grille { margin: 0; }
 .lp-grand { text-align: center; }
 /* La marge basse laisse la place de la kasra sous une lettre à longue queue (عِ) */
@@ -210,6 +210,16 @@
 .lp .gr-legende { font-size: 13px; }
 .lp-regle { font-size: 19px; line-height: 1.6; margin-block: auto !important; }
 .lp-regle .ar { font-size: 28px; }
+/* Le rythme d'une règle : un point par temps, allumés un à un */
+.lp-regle.avec { margin-bottom: 12px !important; }
+.lp-rythme { display: flex; justify-content: center; gap: 14px; margin-bottom: auto; }
+.lp-temps { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.lp-temps .ar { font-size: 34px; line-height: 1.7; }
+.lp-temps span { display: flex; gap: 4px; }
+.lp-temps i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); animation: lp-temps 2s linear infinite; }
+.lp-temps small { color: var(--muted); }
+@keyframes lp-temps { 0% { background: var(--line); } 1%, 75% { background: var(--gold); } 76%, 100% { background: var(--line); } }
+@media (prefers-reduced-motion: reduce) { .lp-temps i { animation: none; background: var(--gold); } }
 .lp-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .lp-mot { min-height: 64px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 2px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .lp-mot .ar { font-size: 30px; line-height: 1.7; }
@@ -230,6 +240,10 @@
   .lp .pl-phrase { font-size: 16px; }
   .lp .pl-phrase .ar { font-size: 22px; }
   .lp-regle { font-size: 17px; }
+  .lp-regle.avec { font-size: 16px; line-height: 1.5; }
+  .lp-temps .ar { font-size: 28px; }
+  .lp-ou { font-size: 13px; }
+  .lp-verdict .btn { padding-inline: 6px; }
   .lp-mot { min-height: 52px; }
   .lp-mot .ar { font-size: 24px; line-height: 1.5; }
   .lp-tete h2 .ar { font-size: 19px; }
