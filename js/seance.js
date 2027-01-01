@@ -14,10 +14,14 @@ const LIBRES_PAR_SEANCE = 2;   // places réservées aux mots hors manuel parmi 
 const LIBRES_APRES = 20;       // nombre de mots à connaître avant d'en recevoir : un débutant commence par le manuel
 
 // Durées moyennes, en secondes : elles servent à composer une séance qui tient dans l'objectif choisi (réglages)
-// et à annoncer sa durée d'après ce qui est réellement servi
+// et à annoncer sa durée d'après ce qui est réellement servi. Ce sont des valeurs de départ : chaque étape terminée
+// est chronométrée (jourMesure), ce qui ajuste le rythme de l'élève sur son appareil et alimente les statistiques
+// (événement « jour_etape » ; supabase/lecture_durees.sql donne les médianes pour recaler ces valeurs).
 const T_REVOIR = 9, T_MOT = 35, T_LETTRE = 30, T_CARTE = 15, T_PAGE = 30, T_TEXTE = 60, T_QUESTION = 12, T_PLANCHE = 90;
 const PART_MOTS = 0.25;        // part de l'objectif que les mots gardent quoi qu'il arrive
 const budget = () => S.goal * 60;
+// Rythme de l'élève par étape : durée mesurée / durée prévue, entre la moitié et le double ; 1 tant que rien n'est mesuré
+const rythme = m => Math.min(2, Math.max(0.5, (S.rythme || {})[m] || 1));
 
 let jourSait = false;          // « Je sais déjà lire » : la confirmation est affichée
 let allerQuery = "";           // texte cherché dans « Aller à… »
@@ -27,7 +31,19 @@ function jourEtat() {
   if (!S.jour || S.jour.d !== today()) S.jour = { d: today(), fait: {}, tours: 0 };
   return S.jour;
 }
-function jourFait(etape) { jourEtat().fait[etape] = true; saveState(); }
+function jourFait(etape) { jourMesure(etape); jourEtat().fait[etape] = true; saveState(); }
+// Fin d'une étape lancée depuis la séance : sa durée réelle part aux statistiques à côté de la durée prévue, et le rythme
+// de l'élève s'en rapproche peu à peu. Une étape interrompue ou laissée ouverte (durée invraisemblable) ne compte pas.
+function jourMesure(etape) {
+  const j = jourEtat(), en = j.en; if (!en || en.id !== etape) return;
+  delete j.en;
+  const reel = Math.round((Date.now() - en.t) / 1000);
+  if (!(en.s > 0) || reel < 5 || reel > 4 * en.s + 120) return;
+  if (typeof noter === "function") noter("jour_etape", etape, { prevu_s: en.s, reel_s: reel, objectif: S.goal, q: en.q, due: en.due, neufs: en.neufs });
+  const vu = Math.min(2, Math.max(0.5, rythme(etape) * reel / en.s));
+  S.rythme = S.rythme || {};
+  S.rythme[etape] = Math.round((0.6 * rythme(etape) + 0.4 * vu) * 100) / 100;
+}
 
 // Leçons du manuel, dans l'ordre, sans les groupes de l'alphabet
 const leconsManuel = () => UNITS.flatMap(u => u.lessons.map(([l]) => l)).filter(l => !isAlpha(l));
@@ -53,6 +69,7 @@ const revisionsDuJour = () => ITEMS.filter(isDue).sort((a, b) => S.cards[a.id].s
 // Les mots de la séance : ce qui tient dans le temps laissé par la règle et la lecture. Les révisions passent d'abord,
 // mais quelques nouveautés gardent leur place ; ce qui ne tient pas attend « Une séance de plus » ou le lendemain.
 function motsDuJour(reste = budget()) {
+  reste /= rythme("mots");
   const dues = revisionsDuJour(), file = nouveautesDuJour();
   if (file.length && file[0].type === "letter") return { due: dues.slice(0, Math.max(0, Math.floor((reste - file.length * T_LETTRE) / T_REVOIR))), neufs: file };
   const garde = Math.min(file.length, Math.max(2, Math.floor(0.4 * reste / T_MOT)));
@@ -60,11 +77,11 @@ function motsDuJour(reste = budget()) {
   const n = Math.min(file.length, Math.max(garde, Math.floor((reste - due.length * T_REVOIR) / T_MOT)));
   return { due, neufs: nouveautesDuJour(n) };
 }
-const coutMots = m => m.due.length * T_REVOIR + m.neufs.length * (m.neufs.length && m.neufs[0].type === "letter" ? T_LETTRE : T_MOT);
-const coutRegle = r => r.revoir ? r.revoir * T_CARTE
-  : r.lecon.pages.length * T_PAGE + (gQuestions(r.lecon).length + (gNazmOn() ? (r.lecon.vers || []).length : 0)) * T_CARTE;
-const coutLecture = l => l.planche ? T_PLANCHE
-  : T_TEXTE + (3 + l.texte.comprendre.length + (typeof txCibles === "function" ? txCibles(l.texte).length : 0)) * T_QUESTION;
+const coutMots = m => Math.round(rythme("mots") * (m.due.length * T_REVOIR + m.neufs.length * (m.neufs.length && m.neufs[0].type === "letter" ? T_LETTRE : T_MOT)));
+const coutRegle = r => Math.round(rythme("regle") * (r.revoir ? r.revoir * T_CARTE
+  : r.lecon.pages.length * T_PAGE + (gQuestions(r.lecon).length + (gNazmOn() ? (r.lecon.vers || []).length : 0)) * T_CARTE));
+const coutLecture = l => Math.round(rythme("lire") * (l.planche ? T_PLANCHE
+  : T_TEXTE + (3 + l.texte.comprendre.length + (typeof txCibles === "function" ? txCibles(l.texte).length : 0)) * T_QUESTION));
 
 // Étape 1 : une seule séance, les révisions puis les nouveautés (présentation, question, association, question inverse)
 function startJour() {
@@ -89,7 +106,7 @@ function startJour() {
 function regleDuJour() {
   if (typeof gLessons !== "function" || !LETTERS.every(isSeen)) return null;
   const due = gramDue().length;
-  if (due) return { revoir: Math.min(due, 15, Math.max(4, Math.floor(budget() / 4 / T_CARTE))) };   // un quart de la séance au plus
+  if (due) return { revoir: Math.min(due, 15, Math.max(4, Math.floor(budget() / 4 / T_CARTE / rythme("regle")))) };   // un quart de la séance au plus
   const j = jourEtat();
   if (j.tours || j.regleNeuve) return null;
   // Une leçon trop longue pour l'objectif choisi n'entre pas dans la séance : elle reste dans « Aller à… », Grammaire
@@ -116,6 +133,7 @@ function jourEtapes() {
   let l = j.sans === "lire" && !j.fait.lire ? null : lectureDuJour();
   // Planche : faite dès qu'une syllabe de plus a été écoutée depuis son ouverture
   const plFaite = j.pl && typeof PLANCHES !== "undefined" && PLANCHES.some(p => p.id === j.pl.id && plVues(p) > j.pl.v);
+  if (plFaite) jourMesure("lire");
   const lu = Boolean(j.fait.lire || plFaite);
   if (!j.sans && r && l && !j.fait.regle && !lu && coutRegle(r) + coutLecture(l) > (1 - PART_MOTS) * budget()) {
     j.sans = Number(today().slice(-2)) % 2 ? "lire" : "regle";   // la règle un jour, la lecture l'autre
@@ -142,15 +160,19 @@ function jourEtapes() {
 function jourLancer() {
   const e = jourEtapes().find(x => !x.fait); if (!e) return;
   const j = jourEtat();
-  if (e.id === "mots") { if (!startJour()) jourFait("mots"); return; }
+  // Repère de départ de l'étape, pour la chronométrer (jourMesure)
+  const depart = (q, plus) => { j.en = { id: e.id, t: Date.now(), s: e.s, q, ...plus }; saveState(); };
+  if (e.id === "mots") { if (!startJour()) jourFait("mots"); else depart(e.quoi, { due: e.due, neufs: e.neufs }); return; }
   if (e.id === "regle") {
     const r = regleDuJour(); if (!r) { jourFait("regle"); return; }
+    depart(r.revoir ? "revoir" : "lecon:" + r.lecon.id, { due: r.revoir || null });
     if (r.revoir) gStartReview(); else gStartLesson(r.lecon.id);
     if (gs && r.revoir) gs.steps = gs.steps.slice(0, r.revoir);   // pas plus de cartes qu'annoncé
     if (gs) { gs.jour = true; location.hash = "#grammaire"; }
     return;
   }
   const l = lectureDuJour(); if (!l) { jourFait("lire"); return; }
+  depart(l.texte ? "texte:" + l.texte.id : "planche:" + l.planche.id);
   if (l.texte) { texteOuvrir(l.texte.id, true); return; }
   j.pl = { id: l.planche.id, v: plVues(l.planche) }; saveState();
   plClick("g-pl-open", { dataset: { id: l.planche.id } });
@@ -176,7 +198,7 @@ function viewJour() {
   // La barre montre la part de chaque matière dans la durée de la séance ; une part faite s'éteint
   const part = (m, poids, fait) => poids ? `<span class="m-${m} ${fait ? "fait" : ""}" style="flex:${poids}"></span>` : "";
   const parts = etapes.map(e => e.id !== "mots" ? part(e.id, e.fait ? 90 : e.s, e.fait)
-    : e.fait ? part("neuf", 120, true) : part("revoir", e.due * T_REVOIR, false) + part("neuf", e.s - e.due * T_REVOIR, false)).join("");
+    : e.fait ? part("neuf", 120, true) : part("revoir", e.due * T_REVOIR, false) + part("neuf", e.neufs * (e.quoi === "lettre" ? T_LETTRE : T_MOT), false)).join("");
   // Durée annoncée : celle de ce qui reste réellement à faire, pas l'objectif
   const minutes = Math.max(1, Math.round(reste.reduce((t, e) => t + e.s, 0) / 60));
   const titre = !etapes.length ? "Rien à revoir aujourd'hui" : fini ? "Séance du jour terminée" : commence ? "Votre séance continue" : j.tours ? "Une séance de plus" : "Votre séance du jour";

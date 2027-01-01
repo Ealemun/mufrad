@@ -1040,6 +1040,12 @@ out.statsProgressif = async () => {
   }
   // 5 minutes : une leçon de grammaire entière n'y entre pas ; les cartes de grammaire à revoir, un quart du temps au plus
   S.goal = 5; t.court = regleDuJour() === null;
+  // Chaque étape est chronométrée : le rythme de l'élève suit la durée réelle, et une durée invraisemblable est écartée
+  S.goal = 15; const prevu = coutRegle(regleDuJour());
+  S.jour.en = { id: "regle", t: Date.now() - 2 * prevu * 1000, s: prevu }; jourMesure("regle");
+  t.rythme = S.rythme.regle === 1.4 && !S.jour.en && coutRegle(regleDuJour()) === Math.round(prevu * 1.4);
+  S.jour.en = { id: "regle", t: Date.now() - 9 * prevu * 1000, s: prevu }; jourMesure("regle"); t.rythme = t.rythme && S.rythme.regle === 1.4;
+  delete S.rythme;
   S.jour.fait.mots = true; delete S.jour.sans; S.goal = 15;
   document.dispatchClic("j-go"); t.regle = Boolean(gs) && gs.jour === true && location.hash === "#grammaire";
   gs.over = true; document.dispatchClic("g-quit"); t.regle = t.regle && gs === null && S.jour.fait.regle === true && location.hash === "#accueil";

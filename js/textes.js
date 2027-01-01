@@ -74,7 +74,7 @@ function txQuestions(t) {
 
 function texteOuvrir(id, jour) {
   const t = TEXTES.find(x => x.id === id); if (!t) return;
-  tx = { id, jour: Boolean(jour), temps: "lire", mot: null, trad: {}, qs: [], i: 0, pick: null, vu: false, juste: 0 };
+  tx = { id, jour: Boolean(jour), t0: Date.now(), temps: "lire", mot: null, trad: {}, qs: [], i: 0, pick: null, vu: false, juste: 0 };
   location.hash = "#texte";
 }
 
@@ -140,7 +140,7 @@ function texteClick(act, el) {
       // Dernière question : le texte est compté comme lu, et l'étape « lecture » du jour est faite
       tx.temps = "bilan"; S.textes = S.textes || {};
       S.textes[tx.id] = { n: ((S.textes[tx.id] || {}).n || 0) + 1, d: today() };
-      dayRec(today()).done = true; noter("texte_lu", tx.id, { justes: tx.juste, total: tx.qs.length });
+      dayRec(today()).done = true; noter("texte_lu", tx.id, { justes: tx.juste, total: tx.qs.length, duree_s: Math.min(Math.round((Date.now() - tx.t0) / 1000), 3600) });
       if (tx.jour) jourFait("lire"); else saveState();
       sfx("done"); break;
     case "tx-fin": { const jour = tx.jour; tx = null; if (jour) location.hash = "#accueil"; break; }
