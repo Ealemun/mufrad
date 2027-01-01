@@ -1220,7 +1220,7 @@ function wordList() {
       ${hits.length > 60 ? `<p class="muted">Seuls les 60 premiers sont affichés : précisez la recherche.</p>` : ""}</section>`;
   }
   const next = nextLesson();
-  return termes + UNITS.map(u => {
+  return recentsGlossaire() + termes + UNITS.map(u => {
     const open = isOpen(u, next), its = ITEMS.filter(it => it.u === u.n);
     const head = `<button class="unit-banner todo slim" data-act="fold" data-u="${u.n}" aria-expanded="${open}">
         <span class="ub-n">${unitName(u)} <i class="chev">${open ? "▾" : "▸"}</i></span><span class="ub-t"><b>${esc(u.fr)}</b></span>

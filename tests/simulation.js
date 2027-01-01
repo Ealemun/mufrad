@@ -1073,6 +1073,13 @@ out.statsProgressif = async () => {
   applyContent([], []);
   S.goal = g.goal; S.cards = g.cards; S.days = g.days; S.jour = g.jour; S.tete = g.tete; S.textes = g.textes; S.betaVu = g.beta; S.accueilVu = g.vu; location.hash = g.hash; sess = null; gs = null; tx = null;
   ["jour", "tete", "textes", "betaVu", "accueilVu"].forEach(k => { if (S[k] === undefined) delete S[k]; });
+  // Les nouveautés apprises se retrouvent en tête du glossaire, jour par jour
+  { const garde = S.days, k = today(), hier = new Date(k + "T12:00:00"); hier.setDate(hier.getDate() - 1);
+    S.days = { [k]: { newIds: [WORDS[0].id, WORDS[0].id, WORDS[1].id] }, [keyOf(hier)]: { newIds: [WORDS[2].id, "inconnu"] } };
+    const r = apprisRecemment();
+    t.recents = r.length === 2 && r[0].nom === "Aujourd'hui" && r[0].its.length === 2 && r[1].nom === "Hier" && r[1].its.length === 1
+      && recentsGlossaire().includes("2 aujourd'hui") && wordList().includes("Appris récemment");
+    S.days = {}; t.recents = t.recents && recentsGlossaire() === ""; S.days = garde; }
   out.jour = t;
 }
 return out;`)();

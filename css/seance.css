@@ -104,3 +104,7 @@ main { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 4px 10px; font-size: 13px; letter-spacing: 0; text-transform: none; }
 .tabs a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tabs .tbadge { top: 4px; }
+
+/* Glossaire : ce qui a été appris ces derniers jours, un petit titre par jour */
+.recents h4 { margin: 10px 0 2px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.jour-t small a { color: var(--primary); text-decoration: none; font-weight: 600; }
