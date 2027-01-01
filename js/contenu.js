@@ -4,10 +4,13 @@
 
 /* ---------- 1. CONTENU ---------- */
 
-// L'alphabet, appris avant l'unité 1 : les 28 lettres, regroupées par formes voisines (l = numéro du groupe, 101 à 107).
+// L'alphabet, appris avant l'unité 1 : les 29 lettres (les 28 + la hamza), regroupées par formes voisines (l = numéro du groupe, 101 à 107).
 // s = son court ; join = false pour les six lettres qui ne s'attachent pas à la lettre suivante.
 // Les identifiants l1 à l9 sont ceux des premières versions : ils ne changent pas, pour garder la progression déjà faite.
 const LETTERS = [
+  // La hamza : apprise avec le premier groupe, en tête, comme dans la planche 1 du livre.
+
+  { id: "l29", l: 101, ar: "ء", nameAr: "هَمْزَة", name: "hamza", s: "/ʔ/", join: false, desc: "Un coup de glotte, le petit bruit sec au début de « ah ! ». En français, ce bruit ne s'écrit pas.", ex: "أَنا", exFr: "moi" },
   { id: "l1",  l: 101, ar: "ا", nameAr: "أَلِف", name: "alif", s: "ā",     join: false, desc: "voyelle longue « ā », ou simple support de la hamza",        ex: "أَنا",        exFr: "je" },
   { id: "l7",  l: 101, ar: "ب", nameAr: "باء",   name: "bāʾ",  s: "b",     join: true,  desc: "« b » comme en français",                                    ex: "أَب",         exFr: "père" },
   { id: "l8",  l: 101, ar: "ت", nameAr: "تاء",   name: "tāʾ",  s: "t",     join: true,  desc: "« t » comme en français",                                    ex: "أُخْت",       exFr: "sœur" },
@@ -46,13 +49,12 @@ function formsOf(it) {
                  : { isolee: L, debut: L, milieu: T + L, fin: T + L };
 }
 
-// La hamza (الهَمْزَة) : le coup de glotte, noté /ʔ/. Ce n'est pas une des 28 lettres du tableau (elle n'a pas
-// d'identifiant l1…l28 et ne compte dans aucune leçon) : sa carte est une fiche de référence, ouverte depuis le
-// panneau de l'alphabet. Chaque exemple est l'identifiant d'un mot du lexique (js/unites/) ; tests/simulation.js
-// vérifie que ces mots existent, qu'ils contiennent bien la forme montrée et que le siège est celui attendu.
+// La hamza (الهَمْزَة) : le coup de glotte, noté /ʔ/. C'est la lettre l29, apprise avec le groupe 101.
+// HAMZA_CARTE garde ce que la fiche du débutant ajoute à la lettre : ses cinq appuis, les deux sortes de hamza.
+// Chaque exemple est l'identifiant d'un mot du lexique (js/unites/) ; tests/simulation.js vérifie ces renvois.
 const HAMZA_CARTE = {
   ar: "ء", nameAr: "هَمْزَة", name: "hamza", son: "/ʔ/",
-  desc: "Un coup de glotte : la gorge se ferme un instant, puis s'ouvre d'un coup. C'est le petit coup de gorge qu'on entend au début de « ah ! » quand on le dit d'un coup sec. En français, ce bruit ne s'écrit pas ; en arabe, c'est une lettre à part entière, celle qu'on entend au début de أَنا « moi » et de أَب « père ».",
+  desc: "Un coup de glotte, le petit bruit sec qu'on entend au début de « ah ! ». En français, ce bruit ne s'écrit pas.",
   // Les cinq appuis (on dit aussi les cinq sièges) : la hamza n'a pas de forme à elle, elle s'écrit sur un appui.
   // regle : phrase simple pour retrouver le siège ; ex : un mot du lexique qui montre cet appui.
   sieges: [
@@ -64,7 +66,7 @@ const HAMZA_CARTE = {
   ],
   // hamzat al-qaṭʿ : toujours prononcée. hamzat al-waṣl : muette quand on relie le mot au précédent.
   qat: { ar: "هَمْزَةُ القَطْع", desc: "Toujours prononcée, avec ou sans le mot précédent. Son signe est toujours écrit : أ إ ؤ ئ ء.", ex: ["w12", "x33"] },
-  wasl: { ar: "هَمْزَةُ الوَصْل", desc: "Prononcée seulement quand on attaque le mot par lui-même ; reliée au mot précédent, elle tombe. On l'écrit un alif sans signe, parfois surmonté d'un petit ص (ٱ).", ex: ["w03", "w04"] },
+  wasl: { ar: "هَمْزَةُ الوَصْل", desc: "Elle se prononce au début du mot, puis tombe quand on relie au mot précédent. On l'écrit ا sans signe.", ex: ["w03"] },
 };
 
 // Registre des unités : chaque fichier de js/unites/ y ajoute la sienne par UNITES.push({ ... }).
