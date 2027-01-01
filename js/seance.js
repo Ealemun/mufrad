@@ -191,7 +191,9 @@ function viewJour() {
       <span class="jour-t"><b>${t}</b>${detail ? `<small>${detail}</small>` : ""}</span></li>`;
   const lignes = etapes.map(e => {
     if (e.id !== "mots") return ligne(e, e.id, e.titre, e.html ? e.detail : esc(e.detail));
-    if (e.fait) return ligne(e, "neuf", e.titre, "Fait");
+    // Les mots sont faits : la ligne dit combien de nouveautés ont été apprises aujourd'hui et mène à leur liste
+    if (e.fait) { const n = new Set((S.days[today()] || {}).newIds || []).size;
+      return ligne(e, "neuf", e.titre, n ? `<a href="#mots" data-act="j-recents">${n} nouveauté${n > 1 ? "s" : ""} apprise${n > 1 ? "s" : ""} : les revoir ›</a>` : "Fait"); }
     return (e.due ? ligne(e, "revoir", `${e.due} à revoir`) : "")
       + (e.neufs ? ligne(e, "neuf", `${e.neufs} ${e.quoi}${e.neufs > 1 ? "s" : ""} à découvrir`, e.libres ? `dont ${e.libres} hors manuel` : "") : "");
   }).join("");
@@ -265,6 +267,25 @@ function viewAller() {
     ${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}${viewEditForm()}`;
 }
 
+// Ce que l'élève a découvert ces deux dernières semaines, jour par jour, du plus récent au plus ancien :
+// une nouveauté apprise ne disparaît pas, elle se retrouve en tête du glossaire.
+const RECENTS = -7;   // clé de cette section parmi les sections pliables du glossaire
+function apprisRecemment() {
+  const res = [], d = new Date(today() + "T12:00:00");
+  for (let i = 0; i < 14; i++, d.setDate(d.getDate() - 1)) {
+    const its = [...new Set((S.days[keyOf(d)] || {}).newIds || [])].map(id => BY_ID[id]).filter(Boolean);
+    if (its.length) res.push({ i, its, nom: i === 0 ? "Aujourd'hui" : i === 1 ? "Hier" : d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) });
+  }
+  return res;
+}
+function recentsGlossaire() {
+  const jours = apprisRecemment(); if (!jours.length) return "";
+  const lo = Boolean(listOpen[RECENTS]), n = jours.reduce((t, j) => t + j.its.length, 0), auj = jours[0].i === 0 ? jours[0].its.length : 0;
+  return `<section class="panel recents"><button class="lhead" data-act="list-toggle" data-l="${RECENTS}" aria-expanded="${lo}">
+      <span>Appris récemment</span><span class="muted">${auj ? auj + " aujourd'hui" : n} ${lo ? "▾" : "▸"}</span></button>
+    ${lo ? jours.map(j => `<h4>${esc(j.nom)}</h4><div>${j.its.map(it => wordRow(it)).join("")}</div>`).join("") : ""}</section>`;
+}
+
 // Glossaire : les mots ajoutés sans leçon du manuel ont leur section, après les unités
 function motsLibresGlossaire() {
   const its = motsLibres(); if (!its.length && !(me && motsOk)) return "";
@@ -285,6 +306,8 @@ function jourClick(act, el) {
     // Mettre une leçon en tête des nouveautés (ou l'en retirer) : rien n'est sauté ni validé, seul l'ordre change
     case "j-tete": { const l = Number(el.dataset.l); if (S.tete === l) delete S.tete; else S.tete = l; saveState(); toast(S.tete ? "Cette leçon passe en tête de votre séance du jour." : "Ordre du manuel rétabli."); break; }
     case "j-gram": location.hash = "#grammaire"; gStartLesson(el.dataset.id); break;
+    // Depuis l'accueil : le glossaire s'ouvre avec la section des nouveautés dépliée, en tête de liste
+    case "j-recents": listOpen[RECENTS] = true; location.hash = "#mots"; break;
     case "j-mot": { const it = BY_ID[el.dataset.id]; wordQuery = it ? it.fr : ""; location.hash = "#mots"; break; }
   }
   render();
