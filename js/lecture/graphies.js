@@ -306,14 +306,17 @@ function grLegende(bl) {
 }
 // Numéro de la leçon d'après l'adresse : #graphies pour la leçon 2 (première ouverte), #graphies-3 pour la leçon 3…
 const grNumero = () => { const r = route(); return r === "graphies" ? 2 : +r.split("-")[1]; };
+// Une case d'une page : texte libre, ornement, ou mot qu'on touche pour le voir en grand (act : le geste envoyé)
+function grCase(c, id, choisi, act = "g-pl-gr") {
+  if ((c[3] || "").includes("libre")) return `<div class="gr-case libre" lang="ar" dir="rtl"><span>${grLibre(c)}</span></div>`;
+  if (!grBases(c[0]).some(l => /[\u0600-\u06FF]/.test(l))) return `<div class="gr-case gr-orne gr-${c[1] || "k"}" aria-hidden="true">${c[0]}</div>`;
+  return `<button class="gr-case ${c[3] || ""} ${choisi === id ? "on" : ""}" data-act="${act}" data-id="${id}" aria-label="${esc(c[0].replace(/~/g, ""))}">${grMot(c)}</button>`;
+}
 function viewGraphies() {
   const n = grNumero(), g = GRAPHIES[n], lecon = LECONS_LIVRE.find(l => l.n === n);
   if (!g || !lecon) { location.hash = "#lire"; return ""; }
   if (grLeconVue !== n) { grLeconVue = n; grChoisi = null; }
-  const morceaux = g.blocs.map((bl, b) => ({ lignes: bl.lignes, html: `<div class="gr-page${bl.lignes ? " gr-lignes" : ""}" dir="rtl" style="grid-template-columns: ${bl.colonnes || `repeat(${bl.cols}, minmax(0, 1fr))`}">${bl.cases.map((c, i) => { const id = b + "-" + i;
-      if ((c[3] || "").includes("libre")) return `<div class="gr-case libre" lang="ar" dir="rtl"><span>${grLibre(c)}</span></div>`;
-      if (!grBases(c[0]).some(l => /[\u0600-\u06FF]/.test(l))) return `<div class="gr-case gr-orne gr-${c[1] || "k"}" aria-hidden="true">${c[0]}</div>`;
-      return `<button class="gr-case ${c[3] || ""} ${grChoisi === id ? "on" : ""}" data-act="g-pl-gr" data-id="${id}" aria-label="${esc(c[0].replace(/~/g, ""))}">${grMot(c)}</button>`; }).join("")}${grLegende(bl)}</div>
+  const morceaux = g.blocs.map((bl, b) => ({ lignes: bl.lignes, html: `<div class="gr-page${bl.lignes ? " gr-lignes" : ""}" dir="rtl" style="grid-template-columns: ${bl.colonnes || `repeat(${bl.cols}, minmax(0, 1fr))`}">${bl.cases.map((c, i) => grCase(c, b + "-" + i, grChoisi)).join("")}${grLegende(bl)}</div>
     ${bl.legende ? `<div class="gr-legende" dir="rtl">${grFamilles(GR_FAMILLES.slice(bl.cases.length % bl.cols ? 2 : 0))}</div>` : ""}`,
     num: (g.blocs[b + 1] || {}).page !== bl.page ? `<p class="gr-num">${AR(chiffresAr(bl.page))}</p>` : "" }));
   // Les lignes sans traits d'une même page se suivent sur une seule feuille, sans espace entre elles
@@ -372,7 +375,9 @@ function grPlacerTout() {
     const cols = getComputedStyle(page).gridTemplateColumns.split(" ").length;
     // Les lignes sans traits gardent toutes la même hauteur, quel que soit leur nombre de mots
     const large = page.classList.contains("gr-lignes") ? page.clientWidth / 5 : page.clientWidth / cols * 1.05;
-    if (page.clientWidth) page.style.gridAutoRows = Math.round(Math.max(56, Math.min(page.classList.contains("gr-lignes") ? 96 : 112, large))) + "px";
+    // Dans un pas de lecture (js/lecture/pas.js), les cases restent plus basses : l'écran tient sans défiler
+    const haut = page.closest(".lp") ? 76 : page.classList.contains("gr-lignes") ? 96 : 112;
+    if (page.clientWidth) page.style.gridAutoRows = Math.round(Math.max(page.closest(".lp") ? 50 : 56, Math.min(haut, large))) + "px";
     // En ligne, les mots ne sont séparés que par le blanc de leur case : on en laisse davantage
     grPlacerTableau([...page.querySelectorAll(".gr-case:not(.gr-orne):not(.libre)")], page.classList.contains("gr-lignes") ? 0.74 : 0.88);
   });

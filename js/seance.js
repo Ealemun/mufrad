@@ -2,7 +2,7 @@
 //   Aujourd'hui (#accueil) : jusqu'à trois étapes préparées par l'appli, un seul bouton pour les enchaîner.
 //     1. les mots : ce qui est à revoir, puis quelques nouveautés tirées d'une seule file (voir nouveautesDuJour) ;
 //     2. une règle : les cartes de grammaire à revoir, sinon la leçon de grammaire suivante (une fois l'alphabet vu) ;
-//     3. de la lecture : un texte quand ses mots sont connus (js/textes.js), sinon une planche de syllabes.
+//     3. de la lecture : un texte quand ses mots sont connus (js/textes.js), sinon un pas de « Lire l'arabe ».
 //     Une étape sans objet n'est pas montrée. Tout fait : « Une séance de plus » recompose un programme.
 //   Aller à… (#aller) : un champ pour retrouver une leçon, un mot ou un texte, et les anciens onglets (le manuel,
 //     le glossaire, la grammaire, la lecture, les textes, les voix).
@@ -17,7 +17,7 @@ const LIBRES_APRES = 20;       // nombre de mots à connaître avant d'en recevo
 // et à annoncer sa durée d'après ce qui est réellement servi. Ce sont des valeurs de départ : chaque étape terminée
 // est chronométrée (jourMesure), ce qui ajuste le rythme de l'élève sur son appareil et alimente les statistiques
 // (événement « jour_etape » ; supabase/lecture_durees.sql donne les médianes pour recaler ces valeurs).
-const T_REVOIR = 12, T_MOT = 38, T_LETTRE = 24, T_CARTE = 15, T_PAGE = 30, T_TEXTE = 60, T_QUESTION = 12, T_PLANCHE = 90;
+const T_REVOIR = 12, T_MOT = 38, T_LETTRE = 24, T_CARTE = 15, T_PAGE = 30, T_TEXTE = 60, T_QUESTION = 12, T_PAS = 75;
 const PART_MOTS = 0.25;        // part de l'objectif que les mots gardent quoi qu'il arrive
 const budget = () => S.goal * 60;
 // Rythme de l'élève par étape : durée mesurée / durée prévue, entre la moitié et le double ; 1 tant que rien n'est mesuré
@@ -80,7 +80,7 @@ function motsDuJour(reste = budget()) {
 const coutMots = m => Math.round(rythme("mots") * (m.due.length * T_REVOIR + m.neufs.length * (m.neufs.length && m.neufs[0].type === "letter" ? T_LETTRE : T_MOT)));
 const coutRegle = r => Math.round(rythme("regle") * (r.revoir ? r.revoir * T_CARTE
   : r.lecon.pages.length * T_PAGE + (gQuestions(r.lecon).length + (gNazmOn() ? (r.lecon.vers || []).length : 0)) * T_CARTE));
-const coutLecture = l => Math.round(rythme("lire") * (l.planche ? T_PLANCHE
+const coutLecture = l => Math.round(rythme("lire") * (l.pas ? T_PAS
   : T_TEXTE + (3 + l.texte.comprendre.length + (typeof txCibles === "function" ? txCibles(l.texte).length : 0)) * T_QUESTION));
 
 // Étape 1 : une seule séance, les révisions puis les nouveautés (présentation, question, association, question inverse)
@@ -113,14 +113,13 @@ function regleDuJour() {
   const l = gLessons().find(x => !gDone(x));
   return l && coutRegle({ lecon: l }) <= (1 - PART_MOTS) * budget() ? { lecon: l } : null;
 }
-// Étape 3 : la lecture du jour. Un texte jamais lu dont les mots sont connus passe devant ; sinon la première planche
-// non finie dont les lettres sont vues ; sinon un texte à relire.
+// Étape 3 : la lecture du jour. Un texte jamais lu dont les mots sont connus passe devant ; sinon le prochain pas de
+// « Lire l'arabe » (js/lecture/pas.js), une fois les lettres vues ; sinon un texte à relire.
 function lectureDuJour() {
   const t = typeof texteDuJour === "function" ? texteDuJour() : null;
   if (t && !(S.textes || {})[t.id]) return { texte: t };
-  const p = typeof PLANCHES === "undefined" ? null
-    : PLANCHES.find(x => plVues(x) < plSyllabes(x).length && x.lettres.every(c => { const l = LETTERS.find(y => y.ar === c); return l && isSeen(l); }));
-  if (p) return { planche: p };
+  const p = typeof lecSuivant === "function" && lecPret() ? lecSuivant() : null;
+  if (p) return { pas: p };
   return t ? { texte: t } : null;
 }
 
@@ -131,10 +130,7 @@ function jourEtapes() {
   const j = jourEtat(), etapes = [];
   let r = j.sans === "regle" && !j.fait.regle ? null : regleDuJour();
   let l = j.sans === "lire" && !j.fait.lire ? null : lectureDuJour();
-  // Planche : faite dès qu'une syllabe de plus a été écoutée depuis son ouverture
-  const plFaite = j.pl && typeof PLANCHES !== "undefined" && PLANCHES.some(p => p.id === j.pl.id && plVues(p) > j.pl.v);
-  if (plFaite) jourMesure("lire");
-  const lu = Boolean(j.fait.lire || plFaite);
+  const lu = Boolean(j.fait.lire);
   if (!j.sans && r && l && !j.fait.regle && !lu && coutRegle(r) + coutLecture(l) > (1 - PART_MOTS) * budget()) {
     j.sans = Number(today().slice(-2)) % 2 ? "lire" : "regle";   // la règle un jour, la lecture l'autre
     if (j.sans === "regle") r = null; else l = null;
@@ -152,7 +148,7 @@ function jourEtapes() {
   if (j.fait.regle || r) etapes.push({ id: "regle", titre: "Une règle", fait: Boolean(j.fait.regle), s: sr,
     detail: j.fait.regle ? "Fait" : r.revoir ? `${r.revoir} carte${r.revoir > 1 ? "s" : ""} de grammaire à revoir` : "Nouvelle leçon : " + gText(r.lecon.titre, true), html: true });
   if (lu || l) etapes.push({ id: "lire", titre: "De la lecture", fait: lu, s: sl,
-    detail: lu ? "Fait" : l.texte ? "Un texte : " + l.texte.titre : "Une planche de syllabes : " + l.planche.fr });
+    detail: lu ? "Fait" : l.texte ? "Un texte : " + l.texte.titre : "Lire l'arabe : " + lecTitre(l.pas) });
   return etapes;
 }
 
@@ -172,10 +168,9 @@ function jourLancer() {
     return;
   }
   const l = lectureDuJour(); if (!l) { jourFait("lire"); return; }
-  depart(l.texte ? "texte:" + l.texte.id : "planche:" + l.planche.id);
+  depart(l.texte ? "texte:" + l.texte.id : "pas:" + l.pas.id);
   if (l.texte) { texteOuvrir(l.texte.id, true); return; }
-  j.pl = { id: l.planche.id, v: plVues(l.planche) }; saveState();
-  plClick("g-pl-open", { dataset: { id: l.planche.id } });
+  lecOuvrir(l.pas.id, true);   // le pas rend la main à l'accueil quand il est fini (lecFinir)
 }
 
 const ICONE_FAIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -241,6 +236,11 @@ function allerResultats() {
     if (res.length < 6 && plain(t.titre).includes(q))
       res.push(`<button class="glesson" data-act="tx-ouvrir" data-id="${t.id}"><span><b>${esc(t.titre)}</b><small>Texte</small></span><span class="pill">Lire ›</span></button>`);
   });
+  // Leçons de lecture : par titre, ou « lecture 4 »
+  if (typeof lecLecons === "function") lecLecons().forEach(l => {
+    if (res.length < 6 && (plain(l.fr).includes(q) || plain("lecture " + l.n).startsWith(q) && q.length > 3 || plain(l.ar).includes(q)))
+      res.push(`<button class="glesson" data-act="g-pl-p-voir" data-n="${l.n}"><span><b>${AR(l.ar)}</b><small>Lire l'arabe · leçon ${l.n} · ${esc(l.fr)}</small></span><span class="pill">Lecture ›</span></button>`);
+  });
   // Mots : en français, en arabe ou en translittération. Le mot ouvre le glossaire sur lui.
   ITEMS.filter(it => it.type === "word" && (plain(it.fr).includes(q) || plain(it.ar).includes(q) || plain(it.tr).includes(q))).slice(0, Math.max(0, 6 - res.length)).forEach(it =>
     res.push(`<button class="glesson" data-act="j-mot" data-id="${it.id}"><span><b>${AR(it.ar)}</b><small>${esc(it.fr)}</small></span><span class="pill">${esc(lessonShort(it.l) === "+" ? "Ajouté" : lessonShort(it.l))} ›</span></button>`));
@@ -258,7 +258,7 @@ function viewAller() {
       ${tuile("#parcours", "Le manuel", `${UNITS.length} unités, leçon par leçon`)}
       ${tuile("#mots", "Glossaire", `${plural(WORDS.length, "mot")}${libres ? `, dont ${libres} hors manuel` : ""}`)}
       ${tuile("#grammaire", "Grammaire", due ? plural(due, "carte") + " à revoir" : "Les règles, une par une", due)}
-      ${tuile("#lire", "Lire l'arabe", "Syllabes et pages du livre")}
+      ${tuile("#lire", "Lire l'arabe", "Syllabes, pages du livre, règles")}
       ${tuile("#texte", "Textes", "Lire, comprendre, s'exercer")}
       ${tuile("#voix", "Voix", voix ? plural(voix, "voix") + " à traiter" : "Écouter, enregistrer", voix)}
     </div>

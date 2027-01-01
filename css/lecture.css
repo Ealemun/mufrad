@@ -64,18 +64,33 @@
 .pl-quiz .pl-actions { justify-content: center; }
 
 /* Page « Lire l'arabe » : une ligne par leçon du livre, numéro arabe à droite, titre arabe lisible */
+/* Page « Lire l'arabe » : une tuile par leçon, puis la carte de la leçon choisie. Tout tient à l'écran. */
+/* La liste des textes garde sa colonne de cartes */
 .lire-liste { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-.lire-lecon { text-decoration: none; direction: rtl; }
-.lire-num { min-width: 44px; text-align: center; color: var(--muted); }
-.lire-num .ar { font-size: 22px; }
-.lire-titre { flex: 1; text-align: right; display: flex; flex-direction: column; gap: 2px; }
+.lire-grille { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.lire-tuile { height: 44px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0; }
+.lire-tuile .ar { font-size: 22px; line-height: 1; }
+.lire-tuile.learn { border-color: var(--gold); }
+.lire-tuile.done { background: var(--line); color: var(--muted); }
+.lire-tuile.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); background: var(--gold-bg, var(--surface)); color: var(--ink); }
+.lire-carte { display: flex; flex-direction: column; gap: 8px; }
+.lire-carte .btn { margin: 0; }
+.lire-titre { text-align: right; display: flex; flex-direction: column; gap: 2px; direction: rtl; }
 .lire-titre small { direction: ltr; text-align: right; color: var(--muted); font-size: 14px; }
 .lire-titre .ar { font-size: 24px; line-height: 1.7; }
-.lire-lecon .pill { direction: ltr; }
-.lire-lecon.a-venir { opacity: .55; cursor: default; }
-/* Sous une carte de planche : le lien vers les pages du livre de la même leçon */
-.lire-livre { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; margin: -4px 4px 2px; padding: 4px 12px;
-  border: 1px solid var(--line, #ccc); border-radius: 999px; color: inherit; text-decoration: none; }
+.lire-compte { margin: 0; }
+.lire-liens { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.lire-livre { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px; border: 0; background: none; cursor: pointer;
+  color: var(--primary, var(--ink)); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 359px) {
+  .lire-grille { gap: 4px; }
+  .lire-tuile { height: 36px; border-radius: 10px; }
+  .lire-tuile .ar { font-size: 19px; }
+  .lire-titre .ar { font-size: 19px; line-height: 1.45; }
+  .lire-titre small { font-size: 13px; }
+  .lire-carte { gap: 4px; }
+  .lire-livre { padding-inline: 4px; }
+}
 .lire-livre svg { width: 20px; height: 20px; }
 .lire-livre .ar { font-size: 20px; }
 .panel.lecture .glesson { text-decoration: none; }
@@ -98,7 +113,6 @@
 .pl-nav .btn { flex: 1; margin: 0; }
 .pl-nav .pl-prec { flex: 0 0 64px; }
 .pl-revoir .ar { font-size: 26px; line-height: 1; }
-.lire-lecon .pill .ar { font-size: 18px; }
 
 /* Couleurs des pages du livre. Thème clair : papier crème et couleurs du livre. Thème sombre : papier bleu nuit, encre claire et couleurs
    éclaircies pour garder le même contraste. Elles suivent le thème de l'appareil, ou celui choisi dans l'appli (data-theme sur <html>). */
@@ -165,3 +179,63 @@
 .gr-bas { display: flex; justify-content: center; margin-inline: -18px; padding-inline: 18px; }
 .gr-grand { width: 180px; max-width: 640px; height: 150px; border: 1.5px solid var(--gr-trait); border-radius: 8px; background: var(--gr-papier); cursor: default; }
 @media (min-width: 700px) { .gr-page, .gr-legende, .gr-feuille { max-width: 640px; margin-inline: auto; } .gr-feuille .gr-page { max-width: none; } }
+
+/* --- Un pas de lecture (#pas) : un écran qui tient sans défiler ; les boutons restent en bas */
+.lp { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.lp > p, .lp > h3 { margin: 0; }
+/* En-tête d'un pas : le titre arabe sur une ligne, la place dans la leçon dessous, le retour à côté */
+.lp-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lp-tete > div { min-width: 0; flex: 1; }
+.lp-tete h2 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
+.lp-tete h2 .ar { font-size: 22px; line-height: 1.6; }
+.lp-tete .btn { margin: 0; flex: none; }
+.lp-ou { font-size: 14px; margin: 0; }
+.lp-bas { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.lp-bas .btn { margin: 0; }
+.lp-verdict { display: flex; gap: 8px; }
+.lp-verdict .btn { flex: 1; }
+.lp .pl-grille { margin: 0; }
+.lp-grand { text-align: center; }
+/* La marge basse laisse la place de la kasra sous une lettre à longue queue (عِ) */
+.lp-grand .ar { display: block; font-size: 84px; line-height: 1.7; padding-bottom: 0.3em; }
+.lp-syl .lp-grand:only-of-type { margin-block: auto; }
+.lp-dit { text-align: center; }
+.lp-micro { display: flex; gap: 8px; justify-content: center; }
+.lp-phonemes { display: flex; gap: 6px; justify-content: center; }
+.lp-phonemes i { font-style: normal; padding: 2px 10px; border-radius: 10px; border: 2px solid var(--line); }
+.lp-phonemes i.bon { border-color: var(--good, #2e8b57); }
+.lp-phonemes i.faux { border-color: var(--bad, #c0392b); }
+.lp-zoom { display: flex; justify-content: center; }
+.lp .gr-grand { height: 110px; }
+.lp .gr-legende { font-size: 13px; }
+.lp-regle { font-size: 19px; line-height: 1.6; margin-block: auto !important; }
+.lp-regle .ar { font-size: 28px; }
+.lp-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lp-mot { min-height: 64px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 2px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.lp-mot .ar { font-size: 30px; line-height: 1.7; }
+.lp-mot.vu { border-color: var(--gold); }
+.lp-mot.on { box-shadow: 0 0 0 2px var(--gold); }
+.lp .pl-intro { margin-block: auto; }
+.lp .pl-signe { margin: 0; }
+.lp .pl-signe .ar { font-size: 72px; line-height: 1.5; }
+.lp .pl-phrase { margin: 10px auto 0; }
+.lp .pl-points { margin: 0; }
+@media (max-height: 640px), (max-width: 359px) {
+  .lp { gap: 6px; }
+  .lp-grand .ar { font-size: 64px; line-height: 1.6; }
+  .lp .pl-signe .ar { font-size: 52px; }
+  .lp .pl-nom .ar { font-size: 26px; }
+  .lp .pl-choix .pl-case { min-height: 72px; }
+  .lp .pl-choix .pl-case .ar { font-size: 38px; }
+  .lp .pl-phrase { font-size: 16px; }
+  .lp .pl-phrase .ar { font-size: 22px; }
+  .lp-regle { font-size: 17px; }
+  .lp-mot { min-height: 52px; }
+  .lp-mot .ar { font-size: 24px; line-height: 1.5; }
+  .lp-tete h2 .ar { font-size: 19px; }
+  .lp .gr-grand { height: 68px; }
+  /* Premier temps sur petit écran : la case touchée est marquée dans la grille, sa description suffit dessous */
+  .lp-syl .pl-grille ~ .lp-grand { display: none; }
+  .lp .pl-grille:not(.pl-choix) .pl-case { min-height: 46px; }
+  .lp .pl-grille:not(.pl-choix) .pl-case .ar { font-size: 26px; }
+}

@@ -14,25 +14,25 @@ function lectureParcours() {
 const ARC = (txt, cls) => AR(txt, "coran" + (txt.includes("\u06D2") ? " ye" : "") + (cls ? " " + cls : ""));
 // Chiffres arabes pour le numéro d'une leçon (١، ٢…)
 const chiffresAr = n => String(n).replace(/\d/g, c => "٠١٢٣٤٥٦٧٨٩"[c]);
-// Page « Lire l'arabe » : les leçons du livre dans l'ordre, titre arabe et sous-titre français. Une leçon avec planche s'ouvre ;
-// la leçon 1 ouvre le panneau de l'alphabet, qui la couvre déjà ; une leçon dont les pages sont écrites (js/lecture/graphies.js)
-// ouvre ses pages, et si elle a aussi sa planche, un lien sous la carte y mène ; les autres sont « à venir ».
+// Page « Lire l'arabe » : une tuile par leçon (les 17 du livre, puis celles d'après), et sous elles la carte de la leçon choisie.
+// La carte lance la prochaine étape de la leçon (js/lecture/pas.js) et garde les portes d'avant : la page du livre, la planche
+// entière ; la leçon 1 ouvre le panneau de l'alphabet, qui la couvre déjà. Tout tient à l'écran, sans défiler.
 function viewLire() {
-  const cartes = LECONS_LIVRE.map(l => {
-    const p = PLANCHES.find(x => x.lecon === l.n), num = `<span class="lire-num">${AR(l.dernier ? "الأَخير" : chiffresAr(l.n))}</span>`;
-    const titre = `<span class="lire-titre">${AR(l.ar)}<small>${esc(l.fr)}</small></span>`;
-    const g = GRAPHIES[l.n], adresse = l.n === 2 ? "#graphies" : "#graphies-" + l.n;
-    if (p) { const n = plSyllabes(p).length, v = plVues(p);
-      return `<button class="glesson lire-lecon ${v >= n ? "done" : ""}" data-act="g-pl-open" data-id="${p.id}">${num}${titre}<span class="pill ${v >= n ? "known" : v ? "learn" : ""}">${v} / ${n}</span></button>`
-        + (g ? `<a class="lire-livre" href="${adresse}">${ICON_LIVRE}${AR(g.signe)} ›</a>` : ""); }
-    // La leçon 1 (les lettres seules) est déjà l'alphabet du parcours : elle ouvre le panneau des 28 lettres
-    if (l.n === 1) return `<button class="glesson lire-lecon" data-act="g-pl-alpha">${num}${titre}<span class="pill known">Alphabet ›</span></button>`;
-    // Les pages du livre se regardent, écrites avec ses couleurs (js/lecture/graphies.js)
-    if (g) return `<a class="glesson lire-lecon" href="${adresse}">${num}${titre}<span class="pill known">${AR(g.signe)} ›</span></a>`;
-    return `<div class="glesson lire-lecon a-venir" aria-disabled="true">${num}${titre}<span class="pill">à venir</span></div>`;
-  }).join("");
+  const ls = lecLecons(), suiv = lecSuivant();
+  if (!ls.some(l => l.n === lireChoix)) lireChoix = suiv ? suiv.lecon : 1;
+  const compte = l => { const ps = lecPasDe(l.n); return [ps.filter(lecFait).length, ps.length]; };
+  const tuiles = ls.map(l => { const [f, n] = compte(l);
+    return `<button class="lire-tuile ${!n || f >= n ? "done" : f ? "learn" : ""} ${l.n === lireChoix ? "on" : ""}" data-act="g-pl-p-lecon" data-n="${l.n}" aria-pressed="${l.n === lireChoix}" aria-label="Leçon ${l.n} : ${esc(l.fr)}">${AR(chiffresAr(l.n))}</button>`; }).join("");
+  const l = ls.find(x => x.n === lireChoix), [f, n] = compte(l), p = PLANCHES.find(x => x.lecon === l.n), g = GRAPHIES[l.n];
+  const bouton = l.n === 1 ? `<button class="btn" data-act="g-pl-alpha">Ouvrir l'alphabet ›</button>`
+    : `<button class="btn" data-act="g-pl-p-go" data-n="${l.n}">${f >= n ? "Refaire" : f ? "Reprendre" : "Commencer"} ›</button>`;
+  const liens = (g ? `<a class="lire-livre" href="${l.n === 2 ? "#graphies" : "#graphies-" + l.n}">${ICON_LIVRE} Page du livre</a>` : "")
+    + (p ? `<button class="lire-livre" data-act="g-pl-open" data-id="${p.id}">Toute la planche</button>` : "");
   return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#aller">‹ Aller à…</a></div>
-    <p class="muted">${AR("القاعِدَةُ النّورانِيَّة")}</p><div class="lire-liste">${cartes}</div>`;
+    <div class="lire-grille" dir="rtl">${tuiles}</div>
+    <section class="card lire-carte"><div class="lire-titre">${AR(l.ar)}<small>Leçon ${l.n} · ${esc(l.fr)}</small></div>
+      <p class="muted lire-compte">${n ? (f >= n ? "Leçon faite" : `${f} étape${f > 1 ? "s" : ""} sur ${n}`) : "Les 28 lettres, une à une"}</p>
+      ${bouton}${liens ? `<div class="lire-liens">${liens}</div>` : ""}</section>`;
 }
 
 /* --- Planches de lecture (#planche) : la manière des méthodes classiques, comme al-Qāʿida an-Nūrāniyya.
@@ -101,7 +101,7 @@ function viewPlanche() {
   // En haut : revoir l'explication, et l'exercice d'écoute dès qu'une syllabe a une voix
   const haut = `<div class="pl-haut">${p.intro ? `<button class="btn small ghost pl-revoir" data-act="g-pl-intro" aria-label="Revoir l'explication">${AR(p.intro.filter(e => e.nom).map(e => BY_ID[e.on].ar).join(" "))}</button>` : ""}
     ${ids.some(i => AUDIO[i]) ? `<button class="btn small" data-act="g-pl-quiz">✎ Je m'exerce</button>` : ""}</div>`;
-  return `<div class="row between"><h2>${AR(p.ar)}</h2>${S.jour && S.jour.d === today() && S.jour.pl && S.jour.pl.id === p.id ? `<a class="btn small ghost" href="#accueil">‹ Ma séance</a>` : `<a class="btn small ghost" href="#lire">‹ Leçons</a>`}</div>
+  return `<div class="row between"><h2>${AR(p.ar)}</h2><a class="btn small ghost" href="#lire">‹ Leçons</a></div>
     <p class="muted">${esc(p.fr)} · ${plVues(p)} / ${ids.length} écoutées</p>${haut}
     ${cases}
     <div class="pl-bas">${pied}${pl.msg ? `<p role="status"><b>${esc(pl.msg)}</b></p>` : ""}</div>
@@ -228,6 +228,7 @@ function plIntroDire(p) { const e = p && p.intro && p.intro[pl.intro]; if (e && 
 const plJouer = url => jouerUrl(url);   // même lecteur que le reste de l'appli : il suit le réglage du volume (js/app.js)
 // Gestes de la planche (appelés par gramClick, js/grammaire.js)
 function plClick(act, el) {
+  if (act.startsWith("g-pl-p-")) return lecClick(act, el);   // les pas de lecture (js/lecture/pas.js)
   switch (act) {
     case "g-pl-open": {
       // L'explication s'ouvre d'elle-même la première fois seulement

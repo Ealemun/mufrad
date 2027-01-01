@@ -761,7 +761,7 @@ const TABS = [["accueil", "Aujourd'hui"], ["aller", "Aller à…"], ["reglages",
 const TAB_ICONES = { accueil: '<path d="M5 12h14M13 6l6 6-6 6"/>', aller: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
   reglages: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>' };
 // Écrans rangés sous « Aller à… » (pour marquer l'onglet) et écrans où une séance de mots s'affiche
-const SOUS_ALLER = r => ["aller", "parcours", "mots", "grammaire", "voix", "partage", "enregistrer", "lire", "planche", "texte"].includes(r) || r.startsWith("graphies");
+const SOUS_ALLER = r => ["aller", "parcours", "mots", "grammaire", "voix", "partage", "enregistrer", "lire", "planche", "pas", "texte"].includes(r) || r.startsWith("graphies");
 const ECRANS_SEANCE = ["accueil", "parcours", "aller"];
 // Position de défilement quand on change d'écran. La zone centrale ($view) défile ; on remplace son contenu sans la recréer,
 // donc sans ce réglage on restait plus bas en ouvrant une leçon ou en passant à la carte suivante.
@@ -937,16 +937,17 @@ function render() {
     $top.innerHTML = `<div class="top"><span class="stat flame" title="Jours de suite">${ICON_FLAME}${streak()} <small>${streak() > 1 ? "jours" : "jour"}</small></span>${enLigneHtml()}
       <span class="alpha">${ESSAI ? esc(etiquetteEssai()) : "Beta"}</span><span class="stat">${known} <small>/ ${ITEMS.length} acquis</small></span></div>`;
     const sh = document.querySelector ? document.querySelector(".sheet") : null, shTop = sh ? sh.scrollTop : 0;
-    $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : r === "parcours" ? viewHome() : r === "aller" ? viewAller() : r === "texte" ? viewTexte() : viewJour();
+    $view.innerHTML = r === "mots" ? viewWords() : r === "grammaire" ? viewGrammar() : r === "voix" ? viewVoices() : r === "reglages" ? viewSettings() : r === "partage" ? viewPartage() : r === "statistiques" ? viewStats() : r === "avance" ? viewAdvanced() : r === "enregistrer" ? viewGuide() : r === "planche" ? viewPlanche() : r === "pas" ? viewPas() : r === "lire" ? viewLire() : r.startsWith("graphies") ? viewGraphies() : r === "parcours" ? viewHome() : r === "aller" ? viewAller() : r === "texte" ? viewTexte() : viewJour();
     const sh2 = document.querySelector ? document.querySelector(".sheet") : null;
     if (sh2 && shTop) sh2.scrollTop = shTop;   // même panneau ouvert : on reste là où on était
     // Planche de lecture : l'explication et le tableau se découvrent, « Je m'exerce » prend l'ambiance des exercices
-    const phPl = r === "planche" && typeof pl !== "undefined" && pl ? (pl.quiz ? "exercice" : "decouverte") : "";
+    const phPl = r === "planche" && typeof pl !== "undefined" && pl ? (pl.quiz ? "exercice" : "decouverte")
+      : r === "pas" && typeof lp !== "undefined" && lp ? (lp.phase === "lire" ? "exercice" : "decouverte") : "";   // un pas : la voix d'abord, puis l'exercice
     posePhase(phPl);   // ailleurs hors séance : ni découverte ni exercice
     placeEcran(cle, avant);   // avant le recentrage du parcours sur la leçon en cours, qui passe après
     if (r === "voix" || r === "enregistrer") pending.forEach(drawWave);
-    if (r.startsWith("graphies")) graphiesPlacer();   // pages du livre : chaque mot prend sa taille et sa place d'après son encre (js/lecture/graphies.js) // les pistes se dessinent une fois les éléments en place
-    if (wantScroll && !sheet && r === "parcours" && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "lire" && !r.startsWith("graphies")) {
+    if (r.startsWith("graphies") || r === "pas") graphiesPlacer();   // pages du livre : chaque mot prend sa taille et sa place d'après son encre (js/lecture/graphies.js) // les pistes se dessinent une fois les éléments en place
+    if (wantScroll && !sheet && r === "parcours" && r !== "mots" && r !== "grammaire" && r !== "voix" && r !== "reglages" && r !== "partage" && r !== "statistiques" && r !== "enregistrer" && r !== "avance" && r !== "planche" && r !== "pas" && r !== "lire" && !r.startsWith("graphies")) {
       wantScroll = false;
       const go = document.querySelector ? document.querySelector(".go") : null;
       if (go && go.scrollIntoView) go.scrollIntoView({ block: "center" });
