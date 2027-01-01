@@ -211,14 +211,14 @@ console.log("--- S5 FAUX POSITIFS : lettres vocalisées (haraka = un trait simpl
 const S5 = [
   ["ا + fatha (au-dessus)", () => haraka("ا", "isolée", "fatha"), "اُ", "FAUX POSITIF ATTENDU (أ)"],
   ["ا + kasra (dessous)", () => haraka("ا", "isolée", "kasra"), "اِ", "FAUX POSITIF ATTENDU (إ)"],
-  ["ا + damma (au-dessus)", () => haraka("ا", "isolée", "damma"), "اُ", "FAUX POSITIF ATTENDU (أ)"],
+  ["ا + damma (au-dessus)", () => haraka("ا", "isolée", "damma"), "اُ", "boucle conservatoire : lettre ا OK, haraka non nommée"],
   ["و + damma (au-dessus)", () => haraka("و", "isolée", "damma"), "وُ", "FAUX POSITIF ATTENDU (ؤ)"],
   ["و + fatha (au-dessus)", () => haraka("و", "isolée", "fatha"), "وَ", "FAUX POSITIF ATTENDU (ؤ)"],
   ["ي + fatha (au-dessus)", () => haraka("ي", "isolée", "fatha"), "يَ", "FAUX POSITIF ATTENDU (ئ)"],
   ["ب + fatha (au-dessus)", () => haraka("ب", "isolée", "fatha"), "بَ", "REFUS SÛR ATTENDU"],
-  ["ت + damma (au-dessus)", () => haraka("ت", "isolée", "damma"), "تُ", "REFUS SÛR ATTENDU"],
+  ["ت + damma (au-dessus)", () => haraka("ت", "isolée", "damma"), "تُ", "boucle conservatoire : lettre ت OK (mieux que le refus d'avant)"],
   ["س + fatha (au-dessus)", () => haraka("س", "isolée", "fatha"), "سَ", "REFUS SÛR ATTENDU"],
-  ["م + damma (au-dessus)", () => haraka("م", "isolée", "damma"), "مُ", "REFUS SÛR ATTENDU"]
+  ["م + damma (au-dessus)", () => haraka("م", "isolée", "damma"), "مُ", "boucle conservatoire : lettre م OK (mieux que le خ d'avant)"]
 ];
 let fp = 0, refusSur = 0;
 S5.forEach(([nom, fab, attendu, attente]) => {
