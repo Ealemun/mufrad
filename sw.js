@@ -22,7 +22,7 @@ const BASE = ["./", "index.html", "manifest.webmanifest",
   "js/assemblage.js", "js/lexique.js", "js/app.js", "js/clavier.js", "js/accueil.js", "js/statistiques.js", "js/makharij.js",
   "js/grammaire.js", "js/grammaire/glossaire.js", "js/grammaire/nazm.js", "js/grammaire/sources.js", "js/grammaire/natures.js",
   "js/grammaire/chapitre-01.js", "js/grammaire/sarf-01.js", "js/grammaire/sarf-02.js", "js/grammaire/sarf-03.js", "js/grammaire/sarf-04.js",
-  "js/lecture.js", "js/lecture/livre.js", "js/lecture/graphies.js", "js/lecture/planche-01.js", "js/lecture/planche-02.js",
+  "js/lecture.js", "js/lecture/livre.js", "js/lecture/graphies.js", "js/lecture/planche-01.js", "js/lecture/planche-02.js", "js/lecture/apres-17.js",
   "js/tableau-lettres.js", "js/tableau.js"];
 // Bibliothèque de la base de données, chargée depuis un autre site. Son adresse porte son numéro de version,
 // elle ne change donc jamais : on la sert depuis la copie sans attendre le réseau, pour que la page ne reste pas bloquée.

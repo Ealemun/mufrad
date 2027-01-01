@@ -31,8 +31,14 @@ function viewLire() {
     if (g) return `<a class="glesson lire-lecon" href="${adresse}">${num}${titre}<span class="pill known">${AR(g.signe)} ›</span></a>`;
     return `<div class="glesson lire-lecon a-venir" aria-disabled="true">${num}${titre}<span class="pill">à venir</span></div>`;
   }).join("");
+  // Après la 17e leçon du livre : les leçons qui suivent pour lire n'importe quel mot vocalisé (js/lecture/apres-17.js)
+  const apres = typeof APRES17 !== "undefined" ? `<h3 class="ap-titre">Après le livre</h3>
+    <p class="muted">Le livre s'arrête à la 17e leçon. Ces sept leçons suivent pour lire n'importe quel mot vocalisé : la règle et des exemples, sans son pour l'instant.</p>
+    <div class="lire-liste">${APRES17.map(l => `<a class="glesson lire-lecon" href="#apres-17-${l.n}">
+      <span class="lire-num">${AR(chiffresAr(l.n))}</span><span class="lire-titre">${AR(l.ar)}<small>${esc(l.fr)}</small></span>
+      <span class="pill known">règle ›</span></a>`).join("")}</div>` : "";
   return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#accueil">‹ Parcours</a></div>
-    <p class="muted">${AR("القاعِدَةُ النّورانِيَّة")}</p><div class="lire-liste">${cartes}</div>`;
+    <p class="muted">${AR("القاعِدَةُ النّورانِيَّة")}</p><div class="lire-liste">${cartes}</div>${apres}`;
 }
 
 /* --- Planches de lecture (#planche) : la manière des méthodes classiques, comme al-Qāʿida an-Nūrāniyya.
