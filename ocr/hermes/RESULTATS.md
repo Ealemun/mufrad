@@ -369,3 +369,60 @@ nommée), `"fatha"`, `"kasra"`, `"fathatan"`, `"kasratan"`, `"shadda"`. Pour l'a
 composer la lettre + le nom de haraka (ex. ب + fatha → « بَ »). `ocrLettre` rend le même champ.
 Aucun changement de signature ailleurs ; `ocr/hermes/regle-test.js` et `ocr/hermes/banc-harakat.js`
 sont les bancs de non-régression (`node ocr/hermes/regle-test.js` → 45/45).
+
+### 8. Phase données (soirée du 1er janvier 2027) — téléchargements et évaluation sur mots réels
+
+**Règle respectée : aucune donnée ne quitte le pod B** (pas de copie vers pod A, rien sur un dépôt
+public ni un hub). Seuls le script d'évaluation et son journal (sans donnée) sont dans le dépôt.
+
+#### 8.1 Jeux téléchargés sur le pod B (`~/work/ocr/donnees-nouvelles/`, disque conservé)
+
+| jeu | licence vérifiée | contenu | état |
+|---|---|---|---|
+| Egyptian-Handwriting (HF `OmarMDiab`) | tag HF `license:cc-by-4.0` | **11 216 mots manuscrits réels** (vocabulaire coranique, hamza en contexte : وآمنهم), TIFF ~120×55 px, 1 parquet 115,6 Mo | téléchargé et inspecté |
+| SAQR (HF `mahmoudsalah01`, miroir de Zenodo 21800018) | tag HF `cc-by-4.0` | 1 575 **lignes** manuscrites (train) + image de référence + transcription, 2 catégories, 3 parquets 287 Mo ; Zenodo bloque les IP cloud (403), le miroir HF passe | téléchargé et inspecté |
+| Pratiwi 2022 (Mendeley `xxcnvz8n4t`) | **CC BY 4.0 confirmé via l'API publique** (snapshot : licence complète, auteure Nunik Pratiwi) | 2 464 caractères manuscrits **avec harakat** (101 classes), 31,4 Mo, sha256 fourni par l'API | **bloqué** : l'endpoint zip (`/api/datasets-v2/datasets/<id>/zip?version=1`, session cookie) renvoie une URL S3 **non signée** → 403 AccessDenied ; la liste de fichiers (`public-api/.../files?folder_id=root`) renvoie une liste vide en anonyme. Recette trouvée mais côté Mendeley. À réessayer plus tard ou écrire à l'auteure. |
+
+Écartés (licence) : KHATT (LDC, payant), IFN/ENIT (formulaire signé), AlexU-Word (sans licence),
+Dhad (sans fichier licence — écrire à KSU). aamijar/muharaf-public : CC BY-NC-SA (non commercial
+seulement, conservés hors périmètre).
+
+**Mastodonte (auto-étiquetage)** : conclusion honnête — inutile en l'état. Les jeux ci-dessus sont
+déjà étiquetés ; le LLM SSPCloud est textuel (aucun VLM disponible) → pas d'étiqueteur d'images.
+S'il faut un jour étiqueter des données non étiquetées : un VLM (type Qwen-VL) ou un étiquetage
+manual, pas le mastodonte actuel. Rien d'inventé, donc pas d'exemple pseudo-étiquette à montrer.
+
+#### 8.2 Évaluation du moteur sur 2 890 mots réels (`ocr/hermes/eval_mots_reels.py`)
+
+Portage Python fidèle du pipeline (binarisation → segmentation par vallées du profil d'encre →
+corps/petits → rendu 128→32 aux conventions prep → CNN `ref_doux_3jeux` → groupe de classe), avec
+la garde géométrique du moteur réel (segment > 1,7× sa hauteur → refus). Échantillon aléatoire de
+3 000 mots d'Egyptian-Handwriting (2 890 évalués, 0 étiquette illisible). Journal complet :
+`ocr/hermes/logs-eval-mots-reels.txt`.
+
+- **Précision lettre (position) : 8,0 %** (1 259 / 15 652).
+- Mots parfaits : 1 / 2 890. Longueur correcte : 503 / 2 890 (17 %).
+- **Segments refusés par la garde géométrique : 5 887** (groupes cursifs trop larges → refus,
+  conformément à « faux positif pire que refus »).
+- Confusions dominantes : « lu alif » (fragments de traits cursifs et bandes larges → alif).
+
+**Lecture honnête** : le moteur lit bien les **lettres isolées ou séparées** (0,72 lettre en test
+sur 22 491 images) mais pas l'écriture cursive **raccordée** : la segmentation par profil découpe
+le mot en fragments de traits (10 segments pour 8 lettres sur المقسطين), pas en lettres. Le diagnostic
+concret (`diagnostic_rendu.py`, pod B) montre que le modèle lit correctement ce qu'on lui donne
+(alif_regular pour un trait vertical) — le problème est la segmentation du cursif, pas le réseau.
+C'est la limite S4 quantifiée sur des données réelles, et elle est attendue : l'entraînement
+= lettres isolées, le domaine = mots cursifs petits et raccordés.
+
+#### 8.3 Ce que ça change pour la suite (ordre de priorité)
+
+1. **Mots réels étiquetés = Egyptian-Handwriting (11 216 mots, CC BY 4.0, sur le pod B)** : soit
+   un modèle mot-niveau (architecture CTC/attention, hors du format .bin actuel), soit des
+   étiquettes lettre-niveau (auto-découpage des mots + vérification) pour alimenter le modèle
+   lettre existant avec du cursif réel. C'est la donnée manquante n°1 pour les mots.
+2. **Pratiwi (harakat réels)** : dès que le téléchargement Mendeley débloque (réessayer l'endpoint
+   zip, ou écrire à l'auteure), mesurer la géométrie boucle-vs-point réelle → seuils damma/sukun
+   du classifieur JS (aujourd'hui conservateurs : non nommés).
+3. **SAQR (1 575 lignes)** : utile plus tard pour la lecture de lignes, pas pour le format actuel.
+4. Le cas d'usage en direct (tracé au doigt, lettres grandes et séparées) reste couvert par le
+   `.bin` actuel (ref_doux_3jeux, 188,7 Ko) et les bancs verts.
