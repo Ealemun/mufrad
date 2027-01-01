@@ -60,7 +60,11 @@ const run = failOnce => {
   while (!sess.over && n < 3000) {
     const t = sess.tasks[sess.i], c = sess.cur; n++;
     sessHead(); viewTask(); sessFoot();                       // chaque écran doit pouvoir s'afficher
-    if (t.kind === "q" && t.ex === "ecrire") {                 // mot à écrire : on tape le mot juste (ou une lettre fausse)
+    if (t.kind === "q" && t.ex === "trace") {                  // lettre à écrire au tableau : le modèle lit le tracé (ici simulé)
+      const juste = failOnce && !failed ? (BY_ID[t.id].ar === "ب" ? "ت" : "ب") : BY_ID[t.id].ar;
+      if (failOnce && !failed) { failed = true; firstFail = t.id; }
+      traceValider(juste, 0.9, 0.01); sessFoot();               // comme « Terminé » sur le tableau
+    } else if (t.kind === "q" && t.ex === "ecrire") {           // mot à écrire : on tape le mot juste (ou une lettre fausse)
       c.typed = failOnce && !failed ? "ب" : BY_ID[t.id].ar;
       if (failOnce && !failed) { failed = true; firstFail = t.id; }
       verifier(); sessFoot();                                   // comme le bouton « Vérifier »

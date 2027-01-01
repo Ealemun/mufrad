@@ -96,7 +96,11 @@ function startJour() {
   });
   const mots = neufs.filter(i => i.type === "word");
   if (mots.length >= 3) sess.tasks.push({ kind: "match", ids: mots.slice(0, 5).map(i => i.id) });
-  shuffle(neufs.slice()).forEach(it => sess.tasks.push({ kind: "q", id: it.id, ex: it.type === "letter" ? letterEx(it, 2) : "fr2ar" }));
+  shuffle(neufs.slice()).forEach(it => {
+    sess.tasks.push({ kind: "q", id: it.id, ex: it.type === "letter" ? letterEx(it, 2) : "fr2ar" });
+    // Lettre : on termine par l'écrire au tableau, au doigt ou au stylet, et le modèle vérifie le tracé (jamais pour les mots pour l'instant)
+    if (it.type === "letter") sess.tasks.push({ kind: "q", id: it.id, ex: "trace" });
+  });
   sess.n = due.length + neufs.length;
   showTask();
   return true;

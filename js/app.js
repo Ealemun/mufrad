@@ -188,7 +188,7 @@ function letterEx(it, round) {
 }
 // Exercice pour une révision : reconnaissance tant que le mot est jeune, production ensuite.
 function reviewExercise(it) {
-  if (it.type === "letter") return letterEx(it, Math.random() < 0.5 ? 1 : 2);
+  if (it.type === "letter") return Math.random() < 1 / 3 ? "trace" : letterEx(it, Math.random() < 0.5 ? 1 : 2);
   if (canListen(it.id) && Math.random() < 0.3) return "listen";
   if (!(isSeen(it) && S.cards[it.id].s >= 7)) return "ar2fr";
   // Mot bien installé et enregistré par une voix : de temps en temps en dictée (on l'entend, on l'écrit au clavier)
@@ -216,6 +216,9 @@ const nbMots = t => String(t).replace(/[«»،؛:.!؟?]/g, " ").trim().split(/\s
 const peutDicter = it => peutEcrire(it) && canListen(it.id);
 // Questions où l'on écrit au clavier arabe : à partir du français, ou sous la dictée
 const auClavier = ex => ex === "ecrire" || ex === "dictee";
+// Écrire une lettre au tableau (au doigt, au stylet ou à la souris) : c'est le modèle de lecture qui vérifie le tracé.
+// Réservé aux lettres isolées : les mots demandent encore un découpage trop fragile.
+const estTrace = ex => ex === "trace";
 // Les voyelles sont exigées si l'apprenant l'a choisi, ou si le mot a un jumeau qui ne diffère que par elles (مِنْ / مَنْ)
 const voyellesExigees = it => gHarakat() || gTwins(it.ar).length > 0;
 // Le mot écrit est-il juste ? Sans les voyelles, on compare les lettres seules (formes de l'alif et ى / ي confondus).
@@ -225,7 +228,7 @@ const ecritJuste = (it, typed) => nbMots(typed) === nbMots(it.ar)
 const FLIP = { ar2fr: "fr2ar", fr2ar: "ar2fr", listen: "fr2ar", ecrire: "ar2fr", dictee: "ar2fr" };
 function otherWay(task) {
   const it = BY_ID[task.id];
-  if (it.type === "letter") return letterEx(it, task.ex === "f2l" ? 1 : 2);
+  if (it.type === "letter") return task.ex === "trace" ? letterEx(it, 1) : letterEx(it, task.ex === "f2l" ? 1 : 2);
   // Mot entendu et reconnu parmi quatre : la seconde question le fait parfois écrire sous la dictée
   if (task.ex === "listen" && peutDicter(it) && clavierPermis(PART_CLAVIER)) return "dictee";
   // Mot reconnu une première fois : la seconde question le fait produire, parfois en l'écrivant au clavier
@@ -441,7 +444,8 @@ function showTask() {
   gardeSeance(sess.i);   // si l'on quitte maintenant, on reprendra à cette carte
   const task = sess.tasks[sess.i];
   if (task.kind === "q") {
-    sess.cur = { opts: shuffle([BY_ID[task.id], ...distractors(BY_ID[task.id], task.ex)]), picked: null, checked: false, t0: Date.now() };
+    if (estTrace(task.ex)) sess.cur = { opts: [], picked: null, checked: false, t0: Date.now() };   // écrire au tableau : pas de propositions
+    else sess.cur = { opts: shuffle([BY_ID[task.id], ...distractors(BY_ID[task.id], task.ex)]), picked: null, checked: false, t0: Date.now() };
     if (auClavier(task.ex)) sess.cur.typed = "";   // mot à écrire au clavier arabe : le champ part vide
     // Dictée : la voix se fait entendre d'elle-même à l'arrivée de la carte (le bouton « Écouter » la rejoue)
     if (task.ex === "dictee") setTimeout(() => { if (sess && sess.tasks[sess.i] === task && !sess.cur.checked) speak(task.id, "dictee"); }, 300);
@@ -504,7 +508,7 @@ function noterReponse(task, ok, ms, choix, st) {
 //    (s'entraîner en avance ne doit pas gonfler artificiellement la maîtrise).
 function finalize(task, st, ms) {
   const card = S.cards[task.id], t = today();
-  const production = task.ex === "fr2ar" || task.ex === "n2l" || auClavier(task.ex);
+  const production = task.ex === "fr2ar" || task.ex === "n2l" || auClavier(task.ex) || estTrace(task.ex);
   if (!card) {
     S.cards[task.id] = schedule(undefined, st.err ? 1 : 3, t);
     dayRec(t).newIds.push(task.id); sess.learned++;
@@ -547,6 +551,20 @@ function verifier() {
   c.checked = true;
   sfx(c.opts[c.picked].id === task.id ? "ok" : "ko");
   answer(task, c.opts[c.picked].id === task.id, Date.now() - c.t0, c.opts[c.picked].id);
+  return true;
+}
+
+// Écrire une lettre au tableau : le tableau renvoie ce que le modèle a lu quand l'élève appuie sur « Terminé ».
+// Juste si le modèle lit la lettre demandée avec assez de confiance (même seuil que l'avis du tableau : 0,6),
+// et que le refus reste en dessous. Une lecture douteuse compte comme une erreur : on ne valide pas au hasard.
+function traceValider(lu, score, refus) {
+  const task = sess && sess.tasks[sess.i], c = sess.cur;
+  if (!task || !estTrace(task.ex) || !c || c.checked || sess.peek !== null) return false;
+  const it = BY_ID[task.id], ok = lu === it.ar && score >= TB_OCR_SEUIL && (refus || 0) < score;
+  c.checked = true; c.ok = ok; c.lu = lu; c.score = score;
+  sfx(ok ? "ok" : "ko");
+  answer(task, ok, Date.now() - c.t0, null);
+  render();
   return true;
 }
 
@@ -1122,7 +1140,7 @@ function sessFoot() {
   const { task, cur } = snapshot(), ro = sess.peek !== null;
   let verdict = "", tone = "";
   if (task.kind === "q" && cur.checked) {
-    const it = BY_ID[task.id], ok = auClavier(task.ex) ? cur.ok : cur.opts[cur.picked].id === it.id;
+    const it = BY_ID[task.id], ok = auClavier(task.ex) || estTrace(task.ex) ? cur.ok : cur.opts[cur.picked].id === it.id;
     const detail = it.type === "letter" ? `${AR(it.ar)} ${esc(it.name)}` : `${AR(it.ar)} ${S.translit ? `<span class="tr">${esc(it.tr)}</span>` : ""} · ${esc(it.fr)}`;
     tone = ok ? "ok" : "ko";
     // Le verdict est porté par un signe et un texte, pas seulement par la couleur
@@ -1141,6 +1159,7 @@ function sessFoot() {
       : `<button class="btn" data-act="o-check" ${cur.slots.some(x => !x) ? "disabled" : ""}>Vérifier</button>`;
   }
   else if (cur.checked) button = `<button class="btn ${tone === "ok" ? "good" : "bad"}" data-act="next">Continuer</button>`;
+  else if (estTrace(task.ex)) button = `<button class="btn" disabled>Écrivez la lettre sur le tableau, puis « Terminé »</button>`;
   else button = `<button class="btn" data-act="check" ${(auClavier(task.ex) ? !cur.typed : cur.picked === null) ? "disabled" : ""}>Vérifier</button>`;
   // Fiche (découverte ou rappel) : rien à répondre, le bouton du tableau se place au-dessus de « Continuer »
   const ecrire = task.kind === "intro" ? `<button class="btn ghost ecrire-bas ${S.crayonVu ? "" : "pulse"}" data-act="t-open">✎ Écrire au tableau</button>` : "";
@@ -1180,6 +1199,7 @@ function viewIntro(it) {
 function viewQuestion(task, c, ro) {
   const it = BY_ID[task.id], ex = task.ex;
   if (auClavier(ex)) return viewEcrire(it, c, ro, ex === "dictee");
+  if (estTrace(ex)) return viewTrace(it, c, ro);
   let prompt, optLabel, optCls = "", two = false, ask;
   if (ex === "ar2fr")  { ask = "Que signifie ce mot ?";             prompt = AR(it.ar) + translit(it) + speakBtn(it.id);  optLabel = o => esc(o.fr); }
   if (ex === "fr2ar")  { ask = "Comment le dit-on en arabe ?";      prompt = `<span class="fr">${esc(it.fr)}</span>`; optLabel = o => esc(o.ar); optCls = "ar"; }
@@ -1197,6 +1217,16 @@ function viewQuestion(task, c, ro) {
     return `<button class="${cls}"${attrs} data-act="pick" data-k="${k}" ${c.checked || ro ? "disabled" : ""}>${optLabel(o)}</button>`;
   }).join("");
   return `<p class="ask"><small>${lessonHtml(it.l)}</small><span class="consigne">${ask}</span></p><div class="prompt cadre">${prompt}</div><div class="opts ${two ? "two" : ""}">${opts}</div>`;
+}
+
+// Écrire une lettre au tableau : on donne son nom et son son, jamais son dessin (sinon il n'y aurait qu'à recopier).
+// L'élève ouvre le tableau, écrit la lettre isolée, puis appuie sur « Terminé » : le modèle lit le tracé et répond.
+function viewTrace(it, c, ro) {
+  const etat = c.checked ? (c.ok ? "right" : "wrong") : "";
+  const lu = c.checked ? `<p class="muted">Le modèle a lu : ${AR(c.lu || "?", "glyph")} ${c.lu ? Math.round(c.score * 100) + " %" : ""}</p>` : "";
+  const bouton = c.checked || ro ? "" : `<div class="row" style="justify-content:center"><button class="btn" data-act="t-open">✎ Écrire au tableau</button></div>`;
+  return `<p class="ask"><small>${lessonHtml(it.l)}</small><span class="consigne">Écrivez la lettre au tableau</span></p>
+    <div class="prompt cadre ${etat}"><span class="fr">${esc(it.name)} · ${esc(it.s)}</span></div>${bouton}${lu}`;
 }
 
 // Écrire le mot au clavier arabe, à partir du français, ou sous la dictée (dictee : on n'a que la voix enregistrée).

@@ -71,7 +71,9 @@ function tbContext() {
     const it = BY_ID[task.id]; if (!it) return libre;
     // En exercice, on ne montre le modèle que si l'arabe est déjà à l'écran ; sinon il donnerait la réponse
     const montre = task.kind === "intro" || ["ar2fr", "l2n", "f2l"].includes(task.ex);
-    return { id: it.id, text: it.ar, contexte: task.kind === "intro" ? "cours" : "exo:" + task.ex, montre, lettre: it.type === "letter" ? it : null, cle: it.id };
+    // Exercice « écrire la lettre au tableau » (exo:trace) : la lettre attendue est un secret (cache) — ni la bulle d'aide
+    // ni la ligne de lecture ne doivent la montrer avant l'heure ; seul le modèle lit le tracé quand l'élève a terminé.
+    return { id: it.id, text: it.ar, contexte: task.kind === "intro" ? "cours" : "exo:" + task.ex, montre, lettre: it.type === "letter" ? it : null, cle: it.id, cache: task.ex === "trace" };
   }
   return libre;
 }
@@ -258,6 +260,7 @@ function tbOcrVerifier() {
     const modele = tbOcrModele || (tbOcrCharger(), null); if (!modele) return;
     const debut = performance.now(), res = ocrLettre(modele, t.traits, t.forme), ms = performance.now() - debut;
     if (t !== tbl) return;                                     // tableau fermé ou rouvert entre-temps
+    if (t.ctx.cache) return;                                   // exercice : pas d'avis pendant l'écriture, le verdict tombe sur « Terminé »
     const attendue = t.ctx.lettre.ar, top = res.lettres.slice(0, 3);
     const g = ar => `<b style="font-size:22px">${ar}</b> ${tbOcrNom(ar)}`;
     let html;
@@ -279,7 +282,7 @@ const TB_LIVE_PAUSE = 200;
 let tbOcrLiveDernier = 0, tbOcrLiveMinuteur = 0, tbOcrLivePause = TB_LIVE_PAUSE;
 // Écran de lecture au repos : même structure et même hauteur que pendant une lecture, pour ne rien voir bouger quand on commence à écrire
 function tbOcrLiveVide(msg) {
-  const attendue = tbl && tbl.ctx.lettre ? tbl.ctx.lettre.ar : null;
+  const attendue = tbl && tbl.ctx.lettre && !tbl.ctx.cache ? tbl.ctx.lettre.ar : null;   // en exercice : ne pas révéler la lettre attendue
   const forme = tbl && tbl.forme === "auto" ? "position automatique" : (TB_FORMES_NOMS[tbl ? tbl.forme : "isolee"] || "lettre isolée");
   const entete = attendue ? "Lecture en direct" : `Lecture en direct · ${forme}`;
   return `<div class="tb-live-tete">${entete}</div><div class="tb-live-corps"><bdi class="tb-live-lu tb-live-fantome">·</bdi><span class="tb-live-pc tb-live-fantome">—</span></div><div class="tb-live-pied"><span class="tb-live-alt">${msg || "écris pour voir la lecture"}</span></div>`;
@@ -287,7 +290,7 @@ function tbOcrLiveVide(msg) {
 // Petit écran de lecture, au-dessus du tableau : la lettre lue en grand, son score, les autres choix, le refus, la durée
 function tbOcrLiveTexte(res, ms, formeLue, auto) {
   const top = res.lettres.slice(0, 3);
-  const attendue = tbl && tbl.ctx.lettre ? tbl.ctx.lettre.ar : null;
+  const attendue = tbl && tbl.ctx.lettre && !tbl.ctx.cache ? tbl.ctx.lettre.ar : null;
   const forme = TB_FORMES_NOMS[formeLue || (tbl ? tbl.forme : "isolee")] || "lettre isolée";
   const entete = attendue ? "Lecture en direct" : auto ? `Lecture en direct · auto → ${forme}` : `Lecture en direct · ${forme}`;
   const refus = `<span class="tb-live-alt">refus ${Math.round((res.refus || 0) * 100)} %</span><span class="tb-live-ms">${Math.round(ms)} ms</span>`;
@@ -782,7 +785,21 @@ function tbClick(e) {
   if (!el) return;
   switch (el.dataset.tb) {
     case "close": tbQuitter("croix"); return;   // la croix garde le tracé comme « Terminé »
-    case "done": tbNoterFin("termine"); tbKeep(false); tbRemember(); tableauClose(); return;
+    case "done": {
+      // Exercice « écrire la lettre » (contexte avec cache) : on lit le tracé tout de suite et on renvoie le résultat à l'application
+      const cache = tbl.ctx.cache; let lu = "", score = 0, refus = 0;
+      if (cache) {
+        if (!tbl.traits.length) { tbQuitter("termine"); return; }   // rien d'écrit : on ferme sans répondre
+        const modele = tbOcrModele || (tbOcrCharger(), null);
+        if (!modele || typeof ocrLettre !== "function") { tbMsg("Le modèle de lecture n'est pas encore prêt : réessayez dans un instant."); return; }
+        clearTimeout(tbOcrMinuteur);
+        const res = ocrLettre(modele, tbl.traits, tbl.forme), top = res.lettres[0];
+        lu = top ? top[0] : ""; score = top ? top[1] : 0; refus = res.refus || 0;
+      }
+      tbNoterFin("termine"); tbKeep(false); tbRemember(); tableauClose();
+      if (cache && typeof traceValider === "function") traceValider(lu, score, refus);
+      return;
+    }
     case "again": tbNoterFin("recommencer"); tbKeep(false); tbl.traits = []; tbl.styles = []; tbl.envoye = 0; tbl.t0 = 0; tbRemember(); tbDrawInk(); tbMsg(""); tbOcrLiveReset(); break;
     // Tout effacer sans toucher au minuteur (barre du haut)
     case "trash": tbl.traits = []; tbl.styles = []; tbl.cur = null; tbRemember(); tbDrawInk(); tbMsg(""); tbOcrLiveReset(); break;
