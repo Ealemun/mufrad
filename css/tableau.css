@@ -38,9 +38,10 @@
 .tb-live-pc { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tb-live-ok { font-size: 14px; color: var(--muted, #6b6b6b); }
 .tb-live-ok.juste { color: var(--gold-ink, #8a6d1f); font-size: 20px; font-weight: 700; }
+.tb-live-fantome { opacity: .25; }
 .tb-live-vide { font-size: 15px; color: var(--muted, #6b6b6b); min-height: 44px; display: flex; align-items: center; }
-.tb-live-pied { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--muted, #6b6b6b); min-height: 18px; }
-.tb-live-pied bdi { font-family: "Scheherazade New", serif; font-size: 18px; font-weight: 700; color: var(--ink); }
+.tb-live-pied { display: flex; gap: 12px; flex-wrap: nowrap; justify-content: center; align-items: center; font-size: 13px; color: var(--muted, #6b6b6b); height: 22px; overflow: hidden; }
+.tb-live-pied bdi { font-family: "Scheherazade New", serif; font-size: 17px; line-height: 1; font-weight: 700; color: var(--ink); }
 .tb-live-ms { font-variant-numeric: tabular-nums; }
 /* Mode essai : pas de rappel de la page derrière, une seule colonne centrée même sur grand écran */
 .tb-essai .tb-rappel { display: none; }

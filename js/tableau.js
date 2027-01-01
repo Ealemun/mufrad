@@ -178,7 +178,7 @@ function tbResize() {
   stage.style.width = w + "px"; stage.style.height = h + "px";
   [tbl.guide, tbl.ink].forEach(c => { c.width = Math.round(w * d); c.height = Math.round(h * d); c.getContext("2d").setTransform(d, 0, 0, d, 0, 0); });
   tbl.w = w; tbl.h = h; tbl.d = d; tbl.path = null;
-  tbDrawGuide(); tbDrawInk();
+  tbDrawGuide(); tbDrawInk(); tbOcrLiveLire();   // l'écran de lecture est déjà en place (au repos) dès l'ouverture
 }
 const tbColor = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#888";
 
@@ -251,6 +251,13 @@ function tbOcrVerifier() {
 // si une lecture a pris plus de 90 ms, la pause suivante vaut le double de sa durée.
 const TB_LIVE_PAUSE = 200;
 let tbOcrLiveDernier = 0, tbOcrLiveMinuteur = 0, tbOcrLivePause = TB_LIVE_PAUSE;
+// Écran de lecture au repos : même structure et même hauteur que pendant une lecture, pour ne rien voir bouger quand on commence à écrire
+function tbOcrLiveVide(msg) {
+  const attendue = tbl && tbl.ctx.lettre ? tbl.ctx.lettre.ar : null;
+  const forme = TB_FORMES_NOMS[tbl ? tbl.forme : "isolee"] || "lettre isolée";
+  const entete = attendue ? "Lecture en direct" : `Lecture en direct · ${forme}`;
+  return `<div class="tb-live-tete">${entete}</div><div class="tb-live-corps"><bdi class="tb-live-lu tb-live-fantome">·</bdi><span class="tb-live-pc tb-live-fantome">—</span></div><div class="tb-live-pied"><span class="tb-live-alt">${msg || "écris pour voir la lecture"}</span></div>`;
+}
 // Petit écran de lecture, au-dessus du tableau : la lettre lue en grand, son score, les autres choix, le refus, la durée
 function tbOcrLiveTexte(res, ms) {
   const top = res.lettres.slice(0, 3);
@@ -272,8 +279,8 @@ function tbOcrLiveLire() {
   if (!tbl || !(tbl.ctx.lettre || tbl.ctx.contexte === "essai-libre")) return;
   const t = tbl, zone = t.root.querySelector(".tb-live"); if (!zone) return;
   const modele = tbOcrModele || (tbOcrCharger(), null);
-  if (!modele) { zone.textContent = "Modèle en cours de chargement…"; return; }
-  if (!t.traits.length) { zone.textContent = ""; return; }
+  if (!modele) { zone.innerHTML = tbOcrLiveVide("Chargement du modèle…"); return; }
+  if (!t.traits.length) { zone.innerHTML = tbOcrLiveVide(); return; }   // au repos : le cadre reste en place, rien ne saute
   const debut = performance.now(); let res;
   try { res = ocrLettre(modele, t.traits, t.forme); } catch (e) { return; }   // une erreur ne doit jamais gêner l'écriture
   const ms = performance.now() - debut;
