@@ -39,6 +39,13 @@ function ocrSeparer(traits) {
 
 // Ajoute les traits d'attache que le tableau ne demande pas d'écrire : les images d'entraînement les ont.
 // forme : "isolee", "debut", "milieu" ou "fin" ; ligne : hauteur de la ligne d'écriture, dans le repère des traits.
+// CALIBRAGE MESURÉ (inventaire 01/01/2027 sur les formes attachées RÉELLES des trois jeux) : le corps
+// y occupe 0,47 (début) / 0,31 (milieu) / 0,50 (fin) de la hauteur d'image, largeur 0,81-0,84, centré.
+// Le rendu normalise la plus grande dimension à 0,81 de la toile ; avec 0,5 × max(largeur,hauteur) par
+// trait de raccord, le corps synthétique mesure 0,52 / 0,41 / 0,52 — déjà proche des cibles. Allonger
+// les raccords pour coller aux cibles (coefficients 0,75/0,80/0,62) A MESURÉ DONNÉ 19/30 AU BANC DES
+// ATTACHÉES CONTRE 23/30 AVEC 0,5 : la taille n'est pas le verrou, la FORME des raccords (courbes,
+// hauteur par lettre) l'est — à apprendre de vraies images de mots, pas à bricoler à l'aveugle.
 function ocrAttaches(traits, forme, ligne) {
   if (forme === "isolee" || !traits.length) return traits;
   const [x0, y0, x1, y1] = ocrCadre(traits), l = 0.5 * Math.max(x1 - x0, y1 - y0);
@@ -121,11 +128,12 @@ function ocrPredire(modele, img) {
 }
 
 
-/* --- De la classe reconnue à la lettre des 28 (proposition hermes-mufrad, 31/12/2026) -------------------------
+/* --- De la classe reconnue à la lettre des 28 + hamza (proposition hermes-mufrad, 31/12/2026, hamza 01/01/2027) ---
    Le réseau lit le CORPS de la lettre, sans les points (variante « corps »). Les classes qui ne diffèrent que
    par leurs points sont donc, pour lui, la même image : la lettre se décide en comptant les petits traits
-   au-dessus et au-dessous du corps. Un squelette + un motif de points qui ne correspond à aucune des 28
-   lettres est REFUSÉ (pas de fausse lettre) : hamza, lam-alif, alif maqsura, waw/yeh hamza, alif avec hamza. */
+   au-dessus et au-dessous du corps. La hamza se lit de la même façon : ء (corps propre), أ إ آ (alif + hamza
+   ou madda, au-dessus ou au-dessous), ؤ (waw + hamza), ئ (yeh + hamza). Restent refusés (pas de fausse
+   lettre) : lam-alif (ligature لا) et alif maqsura (ى, pas une des 28 lettres). */
 
 // Groupe de squelette d'une classe (le préfixe avant _regular/_begin/_middle/_end)
 const OCR_GROUPES = {
@@ -148,12 +156,18 @@ function ocrLettreRegle(groupe, forme, haut, bas) {
   const reg = forme === "isolee" || forme === "fin";
   const cle = groupe === "beh" ? (reg ? "beh_r" : "beh_m") : groupe;
   switch (cle) {
-    case "alif": return haut === 0 && bas === 0 ? "ا" : "";
+    // Hamza sur alif : au-dessus -> أ, en dessous -> إ, deux petits traits au-dessus (madda) -> آ (heuristique à confirmer)
+    case "alif":
+      if (haut === 0 && bas === 0) return "ا";
+      if (haut === 0 && bas >= 1) return "إ";
+      if (bas === 0 && haut === 1) return "أ";
+      if (bas === 0 && haut === 2) return "آ";
+      return "";
     case "beh_r": return haut === 0 && bas === 1 ? "ب" : haut === 2 && bas === 0 ? "ت" : haut === 3 && bas === 0 ? "ث" : "";
     case "beh_m": return haut === 0 && bas === 1 ? "ب" : haut === 2 && bas === 0 ? "ت" : haut === 3 && bas === 0 ? "ث"
       : haut === 1 && bas === 0 ? "ن" : haut === 0 && bas === 2 ? "ي" : "";
     case "noon": return haut === 1 && bas === 0 ? "ن" : "";
-    case "yaa": return haut === 0 && bas === 2 ? "ي" : "";
+    case "yaa": return haut === 0 && bas === 2 ? "ي" : haut >= 1 && bas <= 2 ? "ئ" : "";   // hamza sur le yeh -> ئ (indulgent : points du yeh tolérés dessous)
     case "jeem": return haut === 0 && bas === 0 ? "ح" : haut === 0 && bas === 1 ? "ج" : haut === 1 && bas === 0 ? "خ" : "";
     case "dal": return haut === 0 && bas === 0 ? "د" : haut === 1 && bas === 0 ? "ذ" : "";
     case "raa": return haut === 0 && bas === 0 ? "ر" : haut === 1 && bas === 0 ? "ز" : "";
@@ -166,8 +180,9 @@ function ocrLettreRegle(groupe, forme, haut, bas) {
     case "kaf": return haut === 0 && bas === 0 ? "ك" : "";
     case "lam": return haut === 0 && bas === 0 ? "ل" : "";
     case "meem": return haut === 0 && bas === 0 ? "م" : "";
-    case "waw": return haut === 0 && bas === 0 ? "و" : "";
-    default: return "";   // hamza, lam_alif, alif_maqsura : pas une des 28 lettres
+    case "waw": return haut === 0 && bas === 0 ? "و" : haut >= 1 && bas === 0 ? "ؤ" : "";   // hamza sur le waw -> ؤ
+    case "hamza": return "ء";   // hamza seule : son corps est la lettre (classe « hamza », sans points à compter)
+    default: return "";   // lam_alif (ligature لا), alif_maqsura (ى) : pas une des 28 lettres, on refuse
   }
 }
 

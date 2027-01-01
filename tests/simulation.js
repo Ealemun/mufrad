@@ -7,7 +7,7 @@ const unites = fs.readdirSync(path.join(__dirname, "..", "js", "unites")).filter
 const gram = fs.readdirSync(path.join(__dirname, "..", "js", "grammaire")).filter(f => f.endsWith(".js")).sort();
 const lect = fs.readdirSync(path.join(__dirname, "..", "js", "lecture")).filter(f => f.endsWith(".js")).sort();   // leçons de « Lire l'arabe »
 const code = [lire("js/contenu.js"), ...unites.map(f => lire("js/unites/" + f)), lire("js/assemblage.js"), lire("js/lexique.js"),
-  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/ocr-lettres.js"), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/textes.js"), lire("js/seance.js"), lire("js/app.js")].join("\n");gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
+  lire("js/clavier.js"), lire("js/grammaire.js"), ...gram.map(f => lire("js/grammaire/" + f)), lire("js/lecture.js"), ...lect.map(f => lire("js/lecture/" + f)), lire("js/ocr-lettres.js"), lire("js/ocr-mots.js"), lire("js/tableau-lettres.js"), lire("js/tableau.js"), lire("js/makharij.js"), lire("js/statistiques.js"), lire("js/accueil.js"), lire("js/textes.js"), lire("js/seance.js"), lire("js/app.js")].join("\n");gram.forEach(f => assert.ok(lire("index.html").includes("js/grammaire/" + f), "index.html ne charge pas js/grammaire/" + f));
 // Chaque fichier d'unité doit aussi être déclaré dans la page, sinon il ne serait jamais chargé
 unites.forEach(f => assert.ok(lire("index.html").includes("js/unites/" + f), "index.html ne charge pas js/unites/" + f));
 // Hors ligne : tout ce que charge index.html doit être copié à l'installation du service worker, et chaque fichier listé doit exister
@@ -1289,9 +1289,13 @@ assert.deepStrictEqual(r.lettresFautes, [], "sens d'écriture : tracé absent, h
   const vues = new Set();
   Object.values(ocr.OCR_GROUPES).filter((g, i, a) => a.indexOf(g) === i).forEach(g =>
     ["isolee", "debut", "milieu", "fin"].forEach(f => { for (let h = 0; h <= 4; h++) for (let b = 0; b <= 4; b++) { const l = ocr.ocrLettreRegle(g, f, h, b); if (l) vues.add(l); } }));
-  assert.deepStrictEqual([...vues].sort(), [...lire("js/contenu.js").matchAll(/ar: "([^"]+)"/g)].map(m => m[1]).sort(), "OCR : la règle des points rend exactement les 28 lettres, ni plus ni moins");
+  // Les 28 lettres du manuel, plus les six formes de hamza (ء أ إ آ ؤ ئ) désormais reconnues, ni plus ni moins
+  assert.deepStrictEqual([...vues].filter(l => !"ءآأؤإئ".includes(l)).sort(), [...lire("js/contenu.js").matchAll(/ar: "([^"]+)"/g)].map(m => m[1]).sort(), "OCR : la règle des points rend exactement les 28 lettres, ni plus ni moins");
+  assert.deepStrictEqual([...vues].filter(l => "ءآأؤإئ".includes(l)).sort(), ["ء", "آ", "أ", "ؤ", "إ", "ئ"].sort(), "OCR : la règle rend aussi les six formes de hamza (isolée et portées)");
   assert.deepStrictEqual([ocr.ocrLettreRegle("beh", "isolee", 0, 1), ocr.ocrLettreRegle("beh", "isolee", 2, 0), ocr.ocrLettreRegle("beh", "isolee", 3, 0)], ["ب", "ت", "ث"], "OCR : 1 point dessous = ب, 2 dessus = ت, 3 dessus = ث");
-  assert.deepStrictEqual([ocr.ocrLettreRegle("hamza", "isolee", 0, 0), ocr.ocrLettreRegle("alif", "isolee", 1, 0)], ["", ""], "OCR : un motif de points sans équivalent est refusé (jamais une autre lettre)");
+  assert.deepStrictEqual([ocr.ocrLettreRegle("hamza", "isolee", 0, 0), ocr.ocrLettreRegle("alif", "isolee", 1, 0), ocr.ocrLettreRegle("waw", "isolee", 0, 0), ocr.ocrLettreRegle("waw", "isolee", 1, 0)],
+    ["ء", "أ", "و", "ؤ"], "OCR : la hamza isolée et les hamzas portées (أ sur alif, ؤ sur waw) sont lues, le waw seul reste و");
+  assert.deepStrictEqual([ocr.ocrLettreRegle("lam_alif", "isolee", 0, 0), ocr.ocrLettreRegle("beh", "isolee", 0, 0), ocr.ocrLettreRegle("alif", "isolee", 3, 2)], ["", "", ""], "OCR : un groupe ou un motif de points sans équivalent est refusé (jamais une autre lettre)");
 }
 assert.deepStrictEqual(r.cadre, [400, 600, 300, 420], "un chemin est ramené au cadre de la lettre");
 assert.deepStrictEqual(r.alifCentre, [500, 500], "une lettre sans largeur est centrée dans son cadre");
