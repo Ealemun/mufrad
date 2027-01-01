@@ -40,11 +40,14 @@ function lecLecons() {
 // Les chapitres du sommaire (page « Lire l'arabe ») : les leçons de LEC_ORDRE regroupées, sans changer leur ordre.
 // « signe » : ce qu'on y apprend, montré en arabe à côté du nom du chapitre.
 const LEC_CHAPITRES = [
-  { fr: "Les lettres", signe: "ا ب ت", lecons: [1, 2] },
-  { fr: "Les voyelles brèves", signe: "بَ بِ بُ", lecons: [4, 5, 6] },
+  { fr: "Les lettres", signe: "ا ب ت", lecons: [1] },
+  { fr: "Les lettres attachées", signe: "ـبـ", lecons: [2] },
+  { fr: "Les voyelles brèves", signe: "بَ بِ بُ", lecons: [4] },
+  { fr: "Les voyelles doublées", signe: "بً بٍ بٌ", lecons: [5, 6] },
   { fr: "Les voyelles longues", signe: "بَا بُو بِي", lecons: [7, 8, 25, 9] },
   { fr: "La lettre sans voyelle", signe: "أَبْ", lecons: [10, 11, 19] },
-  { fr: "La lettre doublée", signe: "أَبَّ", lecons: [12, 21, 13, 18, 14, 15] },
+  { fr: "La lettre doublée", signe: "أَبَّ", lecons: [12, 21, 13] },
+  { fr: "Le lām de l'article", signe: "ال", lecons: [18, 14, 15] },
   { fr: "Les longues tenues", signe: "الٓمٓ", lecons: [26, 16, 3] },
   { fr: "Les dernières règles", signe: "ٱقْرَأْ", lecons: [17, 20, 22, 23, 24] },
 ];
@@ -151,13 +154,12 @@ const lecTitre = x => `leçon ${lecRang(x.lecon)}, étape ${x.k} sur ${x.sur}`;
 
 // --- L'écran d'un pas
 let lp = null;   // pas ouvert : { id, seance, t : départ, phase, k : écran de l'explication, choisi, vu, file, i, revoir, repris, moi, rec, msg, res }
-let lireChoix = null;   // leçon choisie sur la page « Lire l'arabe »
-let lireChap = null;    // chapitre ouvert sur cette page (rang dans LEC_CHAPITRES) ; null : le sommaire
+// Les étapes d'un chapitre, à la suite : un chapitre se parcourt d'un trait, sans choisir de leçon
+const lecPasChap = c => LEC_CHAPITRES[c].lecons.flatMap(lecPasDe);
 function lecOuvrir(id, seance) {
   const x = lecPas().find(y => y.id === id); if (!x) return;
   lp = { id, seance: Boolean(seance), t: Date.now(), te: Date.now(), phase: "voir", k: 0, choisi: null, vu: {}, file: [], i: 0,
-    revoir: null, repris: {}, moi: {}, rec: null, msg: "", res: null };
-  lireChoix = x.lecon;
+    revoir: null, repris: {}, moi: {}, rec: null, msg: "", res: null, liste: false };
   if (x.type === "intro") lecIntroDire(x);
   location.hash = "#pas";
 }
@@ -234,9 +236,26 @@ function viewPas() {
   const x = lp && lecPas().find(y => y.id === lp.id);
   if (!x) return `<p><a class="btn" href="#lire">Retour aux leçons de lecture</a></p>`;
   const l = lecLecons().find(y => y.n === x.lecon);
-  const corps = x.type === "intro" ? lecVueIntro(x) : x.type === "syl" ? lecVueSyllabes(x) : x.type === "gr" ? lecVueGraphies(x) : lecVueRegle(x, l);
-  return `<div class="lp lp-${x.type}"><div class="lp-tete"><div><h2>${AR(l.ar)}</h2><p class="muted lp-ou">Leçon ${l.rang} · étape ${x.k} sur ${x.sur}</p></div>
-    ${lp.seance ? `<a class="btn small ghost" href="#accueil">‹ Ma séance</a>` : `<a class="btn small ghost" href="#lire">‹ Leçons</a>`}</div>${corps}</div>`;
+  const c = lecChapDe(x.lecon), tous = lecPasChap(c), ou = `Étape ${tous.indexOf(x) + 1} sur ${tous.length}`;
+  const corps = lp.liste && !lp.seance ? lecVueEtapes(x, c) : x.type === "intro" ? lecVueIntro(x) : x.type === "syl" ? lecVueSyllabes(x) : x.type === "gr" ? lecVueGraphies(x) : lecVueRegle(x, l);
+  // Le compteur ouvre la liste des étapes du chapitre ; en séance, il reste un simple repère
+  return `<div class="lp lp-${x.type}"><div class="lp-tete"><div><h2>${esc(LEC_CHAPITRES[c].fr)}</h2>
+    ${lp.seance ? `<p class="muted lp-ou">${ou}</p>` : `<button class="lp-ou lp-compteur" data-act="g-pl-p-etapes" aria-expanded="${lp.liste}">${ou}<span class="lp-chevron" aria-hidden="true"></span></button>`}</div>
+    ${lp.seance ? `<a class="btn small ghost" href="#accueil">‹ Ma séance</a>` : `<a class="btn small ghost" href="#lire" aria-label="Retour aux chapitres">‹<span class="lire-quoi"> Chapitres</span></a>`}</div>${corps}</div>`;
+}
+// La liste des étapes du chapitre : une pastille par étape, rangées sous le nom de leur leçon. Celle qu'on touche s'ouvre.
+// La page du livre et la planche entière de la leçon en cours se trouvent ici aussi.
+function lecVueEtapes(x, c) {
+  const ls = lecLecons(); let i = 0;
+  const groupes = LEC_CHAPITRES[c].lecons.map(n => {
+    const l = ls.find(y => y.n === n), ps = lecPasDe(n);
+    return `<section class="lp-groupe"><small>${esc(l.fr)}</small><div class="lp-puces">${ps.map(y => { i++;
+      return `<button class="lp-puce${lecFait(y) ? " done" : ""}${y.id === x.id ? " ici" : ""}" data-act="g-pl-p-aller" data-id="${y.id}" aria-label="Étape ${i}${lecFait(y) ? ", faite" : ""}">${i}</button>`; }).join("")}</div></section>`; }).join("");
+  const p = PLANCHES.find(y => y.lecon === x.lecon);
+  const livre = (GRAPHIES[x.lecon] ? `<a class="lire-livre" href="${x.lecon === 2 ? "#graphies" : "#graphies-" + x.lecon}">${ICON_LIVRE} Page du livre</a>` : "")
+    + (p ? `<button class="lire-livre" data-act="g-pl-open" data-id="${p.id}">Toute la planche</button>` : "");
+  return `<div class="lp-etapes">${groupes}${livre ? `<div class="lire-liens">${livre}</div>` : ""}</div>
+    <div class="lp-bas"><button class="btn" data-act="g-pl-p-etapes">Reprendre l'étape</button></div>`;
 }
 
 // --- Les gestes
@@ -256,11 +275,10 @@ function lecFinir(x, juste) {
     voix: x.type === "syl" ? x.ids.some(id => AUDIO[id]) : null, seance });
   saveState();
   if (seance) { lp = null; jourFait("lire"); location.hash = "#accueil"; return; }
-  const suite = juste && lecPasDe(x.lecon).find(y => !lecFait(y));
+  // La suite du chapitre s'enchaîne ; chapitre fini : retour au sommaire
+  const suite = juste && lecPasChap(lecChapDe(x.lecon)).find(y => !lecFait(y));
   if (suite) { lecOuvrir(suite.id); return; }
-  lp = null; lireChoix = juste ? (lecSuivant() || x).lecon : x.lecon;
-  if (lireChap !== null && lecChapDe(lireChoix) !== lireChap) lireChap = null;   // chapitre fini : retour au sommaire
-  location.hash = "#lire";
+  lp = null; location.hash = "#lire";
 }
 // S'enregistrer sur la syllabe de l'exercice : un appui démarre, le suivant arrête. L'essai reste en mémoire, il n'est ni gardé
 // ni envoyé ; il est confié à lectureCorriger, qui ne répond pour l'instant que « non disponible ».
@@ -291,11 +309,16 @@ function lecClick(act, el) {
   const x = lp && lecPas().find(y => y.id === lp.id), id = el && el.dataset ? el.dataset.id : null;
   switch (act) {
     // Page « Lire l'arabe »
-    case "g-pl-p-chap": lireChap = +el.dataset.c; break;
-    case "g-pl-p-som": lireChap = null; break;
-    case "g-pl-p-lecon": lireChoix = +el.dataset.n; lireChap = lecChapDe(lireChoix); break;
-    case "g-pl-p-voir": lireChoix = +el.dataset.n; lireChap = lecChapDe(lireChoix); location.hash = "#lire"; break;
-    case "g-pl-p-go": { const ps = lecPasDe(+el.dataset.n), s = ps.find(y => !lecFait(y)) || ps[0]; if (s) lecOuvrir(s.id); break; }
+    // Un chapitre touché lance sa prochaine étape, sans écran entre les deux ; les lettres seules s'apprennent dans l'alphabet.
+    // Un chapitre fini n'a plus de suite : il s'ouvre sur la liste de ses étapes, pour revoir celle qu'on veut.
+    case "g-pl-p-chap": { const ps = lecPasChap(+el.dataset.c), s = ps.find(y => !lecFait(y));
+      if (s) lecOuvrir(s.id); else if (ps.length) { lecOuvrir(ps[0].id); lp.liste = true; } else plClick("g-pl-alpha", el); break; }
+    // Une leçon trouvée par la recherche s'ouvre de la même façon
+    case "g-pl-p-voir": { const ps = lecPasDe(+el.dataset.n), s = ps.find(y => !lecFait(y)) || ps[0];
+      if (s) lecOuvrir(s.id); else plClick("g-pl-alpha", el); break; }
+    // Dans une étape : la liste des étapes du chapitre, cachée derrière le compteur
+    case "g-pl-p-etapes": if (lp) lp.liste = !lp.liste; break;
+    case "g-pl-p-aller": lecOuvrir(el.dataset.id); break;
   }
   if (!x) return true;
   switch (act) {

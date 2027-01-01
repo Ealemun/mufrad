@@ -534,32 +534,52 @@ out.phase = { ambDefaut, reglages: viewSettings().includes('data-act="ambiance" 
 // Lire l'arabe : le bloc apparaît sous l'alphabet avec une carte par planche ; il n'y a plus de leçon rédigée
 location.hash = "#parcours"; render();
 const lireVu = $view.innerHTML.includes('href="#lire"') && !$view.innerHTML.includes('data-act="g-pl-open"') && !$view.innerHTML.includes("Je sais déjà lire");
-// Page « Lire l'arabe » : le sommaire du livre, sept chapitres qui couvrent les 26 leçons dans l'ordre du parcours ; un chapitre ouvert
-// montre ses leçons, la carte de la leçon choisie lance sa prochaine étape et garde les portes d'avant : la planche entière,
-// la page du livre, l'alphabet pour la leçon 1
-location.hash = "#lire"; lireChoix = null; lireChap = null; render(); const pageLire = $view.innerHTML;
+// Page « Lire l'arabe » : dix chapitres, une notion chacun, qui couvrent les 26 leçons dans l'ordre du parcours. Toucher un chapitre
+// lance sa prochaine étape sans rien demander ; la liste de ses étapes reste cachée derrière le compteur, avec la page du livre et
+// la planche entière ; un chapitre fini s'ouvre sur cette liste ; celui des lettres ouvre l'alphabet
+location.hash = "#lire"; lp = null; render(); const pageLire = $view.innerHTML;
 out.alphaOuvert = () => sheet === "alphabet";
 {
-  const cartes = lecLecons().map(l => (plClick("g-pl-p-lecon", { dataset: { n: String(l.n) } }), viewLire()));
-  out.pageLire = { chapitres: (pageLire.match(/class="lire-chap /g) || []).length, sansNumeros: !pageLire.includes("lire-tuile") && !/Leçon [0-9]/.test(pageLire),
+  const gardeLec0 = JSON.stringify(S.lec || null), gardePl0 = [S.plVu, S.plIntro], file0 = fileMesure.slice(), mes0 = S.mesure;
+  S.mesure = false; S.lec = { pas: {}, el: {} }; S.plVu = {}; S.plIntro = {};
+  const ouvre = c => (lp = null, plClick("g-pl-p-chap", { dataset: { c: String(c) } }), lp ? lp.id + (lp.liste ? "+" : "") : location.hash);
+  const faire = ps => ps.forEach(x => { S.lec.pas[x.id] = today(); });
+  const ch = i => lecPasChap(i);
+  out.pageLire = { chapitres: (pageLire.match(/class="lire-chap /g) || []).length,
+    sansChoix: !/Leçon [0-9]/.test(pageLire) && !pageLire.includes("lire-lecon") && !pageLire.includes("lire-carte") && !pageLire.includes("g-pl-p-lecon") && !pageLire.includes("g-pl-open"),
     couvre: LEC_CHAPITRES.flatMap(c => c.lecons).join(",") === LEC_ORDRE.join(","), noms: LEC_CHAPITRES.every(c => pageLire.includes(esc(c.fr)) && pageLire.includes(c.signe)),
-    lignes: LEC_CHAPITRES.map((c, i) => (plClick("g-pl-p-chap", { dataset: { c: String(i) } }), (viewLire().match(/class="lire-lecon /g) || []).length + (viewLire().match(/class="card lire-carte"/g) || []).length)).join(","),
-    retour: (plClick("g-pl-p-som", {}), viewLire().includes('data-act="g-pl-p-chap" data-c="0"')),
-    pl1: cartes[2].includes('data-act="g-pl-open" data-id="pl1"'), pl2: cartes[9].includes('data-act="g-pl-open" data-id="pl2"'),
-    planches: cartes.filter(c => c.includes('data-act="g-pl-open"')).length,
-    alphabet: cartes[0].includes('data-act="g-pl-alpha"') && !cartes[0].includes("g-pl-p-go") && (plClick("g-pl-alpha", {}), location.hash === "#parcours"),
-    sousTitres: lecLecons().every((l, i) => l.fr && cartes[i].includes(esc(l.fr))), etapes: cartes.slice(1).every((c, i) => c.includes('data-act="g-pl-p-go" data-n="' + lecLecons()[i + 1].n + '"')),
-    ordre: lecLecons().every((l, i) => l.rang === i + 1) && lecLecons().map(l => l.n).join(",") === LEC_ORDRE.join(","), numeros: cartes[7].includes("Leçon 8 · ") && cartes[7].includes('data-n="25"'), rattachees: PLANCHES.map(p => p.lecon).join(","),
-    lecon2: cartes[1].includes('href="#graphies"'), livre: cartes.map(c => (c.match(/href="#graphies-[0-9]+"/) || [""])[0]).filter(Boolean).join(" "),
+    uneNotion: LEC_CHAPITRES[2].lecons.join() + " " + LEC_CHAPITRES[3].lecons.join(), etapes: LEC_CHAPITRES.map((c, i) => ch(i).length).join(","),
+    direct: LEC_CHAPITRES.every((c, i) => !i || ouvre(i) === ch(i)[0].id) && location.hash === "#pas",
+    alphabet: pageLire.includes('class="lire-chap  ici" data-act="g-pl-alpha"') || pageLire.includes('data-act="g-pl-alpha" aria-label="Les lettres'),
+    ordre: lecLecons().every((l, i) => l.rang === i + 1) && lecLecons().map(l => l.n).join(",") === LEC_ORDRE.join(","), rattachees: PLANCHES.map(p => p.lecon).join(","),
     recherche: (allerQuery = "sans voyelle", allerResultats().includes('data-act="g-pl-p-voir" data-n="10"')) && (allerQuery = "lecture 18", allerResultats().includes('data-n="15"')) && (allerQuery = "quatre ou six", allerResultats().includes('data-n="26"')) };
   allerQuery = "";
-  plClick("g-pl-p-som", {}); location.hash = "#parcours";
-  plClick("g-pl-p-voir", { dataset: { n: "10" } }); out.pageLire.voir = location.hash === "#lire" && viewLire().includes('class="card lire-carte" data-n="10"') && viewLire().includes("La lettre sans voyelle");
+  // Le compteur discret, la liste qu'il ouvre, et le saut à une autre étape
+  ouvre(4); const ferme = viewPas(); plClick("g-pl-p-etapes", {}); const liste = viewPas();
+  plClick("g-pl-p-aller", { dataset: { id: ch(4)[9].id } }); const saute = lp.id === ch(4)[9].id && !lp.liste && viewPas().includes("Étape 10 sur 20");
+  plClick("g-pl-p-etapes", {}); plClick("g-pl-p-etapes", {}); const referme = !lp.liste;
+  ouvre(2); plClick("g-pl-p-etapes", {}); const liste2 = viewPas(); ouvre(1); plClick("g-pl-p-etapes", {}); const liste1 = viewPas();
+  lecOuvrir(ch(4)[0].id, true); const enSeance = viewPas();
+  out.pageLire.compteur = ferme.includes('data-act="g-pl-p-etapes" aria-expanded="false"') && ferme.includes("Étape 1 sur 20") && ferme.includes("<h2>Les voyelles longues</h2>") && !ferme.includes("lp-puce") && !ferme.includes("g-pl-open");
+  out.pageLire.liste = (liste.match(/class="lp-puce[ "]/g) || []).length + ":" + (liste.match(/class="lp-groupe"/g) || []).length + ":" + (liste.match(/class="lp-puce ici"/g) || []).length;
+  out.pageLire.saute = saute; out.pageLire.referme = referme;
+  out.pageLire.liens = liste2.includes('href="#graphies-4"') && liste2.includes('data-act="g-pl-open" data-id="pl1"') && liste1.includes('href="#graphies"') && !liste1.includes("g-pl-open");
+  out.pageLire.seance = !enSeance.includes("g-pl-p-etapes") && enSeance.includes("Étape 1 sur 20");
+  // Reprise là où l'on s'est arrêté ; la leçon finie, la suivante du chapitre s'enchaîne ; le chapitre fini, retour au sommaire
+  faire(ch(2).slice(0, 3)); out.pageLire.reprise = ouvre(2) === ch(2)[3].id;
+  faire(ch(2)); out.pageLire.fini = ouvre(2) === ch(2)[0].id + "+";
+  const d7 = lecPasDe(7); faire(d7.slice(0, -1)); lecOuvrir(d7[d7.length - 1].id); lecFinir(d7[d7.length - 1], true); out.pageLire.enchaine = lp && lp.id === lecPasDe(8)[0].id;
+  const c3 = ch(3); faire(c3.slice(0, -1)); lecOuvrir(c3[c3.length - 1].id); lecFinir(c3[c3.length - 1], true); out.pageLire.finChapitre = lp === null && location.hash === "#lire";
+  lp = null; plClick("g-pl-p-voir", { dataset: { n: "10" } }); out.pageLire.voir = location.hash === "#pas" && lp.id === lecPasDe(10)[0].id && viewPas().includes("La lettre sans voyelle");
+  lp = null; plClick("g-pl-p-chap", { dataset: { c: "0" } }); out.pageLire.lettres = lp === null && location.hash === "#parcours";
+  S.lec = JSON.parse(gardeLec0) || undefined; if (S.lec === undefined) delete S.lec; S.plVu = gardePl0[0]; S.plIntro = gardePl0[1];
+  ["plVu", "plIntro"].forEach(k => { if (S[k] === undefined) delete S[k]; });
+  fileMesure.splice(0, fileMesure.length, ...file0); S.mesure = mes0;
   // « Vous pouvez déjà déchiffrer » : rien tant qu'aucune leçon n'est finie ; après les voyelles brèves, des mots de la leçon de
   // lecture à venir, sans aucun signe qui n'a pas été vu
   const gardeLec = JSON.stringify(S.lec || null), gardePl = [S.plVu, S.plIntro];
   S.lec = { pas: {}, el: {} }; S.plVu = {}; S.plIntro = {};
-  const vide = lecLisibles().length; lireChap = null; const bientot = viewLire().includes("lire-bientot") && !viewLire().includes("lire-deja");
+  const vide = lecLisibles().length; const bientot = viewLire().includes("lire-bientot") && !viewLire().includes("lire-deja");
   lecPasDe(4).forEach(x => { S.lec.pas[x.id] = today(); });
   const m4 = lecLisibles(), texte6 = GRAPHIES[6].blocs.flatMap(bl => bl.cases).map(c => c[0]);
   lecPasDe(5).forEach(x => { S.lec.pas[x.id] = today(); });
@@ -567,7 +587,7 @@ out.alphaOuvert = () => sheet === "alphabet";
   out.lisibles = { vide, bientot, trois: m4.length, de6: m4.every(c => texte6.includes(c[0])), brefs: m4.every(c => !/[\u064B-\u064D\u0651\u0652\u0670]/.test(c[0])),
     tanwin: m5.some(c => /[\u064B-\u064D]/.test(c[0])), sansLongue: m5.every(c => !/[\u064E-\u0650][اوي]/.test(c[0])), sansSukun: m5.every(c => !/[\u0651\u0652\u06E1]/.test(c[0])),
     encart: viewLire().includes("Vous pouvez déjà déchiffrer") && (viewLire().match(/class="gr-case /g) || []).length === 3 };
-  S.lec = JSON.parse(gardeLec) || undefined; S.plVu = gardePl[0]; S.plIntro = gardePl[1]; lireChap = null;
+  S.lec = JSON.parse(gardeLec) || undefined; S.plVu = gardePl[0]; S.plIntro = gardePl[1]; lp = null; location.hash = "#lire";
 }
 // Les pas de lecture : chaque leçon découpée en étapes courtes, qui couvrent tout sans rien répéter ; la voix d'abord, puis
 // l'exercice sans la voix, la voix revient sur « À revoir » ; la progression et les statistiques gardent chaque syllabe
@@ -597,7 +617,7 @@ out.alphaOuvert = () => sheet === "alphabet";
   plClick("g-pl-p-non", {}); plClick("g-pl-p-suite", {});
   let tours = 0; while (lp && lp.id === "pl1-0" && tours++ < 20) plClick("g-pl-p-oui", {});
   const el = S.lec.el[file[0]], essais = fileMesure.filter(e => e.type === "lecture_essai"), fin = fileMesure.filter(e => e.type === "lecture_pas");
-  out.pasSyllabes = { hash, ecran: voir.includes("Leçon 3 · étape 2 sur 13") && voir.includes('class="pl-grille') && (voir.match(/data-act="g-pl-p-case"/g) || []).length === 6,
+  out.pasSyllabes = { hash, ecran: voir.includes("Étape 2 sur 13") && voir.includes("<h2>Les voyelles brèves</h2>") && voir.includes('class="pl-grille') && (voir.match(/data-act="g-pl-p-case"/g) || []).length === 6,
     entendues, phVoir, phLire, melangee: file.join() !== x.ids.join() && file.slice().sort().join() === x.ids.slice().sort().join(),
     sansVoix: !exo.includes("g-pl-p-modele") && !exo.includes("pl-grille") && exo.includes("1 / 6") && exo.includes('data-act="g-pl-p-oui"'),
     revoir: revoir.includes('data-act="g-pl-p-suite"') && !revoir.includes("g-pl-p-oui"), rallonge, redit, tours,
@@ -615,12 +635,12 @@ out.alphaOuvert = () => sheet === "alphabet";
   // Une leçon d'après le livre : une règle par étape, puis les mots à lire
   lecOuvrir("r18-0"); const regle = viewPas(); plClick("g-pl-p-fini", {}); plClick("g-pl-p-fini", {}); plClick("g-pl-p-fini", {});
   const mots = viewPas(); plClick("g-pl-p-mot", { dataset: { id: "0" } }); const revele = viewPas(); plClick("g-pl-p-oui", {});
-  out.pasRegles = { regle: regle.includes('class="lp-regle"') && regle.includes("Leçon 16 · étape 1 sur 4"), mots: (mots.match(/class="lp-mot /g) || []).length,
-    cache: !mots.includes(REGLES_LECTURE[0].ex[0][1]), revele: revele.includes(esc(REGLES_LECTURE[0].ex[0][1])), faite: lecPasDe(18).every(lecFait), retour: lp === null && location.hash === "#lire" };
+  out.pasRegles = { regle: regle.includes('class="lp-regle"') && regle.includes("Étape 1 sur 9"), mots: (mots.match(/class="lp-mot /g) || []).length,
+    cache: !mots.includes(REGLES_LECTURE[0].ex[0][1]), revele: revele.includes(esc(REGLES_LECTURE[0].ex[0][1])), faite: lecPasDe(18).every(lecFait), enchaine: Boolean(lp) && lp.id === lecPasDe(14)[0].id };
   // Les temps du madd : un point par temps sous la syllabe, et aucun son
   { const ec3 = ec(); lecOuvrir("r25-1"); const deux = viewPas(); lecOuvrir("r26-2"); const six = viewPas(); lecOuvrir("r26-0"); const sans = viewPas();
     out.pasMadd = { deux: (deux.match(/<i style=/g) || []).length + ":" + (deux.match(/2 temps/g) || []).length, six: (six.match(/<i style=/g) || []).length + ":" + (six.match(/6 temps/g) || []).length,
-      sans: !sans.includes("lp-rythme"), titre: deux.includes("Leçon 8 · étape 2 sur 5") && six.includes("Leçon 19 · étape 3 sur 6"), muet: ec() === ec3,
+      sans: !sans.includes("lp-rythme"), titre: deux.includes("Étape 11 sur 20") && six.includes("Étape 3 sur 9"), muet: ec() === ec3,
       source: REGLES_LECTURE.every(l => l.source && l.ex.length >= 3 && Object.keys(l.rythmes || {}).every(k => l.regles[k])) }; }
   // Lancé par la séance : l'étape « lire » est cochée et l'accueil revient
   x.ids.forEach(id => { delete AUDIO[id]; }); const ec2 = ec();
@@ -639,7 +659,7 @@ out.alphaOuvert = () => sheet === "alphabet";
   out.corrige = lectureCorriger({ size: 1 }, lecAttendu(x.ids[0]));
   fileMesure.splice(0, fileMesure.length, ...sauve); S.mesure = mes; [S.lec, S.plVu, S.plIntro, S.jour] = avant;
   ["lec", "plVu", "plIntro", "jour"].forEach(k => { if (S[k] === undefined) delete S[k]; });
-  lp = null; lireChoix = null; location.hash = "#lire"; render();
+  lp = null; location.hash = "#lire"; render();
 }
 // Pages du livre : chaque leçon écrite a ses tableaux, une couleur par lettre (les signes à part) ; toucher une case la montre en grand,
 // la retoucher la ferme ; une voyelle « auto » prend la couleur de la famille de sa lettre, dans la couche du dessous
@@ -1345,9 +1365,9 @@ assert.deepStrictEqual(r.phases, { phaseExo: "exercice", phaseTableau: "decouver
 assert.deepStrictEqual(r.exportReserve, { exportUtilisateur: false, exportContributeur: true }, "L'archive des enregistrements n'est offerte qu'aux contributeurs");
 assert.deepStrictEqual(r.plancheVoix, { pastille: true, lignes: 84, titre: true, file: true, total: true, lecon: true },
   "Onglet Voix : la planche de lecture a sa pastille, ses 84 syllabes, et l'enregistrement guidé les propose dans l'ordre");
-assert.deepStrictEqual(r.pageLire, { chapitres: 7, sansNumeros: true, couvre: true, noms: true, lignes: "2,3,4,3,6,3,5", retour: true, pl1: true, pl2: true, planches: 2, alphabet: true, sousTitres: true, etapes: true, ordre: true, numeros: true, rattachees: "4,10", lecon2: true,
-  livre: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 3, 17].map(n => `href="#graphies-${n}"`).join(" "), recherche: true, voir: true },
-  "Page Lire l'arabe : sept chapitres sans grille de numéros, qui couvrent les 26 leçons dans l'ordre du parcours, une carte par leçon avec son étape à lancer, la planche entière des leçons 4 et 10, la page du livre des leçons 2 à 17, l'alphabet pour la leçon 1, et la recherche y mène");
+assert.deepStrictEqual(r.pageLire, { chapitres: 10, sansChoix: true, couvre: true, noms: true, uneNotion: "4 5,6", etapes: "0,8,13,7,20,24,13,9,9,30", direct: true, alphabet: true, ordre: true, rattachees: "4,10", recherche: true,
+  compteur: true, liste: "20:4:1", saute: true, referme: true, liens: true, seance: true, reprise: true, fini: true, enchaine: true, finChapitre: true, voir: true, lettres: true },
+  "Page Lire l'arabe : dix chapitres d'une seule notion qui couvrent les 26 leçons dans l'ordre ; toucher un chapitre lance sa prochaine étape sans aucun choix ; le compteur ouvre la liste des étapes, la page du livre et la planche ; un chapitre fini s'ouvre sur cette liste ; la recherche ouvre la leçon");
 assert.deepStrictEqual(r.lisibles, { vide: 0, bientot: true, trois: 3, de6: true, brefs: true, tanwin: true, sansLongue: true, sansSukun: true, encart: true },
   "Vous pouvez déjà déchiffrer : rien avant la première leçon finie, puis trois mots du livre faits des seuls signes déjà vus");
 assert.deepStrictEqual(r.pas, { lecons: 26, ordre: "1,2,4,5,6,7,8,25,9,10,11,19,12,21,13,18,14,15,26,16,3,17,20,22,23,24", progressif: true,
@@ -1360,7 +1380,7 @@ assert.deepStrictEqual(r.pasSyllabes, { hash: "#pas", ecran: true, entendues: 6,
 assert.deepStrictEqual(r.pasIntro, { ecran: true, dernier: true, vue: true, suite: "pl1-1" }, "Pas d'explication : les écrans du signe, puis l'étape suivante de la leçon");
 assert.deepStrictEqual(r.pasGraphies, { id: "g2-b0-0", cases: 18, grand: true, pasFait: true, fait: true, suite: "g2-b0-1" },
   "Pas du livre : trois rangées, la case touchée en grand, « À revoir » laisse l'étape à refaire, « Bien lu » passe à la suivante");
-assert.deepStrictEqual(r.pasRegles, { regle: true, mots: 6, cache: true, revele: true, faite: true, retour: true },
+assert.deepStrictEqual(r.pasRegles, { regle: true, mots: 6, cache: true, revele: true, faite: true, enchaine: true },
   "Leçons d'après le livre : une règle par étape, puis les mots à lire, dont la lecture ne se montre qu'au toucher");
 assert.deepStrictEqual(r.pasMadd, { deux: "6:3", six: "6:1", sans: true, titre: true, muet: true, source: true },
   "Temps du madd : deux temps après les voyelles longues, quatre et six après la shadda et le sukūn, un point par temps, aucun son, chaque leçon a sa source");
@@ -1464,7 +1484,7 @@ assert.ok(r.adminSimple, "Partage des voix : un utilisateur voit seulement l'acc
 assert.deepStrictEqual(r.voixEtat, { aucun: true, moi: true, badge: true, point: true }, "Voix : état de chaque élément visible (moi, autre, à enregistrer)");
 assert.deepStrictEqual(r.choixVoix, { sansAncien: true, avecAncien: true, rognage: true }, "Voix : choisir entre l'ancien et le nouvel enregistrement");
 // Les réponses de la base factice arrivent après coup (promesses) : on vérifie au tour suivant
-setTimeout(() => assert.strictEqual(r.alphaOuvert(), true, "Leçon 1 de la page Lire l'arabe : le panneau de l'alphabet s'ouvre sur le parcours"), 0);
+setTimeout(() => assert.strictEqual(r.alphaOuvert(), true, "Chapitre des lettres de la page Lire l'arabe : le panneau de l'alphabet s'ouvre sur le parcours"), 0);
 setTimeout(() => assert.deepStrictEqual(r.essai(), { refus: true, lecture: true, jamaisAppele: true, auth: true, stats: true }, "Version d'essai : lecture seule de la vraie base, sauf les statistiques"), 0);
 assert.deepStrictEqual(r.fiches, { lien: true, queFiches: true, rienNote: true, alphabet: true, ouvrables: true }, "revoir les fiches : sans exercice ni note ; alphabet dans l'ordre, seules les lettres vues s'ouvrent");
 assert.deepStrictEqual(r.numeros, { label: true, court: true, alphabet: true, insertion: true, interne: true }, "numéros de leçons : rang dans l'unité, recalculé quand on insère ou ajoute une leçon");

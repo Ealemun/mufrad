@@ -17,47 +17,27 @@ const chiffresAr = n => String(n).replace(/\d/g, c => "٠١٢٣٤٥٦٧٨٩"[c])
 // Page « Lire l'arabe » : le sommaire du livre. Sept chapitres (LEC_CHAPITRES, js/lecture/pas.js), l'alphabet en tête, chacun avec
 // ce qu'on y apprend et sa barre de progression ; au-dessus, un bouton qui reprend à la prochaine étape, et les mots que l'élève
 // peut déjà déchiffrer (lecLisibles). Toucher un chapitre ouvre ses leçons. Tout tient à l'écran, sans défiler.
-// Avancement d'une leçon : ses étapes faites ; pour la leçon 1, que le panneau de l'alphabet couvre, les lettres vues.
+// Avancement d'une leçon : ses étapes faites ; pour la leçon 1, que l'alphabet couvre, les lettres vues.
 function lireCompte(l) {
   if (l.n === 1) return [LETTERS.filter(isSeen).length, LETTERS.length];
   const ps = lecPasDe(l.n); return [ps.filter(lecFait).length, ps.length];
 }
 function viewLire() {
   const ls = lecLecons(), suiv = lecSuivant();
-  if (lireChap !== null && LEC_CHAPITRES[lireChap]) return lireChapitre(ls, lireChap);
   const ici = suiv && lecPret() ? lecChapDe(suiv.lecon) : 0;   // le chapitre où l'on en est, entouré d'or
+  // Un chapitre : son nom, son avancement, son signe. Le toucher lance sa prochaine étape ; celui des lettres ouvre l'alphabet.
   const chaps = LEC_CHAPITRES.map((c, i) => {
     const [f, n] = c.lecons.map(x => lireCompte(ls.find(l => l.n === x))).reduce((t, x) => [t[0] + x[0], t[1] + x[1]], [0, 0]);
-    return `<button class="lire-chap ${f >= n ? "done" : f ? "learn" : ""}${i === ici ? " ici" : ""}" data-act="g-pl-p-chap" data-c="${i}" aria-label="${esc(c.fr)}, ${Math.round(100 * f / n)} % fait">
+    return `<button class="lire-chap ${f >= n ? "done" : f ? "learn" : ""}${i === ici ? " ici" : ""}" ${lecPasChap(i).length ? `data-act="g-pl-p-chap" data-c="${i}"` : `data-act="g-pl-alpha"`} aria-label="${esc(c.fr)}, ${Math.round(100 * f / n)} % fait">
       <span class="lire-chap-t"><b>${esc(c.fr)}</b><span class="lire-bar"><span style="width: ${Math.round(100 * f / n)}%"></span></span></span>${AR(c.signe)}</button>`; }).join("");
-  const nom = suiv && LEC_CHAPITRES[lecChapDe(suiv.lecon)].fr;
   const bouton = !lecPret() ? `<button class="btn" data-act="g-pl-alpha">Apprendre les lettres ›</button>`
-    : suiv ? `<button class="btn" data-act="g-pl-p-go" data-n="${suiv.lecon}">${lecPas().some(lecFait) ? "Reprendre" : "Commencer"}<span class="lire-quoi"> : ${esc(nom.toLowerCase())}</span> ›</button>` : "";
+    : suiv ? `<button class="btn" data-act="g-pl-p-chap" data-c="${ici}">${lecPas().some(lecFait) ? "Reprendre" : "Commencer"} ›</button>` : "";
   const mots = lecLisibles();
   const deja = mots.length ? `<section class="lire-deja"><small>Vous pouvez déjà déchiffrer</small>
       <div class="gr-page lire-mots" dir="rtl" style="grid-template-columns: repeat(${mots.length}, minmax(0, 1fr))">${mots.map(c => `<div class="gr-case ${c[3] || ""}" role="img" aria-label="${esc(c[0])}">${grMot(c)}</div>`).join("")}</div></section>`
     : `<p class="muted lire-bientot">Vos premiers mots arrivent avec les voyelles brèves.</p>`;
   return `<div class="row between"><h2>Lire l'arabe</h2><a class="btn small ghost" href="#aller">‹ Aller à…</a></div>
     ${bouton}${deja}<div class="lire-chaps">${chaps}</div>`;
-}
-// Un chapitre ouvert : ses leçons dans l'ordre, celle qu'on a choisie dépliée en carte. La carte lance la prochaine étape de la
-// leçon et garde les portes d'avant : la page du livre, la planche entière ; la leçon 1 ouvre le panneau de l'alphabet.
-function lireChapitre(ls, k) {
-  const c = LEC_CHAPITRES[k], siennes = c.lecons.map(n => ls.find(l => l.n === n));
-  if (!c.lecons.includes(lireChoix)) lireChoix = (siennes.find(l => { const [f, n] = lireCompte(l); return f < n; }) || siennes[0]).n;
-  const lignes = siennes.map(l => {
-    const [f, n] = lireCompte(l);
-    if (l.n !== lireChoix) return `<button class="lire-lecon ${f >= n ? "done" : f ? "learn" : ""}" data-act="g-pl-p-lecon" data-n="${l.n}"><span>${esc(l.fr)}</span><span class="pill ${f >= n ? "known" : f ? "learn" : ""}">${f >= n ? "Faite" : f + " / " + n}</span></button>`;
-    const p = PLANCHES.find(x => x.lecon === l.n), g = GRAPHIES[l.n];
-    const bouton = l.n === 1 ? `<button class="btn" data-act="g-pl-alpha">Ouvrir l'alphabet ›</button>`
-      : `<button class="btn" data-act="g-pl-p-go" data-n="${l.n}">${f >= n ? "Refaire" : f ? "Reprendre" : "Commencer"} ›</button>`;
-    const liens = (g ? `<a class="lire-livre" href="${l.n === 2 ? "#graphies" : "#graphies-" + l.n}">${ICON_LIVRE} Page du livre</a>` : "")
-      + (p ? `<button class="lire-livre" data-act="g-pl-open" data-id="${p.id}">Toute la planche</button>` : "");
-    return `<section class="card lire-carte" data-n="${l.n}"><div class="lire-titre">${AR(l.ar)}<small>Leçon ${l.rang} · ${esc(l.fr)}</small></div>
-      <p class="muted lire-compte">${l.n === 1 ? `${f} lettre${f > 1 ? "s" : ""} sur ${n}` : f >= n ? "Leçon faite" : `${f} étape${f > 1 ? "s" : ""} sur ${n}`}</p>
-      ${bouton}${liens ? `<div class="lire-liens">${liens}</div>` : ""}</section>`; }).join("");
-  return `<div class="row between"><h2>${esc(c.fr)}</h2><button class="btn small ghost" data-act="g-pl-p-som" aria-label="Retour au sommaire">‹<span class="lire-quoi"> Sommaire</span></button></div>
-    <div class="lire-lecons">${lignes}</div>`;
 }
 
 /* --- Planches de lecture (#planche) : la manière des méthodes classiques, comme al-Qāʿida an-Nūrāniyya.
