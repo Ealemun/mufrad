@@ -253,3 +253,119 @@ un téléphone « modeste » (0,6-1 GFLOP/s) est 6 à 10 fois plus rapide.
   raccordante ; debut après une non raccordante ; milieu entre deux raccordantes ; fin en dernier).
 - Pod B : `hermes/inventaire.py`, `hermes/banc_modeles.py`, `hermes/logs/inventaire.log` (152 lignes),
   `hermes/candidats/banc_modeles.json`, `hermes/candidats/gros_doux_3jeux.*`.
+
+## Mission hamza & harakat — 1er janvier 2027 (seconde passe, branche `ocr-harakat-hamza`)
+
+### 1. Hamza : le blocage était la règle JS, pas le réseau
+
+Mesure d'abord (`hermes/inventaire.py`, log pod B) : le réseau lit BIEN les classes hamza —
+`alif_hamza` 0,958 (n=262), `alif_hamza_below` 0,928, `waw_hamza` 0,804, `yeh_hamza_end` 0,569,
+`lam_alif` 0,983. Mais la règle JS jetait tout : `alif_hamza` → « ا », `waw_hamza` → « و »,
+`yeh_hamza` et `hamza` → refus. **Correctif** : `ocrLettreRegle` accepte désormais `base` (nom de
+classe) et `hamza` (comptes détachés classés par forme) — 6 arguments, rétrocompatible (les appels
+à 4 arguments de `tests/simulation.js` gardent leur comportement, vérifié par `regle-test.js`).
+La hamza dans le corps (classes `alif_hamza*`, `waw_hamza`, `yeh_hamza*`) est lue par la classe ;
+les hamzas détachées sont comptées par forme (1 au-dessus → أ, 2 → آ, 1 en dessous → إ).
+
+**Résultats mesurés** (banc hamza, 39 cas, forms synthétiques Scheherazade New + hamzas détachées) :
+- Hamza isolée détachée (S1) : **6/6** (ء أ إ آ ؤ ئ).
+- Faux positifs sur lettres vocalisées (S5) : **0/10** (7/10 avant correctif).
+- Hamza dans le corps, positions « fin » : أ 97 %, إ 95 %, ؤ 88 %, آ 95 % — OK.
+- Hamza raccordée (un seul trait continu) : **toujours ERS** (أ début → ل 96 %…). Cause : classes
+  manquantes (pas de `alif_hamza_begin/middle`, `yeh_hamza` seulement middle/end, `hamza` nue
+  seulement regular) — le réseau n'a jamais vu ces formes. Solution : synthèse des formes raccordées
+  ou données manuscrites réelles (voir §4).
+
+### 2. Harakat : fatha, kasra, tanwin, shadda nommés ; damma/sukun pas encore
+
+Mesure clé (`/tmp/dbg-damma.js`) : **le tableau enregistre un point i'jam comme UN seul point**
+(taps, aire nulle) alors qu'une damma est une boucle fermée à 5 points — les deux sont séparables.
+`ocrClasserPetits` classe donc chaque petit trait en quatre familles :
+- **points** : taps simples et marques courtes ouvertes ;
+- **hamza** : zigzag étroit (l/h ≤ 0,7 avec ≥ 1 changement de direction) ou grand zigzag ouvert ;
+- **harakats** : fatha/kasra = trait oblique fin ouvert (l/h ≥ 1,2) ; shadda = « w » large (≥ 3
+  changements) ;
+- **boucles** : petites boucles fermées (candidates damma/sukun) — **jamais comptées comme points**.
+
+Pourquoi « jamais comptées » : un faux point inventait des lettres (mesuré 01/01/2027 : ب+damma →
+« ئ » à 0 % de confiance via une branche yaa léguée, ت+damma → ث, م+damma → خ). La boucle est donc
+une famille à part : la lettre reste juste (بُ → ب, تُ → ت), la haraka non nommée. `ocrNommerHaraka`
+nomme fatha, kasra, fathatan, kasratan, shadda ; damma et sukun rendront un nom dès que de vraies
+écritures manuscrites permettront de distinguer boucle et point dessiné en rond. Post-pass « traits
+droits » : deux traits droits fins du même côté = madda (→ آ) ; un seul (alif khanjariyya) reste
+point (→ ا, jamais أ). `ocrLettre` rend `haraka` (nom ou null) ; `ocrMots` le propage segment par
+segment (`lettres[i].haraka`).
+
+**Banc harakat** (`ocr/hermes/banc-harakat.js`, 20 lettres × 7 harakats + 3 mots vocalisés) :
+- **133/140 conformes ; 0 lecture fausse due aux harakats** (critère de la mission : une haraka mal
+  placée ne doit rien produire de faux — respecté : lettre toujours juste, haraka nommée ou null).
+- Les 7 ERS restants sont tous **د+haraka → ل** : confusion dal→lam du réseau, préexistante (mesurée
+  sans haraka : د début → ل 31 % dans les attachées). Pas un problème de harakat.
+- Mots vocalisés : قَلَم → « قلم » [fatha] ✓, كَتَبَ → « كتب » [fatha×3] ✓ (segmentation + harakats
+  parfaites), ذَهَبَ → « نهب » (confusion ذ→ن du réseau).
+
+### 3. Garde géométrique anti-effondrement (mots à hamza)
+
+Mesuré : أحمد segmente en 2 zones (ا+hamza+ح / م+د) mais le réseau **sature sur le squelette du mot
+entier** et le lit « س » à 97-99 % (classe vue, hors distribution) ; le repli « lettre unique »
+(+15 % sur la moyenne) effondrait alors tout. Correctif : un mot plus large que 1,7 × sa hauteur ne
+peut être ni fusionné ni lu en une seule lettre (`peutEtreUneLettre` dans `ocr-mots.js`). أحمد →
+désormais 2 segments à faible confiance (ح 36 %, ط 59 %) au lieu d'un « س » 99 % faux. La vraie
+solution reste des données de mots réels (§4).
+
+### 4. Recensement des jeux de données (sous-agent, 01/01/2027)
+
+Transcript complet : `cache/delegation/live/deleg_ec24b7a9/task-0.log` (pod A). Verdicts :
+
+| Jeu | Licence (vérifiée) | Contenu | Verdict |
+|---|---|---|---|
+| **Pratiwi 2022** (Mendeley `xxcnvz8n4t`) | **CC BY — confirmée via l'API Mendeley** | 2 464 PNG 300×300, 101 classes lettres × fatha/kasra/damma, isolées | **À télécharger (pod B)** — le seul jeu de harakats manuscrites réel |
+| **Egyptian-Handwriting-Dataset** (OmarMDiab, HuggingFace) | CC BY 4.0 **auto-déclarée** (503 téléchargements, pas de source amont trouvée) | Mots manuscrits réels, par écrivain, enfants compris | Meilleur candidat « mots réels », réserves de licence |
+| **SAQR** (Zenodo 21800018/19, Data in Brief 2026) | CC BY 4.0 | Synthétique → réel, HTR, attributs démographiques | Candidat mots/lignes |
+| **Dhad** (daadturki1/Dhad, MDPI Appl. Sci. 2024) | **aucun fichier de licence** (API GitHub 404) | Enfants saoudiens, avec diacritiques | Email à KSU (ialturaiki@ksu.edu.sa) pour licence écrite — sinon RIEN |
+| Hijja2 (israksu) | aucune licence | Comme Hijja | Rien sans accord écrit |
+| KHATT | contrat LDC non-membre (**payant**) + non vocalisé | — | **Écarté** (payant) |
+| IFN/ENIT | formulaire signé + « non-commercial research » | — | **Écarté** (formulaire + restriction) |
+| AlexU-Word | aucune licence trouvée, lien mort | — | Écarté |
+| AHCD (El-Sawy) | ODbL visible seulement sur Kaggle, auteurs muets | — | Signalé, non retenu |
+| muharaf-public (HF) | CC BY-NC-SA 4.0 (tag HF) | 10k-100k | À peser (NC + SA) avant usage |
+| AHTID/MW | « available for non-commercial research » | — | Demande requise |
+
+**Mastodonte (auto-étiquetage)** : les jeux retenus sont déjà étiquetés (Pratiwi = lettres ×
+harakats ; Egyptian-Handwriting = mots) — le pseudo-étiquetage n'est pas nécessaire pour eux.
+Le LLM SSPCloud (qwen4-35b-moe) est textuel (pas d'entrée image) : il ne peut pas étiqueter des
+images en l'état. Pour des données non étiquetées à l'avenir, il faudrait un VLM (type Qwen-VL) ;
+l'évaluation demandée (200 images étiquetées, taux d'erreur, seuil justifié) est mise en attente —
+conclusion honnête : **l'auto-étiquetage ne vaut pas le coup tant qu'aucun mastodonte image n'est
+disponible, et les jeux gratuits suffisamment étiquetés rendent l'étape inutile pour l'instant**.
+
+### 5. Ce qui manque comme données (honnêtement)
+
+1. **Hamza raccordée début/milieu** (أ إ ؤ ئ dans un mot) : classes absentes du modèle → synthèse
+   des formes raccordées (le tableau sait les dessiner) ou réentraînement avec ces classes sur
+   AHAWP/HMBD (qui les contiennent).
+2. **Damma/sukun réels** : géométrie boucle vs point sur écritures manuscrites (Pratiwi) → seuils.
+3. **Mots manuscrits réels** (Egyptian-Handwriting, SAQR) : segmentation + saturation réseau.
+4. **Confusions réseau د→ل et ذ→ن** : réentraînement avec plus de données (les 7 ERS harakat et
+   ذَهَبَ→« نهب » en découlent).
+
+### 6. Chiffres de la passe (01/01/2027)
+
+- `regle-test.js` : **45/45** (classes hamza, hamzas détachées, classifieur, madda, boucles,
+  khanjariyya, yaa, rétrocompatibilité 4 arguments).
+- `tests/simulation.js` : **vert** (383 éléments, 24 dus, 24 acquis).
+- Banc hamza : **14/39** conformes ; S5 **0 faux positif / 10**.
+- Banc harakat : **133/140** ; 0 ERS dû aux harakats ; 7 ERS = د→l réseau.
+- Banc mots : attachées **21/30** (référence 22 — ي milieu, réseau) ; 37 mots : lettres 10/37,
+  segmentation 13/37 (référence 11/14 — la garde géométrique retire les effondrements faux ;
+  l'écart restant vient du réseau sur mots composés).
+- `.bin` inchangé (ref_doux_3jeux, 188,7 Ko) : la couche harakat/hamza est du JS pur — **latence et
+  poids inchangés** (≤ 50 ms/lettre estimé, ≤ 1 Mo respecté).
+
+### 7. API à brancher (lecture en direct)
+
+`ocrMots(modele, traits, opts)` rend désormais `lettres[i].haraka` : `null` (pas de haraka ou non
+nommée), `"fatha"`, `"kasra"`, `"fathatan"`, `"kasratan"`, `"shadda"`. Pour l'affichage vocalisé :
+composer la lettre + le nom de haraka (ex. ب + fatha → « بَ »). `ocrLettre` rend le même champ.
+Aucun changement de signature ailleurs ; `ocr/hermes/regle-test.js` et `ocr/hermes/banc-harakat.js`
+sont les bancs de non-régression (`node ocr/hermes/regle-test.js` → 45/45).
