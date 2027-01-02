@@ -535,3 +535,52 @@ Prochaine étape pour ces deux classes : resynthétiser avec le rendu des bancs 
 tracé que `motAvecHamza`/`hamzaRaccordee`) pour que distribution d'entraînement et d'évaluation
 coïncident, ou collecter de vrais glyphs ئ/ؤ raccordés. Tant que ce n'est pas fait, les chemins
 réels (`ocrMots`, mode auto tableau) continuent de s'auto-corriger vers ئ/ؤ (59 % mesuré).
+
+## 2 janvier 2027 — vraies graphies manuscrites (mission) : `hamza3_reel` livré
+
+**Objectif** : remplacer les images synthétiques échouées (`hamza2_3jeux`) par de vraies écritures
+pour les formes raccordées de hamza. Trois agents de recherche ont vérifié les licences à la
+source ; téléchargements et extractions faits uniquement sur le pod B (données jamais recopiées).
+
+**Jeux examinés** (licence lue à la source) :
+- **Egyptian-Handwriting** (HuggingFace, tag CC BY 4.0) — déjà sur le pod B : 11 216 mots réels.
+- **IFN/ENIT** (ifnenit.com) — démo 569 mots téléchargée (4,87 Mo, 10 scripteurs, TIFF +
+  transcription latine `AW2` par lettre) ; base complète (26 200 mots) derrière formulaire.
+- **AHTID/MW** (ICFHR 2012, Mezghani et al.) — 22 896 mots + 126 511 caractères annotés avec
+  formes positionnelles et hamza, mais **pas de téléchargement direct** (contacter les auteurs).
+- **KHATT** — version officielle = LDC payant ; miroir HuggingFace `benhachem/KHATT`
+  **sans tag de licence** → écarté.
+- **AHAWP** (Mendeley `2h76672znt`, CC BY NC 3.0) — lettres déjà en prep ; les 8 144 mots
+  restent inaccessibles (API Mendeley 404/502, téléchargement 403).
+- **AHCD** (github `mloey`) — 13 440 images d'entraînement en 32×32 mais **licence = null** →
+  écarté (lettres isolées de toute façon).
+- **MADBase/ADAB** (AUC), **Muharaf** (CC BY-NC-SA + 428 images propriétaires), **HMBD v1**
+  (déjà en prep) : licence absente, ShareAlike ou déjà utilisée → écartés.
+- **Pratiwi** : pas de hamza ni de formes raccordées (harakat seulement).
+
+**Extraction EGY** (`extraire_hamza_reel.py`) : 764 crops selon les conventions prep (cadre 84,
+toile 128, /4 → 32×32) : `alif_hamza` 602 (أ début), `alif_hamza_below` 139 (إ début),
+`yeh_hamza_middle` 12, `waw_hamza` 10, `yeh_hamza_end` 1. Vérification en résolution native :
+la hamza est présente mais petite (~5 px) et éloignée de l'alif (sources ~139×62) → signal plus
+faible que le rendu prep. آ volontairement exclu (madda = règle JS ; l'entraîner comme
+alif_hamza risquerait de casser le cas S1 آ).
+
+**Entraînement `hamza3_reel`** (archi ref_doux + 764 crops réels, 50 époques) : test forme
+0,6922 / lettre 0,7222 (≈ ref_doux — 764 crops = 0,7 % du corpus) ; le modèle lit ses propres
+crops EGY à 95-97 % lettre (val 0,9659 / test 0,9519).
+
+**Bancs** (`ref_doux` → `hamza3_reel`, mêmes bancs) : règle 45/45 = ; hamza 18/39 = (ERS
+raccordées inchangées — la hamza EGY réelle est trop faible pour matcher le rendu fusionné du
+banc) ; harakats ERS 7/140 = ; **attachées 21 → 23/30 (+2)** : ي milieu ERS ئ → OK (axe mission :
+confusion hamza/ي corrigée), ب/ت milieu +32 points ; **mots du manuel lettres 10 → 11/37,
+segmentation 13 → 14/37** ; formes 11 → 10/11 (−1 : ئ isolé, lettre lue correctement, seule la
+position change — banc non gardé par la mission) ; simulation verte.
+
+**Décision** : `hamza3_reel` livré (`js/ocr-lettres.bin`, md5 `57bc1286…`, 188 700 o, 105
+classes) — aucune régression sur les bancs gardés, gain réel sur l'axe mission (attachées +
+confusion hamza/ي). Le −1 sur les formes (ئ isolé) est documenté ; le rollback tient en une ligne
+(`git checkout js/ocr-lettres.bin`).
+
+**Limites restantes** : les ERS raccordées (أ/إ/ؤ/ئ → ا/و/ي) sont inchangées. Leviers :
+synthèse imitant le rendu des bancs (zigzag `HAMZA_BASE` ×0.8 fusionné en un seul trait),
+AHTID/MW (contacter les auteurs), mots AHAWP (accès Mendeley).
