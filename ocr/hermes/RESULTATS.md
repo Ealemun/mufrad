@@ -509,3 +509,29 @@ cas (boucles ≠ points dans le classifieur), seule la haraka n'est pas nommée.
 2. Banc harakat enrichi avec des marques réelles Pratiwi (fatha/kasra/damma découpées) pour
    valider les seuils du classifieur sur des écritures réelles.
 3. Cursif réel (Egyptian-Handwriting) : étape suivante du plan, inchangée.
+
+## 2 janvier 2027 — entraînement `hamza2_3jeux` (107 classes) : essayé, non livré
+
+Entraînement lancé sur le pod B dès le GPU libre (mission du 02/01) : 107 classes (105 livrées +
+`yeh_hamza_begin` + `waw_hamza_end`), 4 jeux `prep/` dont 2 400 images synthétiques, architecture
+ref_doux, 50 époques, 184 219 paramètres. Résultat d'entraînement : test forme 0,6978 / lettre
+0,7250 (vs 0,6923 / 0,7218 pour ref_doux), hamza-synth 1,000 / 1,000 sur son test (n=400) — les
+deux nouvelles classes sont apprises sur leur propre distribution.
+
+Bancs mesurés avec le nouveau `.bin` (188 880 o) : unitaires 45/45, harakats 133/140, simulation
+verte, mots du manuel 10/37 — inchangés ; attachées 21 → 23/30 (+2) ; **hamza 18 → 17/39 (−1)** :
+le cas ئ milieu, conforme avant, devient ERS (1 %). Surtout, les cas cibles restent échoués :
+ئ début 0 %, ؤ raccordée fin ERS (93 %), أ raccordée début ERS (94 %). Cause : le rendu synthétique
+(`synth_hamza.py`, conventions `exporter_traces`) ne correspond pas au rendu du banc
+(`motAvecHamza`/`hamzaRaccordee`) — le réseau a appris la distribution synthétique, pas celle
+des bancs.
+
+**Décision (règle de mission : aucune régression)** : on garde `ref_doux_3jeux`
+(`js/ocr-lettres.bin`, md5 `d6e7ce5e…`, 188 700 o, 105 classes). `hamza2_3jeux.pt/.bin` restent
+sur le pod B pour référence. Latence mesurée avec le nouveau modèle : 39,5-41,1 ms/lettre
+(CPU serveur) — dans la fourchette estimée, mais la régression hamza prime.
+
+Prochaine étape pour ces deux classes : resynthétiser avec le rendu des bancs (mêmes fonctions de
+tracé que `motAvecHamza`/`hamzaRaccordee`) pour que distribution d'entraînement et d'évaluation
+coïncident, ou collecter de vrais glyphs ئ/ؤ raccordés. Tant que ce n'est pas fait, les chemins
+réels (`ocrMots`, mode auto tableau) continuent de s'auto-corriger vers ئ/ؤ (59 % mesuré).
