@@ -10,7 +10,9 @@ import pyarrow.parquet as pq
 from PIL import Image
 
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
-D = torch.load("/home/onyxia/work/ocr/hermes/candidats/ref_doux_3jeux.pt", map_location="cpu", weights_only=False)
+# Modele evalue : argv[2] (nom dans candidats/), defaut ref_doux_3jeux.pt.
+_MODELE = sys.argv[2] if len(sys.argv) > 2 else "ref_doux_3jeux.pt"
+D = torch.load("/home/onyxia/work/ocr/hermes/candidats/" + _MODELE, map_location="cpu", weights_only=False)
 CLASSES = D["classes"]
 ARCH = D["arch"]
 
@@ -201,7 +203,11 @@ def evaluer(n_max, graine=0):
     exemples = []
     for row in lignes:
         label = "".join(c for c in row["label"] if c in GRUPPO)
-        attendu = attendu_groupes(label)
+        # ATTENTION ORIENTATION : l'ordre du mot est logique (index 0 = lettre la plus A DROITE,
+        # 1re ecrite) ; les segments du segmenteur sont tries par x (la plus A GAUCHE d'abord).
+        # On inverse l'attendu pour comparer dans le meme ordre image (pred[i] <-> attendu[i]).
+        # Sans cet inversse, on comparait la segmente gauche a la lettre droite -> presque tout faux.
+        attendu = attendu_groupes(label)[::-1]
         if not attendu:
             stats["skip_label"] += 1
             continue
