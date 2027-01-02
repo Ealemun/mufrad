@@ -7,7 +7,7 @@
 //   Aller à… (#aller) : un champ pour retrouver une leçon, un mot ou un texte, et les anciens onglets (le manuel,
 //     le glossaire, la grammaire, la lecture, les textes, les voix).
 // La file des nouveautés est la même pour tout le monde et ne dépend pas des unités : les mots du manuel dans leur ordre,
-// et les mots ajoutés sans leçon (LECON_LIBRE, js/assemblage.js) qui s'y glissent un peu à chaque séance.
+// et les mots ajoutés hors manuel (unité « Compléments », js/assemblage.js) qui s'y glissent un peu à chaque séance.
 // Les boutons portent des actions « j-… », traitées ici par jourClick (appelé par js/app.js).
 
 const LIBRES_PAR_SEANCE = 2;   // places réservées aux mots hors manuel parmi les nouveautés d'une séance
@@ -46,8 +46,8 @@ function jourMesure(etape) {
 }
 
 // Leçons du manuel, dans l'ordre, sans les groupes de l'alphabet
-const leconsManuel = () => UNITS.flatMap(u => u.lessons.map(([l]) => l)).filter(l => !isAlpha(l));
-const motsLibres = () => ITEMS.filter(it => it.l === LECON_LIBRE);
+const leconsManuel = () => UNITS.flatMap(u => u.lessons.map(([l]) => l)).filter(l => !isAlpha(l) && !estLibre(l));
+const motsLibres = () => ITEMS.filter(it => estLibre(it.l));
 
 // Les nouveautés de la prochaine séance. L'alphabet d'abord, par groupes entiers. Ensuite les mots : ceux de la leçon
 // mise en tête par l'élève (S.tete), puis le manuel dans l'ordre, avec quelques places pour les mots hors manuel.
@@ -151,7 +151,7 @@ function jourEtapes() {
     const quoi = neufs.length && neufs[0].type === "letter" ? "lettre" : "mot";
     const detail = [due ? `${due} à revoir` : "", neufs.length ? `${neufs.length} ${quoi}${neufs.length > 1 ? "s" : ""} à découvrir` : ""].filter(Boolean).join(" · ");
     etapes.push({ id: "mots", titre: neufs.length && quoi === "lettre" ? "Les lettres" : "Les mots", detail: j.fait.mots ? "Fait" : detail, fait: Boolean(j.fait.mots), s: j.fait.mots ? 0 : coutMots(m),
-      due, neufs: neufs.length, quoi, libres: neufs.filter(it => it.l === LECON_LIBRE).length });
+      due, neufs: neufs.length, quoi, libres: neufs.filter(it => estLibre(it.l)).length });
   }
   if (j.fait.regle || r) etapes.push({ id: "regle", titre: "Une règle", fait: Boolean(j.fait.regle), s: sr,
     detail: j.fait.regle ? "Fait" : r.revoir ? `${r.revoir} carte${r.revoir > 1 ? "s" : ""} de grammaire à revoir` : "Nouvelle leçon : " + gText(r.lecon.titre, true), html: true });
@@ -267,7 +267,7 @@ function viewAller() {
       ${tuile("#voix", "Voix", voix ? plural(voix, "voix") + " à traiter" : "Écouter, enregistrer", voix)}
     </div>
     ${me && motsOk ? `<button class="btn ghost" data-act="voc-add" data-l="${LECON_LIBRE}">Ajouter un mot</button>
-      <p class="muted">Pas besoin de choisir une leçon : le mot rejoint les nouveautés de tout le monde, après relecture.</p>` : ""}
+      <p class="muted">Choisissez un thème : après relecture, le mot rejoint l'unité « Compléments » du manuel et les nouveautés de tout le monde.</p>` : ""}
     ${sheet === "choix" ? viewPick() : sheet === "alphabet" ? viewAlphabet() : sheet ? viewSheet(sheet) : ""}${viewEditForm()}`;
 }
 
@@ -288,15 +288,6 @@ function recentsGlossaire() {
   return `<section class="panel recents"><button class="lhead" data-act="list-toggle" data-l="${RECENTS}" aria-expanded="${lo}">
       <span>Appris récemment</span><span class="muted">${auj ? auj + " aujourd'hui" : n} ${lo ? "▾" : "▸"}</span></button>
     ${lo ? jours.map(j => `<h4>${esc(j.nom)}</h4><div>${j.its.map(it => wordRow(it)).join("")}</div>`).join("") : ""}</section>`;
-}
-
-// Glossaire : les mots ajoutés sans leçon du manuel ont leur section, après les unités
-function motsLibresGlossaire() {
-  const its = motsLibres(); if (!its.length && !(me && motsOk)) return "";
-  const lo = Boolean(listOpen[LECON_LIBRE]);
-  return `<section class="panel"><button class="lhead" data-act="list-toggle" data-l="${LECON_LIBRE}" aria-expanded="${lo}">
-      <span>Mots ajoutés, hors manuel</span><span class="muted">${its.filter(isKnown).length} / ${its.length} ${lo ? "▾" : "▸"}</span></button>
-    ${lo ? `<div>${its.map(it => wordRow(it)).join("")}</div>${me && motsOk ? `<button class="btn small ghost" data-act="voc-add" data-l="${LECON_LIBRE}">Ajouter un mot</button>` : ""}` : ""}</section>`;
 }
 
 // Appuis de la séance du jour, de « Aller à… » et des textes (« tx-… », js/textes.js)

@@ -1015,7 +1015,7 @@ out.statsProgressif = async () => {
   location.hash = "";
   // Alphabet vu : six mots du manuel, dans l'ordre ; aucun mot hors manuel avant une vingtaine de mots connus
   LETTERS.forEach(vue);
-  applyContent([], [{ id: "lib1", lecon: null, arabe: "قَمَرٌ", traduction: "une lune", etat: "publie" }, { id: "lib2", lecon: 900, arabe: "نَجْمٌ", traduction: "une étoile", etat: "publie" },
+  applyContent([], [{ id: "lib1", lecon: null, arabe: "قَمَرٌ", traduction: "une lune", etat: "publie" }, { id: "lib2", lecon: 900, theme: "voyage", arabe: "نَجْمٌ", traduction: "une étoile", etat: "publie" },
     { id: "lib3", lecon: 900, arabe: "شَمْسٌ", traduction: "un soleil", etat: "publie" }]);
   n = nouveautesDuJour(); const premiers = itemsOf(leconsManuel()[0]).slice(0, CHUNK_WORDS).map(i => i.id);
   t.manuelDabord = n.length === CHUNK_WORDS && n.map(i => i.id).join() === premiers.join();
@@ -1025,9 +1025,21 @@ out.statsProgressif = async () => {
   document.dispatchClic("j-tete", { l: "3" }); t.tete = t.tete && S.tete === undefined;
   // Après une vingtaine de mots : deux places pour les mots hors manuel, les autres au manuel
   WORDS.filter(w => !w.added).slice(0, LIBRES_APRES).forEach(vue); n = nouveautesDuJour();
-  t.libres = n.length === CHUNK_WORDS && n.filter(i => i.l === LECON_LIBRE).length === LIBRES_PAR_SEANCE && n.filter(i => i.l !== LECON_LIBRE).length === CHUNK_WORDS - LIBRES_PAR_SEANCE;
+  t.libres = n.length === CHUNK_WORDS && n.filter(i => estLibre(i.l)).length === LIBRES_PAR_SEANCE && n.filter(i => !estLibre(i.l)).length === CHUNK_WORDS - LIBRES_PAR_SEANCE;
   // Glossaire : les mots hors manuel ont leur section
-  t.glossaire = wordList().includes("Mots ajoutés, hors manuel") && lessonNum(LECON_LIBRE) === "Hors manuel";
+  // Les mots hors manuel forment l'unité « Compléments » : une leçon par thème, « Divers » en dernier, au glossaire comme au manuel
+  { const c = UNITS[UNITS.length - 1], lv = LECON_LIBRE + THEMES.indexOf("voyage") + 1;
+    t.glossaire = c === COMPLEMENTS && c.lessons.map(x => x.join(":")).join() === lv + ":Voyage," + LECON_LIBRE + ":Divers" && BY_ID["m-lib2"].l === lv && itemsOf(LECON_LIBRE).length === 2
+      && lessonLabel(lv) === "Compléments · Voyage" && themeDe(lv) === "voyage" && themeDe(LECON_LIBRE) === "" && wordList().includes(">Compléments ") && !leconsManuel().includes(lv);
+    location.hash = "#parcours"; S.fold = { ...(S.fold || {}), [U_COMPL]: false }; render();
+    t.glossaire = t.glossaire && $view.innerHTML.includes('data-act="node" data-l="' + lv + '"'); delete S.fold[U_COMPL]; location.hash = "";
+    allerQuery = "voyage"; t.glossaire = t.glossaire && allerResultats().includes('data-act="node" data-l="' + lv + '"'); allerQuery = "";
+    // Un thème trop fourni se partage en tranches ; sans mot hors manuel, l'unité disparaît
+    const tas = Array.from({ length: PAR_COMPLEMENT + 1 }, (_, k) => ({ theme: "repas" })); rangerComplements(tas);
+    const lr = LECON_LIBRE + THEMES.indexOf("repas") + 1;
+    t.tranches = COMPLEMENTS.lessons.map(x => x.join(":")).join() === lr + ":Repas 1," + (lr + 100) + ":Repas 2" && tas[PAR_COMPLEMENT].l === lr + 100 && themeDe(lr + 100) === "repas";
+    rangerComplements([]); t.tranches = t.tranches && !UNITS.includes(COMPLEMENTS) && !LESSON_POS[lr];
+    rangerComplements(WORDS.filter(w => w.added && estLibre(w.l))); }
   // La séance : les cartes dues d'abord, puis les nouveautés ; la terminer coche l'étape
   S.cards.w01 = { ...S.cards.w01, due: today() };
   startJour(); const ordre = sess.tasks.map(x => x.kind + ":" + (x.id || ""));
