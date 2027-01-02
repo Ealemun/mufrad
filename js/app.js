@@ -1408,7 +1408,7 @@ function wordList() {
           <span>${lessonHtml(l)}</span><span class="muted">${s.known} / ${s.total} ${lo ? "▾" : "▸"}</span></button>
         ${lo ? `<div>${s.its.map(it => wordRow(it)).join("")}</div>${me && !isAlpha(l) && motsOk ? `<button class="btn small ghost" data-act="voc-add" data-l="${l}">Ajouter un mot</button>` : ""}` : ""}</section>`;
     }).join("");
-  }).join("") + motsLibresGlossaire();
+  }).join("");
 }
 let drillOpen = {};  // unités dépliées à la main dans « Réviser au choix » : numéro d'unité -> true ou false
 // Panneau « Réviser au choix », ouvert depuis le parcours : on coche des leçons, rangées par unité repliable
@@ -2307,6 +2307,7 @@ const ORIG_RAC = typeof RACINES !== "undefined" ? { ...RACINES } : {};
 const racineDeCorr = c => c.champ === "sens" && String(c.element).startsWith(RAC_PREF) ? c.element.slice(RAC_PREF.length) : "";
 let corrRows = [];        // corrections que j'ai le droit de voir
 let motRows = [];         // mots ajoutés que j'ai le droit de voir
+let themeOk = true;       // faux si la table des mots n'a pas encore la colonne du thème (supabase/0014_theme_des_mots.sql)
 let motsOk = true;        // faux si la table des mots ajoutés n'existe pas encore dans la base
 let editForm = null;      // formulaire ouvert : { id } pour corriger un mot, { l } pour en ajouter un à une leçon
 let vocMsg = "";          // dernier message de cette partie
@@ -2319,12 +2320,13 @@ function applyContent(corrs, mots) {
   // 2. on remet les valeurs d'origine
   WORDS.forEach(m => Object.assign(m, ORIG[m.id]));
   // 3. mots ajoutés. Rattachés à une leçon du manuel quand elle existe ; sinon (pas de leçon, leçon inconnue de cette version,
-  // groupe de l'alphabet) ils vont dans « Mots ajoutés » : aucun mot publié n'est écarté en silence.
+  // groupe de l'alphabet) ils vont dans l'unité « Compléments », rangés par thème : aucun mot publié n'est écarté en silence.
   mots.filter(m => m.etat === "publie").forEach(m => {
     const u = isAlpha(m.lecon) ? null : UNITS.find(x => x.lessons.some(([l]) => l === m.lecon));
-    const it = { id: "m-" + m.id, l: u ? m.lecon : LECON_LIBRE, ar: m.arabe, tr: m.translitteration || "", fr: m.traduction, note: m.note || "", u: u ? u.n : -1, type: "word", added: true };
+    const it = { id: "m-" + m.id, l: u ? m.lecon : LECON_LIBRE, ar: m.arabe, tr: m.translitteration || "", fr: m.traduction, note: m.note || "", u: u ? u.n : U_COMPL, type: "word", added: true, theme: !u && THEMES.includes(m.theme) ? m.theme : "" };
     WORDS.push(it); ITEMS.push(it); BY_ID[it.id] = it;
   });
+  rangerComplements(WORDS.filter(w => w.added && estLibre(w.l)));
   // 4. corrections, de la plus ancienne à la plus récente : la dernière publiée l'emporte
   corrs.filter(c => c.etat === "publie" && BY_ID[c.element] && BY_ID[c.element].type === "word" && CHAMPS[c.champ])
     .forEach(c => { BY_ID[c.element][CHAMPS[c.champ]] = c.valeur; });
@@ -2345,7 +2347,10 @@ async function loadContent() {
   try {
     const c = await sb.from("corrections").select("id,element,champ,valeur,auteur,etat,cree_le").order("cree_le", { ascending: true });
     if (c.error) return;
-    const m = await sb.from("mots").select("id,lecon,arabe,translitteration,traduction,note,auteur,etat,cree_le").order("cree_le", { ascending: true });
+    const cols = "id,lecon,arabe,translitteration,traduction,note,auteur,etat,cree_le";
+    let m = await sb.from("mots").select(cols + ",theme").order("cree_le", { ascending: true });
+    themeOk = !m.error;   // base sans la colonne du thème : on lit le reste, tous les mots hors manuel vont dans « Divers »
+    if (m.error) m = await sb.from("mots").select(cols).order("cree_le", { ascending: true });
     motsOk = !m.error;
     corrRows = c.data; motRows = m.error ? [] : m.data;
     applyContent(corrRows, motRows);
@@ -2370,13 +2375,20 @@ async function saveEdit(id) {
   const it = BY_ID[id], vals = readForm();
   if (!vals) { render(); return; }
   const changed = Object.keys(CHAMPS).filter(k => vals[k] !== (it[CHAMPS[k]] || ""));
-  if (!changed.length) { editForm = null; vocMsg = ""; render(); return; }
+  // Thème d'un mot hors manuel : changé directement sur le mot, par un contributeur
+  const ft = document.getElementById("vf-theme"), row = it.added ? motRows.find(m => "m-" + m.id === id) : null;
+  let themeMsg = "";
+  if (ft && row && ft.value !== (it.theme || "")) {
+    const r = await sb.from("mots").update({ theme: ft.value }).eq("id", row.id);
+    themeMsg = r.error ? "Thème non enregistré : " + r.error.message + "." : "Thème enregistré : le mot est rangé dans « " + nomTheme(ft.value) + " ».";
+  }
+  if (!changed.length) { editForm = null; vocMsg = themeMsg; if (themeMsg) await loadContent(); render(); return; }
   let etat = null, err = "";
   for (const k of changed) {
     const r = await sb.from("corrections").insert({ element: id, champ: k, valeur: vals[k] }).select("etat").single();
     if (r.error) err = k === "translitteration" ? "la translittération demande le fichier supabase/0003_ajout_de_mots.sql" : r.error.message; else etat = r.data.etat;
   }
-  vocMsg = (etat ? sentMsg(etat) : "") + (err ? " Non enregistré : " + err + "." : "");
+  vocMsg = (etat ? sentMsg(etat) : "") + (err ? " Non enregistré : " + err + "." : "") + (themeMsg ? " " + themeMsg : "");
   editForm = null;
   await loadContent(); render();
 }
@@ -2394,7 +2406,9 @@ async function saveRacine(rac) {
 async function addWord(l) {
   const vals = readForm();
   if (!vals) { render(); return; }
-  const r = await sb.from("mots").insert({ lecon: l, arabe: vals.arabe, translitteration: vals.translitteration, traduction: vals.traduction, note: vals.note }).select("etat").single();
+  // Mot hors manuel : la base ne retient que « hors manuel » et le thème ; la leçon affichée en découle (rangerComplements)
+  const ft = document.getElementById("vf-theme"), theme = estLibre(l) && ft ? ft.value : "";
+  const r = await sb.from("mots").insert({ lecon: estLibre(l) ? LECON_LIBRE : l, arabe: vals.arabe, translitteration: vals.translitteration, traduction: vals.traduction, note: vals.note, ...(theme ? { theme } : {}) }).select("etat").single();
   vocMsg = r.error ? "Mot non enregistré : la base n'a pas encore reçu le fichier supabase/0003_ajout_de_mots.sql (" + r.error.message + ")." : sentMsg(r.data.etat);
   editForm = null;
   await loadContent(); render();
@@ -2420,14 +2434,20 @@ function viewEditForm() {
     `<div class="avoice"><span>${CHAMP_FR[c.champ]} : <bdi>${esc(c.valeur)}</bdi> · ${jour(c.cree_le)}</span><button class="mini txt" data-act="voc-undo" data-id="${c.id}">Annuler</button></div>`).join("") : "";
   const row = it && it.added ? motRows.find(m => "m-" + m.id === it.id) : null;
   const canRemove = row && (isContributor() || row.auteur === me.id);
+  // Thème : à l'ajout d'un mot hors manuel, et pour un contributeur qui reclasse un mot déjà ajouté
+  const libre = it ? Boolean(row) && estLibre(it.l) && isContributor() : estLibre(editForm.l), thCour = it ? it.theme || "" : themeDe(editForm.l);
+  const theme = !libre ? "" : themeOk
+    ? `<label for="vf-theme">Thème</label><select id="vf-theme" class="field">${["", ...THEMES].map(t => `<option value="${esc(t)}" ${t === thCour ? "selected" : ""}>${esc(nomTheme(t))}</option>`).join("")}</select>`
+    : `<p class="muted">Le mot ira dans « Divers » : le choix d'un thème demande le fichier supabase/0014_theme_des_mots.sql.</p>`;
   return `<button class="scrim" data-act="voc-close" aria-label="Fermer"></button>
     <div class="sheet form" role="dialog" aria-label="${it ? "Corriger un mot" : "Ajouter un mot"}">
-      <h3>${it ? "Corriger un mot" : "Ajouter un mot · " + lessonHtml(editForm.l)}</h3>
+      <h3>${it ? "Corriger un mot" : "Ajouter un mot · " + (estLibre(editForm.l) ? "hors manuel" : lessonHtml(editForm.l))}</h3>
       <p class="muted">${isContributor() ? "Vos modifications sont publiées tout de suite, pour tous les utilisateurs." : "Votre proposition est envoyée à un contributeur, qui la relit avant publication."}</p>
       <label for="vf-ar">Arabe, avec toutes les voyelles</label><input type="text" id="vf-ar" class="field ar" lang="ar" dir="rtl" value="${val("ar")}">
       <label for="vf-fr">Traduction</label><input type="text" id="vf-fr" class="field" value="${val("fr")}">
       <label for="vf-tr">Translittération (facultatif)</label><input type="text" id="vf-tr" class="field" value="${val("tr")}">
       <label for="vf-note">Note (facultatif)</label><input type="text" id="vf-note" class="field" value="${val("note")}">
+      ${theme}
       ${vocMsg ? `<p role="status"><b>${esc(vocMsg)}</b></p>` : ""}
       <button class="btn" data-act="voc-save">${isContributor() ? "Publier" : "Envoyer la proposition"}</button>
       ${canRemove ? `<button class="btn ghost" data-act="voc-remove" data-id="${row.id}">Retirer ce mot de la leçon</button>` : ""}
