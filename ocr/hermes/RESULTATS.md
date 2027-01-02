@@ -584,3 +584,53 @@ confusion hamza/ي). Le −1 sur les formes (ئ isolé) est documenté ; le roll
 **Limites restantes** : les ERS raccordées (أ/إ/ؤ/ئ → ا/و/ي) sont inchangées. Leviers :
 synthèse imitant le rendu des bancs (zigzag `HAMZA_BASE` ×0.8 fusionné en un seul trait),
 AHTID/MW (contacter les auteurs), mots AHAWP (accès Mendeley).
+
+## 2 janvier 2027 — lire les mots réels (priorité révisée) : bug d'alignement + essai cursif
+
+**Priorité révisée (utilisateur)** : l'objectif principal est de LIRE LES MOTS. Ne pas distinguer
+début/milieu/fin ni les deux classes rares (ئ début / ؤ fin) n'est pas prioritaire. Le goulot
+identifié est la segmentation du cursif.
+
+### 1. Bug d'alignement RTL de l'évaluation (corrigé) — les chiffres précédents étaient faux
+
+`eval_mots_reels.py` comparait les segments (tries par x, la plus à gauche d'abord) aux lettres
+attendues (ordre du mot, index 0 = lettre la plus à droite) par un simple `zip`, sans inverser.
+Effet : on comparait la segmente gauche à la lettre droite → presque tout « faux ». Vérifié
+empiriquement (400 mots alignés) : la lecture correspond mieux à l'attendu INVERSÉ (8/400 mots
+parfaits) qu'au direct (3/400) ; ex. فاعل lue [lam, ain, alif, waw] = attendu inverse [lam, ain,
+alif, feh] (3/4 lettres). Correctif : `attendu_groupes(label)[::-1]`. Le chemin du modèle est
+désormais paramétrable (argv[2]).
+
+**Tous les chiffres de mots précédents étaient sous-estimés.** Après correction (hamza3_reel,
+3000 mots EGY) : précision lettre 8.55 % → **12.57 %**, mots parfaits 1 → **3**/2890, longueur
+correcte 17.4 %.
+
+### 2. Entraînement au niveau lettre sur vrai cursif (`hamza4_cursif`) — ESSAYÉ, NON LIVRÉ
+
+Dataset `prep/cursif-reel.npz` : 11 371 crops de lettres dans du vrai cursif (EGY, CC BY 4.0),
+2 142 mots alignés strictement (nb segments == nb lettres), étiquetés groupe + position (règles du
+cursif arabe + FUSION corps), un pseudo-scripteur par mot. Entraînement `hamza4_cursif` = hamza3 +
+ces crops (50 époques, 184 089 paramètres, `.bin` 188 700 o).
+
+Résultat (même éval corrigée, 3000 mots) : précision lettre 12.57 % → **14.8 %**, mots parfaits
+3 → 4/2890. Gain réel mais modeste. Le modèle lit ses propres crops cursifs à 32 % (test) seulement.
+
+**Régression sur le banc hamza gardé : 18/39 → 17/39.** Tous les autres bancs gardés identiques
+(règles 45/45, ERS 7/140, mots 11/37 + segmentation 14/37, attachées 23/30, simulation verte).
+Règle « aucune régression » (comme `hamza2_3jeux`) : **non livré**, `hamza3_reel` conservé
+(`js/ocr-lettres.bin`, md5 `57bc1286…`).
+
+### 3. Segmentation — le vrai goulot (limites documentées)
+
+- Balayage seuil × lissage (1500 mots) : meilleur `longueur_ok` (nb segments == nb lettres) =
+  **19.9 %** (fenêtre 3, seuil 0.30) contre 14.3 % à 0.10. Un lissage plus fort (5, 7) n'aide pas.
+  → ~80 % des mots cursifs ont encore un mauvais nombre de segments.
+- **Catch-22** : des crops de lettres propres exigent une bonne segmentation — qui est précisément
+  le goulot. D'où les labels bruités et les crops fragmentés (hamza4 lit ses crops à 32 %).
+- Le garde-fou géométrique (l > 1.7×h) refuse 5 887 segments fusionnés (sous-segmentation).
+
+**Conclusion honnête** : lire parfaitement des mots cursifs réels reste rare (~0.1 %), le goulot est
+la segmentation, et l'entraînement sur crops bruités n'y change pas grand-chose. La voie réelle est
+un algorithme de segmentation plus fin (pas un seuil global), pas plus d'entraînement. Les classes
+rares ئ début / ؤ fin et la distinction début/milieu/fin restent des limites documentées (non
+prioritaires d'après l'utilisateur).
